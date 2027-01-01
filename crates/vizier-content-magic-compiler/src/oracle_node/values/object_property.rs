@@ -231,7 +231,7 @@ pub(in crate::oracle_node) fn command_casts(
     Ok(aggregate_one(scope, input, read.number(), false))
 }
 
-/// A number of the one card that a reveal or a walk of the library named.
+/// A number of the one card named by a reveal, a walk or an exile.
 /// The set holds at most one card, and no card gives 0.
 pub(in crate::oracle_node) fn of_named_card(
     lowering: &mut Lowering,

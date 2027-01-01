@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.GPT.bioplasm-dynamic";
+case = "Nightmare counts only its owner’s Swamps for Bioplasm";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:GPT"];
+covers = ["113.6a", "208.2a", "608.2h"];
+
+state {
+  card oracle "f39777be-39af-4a97-a70d-824d713bf145" as $ooze { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $first { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $second { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $opposing { zone = battlefield; role = permanent; owner = B; controller = B; controlled_since = before_current_turn; }
+  card oracle "375932e6-1b3e-48dc-8154-9b664c3add34" as $top { zone = A.library; owner = A; }
+}
+
+actions {
+  A attack [$ooze] at B;
+}

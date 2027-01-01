@@ -616,6 +616,16 @@ pub(super) fn exiled_one(scope: &Scope, result: u32) -> bool {
         .is_some_and(|producer| producer.moved == Moved::Exiled && producer.one)
 }
 
+/// "Exile the top card of your library. If it's a land card": the card that
+/// this exile of one card put into exile (rule 400.7j).
+pub(super) fn exiled_card(scope: &mut Scope, result: u32) -> Option<Register> {
+    if !exiled_one(scope, result) {
+        return None;
+    }
+    let arrived = exiled_arrivals(scope, result)?;
+    Some(objects::in_region(scope, arrived, 1, RegionKind::Exile))
+}
+
 /// The arrivals of a noted exile of cards, for a count. It binds the move as a
 /// read does. `None` is another result.
 pub(super) fn exiled_arrivals(scope: &mut Scope, result: u32) -> Option<Register> {

@@ -563,18 +563,57 @@ fn a_player_loop_runs_visit_by_visit_when_the_visits_are_ordered() {
     assert!(found.contains("decision inside a player loop"), "{found}");
 }
 
-/// "Those cards" of the mill just before are measured, also in a branch. A
-/// card that the trigger saw go to a graveyard is another read.
+/// The first axis references the move by result and the other refers to
+/// the card in exile. Both must read the same instruction (CR 400.7j).
+#[test]
+fn a_pump_measures_the_single_exile_on_both_axes() {
+    let text = "Whenever this creature attacks, exile the top card of your library. If it's a creature card, this creature gets +X/+Y until end of turn, where X is the exiled creature card's power and Y is its toughness.";
+    compile("Creature — Ooze", text).unwrap_or_else(|error| panic!("{error}"));
+}
+
+/// "Those cards" of the mill just before are measured, also in a branch.
 #[test]
 fn a_measure_of_the_cards_of_the_mill_before_lowers() {
     let text = "When this creature enters, target opponent may have you draw three cards. If the player doesn't, you mill three cards, then this creature deals damage to that player equal to the total mana value of those cards.";
     compile("Creature", text).unwrap_or_else(|error| panic!("{error}"));
+}
+
+/// The value used by a payment and the object used by its consequence
+/// share a single successor parameter (rules 400.7e and 608.2h).
+#[test]
+fn a_payment_and_return_read_the_same_graveyard_arrival() {
+    use vizier_rules::{Operation, QueryKind, ValueType};
+
+    fn inputs(ops: &[Operation], kind: QueryKind) -> Option<&[vizier_rules::Register]> {
+        for op in ops {
+            if let Operation::Query {
+                kind: found,
+                inputs,
+                ..
+            } = op
+                && *found == kind
+            {
+                return Some(inputs);
+            }
+            for block in vizier_rules::register_flow::blocks(op) {
+                if let Some(found) = inputs(block, kind) {
+                    return Some(found);
+                }
+            }
+        }
+        None
+    }
+
     let text = "Whenever a creature card is put into an opponent's graveyard from anywhere, you may pay life equal to its mana value. If you do, put it onto the battlefield under your control. It's a Warlock in addition to its other types.";
-    let found = compile("Creature", text).expect_err(text);
-    assert!(
-        found.contains("measure of the cards of an earlier move without an arrival record"),
-        "{found}"
-    );
+    let card = compile("Creature", text).unwrap_or_else(|error| panic!("{error}"));
+    let program = &card.abilities[0].program;
+    let [subject] = inputs(&program.operations, QueryKind::ObjectManaValue).unwrap() else {
+        panic!("expected one measured card");
+    };
+    assert_eq!(subject.value_type, ValueType::Object);
+    assert!(program.parameters.contains(subject));
+    let returned = inputs(&program.operations, QueryKind::ObjectInRegion).unwrap();
+    assert_eq!(returned.first(), Some(subject));
 }
 
 /// The rest of the arrivals of a move is a difference from what that move

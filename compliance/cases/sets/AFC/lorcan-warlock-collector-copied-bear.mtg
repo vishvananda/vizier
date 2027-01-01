@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AFC.lorcan-warlock-collector-copied-bear";
+case = "Lorcan measures Clone in the graveyard after the battlefield copy effect ends";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:AFC"];
+covers = ["400.7", "202.3", "707.2", "118.3"];
+
+state {
+  player A { life = 3; }
+  card oracle "6c87c261-00a8-46f2-92c8-42009a0a2faf" as $lorcan { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $original { zone = battlefield; role = permanent; owner = B; controller = B; controlled_since = before_current_turn; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $copy { zone = B.hand; owner = B; }
+  card oracle "7f221ad6-7ec4-483d-a6b5-1456c95c1cad" as $blast { zone = B.hand; owner = B; }
+  mana B = { blue: 7 };
+}
+
+actions {
+  B cast $copy;
+  B choose for $copy choice 0 = object $original;
+  B cast $blast targeting $copy;
+}

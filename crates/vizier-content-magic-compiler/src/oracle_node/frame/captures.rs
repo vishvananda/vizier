@@ -841,7 +841,22 @@ fn check_event_parameters(
         ));
     }
     let source = scope.bindings.bound_source_object();
-    if scope.arrival_paid && !one_captured_card(resolution, targeted, source) {
+    let paid_card = || {
+        if matches!(
+            scope.payment.as_ref().map(|payment| &payment.cost),
+            Some(crate::ResolutionPaymentCostSpec::CollectEvidence {
+                exile_event_card: true,
+                reflexive: None,
+                ..
+            })
+        ) {
+            !targeted
+                && vizier_content_magic::ResolutionPaymentCost::valid_evidence_receipt(resolution)
+        } else {
+            one_captured_card(resolution, targeted, source)
+        }
+    };
+    if scope.arrival_paid && !paid_card() {
         return Err(lowering.refuse(
             "Program",
             program,
@@ -1808,6 +1823,7 @@ pub(super) fn unbound_trigger() -> Frame {
         attached_departure: false,
         attached_graveyard_event: false,
         event_successor_zone: None,
+        graveyard_arrival: false,
         subject_role: super::super::event_subject::Role::None,
         source_entry: false,
         source_subject: false,

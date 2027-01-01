@@ -35,7 +35,7 @@ use vizier_rules::{
 use super::bindings::{Extent, Resolution, Scope, TargetGroup};
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::held_object_test::{member, occupied};
-use super::{event_subject, filter, flow, move_results, object_test, objects, result_objects};
+use super::{event_subject, filter, flow, move_results, object_test, result_objects};
 
 /// What an instruction moved, for a later "exiled this way".
 #[derive(Clone, Copy, Debug)]
@@ -842,22 +842,13 @@ fn arrival(scope: &mut Scope, object: &ir::ObjectRef) -> Option<(Register, bool)
     {
         return None;
     }
-    let set = result_objects::one(scope, object).or_else(|| exiled_card(scope, result.0))?;
+    let set = result_objects::one(scope, object)
+        .or_else(|| move_results::exiled_card(scope, result.0))?;
     let permanent = scope
         .moved_objects
         .get(&result.0)
         .is_some_and(|(_, region)| *region == RegionKind::Battlefield);
     Some((set, permanent))
-}
-
-/// "Exile the top card of your library. If it's a land card": the card that
-/// this exile of one card put into exile (rule 400.7j).
-fn exiled_card(scope: &mut Scope, result: u32) -> Option<Register> {
-    if !move_results::exiled_one(scope, result) {
-        return None;
-    }
-    let arrived = move_results::exiled_arrivals(scope, result)?;
-    Some(objects::in_region(scope, arrived, 1, RegionKind::Exile))
 }
 
 /// A permanent is tested as it is now. A card elsewhere is tested for what it

@@ -1853,6 +1853,22 @@ fn removed_number(scope: &mut Scope, result: u32) -> Option<Register> {
     removal.receipt
 }
 
+/// A direct read of a single object's power or toughness can be negative,
+/// including when the object is supplied by a move receipt.
+pub(super) fn single_stat(expr: &ir::Expr) -> bool {
+    matches!(
+        expr,
+        ir::Expr::ObjectProperty {
+            property: ir::Property::Power | ir::Property::Toughness,
+            ..
+        } | ir::Expr::Earlier {
+            what: ir::EarlierObjects::Exiled,
+            measure: ir::ObjectMeasure::Of(ir::Property::Power | ir::Property::Toughness),
+            ..
+        }
+    )
+}
+
 /// Power, toughness and life can be negative without explicit subtraction.
 fn may_be_negative(scope: &Scope, expr: &ir::Expr) -> bool {
     if let ir::Expr::BoundValue(result) = expr {
@@ -1870,19 +1886,18 @@ fn may_be_negative(scope: &Scope, expr: &ir::Expr) -> bool {
     if let ir::Expr::Add(a, b) | ir::Expr::Multiply(a, b) | ir::Expr::Minimum(a, b) = expr {
         return may_be_negative(scope, a) || may_be_negative(scope, b);
     }
-    matches!(
-        expr,
-        ir::Expr::ObjectProperty {
-            property: ir::Property::Power | ir::Property::Toughness,
-            ..
-        } | ir::Expr::Aggregate {
-            property: ir::Property::Power | ir::Property::Toughness,
-            ..
-        } | ir::Expr::PlayerNumber {
-            number: ir::PlayerNumber::Life,
-            ..
-        } | ir::Expr::Subtract(..)
-    ) || matches!(expr, ir::Expr::Constant(n) if *n < 0)
+    single_stat(expr)
+        || matches!(
+            expr,
+            ir::Expr::Aggregate {
+                property: ir::Property::Power | ir::Property::Toughness,
+                ..
+            } | ir::Expr::PlayerNumber {
+                number: ir::PlayerNumber::Life,
+                ..
+            } | ir::Expr::Subtract(..)
+        )
+        || matches!(expr, ir::Expr::Constant(n) if *n < 0)
         || super::cost_options::witness_may_be_negative(scope, expr)
 }
 

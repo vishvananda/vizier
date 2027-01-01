@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.GPT.bioplasm-single-card";
+case = "Only the first of two creature cards in the library contributes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:GPT"];
+covers = ["401.1", "400.7j", "608.2c"];
+
+state {
+  card oracle "f39777be-39af-4a97-a70d-824d713bf145" as $ooze { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second;
+    card oracle "075fd933-689c-4199-85bd-e7994d936145" as $top;
+  }
+}
+
+actions {
+  A attack [$ooze] at B;
+}

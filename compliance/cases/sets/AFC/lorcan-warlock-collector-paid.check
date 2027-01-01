@@ -1,0 +1,10 @@
+legal;
+A.life = 18;
+B.life = 20;
+$victim.zone = battlefield;
+$victim.owner = B;
+$victim.controller = A;
+$victim.subtypes = ["Bear", "Warlock"];
+$victim.damage = 0;
+$old.zone = B.graveyard;
+$shock.zone = A.graveyard;

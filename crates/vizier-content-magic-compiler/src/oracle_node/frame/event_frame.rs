@@ -199,6 +199,13 @@ pub(super) fn frame_by_role(
             && unconditional
             && staged::attached_graveyard(host, trigger, announcement),
         event_successor_zone: captures::event_successor_zone(trigger, card_readable, announcement),
+        // A discard or sacrifice can supply a *possible* graveyard successor
+        // even if a replacement sent the card elsewhere. A measure of a card
+        // put there needs the destination in the observation itself.
+        graveyard_arrival: single
+            && spec.event == TriggerEventKind::ZoneChange
+            && spec.to_zone == Some(AbilityZone::Graveyard)
+            && spec.additional_events.is_empty(),
         subject_role: staged::subject_role(trigger, unconditional),
         pair: (single
             && unconditional

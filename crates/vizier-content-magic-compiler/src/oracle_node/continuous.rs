@@ -1867,13 +1867,7 @@ fn added_types(
 
 // Rule 107.1b floors a computed bonus. A literal penalty keeps its sign.
 fn pump_amount(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) -> Lowered<Register> {
-    if matches!(
-        expr,
-        ir::Expr::ObjectProperty {
-            property: ir::Property::Power | ir::Property::Toughness,
-            ..
-        }
-    ) {
+    if values::single_stat(expr) {
         values::nonnegative(lowering, scope, expr)
     } else {
         values::lower_int(lowering, scope, expr)

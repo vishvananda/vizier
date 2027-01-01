@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.AFC.lorcan-warlock-collector-noncreature";
+case = "Milling a land offers Lorcan no payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:AFC"];
+covers = ["603.6c", "701.17a"];
+
+state {
+  card oracle "6c87c261-00a8-46f2-92c8-42009a0a2faf" as $lorcan { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "446a9d7e-9c1a-4e83-8342-2ed5acae2eed" as $scour { zone = A.hand; owner = A; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { zone = B.library; owner = B; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast $scour targeting B;
+}

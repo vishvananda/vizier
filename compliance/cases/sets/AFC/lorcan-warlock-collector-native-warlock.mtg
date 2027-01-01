@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.AFC.lorcan-warlock-collector-native-warlock";
+case = "The replacement also applies to a Warlock that Lorcan never returned";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:AFC"];
+covers = ["614.1a", "700.4"];
+
+state {
+  card oracle "6c87c261-00a8-46f2-92c8-42009a0a2faf" as $lorcan { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { zone = A.hand; owner = A; }
+  mana A = { red: 1 };
+  card oracle "17bcd92b-1826-4a36-9048-49e5e65a12fd" as $victim { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $shock targeting $victim;
+}

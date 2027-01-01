@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.AFC.lorcan-warlock-collector-unpayable";
+case = "Lorcan cannot offer more life than its controller has";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:AFC"];
+covers = ["118.3", "119.4", "608.2d"];
+
+state {
+  player A { life = 1; }
+  card oracle "6c87c261-00a8-46f2-92c8-42009a0a2faf" as $lorcan { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { zone = A.hand; owner = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { zone = battlefield; role = permanent; owner = B; controller = B; controlled_since = before_current_turn; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $shock targeting $victim;
+}

@@ -199,6 +199,8 @@ enum Frame {
         attached_departure: bool,
         attached_graveyard_event: bool,
         event_successor_zone: Option<crate::AbilityZone>,
+        /// The event itself specifies an arrival in a graveyard.
+        graveyard_arrival: bool,
         source_entry: bool,
         /// Every event of the trigger happens to the source itself.
         source_subject: bool,
@@ -2302,6 +2304,14 @@ fn frame_scope(lowering: &Lowering, frame: Frame, modal: bool, whole_spell_form:
         } else {
             EventBinding::Unavailable
         },
+        graveyard_arrival: !modal
+            && matches!(
+                frame,
+                Frame::Triggered {
+                    graveyard_arrival: true,
+                    ..
+                }
+            ),
         event_successor_zone: if modal {
             None
         } else if let Frame::Triggered {

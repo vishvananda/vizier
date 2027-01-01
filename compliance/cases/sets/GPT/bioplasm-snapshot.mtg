@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.GPT.bioplasm-snapshot";
+case = "A later spell changes Maro in exile without changing the resolved bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:GPT"];
+covers = ["208.2a", "608.2h"];
+
+state {
+  card oracle "f39777be-39af-4a97-a70d-824d713bf145" as $ooze { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "ef32258a-d567-4fbc-ab85-8c00080f5b36" as $top { zone = A.library; owner = A; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $spell { zone = A.hand; owner = A; }
+}
+
+actions {
+  A attack [$ooze] at B;
+  A cast $spell;
+}

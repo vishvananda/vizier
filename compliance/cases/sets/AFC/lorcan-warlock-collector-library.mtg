@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.AFC.lorcan-warlock-collector-library";
+case = "A Warlock put into a graveyard from the library can be collected";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:AFC"];
+covers = ["603.6c", "119.4", "700.4"];
+
+state {
+  card oracle "6c87c261-00a8-46f2-92c8-42009a0a2faf" as $lorcan { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "446a9d7e-9c1a-4e83-8342-2ed5acae2eed" as $scour { zone = A.hand; owner = A; }
+  card oracle "17bcd92b-1826-4a36-9048-49e5e65a12fd" as $victim { zone = B.library; owner = B; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast $scour targeting B;
+  A choose for $lorcan choice 0 = true;
+}

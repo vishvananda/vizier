@@ -1,0 +1,17 @@
+compliance = 5;
+id = "set.GPT.bioplasm-empty";
+case = "Bioplasm attacks with an empty library without drawing or using another library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:GPT"];
+covers = ["609.3", "510.1b"];
+
+state {
+  card oracle "f39777be-39af-4a97-a70d-824d713bf145" as $ooze { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { zone = B.library; owner = B; }
+}
+
+actions {
+  A attack [$ooze] at B;
+}

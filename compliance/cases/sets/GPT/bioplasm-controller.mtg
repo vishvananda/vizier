@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.GPT.bioplasm-controller";
+case = "Bioplasm uses the attack controller’s library even when owned by the defender";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:GPT"];
+covers = ["109.5", "603.3a", "608.2h"];
+
+state {
+  card oracle "f39777be-39af-4a97-a70d-824d713bf145" as $ooze { zone = battlefield; role = permanent; owner = B; controller = A; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $top { zone = A.library; owner = A; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { zone = B.library; owner = B; }
+}
+
+actions {
+  A attack [$ooze] at B;
+}

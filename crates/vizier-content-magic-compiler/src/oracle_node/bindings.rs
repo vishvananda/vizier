@@ -805,6 +805,8 @@ pub struct Scope {
     pub graveyard_successor: EventBinding,
     /// The destination of a single zone event whose successor can be captured.
     pub(super) event_successor_zone: Option<crate::AbilityZone>,
+    /// The trigger observed a card reach a graveyard (rule 603.6c).
+    pub(super) graveyard_arrival: bool,
     /// The card of that event, once an instruction reads it.
     pub(super) event_card: super::event_successor::EventCard,
     /// A payment bound the event's new card, so the trigger must capture it.
