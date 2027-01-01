@@ -15,7 +15,7 @@ use super::analysis_search::{decode_limits, encode_limits};
 use super::{WireError, WireErrorKind, analysis_action};
 
 /// Version of the search request's fields and meanings.
-pub const RECIPIENT_SEARCH_REQUEST_VERSION: u32 = 2;
+pub const RECIPIENT_SEARCH_REQUEST_VERSION: u32 = 3;
 /// An encoded request above this size rejects before decoding.
 pub const MAXIMUM_RECIPIENT_SEARCH_REQUEST_BYTES: usize = 1024 * 1024;
 /// Public actions one request may replay after its checkpoint.

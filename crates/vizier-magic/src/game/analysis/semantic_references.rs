@@ -1066,7 +1066,7 @@ pub struct SemanticScenarioCard {
 }
 
 // Keep the portable semantic boundary visible to the compatibility inventory.
-const RECIPIENT_GRAPH_SCHEMA_VERSION: u32 = 239;
+const RECIPIENT_GRAPH_SCHEMA_VERSION: u32 = 240;
 
 impl SemanticReferenceGraph {
     /// Verify named virtual inventory and existing private-row bindings.

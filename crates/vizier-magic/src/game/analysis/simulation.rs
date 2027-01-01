@@ -218,7 +218,7 @@ pub struct SimulationObservation {
     pub knowledge: SimulationKnowledgeAdmission,
 }
 
-pub const SIMULATION_SCHEMA_VERSION: u32 = 10;
+pub const SIMULATION_SCHEMA_VERSION: u32 = 11;
 
 impl SimulationObservation {
     pub const SCHEMA_VERSION: u32 = SIMULATION_SCHEMA_VERSION;
