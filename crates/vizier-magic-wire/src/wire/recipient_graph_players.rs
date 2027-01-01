@@ -26,7 +26,12 @@ fn player(value: &SemanticPlayerState) -> Wired<proto::Player> {
         designations: value
             .designations
             .iter()
-            .map(|value| designation(value).map(|value| encode_designation(&value)))
+            .map(|value| {
+                if value.kind == vizier_magic::state::LAST_CHOSEN_PLAYER {
+                    return Err(invalid("graph.player.last_player"));
+                }
+                designation(value).map(|value| encode_designation(&value))
+            })
             .collect::<Wired<_>>()?,
         unlimited_mana: value.unlimited_mana,
         mana: value
@@ -111,7 +116,13 @@ fn semantic_player(value: proto::Player, pack: &CardPack) -> Wired<SemanticPlaye
         designations: value
             .designations
             .into_iter()
-            .map(|value| semantic_designation(&decode_designation(value)?))
+            .map(|value| {
+                let record = decode_designation(value)?;
+                if record.kind == vizier_magic::state::LAST_CHOSEN_PLAYER {
+                    return Err(invalid("graph.player.last_player"));
+                }
+                semantic_designation(&record)
+            })
             .collect::<Wired<_>>()?,
         unlimited_mana: value.unlimited_mana,
         mana: value

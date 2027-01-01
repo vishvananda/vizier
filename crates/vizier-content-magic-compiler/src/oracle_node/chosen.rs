@@ -428,6 +428,56 @@ pub(super) fn bind(
     Ok(())
 }
 
+/// Link a public choice made on resolution to its source's static readers
+/// (rule 607). A choice used within a sequence keeps its local register.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) enum LastPlayer {
+    #[default]
+    Unbound,
+    Writer,
+    Reader,
+}
+
+impl LastPlayer {
+    pub(super) fn binding(ordinal: usize, abilities: &[ir::Ability]) -> Self {
+        let mut writers = abilities.iter().enumerate().filter(|(_, ability)| {
+            let mut item = *ability;
+            while let ir::Ability::WithPresentation { ability, .. } = item {
+                item = ability;
+            }
+            let ir::Ability::Triggered {
+                event: ir::EventSpec::Turn { .. },
+                announcement,
+                body,
+                ..
+            } = item else {
+                return false;
+            };
+            let [ir::Instruction::Effect {
+                operation: ir::Operation::ChooseValue {
+                    choosers,
+                    kind: ir::ValueKind::Player,
+                    terms,
+                },
+                ..
+            }] = body.instructions.as_slice() else {
+                return false;
+            };
+            announcement.targets.is_empty()
+                && announcement.modes.is_none()
+                && matches!(
+                    offered_player_set(choosers, terms),
+                    Some(ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController))
+                )
+        });
+        match (writers.next(), writers.next()) {
+            (Some((index, _)), None) if index == ordinal => Self::Writer,
+            (Some(_), None) => Self::Reader,
+            (None, _) | (Some(_), Some(_)) => Self::Unbound,
+        }
+    }
+}
+
 /// The printed player set of "choose a player ...", "choose an opponent ...",
 /// or a narrowed player choice made by the controller as the ability resolves.
 fn offered_player_set<'a>(
@@ -459,6 +509,22 @@ fn ask_player_set(
         players,
         ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
     ) {
+        if lowering.last_player == LastPlayer::Writer
+            && lowering.origin == super::context::AbilityOrigin::Printed
+            && scope.resolution == Resolution::Triggered
+            && scope.emitter.body_is_empty()
+            && let Some(source) = scope.source_object()
+        {
+            use vizier_rules::{Capability, Operation, ProposalKind};
+            ask_player(lowering, scope, operation, true, false)?;
+            let chosen = scope.resolution_player.expect("the public choice bound a player");
+            scope.emitter.require(Capability::ChoiceRecordProposal);
+            scope.emitter.push(Operation::ProposeEvent {
+                kind: ProposalKind::RecordChosenValue,
+                inputs: vec![source, chosen],
+            });
+            return Ok(());
+        }
         return ask_player(lowering, scope, operation, true, false);
     }
     if !can_ask(lowering, scope) {

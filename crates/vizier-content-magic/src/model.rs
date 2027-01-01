@@ -1442,6 +1442,8 @@ pub enum StaticObjectFilter {
     HasKeyword(crate::GrantedKeyword),
     /// Any instance of toxic, independent of its numeric value (rule 702.164).
     HasToxic,
+    /// The attacker's current defender is the player last chosen by this source.
+    AttackingLastChosenPlayer,
     /// A settled state or a later fact admitted only for its rule reader.
     State(vizier_rules::ObjectStateFact),
 }
@@ -1460,6 +1462,7 @@ impl StaticObjectFilter {
             Self::Modified => -1,
             Self::HasKeyword(keyword) => -1 - keyword.runtime_tag(),
             Self::HasToxic => -900,
+            Self::AttackingLastChosenPlayer => -902,
             Self::State(fact) => STATE_FILTER_TAG - fact.tag() as i64,
         }
     }
@@ -1470,6 +1473,7 @@ impl StaticObjectFilter {
             0 => Some(Self::AnyCounter),
             -1 => Some(Self::Modified),
             -900 => Some(Self::HasToxic),
+            -902 => Some(Self::AttackingLastChosenPlayer),
             ..STATE_FILTER_TAG => u8::try_from(STATE_FILTER_TAG - tag)
                 .ok()
                 .and_then(vizier_rules::ObjectStateFact::from_tag)

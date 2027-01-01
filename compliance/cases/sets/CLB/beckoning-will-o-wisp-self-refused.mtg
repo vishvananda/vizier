@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CLB.beckoning-will-o-wisp-self-refused";
+case = "Beckoning Will-o'-Wisp cannot choose its controller as an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:CLB"];
+covers = ["603.2b", "608.2d", "102.2"];
+
+state {
+  card oracle "d39df714-bd0b-4de8-b9df-55713bab7f35" as $source { owner = A; zone = battlefield; controller = A; role = permanent; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = player A;
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.CLB.beckoning-will-o-wisp-replace-choice";
+case = "Beckoning Will-o'-Wisp boosts only the attack on the new choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:CLB"];
+covers = ["603.2b", "608.2d", "611.3a", "613.4c", "508.1b"];
+
+state {
+  card oracle "d39df714-bd0b-4de8-b9df-55713bab7f35" as $source { owner = A; zone = battlefield; controller = A; role = permanent; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; controller = A; role = permanent; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $small { owner = A; zone = battlefield; controller = A; role = permanent; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawA { owner = A; zone = A.library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawB { owner = B; zone = B.library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawC { owner = C; zone = C.library; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $source choice 0 = player C;
+  A attack [] at C;
+  B attack [] at C;
+  C attack [] at A;
+  A attack [] at C hold;
+  A choose for $source choice 0 = player B;
+  A attack [$bear -> C, $small -> B] at B hold;
+}

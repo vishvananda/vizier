@@ -1626,6 +1626,24 @@ impl Atoms {
                 }
                 Ok(())
             }
+            ir::ObjectFilter::AttackingDefender(defenders)
+                if !negated
+                    && lowering.last_player == super::chosen::LastPlayer::Reader
+                    && lowering.origin == super::context::AbilityOrigin::Printed
+                    && matches!(
+                        defenders.as_ref(),
+                        ir::AttackDefenders::Players(ir::PlayerSet::One(ir::PlayerRef::Chosen))
+                    ) =>
+            {
+                if self
+                    .object_filter
+                    .replace(StaticObjectFilter::AttackingLastChosenPlayer)
+                    .is_some()
+                {
+                    return Err(repeated(lowering));
+                }
+                Ok(())
+            }
             ir::ObjectFilter::Attacking if !negated => {
                 if std::mem::replace(&mut self.attacking, true) {
                     return Err(repeated(lowering));

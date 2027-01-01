@@ -364,6 +364,7 @@ pub(super) fn permits_changes(atoms: &Atoms, changes: &[ir::Change]) -> bool {
         None
         | Some(
             StaticObjectFilter::AnyCounter
+            | StaticObjectFilter::AttackingLastChosenPlayer
             | StaticObjectFilter::Counter(_)
             | StaticObjectFilter::State(_),
         ) => true,

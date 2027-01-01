@@ -34,6 +34,17 @@ pub(super) fn plan(
                 return Ok(true);
             };
             let (kind, value) = match value {
+                DecisionValue::Player(player) => {
+                    // A public resolution choice belongs to the original
+                    // permanent. Never write to a successor or a phased-out source.
+                    if !matches!(&object.role, crate::state::ObjectRole::Permanent(p) if !p.phased_out) {
+                        return Ok(true);
+                    }
+                    if source != &RulesSource::Object(ObjectReference::Live(*target)) {
+                        return Err(EngineFault::InvalidResolutionEffect);
+                    }
+                    (crate::state::LAST_CHOSEN_PLAYER, TypedValue::Player(*player))
+                }
                 DecisionValue::Color(color) => (
                     crate::state::CHOSEN_COLOR_DESIGNATION,
                     TypedValue::Color(*color),
@@ -50,8 +61,7 @@ pub(super) fn plan(
                 | DecisionValue::Bool(_)
                 | DecisionValue::CounterKind(_)
                 | DecisionValue::LandType(_)
-                | DecisionValue::CardType(_)
-                | DecisionValue::Player(_) => {
+                | DecisionValue::CardType(_) => {
                     return Err(EngineFault::InvalidResolutionEffect);
                 }
                 DecisionValue::BasicLandType(land_type) => (
@@ -74,7 +84,11 @@ pub(super) fn plan(
                 kind,
                 slot: 0,
                 value,
-                source: source.clone(),
+                source: if kind == crate::state::LAST_CHOSEN_PLAYER {
+                    RulesSource::Rule(crate::state::LAST_CHOSEN_PLAYER_RULE)
+                } else {
+                    source.clone()
+                },
                 created_at: engine.state.next_timestamp,
                 duration: Duration::Permanent,
             });

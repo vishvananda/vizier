@@ -1002,6 +1002,7 @@ fn valid_untyped_selected_effects(
                     ),
                     StaticObjectFilter::Modified => pure_keyword_grant(operations),
                     StaticObjectFilter::HasToxic
+                    | StaticObjectFilter::AttackingLastChosenPlayer
                     | StaticObjectFilter::Counter(_)
                     | StaticObjectFilter::AnyCounter
                     | StaticObjectFilter::State(_) => false,

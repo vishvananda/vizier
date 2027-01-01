@@ -242,6 +242,9 @@ fn static_quantified_subject(
             output.text(" on it");
         }
         Some(StaticObjectFilter::HasToxic) => output.text(" with toxic"),
+        Some(StaticObjectFilter::AttackingLastChosenPlayer) => {
+            output.text(" attacking the last chosen player");
+        }
         Some(StaticObjectFilter::HasKeyword(keyword)) => {
             output.text(" with ");
             output.text(keyword.oracle_name().to_ascii_lowercase());

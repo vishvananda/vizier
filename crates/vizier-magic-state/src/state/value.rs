@@ -26,6 +26,9 @@ pub const CHOSEN_BASIC_LAND_TYPE_DESIGNATION: DesignationKindId = DesignationKin
 /// A permanent that owes its choice as it was turned face up (rule 708.11).
 pub const FACE_UP_CHOICE_DESIGNATION: DesignationKindId = DesignationKindId(708_011);
 pub const CHOSEN_PLAYER_DESIGNATION: DesignationKindId = DesignationKindId(4);
+/// The last public player choice on resolution, independent of entry choices.
+pub const LAST_CHOSEN_PLAYER: DesignationKindId = DesignationKindId(70556);
+pub const LAST_CHOSEN_PLAYER_RULE: RuleTag = RuleTag(70556);
 pub const CHOSEN_INTEGER_DESIGNATION: DesignationKindId = DesignationKindId(5);
 pub const LAST_AVAILABLE_INFORMATION_DESIGNATION: DesignationKindId = DesignationKindId(6);
 pub const CHOSEN_COLOR_DESIGNATION: DesignationKindId = DesignationKindId(7);

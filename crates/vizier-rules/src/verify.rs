@@ -2294,6 +2294,7 @@ fn proposal_signature<A: ProgramAction>(
     }
     if kind == ProposalKind::RecordChosenValue {
         if require_inputs(inputs, &[ValueType::Target, ValueType::Color], registers).is_err()
+            && require_inputs(inputs, &[ValueType::Object, ValueType::Player], registers).is_err()
             && require_inputs(inputs, &[ValueType::Target, ValueType::CardName], registers).is_err()
         {
             require_inputs(

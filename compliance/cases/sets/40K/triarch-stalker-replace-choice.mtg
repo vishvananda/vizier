@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.40K.triarch-stalker-replace-choice";
+case = "Triarch Stalker allows a lone blocker for the formerly chosen player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:40K"];
+covers = ["603.2b", "608.2d", "611.3a", "702.111b", "607.1"];
+
+state {
+  card oracle "1b3ae9c3-1940-4fb8-a47c-2d9e1790f4a3" as $source { owner = A; zone = battlefield; controller = A; role = permanent; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; controller = A; role = permanent; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $guard { owner = C; zone = battlefield; controller = C; role = permanent; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawA { owner = A; zone = A.library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawB { owner = B; zone = B.library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawC { owner = C; zone = C.library; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $source choice 0 = player C;
+  A attack [] at C;
+  B attack [] at C;
+  C attack [] at A;
+  A attack [] at C hold;
+  A choose for $source choice 0 = player B;
+  A attack [$bear] at C hold;
+  C block [$guard -> $bear];
+}
