@@ -32,7 +32,11 @@ fn engine() -> (MagicEngine, Vec<ObjectId>) {
         .map(|(index, name)| PuzzleCard {
             definition: pack.id_for_name(name).unwrap(),
             owner: PlayerId(if index == 3 { 2 } else { 1 }),
-            zone: ZoneKind::Battlefield,
+            zone: if index == 0 {
+                ZoneKind::Hand
+            } else {
+                ZoneKind::Battlefield
+            },
             tapped: false,
             plus_one_counters: 0,
             attached_to: None,
@@ -48,9 +52,37 @@ fn engine() -> (MagicEngine, Vec<ObjectId>) {
         },
     )
     .unwrap();
-    let objects = engine
-        .objects_in(engine.location(ZoneKind::Battlefield, None))
-        .to_vec();
+    // The fixture starts with unpaired creatures already in play. Moving all
+    // of them in one gameplay batch would require ordering soulbond triggers
+    // during puzzle setup, where there is no player command to resume.
+    let battlefield = engine.location(ZoneKind::Battlefield, None);
+    let source = engine.objects_in(engine.location(ZoneKind::Hand, Some(PlayerId(1))))[0];
+    let batch = engine
+        .zone_batch(&[crate::state::ZoneChangeRequest::move_to(
+            source,
+            engine.state.active_game_id(),
+            battlefield,
+            crate::state::RegionPlacement::Top,
+            crate::game::test_support::settled_permanent(&engine, PlayerId(1)),
+        )])
+        .unwrap();
+    let mut setup = crate::game::semantic_setup::SemanticSetup::new(engine).unwrap();
+    setup
+        .stage(vec![MagicEventKind::ZoneChanged(batch)])
+        .unwrap();
+    let engine = setup.finish().unwrap();
+    let objects = names
+        .into_iter()
+        .map(|name| {
+            let definition = engine.pack.id_for_name(name).unwrap();
+            engine
+                .objects_in(battlefield)
+                .iter()
+                .copied()
+                .find(|object| engine.card_definition(*object) == Some(definition))
+                .unwrap()
+        })
+        .collect();
     (engine, objects)
 }
 
