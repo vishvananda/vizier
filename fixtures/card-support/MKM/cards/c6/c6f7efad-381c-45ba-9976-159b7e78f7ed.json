@@ -6,8 +6,19 @@
     "137",
     "406"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.source-entry-target-counters.target-gains-disallowed-keyword"
+  ],
+  "set_cases": [
+    "set.MKM.lamplight-phoenix-cumulative",
+    "set.MKM.lamplight-phoenix-decline",
+    "set.MKM.lamplight-phoenix-double-use",
+    "set.MKM.lamplight-phoenix-extra-cards",
+    "set.MKM.lamplight-phoenix-insufficient",
+    "set.MKM.lamplight-phoenix-other-owner",
+    "set.MKM.lamplight-phoenix-short-selection"
+  ]
 }

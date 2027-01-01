@@ -5,8 +5,19 @@
   "collector_numbers": [
     "46"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.fixed_modifier_when_blocking",
+    "foundation.effects.combat_pair_regeneration_restriction"
+  ],
+  "set_cases": [
+    "set.MMQ.righteous-indignation-black-attacker",
+    "set.MMQ.righteous-indignation-color-response",
+    "set.MMQ.righteous-indignation-new-blocker-object",
+    "set.MMQ.righteous-indignation-red-attacker",
+    "set.MMQ.righteous-indignation-two-blockers",
+    "set.MMQ.righteous-indignation-wrong-controller",
+    "set.MMQ.righteous-indignation-wrong-side"
+  ]
 }

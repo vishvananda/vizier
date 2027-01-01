@@ -5,8 +5,23 @@
   "collector_numbers": [
     "2213"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.filter_readers.attackers_group_one_event",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.SLD.kratos-stoic-father-bear-combat",
+    "set.SLD.kratos-stoic-father-creature-target",
+    "set.SLD.kratos-stoic-father-experience-in-response",
+    "set.SLD.kratos-stoic-father-land-target",
+    "set.SLD.kratos-stoic-father-lost-target",
+    "set.SLD.kratos-stoic-father-opposing-end",
+    "set.SLD.kratos-stoic-father-own-death",
+    "set.SLD.kratos-stoic-father-rival-blocks",
+    "set.SLD.kratos-stoic-father-target-authority",
+    "set.SLD.kratos-stoic-father-two-gods",
+    "set.SLD.kratos-stoic-father-zero-experience"
+  ]
 }

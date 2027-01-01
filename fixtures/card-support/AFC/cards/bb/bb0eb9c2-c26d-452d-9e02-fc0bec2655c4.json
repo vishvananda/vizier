@@ -6,8 +6,25 @@
     "46",
     "315"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.inspected_library_hand_decline",
+    "foundation.play_cards.mana_value_bound_two_attackers"
+  ],
+  "set_cases": [
+    "set.AFC.extract-brain-additional-cost",
+    "set.AFC.extract-brain-chosen-creature",
+    "set.AFC.extract-brain-decline",
+    "set.AFC.extract-brain-empty",
+    "set.AFC.extract-brain-land",
+    "set.AFC.extract-brain-library-substitute",
+    "set.AFC.extract-brain-self",
+    "set.AFC.extract-brain-short-hand",
+    "set.AFC.extract-brain-too-few",
+    "set.AFC.extract-brain-unselected",
+    "set.AFC.extract-brain-wrong-caster",
+    "set.AFC.extract-brain-wrong-chooser",
+    "set.AFC.extract-brain-zero"
+  ]
 }

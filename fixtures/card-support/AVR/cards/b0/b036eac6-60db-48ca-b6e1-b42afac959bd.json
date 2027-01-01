@@ -5,8 +5,19 @@
   "collector_numbers": [
     "74"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.group_discard.answer"
+  ],
+  "set_cases": [
+    "set.AVR.second-guess-equip",
+    "set.AVR.second-guess-lost-target",
+    "set.AVR.second-guess-reject-first",
+    "set.AVR.second-guess-reject-third",
+    "set.AVR.second-guess-resolved-first",
+    "set.AVR.second-guess-response",
+    "set.AVR.second-guess-second-gone",
+    "set.AVR.second-guess-third-alone"
+  ]
 }

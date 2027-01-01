@@ -5,8 +5,27 @@
   "collector_numbers": [
     "264"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.play_cards.mana_value_bound_two_attackers"
+  ],
+  "set_cases": [
+    "set.LRW.twinning-glass-cast-trigger",
+    "set.LRW.twinning-glass-casting-limit",
+    "set.LRW.twinning-glass-cost-increase",
+    "set.LRW.twinning-glass-countered",
+    "set.LRW.twinning-glass-decline",
+    "set.LRW.twinning-glass-distinct-name",
+    "set.LRW.twinning-glass-empty-offer",
+    "set.LRW.twinning-glass-illegal-target",
+    "set.LRW.twinning-glass-late-cast",
+    "set.LRW.twinning-glass-missing-target",
+    "set.LRW.twinning-glass-opponent-turn",
+    "set.LRW.twinning-glass-previous-turn",
+    "set.LRW.twinning-glass-private-choice",
+    "set.LRW.twinning-glass-same-name",
+    "set.LRW.twinning-glass-storm",
+    "set.LRW.twinning-glass-unpaid-increase"
+  ]
 }

@@ -5,8 +5,24 @@
   "collector_numbers": [
     "79"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.group_discard.answer",
+    "foundation.offered_mana.graveyard_grows"
+  ],
+  "set_cases": [
+    "set.FIN.swallowed-by-leviathan-decline",
+    "set.FIN.swallowed-by-leviathan-departed-target",
+    "set.FIN.swallowed-by-leviathan-empty-library",
+    "set.FIN.swallowed-by-leviathan-lower-spell",
+    "set.FIN.swallowed-by-leviathan-outside-window",
+    "set.FIN.swallowed-by-leviathan-pay",
+    "set.FIN.swallowed-by-leviathan-response",
+    "set.FIN.swallowed-by-leviathan-short-library",
+    "set.FIN.swallowed-by-leviathan-underpay",
+    "set.FIN.swallowed-by-leviathan-wrong-chooser",
+    "set.FIN.swallowed-by-leviathan-wrong-payer",
+    "set.FIN.swallowed-by-leviathan-zero"
+  ]
 }

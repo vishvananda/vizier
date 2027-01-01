@@ -5,8 +5,23 @@
   "collector_numbers": [
     "51"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.player_loop.life_from_own_creatures"
+  ],
+  "set_cases": [
+    "set.BBD.stunning-reversal-arm",
+    "set.BBD.stunning-reversal-concede",
+    "set.BBD.stunning-reversal-empty-draw",
+    "set.BBD.stunning-reversal-expired",
+    "set.BBD.stunning-reversal-lethal",
+    "set.BBD.stunning-reversal-missing-black",
+    "set.BBD.stunning-reversal-nonlethal",
+    "set.BBD.stunning-reversal-other-player",
+    "set.BBD.stunning-reversal-response",
+    "set.BBD.stunning-reversal-second-loss",
+    "set.BBD.stunning-reversal-short-library"
+  ]
 }

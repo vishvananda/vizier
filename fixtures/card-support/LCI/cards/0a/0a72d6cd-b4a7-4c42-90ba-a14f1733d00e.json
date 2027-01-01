@@ -7,8 +7,20 @@
     "382",
     "403"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.sequence_decisions.explore_twice_keeps_the_card"
+  ],
+  "set_cases": [
+    "set.LCI.jadelight-spelunker-empty",
+    "set.LCI.jadelight-spelunker-lands",
+    "set.LCI.jadelight-spelunker-lands-then-empty",
+    "set.LCI.jadelight-spelunker-last-known",
+    "set.LCI.jadelight-spelunker-mixed-reveals",
+    "set.LCI.jadelight-spelunker-unpayable",
+    "set.LCI.jadelight-spelunker-wrong-card",
+    "set.LCI.jadelight-spelunker-wrong-seat",
+    "set.LCI.jadelight-spelunker-zero"
+  ]
 }

@@ -5,8 +5,19 @@
   "collector_numbers": [
     "193"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.fixed_modifier_when_blocking",
+    "foundation.effects.combat_pair_regeneration_restriction"
+  ],
+  "set_cases": [
+    "set.TMP.no-quarter-duplicate-choice",
+    "set.TMP.no-quarter-equal-power",
+    "set.TMP.no-quarter-new-attacker-object",
+    "set.TMP.no-quarter-opposite-directions",
+    "set.TMP.no-quarter-power-response",
+    "set.TMP.no-quarter-weaker-attacker",
+    "set.TMP.no-quarter-weaker-blocker"
+  ]
 }

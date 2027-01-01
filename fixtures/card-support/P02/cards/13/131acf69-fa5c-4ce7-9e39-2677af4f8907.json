@@ -5,8 +5,29 @@
   "collector_numbers": [
     "42"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_rules.flash_after_opponent_spell"
+  ],
+  "set_cases": [
+    "set.P02.piracy-ability-autopay",
+    "set.P02.piracy-ability-denied",
+    "set.P02.piracy-activator-damage",
+    "set.P02.piracy-auto-cast",
+    "set.P02.piracy-before-resolution",
+    "set.P02.piracy-controlled-land",
+    "set.P02.piracy-filtered-creature",
+    "set.P02.piracy-manual-payment",
+    "set.P02.piracy-next-step",
+    "set.P02.piracy-no-sacrifice",
+    "set.P02.piracy-nonland",
+    "set.P02.piracy-nonmana",
+    "set.P02.piracy-owner-cast",
+    "set.P02.piracy-response",
+    "set.P02.piracy-response-spent",
+    "set.P02.piracy-spell-filter",
+    "set.P02.piracy-step-clears",
+    "set.P02.piracy-tap-only"
+  ]
 }

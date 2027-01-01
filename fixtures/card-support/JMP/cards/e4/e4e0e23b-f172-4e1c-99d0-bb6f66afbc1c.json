@@ -5,8 +5,35 @@
   "collector_numbers": [
     "21"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.created_at_end.three",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.JMP.lightning-phoenix-below",
+    "set.JMP.lightning-phoenix-cannot-block",
+    "set.JMP.lightning-phoenix-decline",
+    "set.JMP.lightning-phoenix-died-this-turn",
+    "set.JMP.lightning-phoenix-empty-history",
+    "set.JMP.lightning-phoenix-exiled",
+    "set.JMP.lightning-phoenix-flying",
+    "set.JMP.lightning-phoenix-green-payment",
+    "set.JMP.lightning-phoenix-haste",
+    "set.JMP.lightning-phoenix-last-opponent",
+    "set.JMP.lightning-phoenix-late-damage",
+    "set.JMP.lightning-phoenix-life-loss",
+    "set.JMP.lightning-phoenix-mixed-damage",
+    "set.JMP.lightning-phoenix-new-object",
+    "set.JMP.lightning-phoenix-no-red",
+    "set.JMP.lightning-phoenix-other-blocker",
+    "set.JMP.lightning-phoenix-other-turn",
+    "set.JMP.lightning-phoenix-other-zones",
+    "set.JMP.lightning-phoenix-payment-authority",
+    "set.JMP.lightning-phoenix-rollover",
+    "set.JMP.lightning-phoenix-self-damage",
+    "set.JMP.lightning-phoenix-separate-opponents",
+    "set.JMP.lightning-phoenix-threshold"
+  ]
 }

@@ -5,8 +5,24 @@
   "collector_numbers": [
     "42"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.ULG.slow-motion-changed-control",
+    "set.ULG.slow-motion-declined",
+    "set.ULG.slow-motion-exiled-successor",
+    "set.ULG.slow-motion-host-gone",
+    "set.ULG.slow-motion-host-owner",
+    "set.ULG.slow-motion-other-upkeep",
+    "set.ULG.slow-motion-paid",
+    "set.ULG.slow-motion-return-pending",
+    "set.ULG.slow-motion-short-mana",
+    "set.ULG.slow-motion-source-gone",
+    "set.ULG.slow-motion-underpayment",
+    "set.ULG.slow-motion-wrong-player"
+  ]
 }

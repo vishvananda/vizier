@@ -6,8 +6,25 @@
     "225",
     "300"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_discard.trigger_old",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.DSK.oblivious-bookworm-changed-control",
+    "set.DSK.oblivious-bookworm-decline",
+    "set.DSK.oblivious-bookworm-departure",
+    "set.DSK.oblivious-bookworm-discard-drawn",
+    "set.DSK.oblivious-bookworm-entry",
+    "set.DSK.oblivious-bookworm-late-turn-up",
+    "set.DSK.oblivious-bookworm-mandatory-choice",
+    "set.DSK.oblivious-bookworm-mandatory-discard",
+    "set.DSK.oblivious-bookworm-new-controller-turn-up",
+    "set.DSK.oblivious-bookworm-opponent-entry",
+    "set.DSK.oblivious-bookworm-opponent-turn-up",
+    "set.DSK.oblivious-bookworm-previous-turn",
+    "set.DSK.oblivious-bookworm-wrong-player"
+  ]
 }

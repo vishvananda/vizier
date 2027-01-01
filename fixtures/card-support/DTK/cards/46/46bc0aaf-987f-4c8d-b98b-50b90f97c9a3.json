@@ -5,8 +5,21 @@
   "collector_numbers": [
     "52"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting_cost.abjure",
+    "foundation.payments.reveal_a_merfolk_card"
+  ],
+  "set_cases": [
+    "set.DTK.dragonlords-prerogative-control-gained",
+    "set.DTK.dragonlords-prerogative-control-lost",
+    "set.DTK.dragonlords-prerogative-controlled",
+    "set.DTK.dragonlords-prerogative-decline",
+    "set.DTK.dragonlords-prerogative-opposing",
+    "set.DTK.dragonlords-prerogative-reveal",
+    "set.DTK.dragonlords-prerogative-witness-cast",
+    "set.DTK.dragonlords-prerogative-wrong-card",
+    "set.DTK.dragonlords-prerogative-wrong-zone"
+  ]
 }

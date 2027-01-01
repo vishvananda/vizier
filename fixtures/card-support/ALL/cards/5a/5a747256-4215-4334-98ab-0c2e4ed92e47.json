@@ -6,8 +6,24 @@
     "44a",
     "44b"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.enchant_creature_pump",
+    "foundation.effects.draw_then_discard_chosen"
+  ],
+  "set_cases": [
+    "set.ALL.casting-of-bones-earlier-draw",
+    "set.ALL.casting-of-bones-earlier-positive",
+    "set.ALL.casting-of-bones-host-controller",
+    "set.ALL.casting-of-bones-land-target",
+    "set.ALL.casting-of-bones-no-arrivals",
+    "set.ALL.casting-of-bones-old-card",
+    "set.ALL.casting-of-bones-one-arrival",
+    "set.ALL.casting-of-bones-opposing-host",
+    "set.ALL.casting-of-bones-other-death",
+    "set.ALL.casting-of-bones-replaced-first",
+    "set.ALL.casting-of-bones-replacement-draws",
+    "set.ALL.casting-of-bones-simultaneous"
+  ]
 }

@@ -5,8 +5,23 @@
   "collector_numbers": [
     "69"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.effects.inspected_library_hand_decline"
+  ],
+  "set_cases": [
+    "set.DSK.paranormal-analyst-arrival",
+    "set.DSK.paranormal-analyst-competing",
+    "set.DSK.paranormal-analyst-empty-library",
+    "set.DSK.paranormal-analyst-exiled",
+    "set.DSK.paranormal-analyst-mandatory",
+    "set.DSK.paranormal-analyst-one-card",
+    "set.DSK.paranormal-analyst-opponent",
+    "set.DSK.paranormal-analyst-returned",
+    "set.DSK.paranormal-analyst-successive",
+    "set.DSK.paranormal-analyst-wrong-arrival",
+    "set.DSK.paranormal-analyst-wrong-player"
+  ]
 }

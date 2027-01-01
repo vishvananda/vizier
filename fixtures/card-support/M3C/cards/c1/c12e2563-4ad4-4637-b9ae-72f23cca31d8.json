@@ -5,8 +5,19 @@
   "collector_numbers": [
     "46"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.color_change.colorless",
+    "foundation.each_player.curfew_player_without_creature"
+  ],
+  "set_cases": [
+    "set.M3C.benthic-anomaly-artifact-template",
+    "set.M3C.benthic-anomaly-controller",
+    "set.M3C.benthic-anomaly-copy-trigger",
+    "set.M3C.benthic-anomaly-empty",
+    "set.M3C.benthic-anomaly-opponents",
+    "set.M3C.benthic-anomaly-signed-total",
+    "set.M3C.benthic-anomaly-unchosen"
+  ]
 }

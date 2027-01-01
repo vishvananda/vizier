@@ -5,8 +5,25 @@
   "collector_numbers": [
     "43"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.BBD.zndrsplts-judgment-controller",
+    "set.BBD.zndrsplts-judgment-empty-board",
+    "set.BBD.zndrsplts-judgment-empty-friend",
+    "set.BBD.zndrsplts-judgment-foes",
+    "set.BBD.zndrsplts-judgment-foreign-creature",
+    "set.BBD.zndrsplts-judgment-friends",
+    "set.BBD.zndrsplts-judgment-land",
+    "set.BBD.zndrsplts-judgment-mixed",
+    "set.BBD.zndrsplts-judgment-must-copy",
+    "set.BBD.zndrsplts-judgment-no-targets",
+    "set.BBD.zndrsplts-judgment-reverse-seats",
+    "set.BBD.zndrsplts-judgment-vacant-foe",
+    "set.BBD.zndrsplts-judgment-wrong-chooser"
+  ]
 }

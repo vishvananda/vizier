@@ -5,8 +5,24 @@
   "collector_numbers": [
     "20"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.C14.well-of-ideas-before-resolution",
+    "set.C14.well-of-ideas-controller-draw",
+    "set.C14.well-of-ideas-entry",
+    "set.C14.well-of-ideas-new-controller",
+    "set.C14.well-of-ideas-opposing-sources",
+    "set.C14.well-of-ideas-order",
+    "set.C14.well-of-ideas-other-draw",
+    "set.C14.well-of-ideas-repeated-order",
+    "set.C14.well-of-ideas-second-seat",
+    "set.C14.well-of-ideas-third-seat",
+    "set.C14.well-of-ideas-unpayable",
+    "set.C14.well-of-ideas-wrong-player"
+  ]
 }
