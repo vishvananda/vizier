@@ -569,8 +569,7 @@ impl NodeTrigger {
                 == Some(super::event_subject::ObservedPermanent::DealingHost)
                 && matches!(parameters, [host, amount]
                     if host.value_type == ValueType::Object && amount.value_type == ValueType::Int))
-            && !matches!(parameters, [player, amount]
-                if player.value_type == ValueType::Player && amount.value_type == ValueType::Int)
+            && !amount_inputs(ValueType::Player)
             && !(self.spec.subject == TriggerSubject::Source && names_no_hit(body))
         {
             return Err(lowering.refuse(
@@ -1411,7 +1410,10 @@ fn alternatives(
                     | TriggerEventKind::ObjectAct(vizier_content_magic::ObjectAct::Fights)
             )
             && next.captures.as_ref().is_some_and(Vec::is_empty);
-        let unbound = unbound_mill || unbound_declaration || unbound_combat;
+        // A program that names nothing of its event needs no stored value.
+        let unread = lowering.event_unread && next.captures.as_ref().is_some_and(Vec::is_empty);
+        unbound_members |= unread;
+        let unbound = unbound_mill || unbound_declaration || unbound_combat || unread;
         if next.captures.is_some() && !unbound {
             return Err(lowering.refuse(
                 TYPE,

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SLD.super-state-other-creature";
+case = "An unenchanted creature deals combat damage to one opponent alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Super State"];
+covers = ["303.4", "603.2"];
+
+state {
+  player C { life = 20; }
+  mana A = { colorless: 7 };
+  card oracle "ab2dfe99-bd77-44d7-92be-81643ea901f0" as $state { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "534ce8e2-53a1-407c-9881-d3b5347d43c3" as $archers { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $state targeting $bears;
+  A attack [$archers] at B;
+}

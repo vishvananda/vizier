@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MKC.trouble-in-pairs-attack";
+case = "Two creatures of an opponent that attack draw one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Trouble in Pairs"];
+covers = ["508.1", "603.2"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "f349f58b-8cc8-45e4-9565-2b46fdf976c9" as $trouble { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $bottom { owner = A; zone = library; }
+  card "Forest" as $top { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$bear1, $bear2] at A;
+}
