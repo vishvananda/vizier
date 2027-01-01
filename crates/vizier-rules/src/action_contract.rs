@@ -106,8 +106,10 @@ impl ProgramAction for ActionKind {
             Self::ManifestCards => &[ValueType::Int, ValueType::Bool, ValueType::Bool],
             // The object or player that the card enters attached to.
             Self::ReturnCardTransformed => &[ValueType::Target],
-            // TurnFaceDown defaults to the ordinary 2/2 profile.
+            // TurnFaceDown defaults to the ordinary 2/2 profile. For a token of
+            // a chosen subtype: the X in its base power and toughness.
             Self::TurnFaceDown
+            | Self::CreateTokensByChosenSubtype
             | Self::ManageLinkedExileSet
             | Self::AddResource
             | Self::ProduceColoredMana
@@ -138,8 +140,6 @@ impl ProgramAction for ActionKind {
             // The player who controls the copy of the target spell, and the
             // exceptions of that copy.
             Self::CopyTargetSpell => &[ValueType::Player, ValueType::Definition],
-            // The value of X in this token's base power and toughness.
-            Self::CreateTokensByChosenSubtype => &[ValueType::Int],
             // The object whose copy the tokens are. The one new target that
             // the effect names (rule 115.7b).
             Self::CreateTokensWithEntryCounters | Self::RetargetStackObject => &[ValueType::Object],

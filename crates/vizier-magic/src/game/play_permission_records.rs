@@ -399,7 +399,6 @@ pub(in crate::game) fn hidden_cards(
     Ok(known_by)
 }
 
-
 /// Every candidate must justify this particular action. Never combine the
 /// controller of one source with a different source's terms or receipt.
 struct Offer<'a> {
