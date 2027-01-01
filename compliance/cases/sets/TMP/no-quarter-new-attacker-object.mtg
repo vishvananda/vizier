@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TMP.no-quarter-new-attacker-object";
+case = "No Quarter does not destroy the returning attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:TMP"];
+covers = ["509.3b", "509.3d", "603.2c", "400.7", "701.8a"];
+
+state {
+  card oracle "d238a5c1-f992-4f89-851a-de75b59f6793" as $watch { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $attacker { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $spell { owner = A; zone = A.hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A cast $spell targeting $attacker;
+}

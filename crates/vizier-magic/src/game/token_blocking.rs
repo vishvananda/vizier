@@ -102,6 +102,17 @@ pub(super) fn plan(
     }
     after.record_blockers();
     let mut observed = Vec::new();
+    super::combat_pair_triggers::observe_pairs(
+        &view,
+        &after,
+        &tokens.iter().flat_map(|&blocker| {
+            attackers
+                .iter()
+                .map(move |&attacker| (attacker, blocker, BlockOrigin::PutBlocking))
+        }),
+        caused_by,
+        &mut observed,
+    )?;
     for &blocker in &tokens {
         for &attacker in &attackers {
             observe_pair(

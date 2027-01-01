@@ -955,6 +955,15 @@ pub enum TriggerSubject {
     PlayerAttacksSourceController,
     CombatAttacker,
     CombatBlocker,
+    /// Observe each pair from the battlefield, including when the source
+    /// is neither creature. The object filter describes the opposite member.
+    EachBlockedAttacker {
+        lesser_power_only: bool,
+    },
+    /// A creature that enters already blocking did not block (rule 509.3a).
+    EachBlockingCreature {
+        lesser_power_only: bool,
+    },
     /// The creature that this source is attached to, as the attacker of a
     /// block pair: one trigger for each creature that blocks it (rule
     /// 509.3d).
@@ -966,6 +975,15 @@ pub enum TriggerSubject {
 }
 
 impl TriggerSubject {
+    /// A battlefield observer, as opposed to a combatant or its attachment.
+    #[must_use]
+    pub const fn observes_block_pairs(self) -> bool {
+        matches!(
+            self,
+            Self::EachBlockedAttacker { .. } | Self::EachBlockingCreature { .. }
+        )
+    }
+
     /// Stable catalog and semantic hash tag for an observation subject.
     #[must_use]
     pub const fn runtime_tag(self) -> u8 {
@@ -992,6 +1010,18 @@ impl TriggerSubject {
             Self::TokenCreatedBySource => 9,
             Self::AttachedObject => 3,
             Self::AttachedAttacker => 62,
+            Self::EachBlockedAttacker {
+                lesser_power_only: false,
+            } => 63,
+            Self::EachBlockingCreature {
+                lesser_power_only: false,
+            } => 64,
+            Self::EachBlockedAttacker {
+                lesser_power_only: true,
+            } => 65,
+            Self::EachBlockingCreature {
+                lesser_power_only: true,
+            } => 66,
             Self::DamageRecipientAttachedObject => 23,
             Self::AttachedObjectCombatDamage => 24,
             Self::AttachedObjectMatching => 25,

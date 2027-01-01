@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MMQ.righteous-indignation-new-blocker-object";
+case = "Righteous Indignation does not follow a blocker through exile and return";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MMQ"];
+covers = ["509.3b", "509.3d", "603.2c", "400.7", "509.1h"];
+
+state {
+  card oracle "97409c60-537e-4eeb-9d63-be0fde7e8284" as $watch { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $attacker { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $spell { owner = B; zone = B.hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A pass priority;
+  B cast $spell targeting $blocker;
+}

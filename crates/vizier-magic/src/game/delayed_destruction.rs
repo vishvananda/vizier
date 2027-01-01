@@ -24,6 +24,23 @@ pub(super) fn combat_block_triggers(
         .map(|blocker| blocker.blocker)
         .collect::<Vec<_>>();
     super::described_subjects::observe_blocks(engine, combat, &declared, caused_by, &mut observed)?;
+    super::combat_pair_triggers::observe_pairs(
+        engine,
+        combat,
+        &combat
+            .blockers
+            .iter()
+            // A creature put onto the battlefield blocking was observed on entry.
+            .filter(|entry| entry.origin != crate::state::BlockOrigin::PutBlocking)
+            .flat_map(|entry| {
+                entry
+                    .attackers
+                    .iter()
+                    .map(move |&attacker| (attacker, entry.blocker, entry.origin))
+            }),
+        caused_by,
+        &mut observed,
+    )?;
     // Declarations group each blocker once. Collect the reverse direction
     // while observing pairs, keeping the declaration order for predicates.
     let mut blocked_by = BTreeMap::<ObjectId, Vec<ObjectId>>::new();
@@ -390,6 +407,17 @@ pub(super) fn combat_block_pair_triggers(
             role: TriggerSubject::CombatBlocker,
             origin: crate::state::BlockOrigin::EffectMadeBlocking,
         },
+        caused_by,
+        &mut observed,
+    )?;
+    super::combat_pair_triggers::observe_pairs(
+        engine,
+        combat,
+        &std::iter::once((
+            attacker,
+            blocker,
+            crate::state::BlockOrigin::EffectMadeBlocking,
+        )),
         caused_by,
         &mut observed,
     )?;

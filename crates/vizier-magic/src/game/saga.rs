@@ -393,6 +393,8 @@ fn observe_final_chapter(
                 | TriggerSubject::PlayerAttacksSourceController
                 | TriggerSubject::CombatAttacker
                 | TriggerSubject::CombatBlocker
+                | TriggerSubject::EachBlockedAttacker { .. }
+                | TriggerSubject::EachBlockingCreature { .. }
                 | TriggerSubject::AttachedAttacker => false,
             };
             if !subject_holds {

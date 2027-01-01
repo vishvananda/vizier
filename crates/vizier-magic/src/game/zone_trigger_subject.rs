@@ -62,6 +62,8 @@ pub(super) fn matches(
         | TriggerSubject::AttackerAgainstController
         | TriggerSubject::CombatAttacker
         | TriggerSubject::CombatBlocker
+        | TriggerSubject::EachBlockedAttacker { .. }
+        | TriggerSubject::EachBlockingCreature { .. }
         | TriggerSubject::AttachedAttacker
         | TriggerSubject::LoneAttacker
         | TriggerSubject::SourceWithGreaterPowerAttacker

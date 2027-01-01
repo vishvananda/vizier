@@ -381,6 +381,8 @@ fn listed_event_values(
             | TriggerSubject::PlayerAttacksSourceController
             | TriggerSubject::CombatAttacker
             | TriggerSubject::CombatBlocker
+            | TriggerSubject::EachBlockedAttacker { .. }
+            | TriggerSubject::EachBlockingCreature { .. }
             | TriggerSubject::AttachedAttacker
             | TriggerSubject::TargetedPlayer => NONE,
         },
@@ -595,6 +597,8 @@ fn damage_values(
         | TriggerSubject::PlayerAttacksSourceController
         | TriggerSubject::CombatAttacker
         | TriggerSubject::CombatBlocker
+        | TriggerSubject::EachBlockedAttacker { .. }
+        | TriggerSubject::EachBlockingCreature { .. }
         | TriggerSubject::AttachedAttacker
         | TriggerSubject::TargetedPlayer => NONE,
     }

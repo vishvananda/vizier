@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TMP.no-quarter-weaker-blocker";
+case = "No Quarter destroys the weaker blocker before it could deal damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:TMP"];
+covers = ["509.3b", "509.3d", "603.2c", "701.8a", "509.1h"];
+
+state {
+  card oracle "d238a5c1-f992-4f89-851a-de75b59f6793" as $watch { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blocker { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

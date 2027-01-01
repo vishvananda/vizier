@@ -48,6 +48,18 @@ pub(super) const fn from_tag(tag: u8) -> Option<TriggerSubject> {
         40 => TriggerSubject::SimultaneousMatching,
         42 => TriggerSubject::TargetedPlayer,
         62 => TriggerSubject::AttachedAttacker,
+        63 => TriggerSubject::EachBlockedAttacker {
+            lesser_power_only: false,
+        },
+        64 => TriggerSubject::EachBlockingCreature {
+            lesser_power_only: false,
+        },
+        65 => TriggerSubject::EachBlockedAttacker {
+            lesser_power_only: true,
+        },
+        66 => TriggerSubject::EachBlockingCreature {
+            lesser_power_only: true,
+        },
         _ => return None,
     })
 }
@@ -58,6 +70,19 @@ pub(super) mod tests {
 
     fn fixed(tag: u8) -> TriggerSubject {
         TriggerSubject::MatchingDamage(DamageWatch::from_fixed_tag(tag).expect("fixed damage tag"))
+    }
+
+    #[test]
+    fn pair_directions_and_comparisons_are_distinct_catalog_subjects() {
+        for lesser_power_only in [false, true] {
+            for subject in [
+                TriggerSubject::EachBlockedAttacker { lesser_power_only },
+                TriggerSubject::EachBlockingCreature { lesser_power_only },
+            ] {
+                assert_eq!(from_tag(tag(subject)), Some(subject));
+            }
+        }
+        assert_eq!(from_tag(255), None);
     }
 
     pub(crate) fn source_union_tag_round_trips_and_preserves_previous_tags() {
@@ -106,6 +131,30 @@ pub(super) mod tests {
             (TriggerSubject::SimultaneousMatching, 40),
             (TriggerSubject::TargetedPlayer, 42),
             (TriggerSubject::AttachedAttacker, 62),
+            (
+                TriggerSubject::EachBlockedAttacker {
+                    lesser_power_only: false,
+                },
+                63,
+            ),
+            (
+                TriggerSubject::EachBlockingCreature {
+                    lesser_power_only: false,
+                },
+                64,
+            ),
+            (
+                TriggerSubject::EachBlockedAttacker {
+                    lesser_power_only: true,
+                },
+                65,
+            ),
+            (
+                TriggerSubject::EachBlockingCreature {
+                    lesser_power_only: true,
+                },
+                66,
+            ),
         ] {
             assert_eq!(tag(subject), expected);
             assert_eq!(from_tag(expected), Some(subject));

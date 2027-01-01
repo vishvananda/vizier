@@ -13,6 +13,7 @@ pub(super) fn valid(
 ) -> bool {
     let observer = trigger.subject == TriggerSubject::CombatAttacker
         || trigger.subject == TriggerSubject::CombatBlocker
+        || trigger.subject.observes_block_pairs()
         || (trigger.subject == TriggerSubject::AttachedObject
             && ability.traits.contains(&AbilityTrait::UsesAttachedObject));
     trigger.captures == [TriggerCapture::BlockPairMembers]

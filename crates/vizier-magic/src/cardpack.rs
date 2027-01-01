@@ -536,6 +536,11 @@ impl CardPack {
         self.runtime_index.has_block_triggers()
     }
 
+    #[must_use]
+    pub(crate) fn has_block_pair_observers(&self) -> bool {
+        self.runtime_index.has_block_pair_observers()
+    }
+
     #[inline]
     pub(crate) fn has_unblocked_triggers(&self) -> bool {
         self.runtime_index.has_unblocked_triggers()

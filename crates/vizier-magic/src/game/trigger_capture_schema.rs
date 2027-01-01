@@ -772,6 +772,9 @@ fn matches_event(
                 matches!(values, [Object(_)])
             }
         }
+        TriggerEventKind::CombatBlock if trigger.subject.observes_block_pairs() => {
+            attacks::matches(event, trigger, ability, catalog, values)
+        }
         TriggerEventKind::MiracleRevealed
         | TriggerEventKind::BecomesPlotted
         | TriggerEventKind::SpellCopied

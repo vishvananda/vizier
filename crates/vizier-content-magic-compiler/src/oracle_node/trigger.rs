@@ -1033,6 +1033,9 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
                     ));
                 }
             };
+            if let Some(pair) = super::event_pair::battlefield_observation(role, objects, others) {
+                return Ok(NodeTrigger::single(pair, false));
+            }
             if !is_source(objects) {
                 return Err(lowering.field("objects", |lowering| refuse_subject(lowering, objects)));
             }

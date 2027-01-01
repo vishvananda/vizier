@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MMQ.righteous-indignation-wrong-controller";
+case = "Righteous Indignation allows only its controller to order the two triggers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MMQ"];
+covers = ["509.3b", "509.3d", "603.2c", "603.3a", "603.3b"];
+
+state {
+  card oracle "97409c60-537e-4eeb-9d63-be0fde7e8284" as $watch { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "e900b2b5-4bb2-482d-89ee-b5bbaf246698" as $attacker { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$bear -> $attacker, $crab -> $attacker];
+  B choose for $watch choice 0 = ordered [2, 1];
+}

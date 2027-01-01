@@ -134,6 +134,12 @@ pub(super) fn matches(
         TriggerSubject::AttacksAttachedOrSourcePlayer => {
             event == TriggerEventKind::AttackersDeclared && values.is_empty()
         }
+        TriggerSubject::EachBlockedAttacker { .. } => {
+            event == TriggerEventKind::CombatBlock && pair_capture(&trigger.captures, values, true)
+        }
+        TriggerSubject::EachBlockingCreature { .. } => {
+            event == TriggerEventKind::CombatBlock && pair_capture(&trigger.captures, values, false)
+        }
         // No attack or block targets a player.
         TriggerSubject::TargetedPlayer => false,
         // The trigger of a whole declaration keeps no member of it.
@@ -190,4 +196,44 @@ pub(super) fn matches(
             }
         }
     }
+}
+
+/// The first slot is the opposite member. When the body names its own
+/// combatant too, that first slot must alias the correct side even after
+/// departure. The two combatants cannot be the same object.
+fn pair_capture(
+    captures: &[vizier_content_magic::TriggerCapture],
+    values: &[TypedValue],
+    subject_attacks: bool,
+) -> bool {
+    use TypedValue::Object;
+    if captures.is_empty() {
+        return matches!(values, [Object(_)]);
+    }
+    let [Object(other), Object(attacker), Object(blocker)] = values else {
+        return false;
+    };
+    let opposite = if subject_attacks { blocker } else { attacker };
+    captures == [vizier_content_magic::TriggerCapture::BlockPairMembers]
+        && attacker != blocker
+        && other == opposite
+}
+
+#[test]
+fn pair_capture_refuses_swapped_or_aliased_members() {
+    use crate::state::ObjectReference;
+    use vizier_core::ObjectId;
+    let captures = [vizier_content_magic::TriggerCapture::BlockPairMembers];
+    let object = |n| TypedValue::Object(ObjectReference::Live(ObjectId::from_parts(n, 1)));
+    let pair = [object(1), object(1), object(2)];
+    assert!(pair_capture(&captures, &pair, false));
+    assert!(!pair_capture(&captures, &pair, true));
+    assert!(!pair_capture(&captures, &pair[..2], false));
+    assert!(!pair_capture(
+        &captures,
+        &[object(1), object(1), object(1)],
+        false
+    ));
+    assert!(!pair_capture(&[], &pair, false));
+    assert!(pair_capture(&[], &pair[..1], true));
 }

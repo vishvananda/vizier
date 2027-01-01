@@ -746,3 +746,12 @@ mod patriarchs_bidding;
 
 #[path = "printed_recipient_roots/type_choices.rs"]
 mod type_choices;
+
+#[path = "printed_recipient_roots/block_pair.rs"]
+mod block_pair;
+
+#[path = "printed_recipient_roots/no_quarter.rs"]
+mod no_quarter;
+
+#[path = "printed_recipient_roots/righteous_indignation.rs"]
+mod righteous_indignation;

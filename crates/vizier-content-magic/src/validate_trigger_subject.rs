@@ -99,10 +99,36 @@ fn enchanted_combat_damage(trigger: &crate::TriggerDefinition) -> bool {
         && trigger.captures.is_empty()
 }
 
+/// An unrestricted creature subject with a predicate on its counterpart.
+/// Every field read by a different observation path must be absent.
+fn battlefield_pair(ability: &AbilityDefinition, trigger: &crate::TriggerDefinition) -> bool {
+    trigger.event == crate::TriggerEventKind::CombatBlock
+        && trigger.additional_events.is_empty()
+        && ability.active_zones.zones == [AbilityZone::Battlefield]
+        && trigger.controller_scope == crate::TriggerControllerScope::Any
+        && !trigger.exclude_source
+        && trigger.step.is_none()
+        && trigger.source_tap_condition == crate::SourceTapCondition::Any
+        && trigger.activation_kind_filter == crate::TriggerActivationKindFilter::Any
+        && trigger.activation_cost_filter == crate::TriggerActivationCostFilter::Any
+        && trigger.from_zone.is_none()
+        && trigger.to_zone.is_none()
+        && trigger.zone_change_reason == crate::ZoneChangeReasonFilter::Any
+        && trigger.object_filter.is_some()
+        && trigger.observation_condition.is_none()
+        && trigger.intervening_condition.is_none()
+        && trigger.condition_program.is_none()
+        && (trigger.captures.is_empty()
+            || trigger.captures == [crate::TriggerCapture::BlockPairMembers])
+}
+
 pub(super) fn valid_trigger_subject(
     ability: &AbilityDefinition,
     trigger: &crate::TriggerDefinition,
 ) -> bool {
+    if trigger.subject.observes_block_pairs() {
+        return battlefield_pair(ability, trigger);
+    }
     if trigger.zone_change_reason == crate::ZoneChangeReasonFilter::WhileControllerActivatesCraft
         && !valid_craft_departure(ability, trigger)
     {

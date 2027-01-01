@@ -630,6 +630,8 @@ pub(super) fn pair_object(scope: &mut Scope, role: &ir::BlockRole) -> Option<Reg
         subject @ (crate::TriggerSubject::Any
         | crate::TriggerSubject::CombatAttacker
         | crate::TriggerSubject::CombatBlocker
+        | crate::TriggerSubject::EachBlockedAttacker { .. }
+        | crate::TriggerSubject::EachBlockingCreature { .. }
         | crate::TriggerSubject::AttachedObject),
     ) = scope.pair
     else {
@@ -644,6 +646,7 @@ pub(super) fn pair_object(scope: &mut Scope, role: &ir::BlockRole) -> Option<Reg
             subject,
             crate::TriggerSubject::Any | crate::TriggerSubject::AttachedObject
         )
+        && !subject.observes_block_pairs()
     {
         return None;
     }

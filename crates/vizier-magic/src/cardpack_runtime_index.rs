@@ -65,6 +65,7 @@ const HAS_INFECT_OR_WITHER: u64 = 1 << 28;
 const HAS_ENLIST: u64 = 1 << 29;
 const HAS_EXERT: u64 = 1 << 30;
 const HAS_BLOCK_TRIGGERS: u64 = 1 << 31;
+const HAS_BLOCK_PAIR_OBSERVERS: u64 = 1 << 61;
 const HAS_UNBLOCKED_TRIGGERS: u64 = 1 << 32;
 const HAS_ASSASSIN_SUBTYPE: u64 = 1 << 33;
 const HAS_PLANES_OR_SCHEMES: u64 = 1 << 34;
@@ -425,6 +426,11 @@ impl PackRuntimeIndex {
     #[must_use]
     pub(crate) const fn has_block_triggers(&self) -> bool {
         self.flags & HAS_BLOCK_TRIGGERS != 0
+    }
+
+    #[must_use]
+    pub(crate) const fn has_block_pair_observers(&self) -> bool {
+        self.flags & HAS_BLOCK_PAIR_OBSERVERS != 0
     }
 
     #[must_use]
@@ -913,6 +919,9 @@ fn scan_ability_trigger(
         || trigger.observes(TriggerEventKind::CreatureBlocks)
     {
         flags |= HAS_BLOCK_TRIGGERS;
+        if trigger.subject.observes_block_pairs() {
+            flags |= HAS_BLOCK_PAIR_OBSERVERS;
+        }
     }
     if trigger.observes(TriggerEventKind::AttackerUnblocked) {
         flags |= HAS_UNBLOCKED_TRIGGERS;

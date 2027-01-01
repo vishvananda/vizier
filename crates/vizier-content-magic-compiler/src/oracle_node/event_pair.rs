@@ -15,6 +15,45 @@ use oracle_ir_grammar::model::{
     mtg_types::{CardType, SubType},
 };
 
+/// A creature in either role, observed independently of the source. Only
+/// the other member is tested against the counterpart predicate. A relative
+/// power operand must name the subject of this direction of the event.
+pub(super) fn battlefield_observation(
+    role: TriggerSubject,
+    objects: &ir::ObjectFilter,
+    others: &ir::ObjectFilter,
+) -> Option<TriggerSpec> {
+    if !matches!(objects, ir::ObjectFilter::CardType(CardType::Creature)) {
+        return None;
+    }
+    let lesser_power_only = filter::creature_power_below(others, |object| {
+        matches!(
+            (role, object),
+            (
+                TriggerSubject::CombatBlocker,
+                ir::ObjectRef::BlockPair(ir::BlockRole::Blocker)
+            ) | (
+                TriggerSubject::CombatAttacker,
+                ir::ObjectRef::BlockPair(ir::BlockRole::Attacker)
+            )
+        )
+    });
+    let subject = if role == TriggerSubject::CombatBlocker {
+        TriggerSubject::EachBlockingCreature { lesser_power_only }
+    } else if role == TriggerSubject::CombatAttacker {
+        TriggerSubject::EachBlockedAttacker { lesser_power_only }
+    } else {
+        return None;
+    };
+    let mut pair = super::trigger::spec(TriggerEventKind::CombatBlock, subject);
+    pair.object_filter = Some(if lesser_power_only {
+        TargetSpecPredicate::PermanentTypes(vec![PermanentType::Creature])
+    } else {
+        counterpart(others)?
+    });
+    Some(pair)
+}
+
 /// The same filter in both directions observes one event per pair.
 /// Unequal filters stay separate and cannot share the other creature.
 pub(crate) fn observation(
@@ -286,10 +325,15 @@ pub(super) fn opposite(subject: TriggerSubject, role: &ir::BlockRole) -> bool {
         (subject, role),
         (_, ir::BlockRole::Other)
             | (
-                TriggerSubject::CombatAttacker | TriggerSubject::AttachedAttacker,
+                TriggerSubject::CombatAttacker
+                    | TriggerSubject::AttachedAttacker
+                    | TriggerSubject::EachBlockedAttacker { .. },
                 ir::BlockRole::Blocker
             )
-            | (TriggerSubject::CombatBlocker, ir::BlockRole::Attacker)
+            | (
+                TriggerSubject::CombatBlocker | TriggerSubject::EachBlockingCreature { .. },
+                ir::BlockRole::Attacker
+            )
     )
 }
 
@@ -355,6 +399,137 @@ pub(super) fn schedule_attack_restriction(
     );
     scope.scheduled = Some(Box::new(group::part(child, group::PartRole::Scheduled)));
     true
+}
+
+#[test]
+fn battlefield_pair_programs_and_templates_survive_catalog_round_trip() {
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    for (text, subject, expected_objects) in [
+        (
+            "Whenever a creature blocks a black or red creature, the blocking creature gets +1/+1 until end of turn.",
+            TriggerSubject::EachBlockingCreature {
+                lesser_power_only: false,
+            },
+            3,
+        ),
+        (
+            "Whenever a creature becomes blocked by a creature with lesser power, destroy the blocking creature.",
+            TriggerSubject::EachBlockedAttacker {
+                lesser_power_only: true,
+            },
+            1,
+        ),
+        (
+            "Whenever a creature blocks a creature with lesser power, destroy the attacking creature.",
+            TriggerSubject::EachBlockingCreature {
+                lesser_power_only: true,
+            },
+            1,
+        ),
+    ] {
+        let source = super::tests::probe_source("Enchantment", text);
+        let (path, outcome) = compiler.compile_with_path(&source, &rules);
+        assert_eq!(path, super::CompilePath::Node, "{text}");
+        let bytes =
+            crate::artifact::encode_structured_fixture_artifact(vec![outcome.unwrap()], &rules)
+                .unwrap();
+        let pack = crate::load_cardpack(&bytes).unwrap();
+        let ability = pack.catalog.abilities.iter().next().unwrap();
+        assert!(ability.targets.is_empty());
+        let trigger = ability.trigger.as_ref().unwrap();
+        assert_eq!(trigger.subject, subject);
+        assert_eq!(trigger.event, TriggerEventKind::CombatBlock);
+        assert!(trigger.condition_program.is_none());
+        assert!(trigger.intervening_condition.is_none());
+        if expected_objects == 3 {
+            assert_eq!(trigger.captures, [crate::TriggerCapture::BlockPairMembers]);
+        } else {
+            assert!(trigger.captures.is_empty());
+        }
+        let program = pack
+            .catalog
+            .program(ability.programs.resolution.unwrap())
+            .unwrap();
+        assert_eq!(
+            program
+                .parameters
+                .iter()
+                .filter(|p| p.value_type == vizier_rules::ValueType::Object)
+                .count(),
+            expected_objects
+        );
+        let rendered = crate::RulesTextRenderer::new(&pack.catalog, crate::ReminderPolicy::None)
+            .render_card(pack.catalog.cards[0].id);
+        assert_eq!(rendered.plain_text(&pack.catalog).unwrap(), text);
+    }
+}
+
+#[test]
+fn relative_power_requires_the_correct_pair_member() {
+    let creature = ir::ObjectFilter::CardType(CardType::Creature);
+    for (role, member, wrong, expected) in [
+        (
+            TriggerSubject::CombatAttacker,
+            ir::BlockRole::Attacker,
+            ir::BlockRole::Blocker,
+            TriggerSubject::EachBlockedAttacker {
+                lesser_power_only: true,
+            },
+        ),
+        (
+            TriggerSubject::CombatBlocker,
+            ir::BlockRole::Blocker,
+            ir::BlockRole::Attacker,
+            TriggerSubject::EachBlockingCreature {
+                lesser_power_only: true,
+            },
+        ),
+    ] {
+        let below = |member| {
+            ir::ObjectFilter::AllOf(vec![
+                creature.clone(),
+                ir::ObjectFilter::Property {
+                    property: ir::Property::Power,
+                    test: ir::NumberTest::Compare {
+                        comparison: ir::Comparison::Less,
+                        value: ir::Expr::ObjectProperty {
+                            object: ir::ObjectRef::BlockPair(member),
+                            property: ir::Property::Power,
+                            information: ir::Information::CurrentOrLastKnown,
+                        },
+                    },
+                },
+            ])
+        };
+        let spec = battlefield_observation(role, &creature, &below(member)).unwrap();
+        assert_eq!(spec.subject, expected);
+        assert_eq!(spec.event, TriggerEventKind::CombatBlock);
+        assert!(spec.intervening_condition.is_none());
+        assert!(battlefield_observation(role, &creature, &below(wrong)).is_none());
+        assert!(battlefield_observation(role, &ir::ObjectFilter::Any, &creature).is_none());
+        assert!(battlefield_observation(TriggerSubject::Any, &creature, &creature).is_none());
+    }
+}
+
+#[test]
+fn subject_and_opposite_have_distinct_observer_parameters() {
+    let mut scope = Scope {
+        pair: Some(TriggerSubject::EachBlockingCreature {
+            lesser_power_only: false,
+        }),
+        ..Scope::default()
+    };
+    let read = super::object_refs::pair_object;
+    let attacker = read(&mut scope, &ir::BlockRole::Attacker).unwrap();
+    assert_eq!(scope.pair_object, Some(attacker));
+    assert_eq!(scope.pair_members, None);
+    let blocker = read(&mut scope, &ir::BlockRole::Blocker).unwrap();
+    assert_eq!(scope.pair_members.unwrap()[1], blocker);
+    assert_ne!(blocker, attacker);
+    assert_eq!(read(&mut scope, &ir::BlockRole::Other), Some(attacker));
+    assert_eq!(read(&mut scope, &ir::BlockRole::Blocker), Some(blocker));
+    assert_eq!(read(&mut Scope::default(), &ir::BlockRole::Blocker), None);
 }
 
 #[test]

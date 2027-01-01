@@ -5,6 +5,10 @@ use crate::state::{BlockOrigin, ObjectReference, TypedValue};
 use vizier_content_magic::{TriggerControllerScope, TriggerEventKind, TriggerSubject};
 use vizier_core::{EventSeq, ObjectId};
 
+#[path = "battlefield_block_pairs.rs"]
+mod battlefield;
+pub(super) use battlefield::observe_pairs;
+
 #[derive(Clone, Copy)]
 pub(super) struct CombatPairObservation {
     pub role: TriggerSubject,

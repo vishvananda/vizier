@@ -217,6 +217,15 @@ pub(super) fn controlled_odd_mana_value(filter: &ir::ObjectFilter) -> bool {
 /// The static combat slot can represent a creature whose current power is
 /// strictly below the source's current power. No other predicate is erased.
 pub(super) fn creature_power_below_source(filter: &ir::ObjectFilter) -> bool {
+    creature_power_below(filter, |object| matches!(object, ir::ObjectRef::Source))
+}
+
+/// An exact relative power test. The reference is supplied by the frame:
+/// the source for a static rule or one particular member of a combat pair.
+pub(super) fn creature_power_below(
+    filter: &ir::ObjectFilter,
+    reference: impl Fn(&ir::ObjectRef) -> bool,
+) -> bool {
     use oracle_ir_grammar::model::mtg_types::CardType;
     let ir::ObjectFilter::AllOf(parts) = filter else {
         return false;
@@ -234,12 +243,12 @@ pub(super) fn creature_power_below_source(filter: &ir::ObjectFilter) -> bool {
                 test: ir::NumberTest::Compare {
                     comparison: ir::Comparison::Less,
                     value: ir::Expr::ObjectProperty {
-                        object: ir::ObjectRef::Source,
+                        object,
                         property: ir::Property::Power,
                         information: ir::Information::CurrentOrLastKnown,
                     },
                 },
-            }
+            } if reference(object)
         )
     };
     (creature(&parts[0]) && below(&parts[1])) || (below(&parts[0]) && creature(&parts[1]))

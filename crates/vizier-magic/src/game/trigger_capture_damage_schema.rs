@@ -134,6 +134,8 @@ pub(super) fn valid(
         | TriggerSubject::CombatAttacker
         | TriggerSubject::AttackerAgainstController
         | TriggerSubject::CombatBlocker
+        | TriggerSubject::EachBlockedAttacker { .. }
+        | TriggerSubject::EachBlockingCreature { .. }
         | TriggerSubject::AttachedAttacker
         | TriggerSubject::AttacksAttachedPlayer
         | TriggerSubject::AttacksAttachedOrSourcePlayer
