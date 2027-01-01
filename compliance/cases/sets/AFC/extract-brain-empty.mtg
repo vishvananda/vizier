@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.AFC.extract-brain-empty";
+case = "Extract Brain finds an empty hand with positive X";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:AFC"];
+covers = ["401.2", "402.3", "609.3"];
+
+state {
+  mana A = { blue: 3, black: 1 };
+  card oracle "bb0eb9c2-c26d-452d-9e02-fc0bec2655c4" as $spell { zone = A.hand; owner = A; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $top { zone = B.library; owner = B; }
+}
+
+actions {
+  A cast $spell choosing {
+    variable x = 2;
+    target_group 1 = [B];
+  }
+}

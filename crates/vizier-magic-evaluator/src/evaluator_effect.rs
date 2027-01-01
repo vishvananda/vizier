@@ -630,6 +630,11 @@ pub enum CoreActionEffect {
         player: PlayerId,
         random_card: bool,
     },
+    InspectHandObjects {
+        viewer: PlayerId,
+        player: PlayerId,
+        objects: Vec<ObjectReference>,
+    },
     PlotCard {
         target: TargetRef,
         player: PlayerId,

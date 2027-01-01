@@ -701,3 +701,6 @@ mod negotiators;
 
 #[path = "printed_recipient_roots/open_the_omenpaths.rs"]
 mod open_the_omenpaths;
+
+#[path = "printed_recipient_roots/extract_brain.rs"]
+mod extract_brain;

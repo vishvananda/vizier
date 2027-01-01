@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AFC.extract-brain-decline";
+case = "Extract Brain permits declining a cast after seeing two castable spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:AFC"];
+covers = ["402.3", "608.2d", "608.2g"];
+
+state {
+  mana A = { blue: 3, black: 1 };
+  card oracle "bb0eb9c2-c26d-452d-9e02-fc0bec2655c4" as $spell { zone = A.hand; owner = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = B.hand; owner = B; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { zone = B.hand; owner = B; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { zone = B.hand; owner = B; }
+}
+
+actions {
+  A cast $spell choosing {
+    variable x = 2;
+    target_group 1 = [B];
+  }
+  B choose for $spell choice 0 = [$bolt, $bear];
+  A choose for $spell choice 0 = [];
+}

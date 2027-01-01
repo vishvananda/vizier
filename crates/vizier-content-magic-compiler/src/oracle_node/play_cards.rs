@@ -683,6 +683,22 @@ fn offered_cards<'a>(
     casts_only: bool,
     conditions: &mut Vec<&'a ir::ObjectFilter>,
 ) -> Lowered<Register> {
+    if let Some((holder, selected, _)) = super::card_sets::selected_hand(scope, cards) {
+        let viewer = scope.controller();
+        let inspected = scope.emitter.current_block().iter().any(|op| {
+            matches!(op, Operation::ApplyAction {
+                kind: ActionKind::InspectHand, inputs, ..
+            } if inputs.as_slice() == [viewer, holder, selected])
+        });
+        if !inspected || !casts_only || !matches!(caster, ir::PlayerRef::AbilityController) {
+            return Err(lowering.refuse(
+                "ObjectSet",
+                cards,
+                NodeCapability::Engine("cast by the viewer of selected hand cards"),
+            ));
+        }
+        return Ok(selected);
+    }
     // A name is one of the card and not of a face that is cast, so a
     // condition on it selects the cards (rule 201.2a).
     if let ir::ObjectSet::Matching { objects, filter } = cards

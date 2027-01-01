@@ -66,6 +66,8 @@ pub(super) struct CardSets {
     shown: BTreeSet<u32>,
     /// The hands that an earlier instruction showed, until a draw adds cards.
     seen_hands: Vec<SeenHand>,
+    /// The player who chose from their own targeted hand, by set register.
+    selected_hands: BTreeMap<u16, Register>,
 }
 
 #[derive(Debug)]
@@ -1025,6 +1027,17 @@ pub(super) fn look(
     viewer: Register,
     objects: &ir::ObjectSet,
 ) -> Option<Lowered<()>> {
+    // A selection grants sight of its members only. In particular this must
+    // not mark the entire hand as seen for a later choice (402.3, 701.16a).
+    if let Some((holder, cards, maximum)) = selected_hand(scope, objects) {
+        apply(
+            scope,
+            ActionKind::InspectHand,
+            vec![viewer, holder, cards],
+            maximum,
+        );
+        return Some(Ok(()));
+    }
     if let ir::ObjectSet::LibraryTops(ir::PlayerSet::All) = objects {
         look_at_tops(scope, viewer);
         return Some(Ok(()));
@@ -1791,9 +1804,35 @@ pub(super) fn chose(scope: &mut Scope, result: u32) {
     scope.card_sets.choices.insert(result);
 }
 
+/// A choice from a targeted player's own hand has a stable holder throughout
+/// the resolution. The same selected register feeds inspection and play.
+pub(super) fn selected_hand(
+    scope: &Scope,
+    objects: &ir::ObjectSet,
+) -> Option<(Register, Register, u16)> {
+    let result = objects::selected_result(objects)?;
+    let &(cards, maximum) = scope.selections.get(&result)?;
+    let holder = *scope.card_sets.selected_hands.get(&cards.index)?;
+    Some((holder, cards, maximum))
+}
+
 /// "One of the chosen cards": a choice of one from a choice among looked-at or
 /// revealed cards names such a card too, so a later move records what it took.
-pub(super) fn chose_from(scope: &mut Scope, objects: &ir::ObjectSet, count: &ir::Count) {
+pub(super) fn chose_from(scope: &mut Scope, choice: &super::choose::Choice<'_>) {
+    let objects = choice.objects;
+    let count = choice.count;
+    if let Some((owner @ ir::PlayerRef::Target { slot, index }, _)) =
+        card_choice::domain(objects).and_then(card_choice::hand)
+        && players::same_player(owner, choice.player)
+        && choice.constraints.is_empty()
+        && let Some(target) = scope.bindings.target(slot.0, *index)
+        && let Some((chosen, _)) = scope.result.and_then(|id| scope.selections.get(&id))
+    {
+        scope
+            .card_sets
+            .selected_hands
+            .insert(chosen.index, target.register);
+    }
     if matches!(
         count,
         ir::Count::Exactly(ir::Expr::Constant(1)) | ir::Count::AsManyAsCan(ir::Expr::Constant(1))

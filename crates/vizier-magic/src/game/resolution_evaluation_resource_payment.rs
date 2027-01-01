@@ -1318,6 +1318,20 @@ pub(in crate::game) mod draw_cast {
                 .iter()
                 .copied()
                 .collect::<std::collections::BTreeSet<_>>();
+            let (program, _) = engine
+                .pack
+                .verified_program(evaluation.program)
+                .ok_or(EngineFault::AbilityProgram)?;
+            if program
+                .required_capabilities
+                .contains(&vizier_rules::Capability::CoreAction(
+                    vizier_rules::ActionKind::InspectHand,
+                ))
+            {
+                super::super::selection_prefix::verify_hand_offer(
+                    engine, &context, object, program, request, &drawn,
+                )?;
+            }
             // A single play of original cards has no earlier use that
             // could have consumed part of its set. In particular, removing
             // an exiled card must not shrink a linked offer in a root.

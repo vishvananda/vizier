@@ -125,6 +125,168 @@ pub(super) fn rebuild_for(
     Err(EngineFault::InvalidInFlightCursor)
 }
 
+/// A private look at a chosen set leaves the original hand in place. At
+/// the offer a recipient must account for the entire selection, including
+/// lands and cards that cannot be cast. Recheck the original decision on
+/// the hand before accepting the recorded set as authority for a play.
+pub(super) fn verify_hand_offer(
+    engine: &MagicEngine,
+    context: &super::context::Context<'_>,
+    object: ObjectId,
+    program: &vizier_rules::Program,
+    offer: &crate::state::DrawCastInstruction,
+    drawn: &[ObjectId],
+) -> Result<(), EngineFault> {
+    let named = program.operations.iter().any(|op| {
+        matches!(op, Operation::ApplyAction {
+            kind: ActionKind::InspectHand, inputs, ..
+        } if matches!(inputs.as_slice(), [_, _, set]
+            if set.value_type == vizier_rules::ValueType::ObjectSet))
+    });
+    if !named {
+        return Ok(());
+    }
+    let partial = partial_hand_choice(engine, context, object, program, drawn)?;
+    let holder = if let Some(holder) = partial {
+        holder
+    } else {
+        let mut initial = context.new_evaluation(engine.rules_query())?;
+        let work = initial.continuation.state.remaining_work;
+        let first = context.resume(engine.rules_query(), object, &mut initial, work)?;
+        if first.fizzled || first.complete {
+            return Err(EngineFault::InvalidInFlightChoices);
+        }
+        let request = super::object_selection::evaluated_request(&first.effects)
+            .ok_or(EngineFault::InvalidInFlightCursor)?;
+        initial.requests.push_back(request);
+        let holder = super::object_selection::current(initial.requests.front())?.player;
+        super::object_selection::replay_answer(engine, object, &mut initial, drawn)?;
+        holder
+    };
+    let hand = engine.location(crate::state::ZoneKind::Hand, Some(holder));
+    let visible = engine
+        .retained_region_definitions(offer.player, hand.region)
+        .map(|(_, card, _)| card)
+        .collect::<std::collections::BTreeSet<_>>();
+    if offer.player != context.controller()
+        || drawn.is_empty()
+        || drawn.len() != offer.drawn.len()
+        || drawn.iter().any(|&card| {
+            !visible.contains(&card)
+                || !engine.object_in_player_region(card, crate::state::ZoneKind::Hand, holder)
+        })
+    {
+        return Err(EngineFault::InvalidInFlightChoices);
+    }
+    Ok(())
+}
+
+/// A payment preview can know the size of a hand and every card of the
+/// completed choice without knowing the rest of the hand. For a mandatory
+/// choice directly from that region, the size proves how many were required
+/// (rule 609.3). Only observed incarnations can witness the answer. Never
+/// supply the observed subset as the region to the evaluator.
+fn partial_hand_choice(
+    engine: &MagicEngine,
+    context: &super::context::Context<'_>,
+    object: ObjectId,
+    program: &vizier_rules::Program,
+    drawn: &[ObjectId],
+) -> Result<Option<PlayerId>, EngineFault> {
+    use crate::game::evaluator::RuntimeQueries;
+    use crate::state::{EvaluationValue, ZoneKind};
+    use vizier_engine::mode_selection::SelectionPolicy;
+
+    let Some(regions) = engine.cost_query_regions.as_deref() else {
+        return Ok(None);
+    };
+    let reads = program
+        .operations
+        .iter()
+        .take_while(|op| super::read_only_operation(op))
+        .count();
+    let (prefix, choice) = program.operations.split_at(reads);
+    let Some((selector, before)) = prefix.split_last() else {
+        return Ok(None);
+    };
+    let Operation::Select {
+        out,
+        selector: vizier_rules::SelectorKind::ObjectsInRegion,
+        inputs: source,
+        maximum,
+    } = selector
+    else {
+        return Ok(None);
+    };
+    let Some(Operation::ApplyAction {
+        kind: ActionKind::ObjectSelection,
+        inputs,
+        ..
+    }) = choice.first()
+    else {
+        return Ok(None);
+    };
+    let ([region], [chooser, domain, amount]) = (source.as_slice(), inputs.as_slice()) else {
+        return Ok(None);
+    };
+    if out != domain {
+        return Ok(None);
+    }
+    let query = engine.rules_query();
+    let mut initial = context.new_evaluation(query)?;
+    for _ in before {
+        let work = initial
+            .continuation
+            .next_operation_work(engine.pack.ruleset(), program)
+            .map_err(|_| EngineFault::ProgramEvaluation)?;
+        let chunk = context.resume(query, object, &mut initial, work)?;
+        if chunk.fizzled || chunk.complete || !chunk.effects.is_empty() {
+            return Err(EngineFault::InvalidInFlightCursor);
+        }
+    }
+    let continuation = &initial.continuation;
+    if !continuation.cursor.frames.is_empty()
+        || usize::try_from(continuation.cursor.root_next).ok() != Some(before.len())
+        || !continuation.state.invalid_registers.is_empty()
+    {
+        return Err(EngineFault::InvalidInFlightCursor);
+    }
+    let value = |r: &vizier_rules::Register| {
+        continuation
+            .registers
+            .values
+            .get(usize::from(r.index))
+            .and_then(Option::as_ref)
+    };
+    let (
+        Some(&EvaluationValue::Player(holder)),
+        Some(&EvaluationValue::Region(hand)),
+        Some(&EvaluationValue::Int(count)),
+    ) = (value(chooser), value(region), value(amount))
+    else {
+        return Err(EngineFault::InvalidInFlightCursor);
+    };
+    if hand != engine.location(ZoneKind::Hand, Some(holder)) || !regions.has(hand) {
+        return Ok(None);
+    }
+    let size = query
+        .objects_in_region(hand)
+        .and_then(|region| region.count())
+        .filter(|&size| size <= u32::from(*maximum))
+        .ok_or(EngineFault::InvalidInFlightChoices)?;
+    let required = u32::try_from(count.min(i64::from(size)))
+        .map_err(|_| EngineFault::InvalidInFlightChoices)?;
+    let policy = SelectionPolicy {
+        minimum: required,
+        maximum: required,
+        allow_repetition: false,
+    };
+    if !policy.accepts(engine.objects_in(hand), drawn) {
+        return Err(EngineFault::InvalidInFlightChoices);
+    }
+    Ok(Some(holder))
+}
+
 /// A choice of objects, or a loop that makes one for each of its items.
 fn selects_objects(operation: &Operation) -> bool {
     if let Operation::ForEach { operations, .. } = operation {

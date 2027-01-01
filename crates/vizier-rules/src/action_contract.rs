@@ -329,7 +329,7 @@ impl ProgramAction for ActionKind {
                 ValueType::Bool,
                 ValueType::Bool,
             ],
-            Self::InspectLibraryTop => {
+            Self::InspectLibraryTop | Self::InspectHand => {
                 &[ValueType::Player, ValueType::Player, ValueType::ObjectSet]
             }
             // The dealers are permanents that the instruction reads, not an

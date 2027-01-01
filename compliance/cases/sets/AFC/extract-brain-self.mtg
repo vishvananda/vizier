@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.AFC.extract-brain-self";
+case = "Extract Brain cannot target its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:AFC"];
+covers = ["102.2", "601.2c"];
+
+state {
+  mana A = { blue: 2, black: 1 };
+  card oracle "bb0eb9c2-c26d-452d-9e02-fc0bec2655c4" as $spell { zone = A.hand; owner = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = B.hand; owner = B; }
+}
+
+actions {
+  A cast $spell choosing {
+    variable x = 1;
+    target_group 1 = [A];
+  }
+}

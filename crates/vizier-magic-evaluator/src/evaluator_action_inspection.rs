@@ -19,14 +19,7 @@ pub(super) fn evaluate(
                 target: target_value(registers, target.index)?.clone(),
             })
         })(),
-        (ActionKind::InspectHand, [viewer, player, random]) => (|| {
-            Ok(CoreActionEffect::InspectHand {
-                viewer: player_value(registers, viewer.index)?,
-                player: player_value(registers, player.index)?,
-                random_card: bool_value(registers, random.index)?,
-            })
-        })(),
-        (ActionKind::InspectLibraryTop, [viewer, player, objects])
+        (ActionKind::InspectHand | ActionKind::InspectLibraryTop, [viewer, player, objects])
             if objects.value_type == ValueType::ObjectSet =>
         {
             (|| {
@@ -37,13 +30,31 @@ pub(super) fn evaluate(
                         maximum: item_bound,
                     });
                 }
-                Ok(CoreActionEffect::InspectLibraryObjects {
-                    viewer: player_value(registers, viewer.index)?,
-                    player: player_value(registers, player.index)?,
-                    objects: objects.to_vec(),
+                let viewer = player_value(registers, viewer.index)?;
+                let player = player_value(registers, player.index)?;
+                let objects = objects.to_vec();
+                Ok(if kind == ActionKind::InspectHand {
+                    CoreActionEffect::InspectHandObjects {
+                        viewer,
+                        player,
+                        objects,
+                    }
+                } else {
+                    CoreActionEffect::InspectLibraryObjects {
+                        viewer,
+                        player,
+                        objects,
+                    }
                 })
             })()
         }
+        (ActionKind::InspectHand, [viewer, player, random]) => (|| {
+            Ok(CoreActionEffect::InspectHand {
+                viewer: player_value(registers, viewer.index)?,
+                player: player_value(registers, player.index)?,
+                random_card: bool_value(registers, random.index)?,
+            })
+        })(),
         // A computed window can be empty. The player then looks at nothing.
         (ActionKind::InspectLibraryTop, [viewer, player, count]) => (|| {
             let count_value = int_value(registers, count.index)?;

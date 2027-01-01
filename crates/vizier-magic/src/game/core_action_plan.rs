@@ -413,6 +413,11 @@ pub(super) fn plan(
         CoreActionEffect::InspectObject { viewer, target } => {
             plan_inspect_object(query, source, *viewer, target, sink)?;
         }
+        CoreActionEffect::InspectHandObjects {
+            viewer,
+            player,
+            objects,
+        } => plan_named_hand_inspection(query, source, *viewer, *player, objects, sink)?,
         CoreActionEffect::InspectHand {
             viewer,
             player,
@@ -987,6 +992,45 @@ fn plan_library_inspection(
         player,
         count,
     )?);
+    Ok(())
+}
+
+/// Only the named, current incarnations in this hand are visible (402.3).
+/// Grant the set together so the look has one observation and distinct grant IDs.
+fn plan_named_hand_inspection(
+    query: RulesQuery<'_>,
+    source: &CoreActionSource<'_>,
+    viewer: PlayerId,
+    player: PlayerId,
+    objects: &[ObjectReference],
+    sink: &mut CoreActionSink<'_>,
+) -> Result<(), EngineFault> {
+    query
+        .player(player)
+        .ok_or(EngineFault::InvalidResolutionEffect)?;
+    let hand = query.location(crate::state::ZoneKind::Hand, Some(player));
+    let mut cards = Vec::with_capacity(objects.len());
+    let mut seen = std::collections::BTreeSet::new();
+    for reference in objects {
+        let ObjectReference::Live(id) = reference else {
+            return Err(EngineFault::InvalidResolutionEffect);
+        };
+        if !seen.insert(*id)
+            || query.object(*id).is_none_or(|card| card.location != hand)
+            || query.owner(*id) != Some(player)
+        {
+            return Err(EngineFault::InvalidResolutionEffect);
+        }
+        cards.push(*id);
+    }
+    sink.mutations
+        .extend(super::knowledge::inspected_objects_mutations(
+            query,
+            &RulesSource::Object(source.source.clone()),
+            viewer,
+            &cards,
+            &super::knowledge::ObjectKnowledgeSpec::REVEALED,
+        )?);
     Ok(())
 }
 

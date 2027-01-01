@@ -80,6 +80,113 @@ mod controlled_hand_play_tests {
     }
 
     #[test]
+    fn selected_hand_inspection_and_offer_share_the_choice_register() {
+        let text = "Target opponent chooses X cards from their hand. Look at those cards. You may cast a spell from among them without paying its mana cost.";
+        let mut source = crate::oracle_node::tests::probe_source("Sorcery", text);
+        source.mana_cost = Some("{X}{U}{B}".to_owned());
+        let rules = crate::default_ruleset().unwrap();
+        let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+        let (path, outcome) = compiler.compile_with_path(&source, &rules);
+        assert_eq!(
+            path,
+            crate::oracle_node::CompilePath::Node,
+            "{:?}",
+            compiler.audit_nodes(&source)
+        );
+        let card = outcome.unwrap();
+        let program = &card.abilities[0].program;
+        assert!(vizier_rules::choice_prefix::staged_sequence(program));
+        let actions: Vec<_> = program
+            .operations
+            .iter()
+            .filter_map(|op| {
+                if let Operation::ApplyAction { kind, inputs, .. } = op {
+                    Some((*kind, inputs.as_slice()))
+                } else {
+                    None
+                }
+            })
+            .collect();
+        let [
+            (ActionKind::ObjectSelection, [chooser, domain, count]),
+            (ActionKind::InspectHand, [viewer, holder, inspected]),
+            (ActionKind::OfferPlays, [caster, cards, ..]),
+        ] = actions.as_slice()
+        else {
+            panic!("unexpected hand inspection program {program:?}")
+        };
+        assert_eq!(chooser, holder);
+        assert_ne!(holder, viewer);
+        assert_eq!(viewer, caster);
+        assert_ne!(domain, inspected);
+        assert_eq!(inspected, cards);
+        assert_eq!(cards.value_type, ValueType::ObjectSet);
+        assert_eq!(count.value_type, ValueType::Int);
+        assert!(program.parameters.contains(count));
+        assert!(program.operations.iter().any(|op| matches!(
+            op, Operation::LoadCapture {
+                out, capture_tag: vizier_rules::SELECTED_OBJECTS_CAPTURE
+            } if out == cards
+        )));
+        assert!(
+            !program
+                .required_capabilities
+                .contains(&Capability::RevealProposal)
+        );
+        let bytes =
+            crate::artifact::encode_structured_fixture_artifact(vec![card], &rules).unwrap();
+        let pack = crate::load_cardpack(&bytes).unwrap();
+        let rendered = crate::RulesTextRenderer::new(&pack.catalog, crate::ReminderPolicy::None)
+            .render_card(pack.catalog.cards[0].id);
+        assert_eq!(rendered.plain_text(&pack.catalog).unwrap(), text);
+    }
+
+    #[test]
+    fn selected_hand_look_rejects_missing_result_and_unseen_offer() {
+        use crate::oracle_node::{body, play_cards};
+        let target = serde_json::json!({"kind":"Target","args":{"slot":0,"index":0}});
+        let selected = serde_json::json!({"kind":"Selected","args":7});
+        let input = serde_json::json!({"instructions":[
+            {"kind":"Effect","args":{"result":7,"operation":{"kind":"ChooseObjects","args":{
+                "player":target,"objects":{"kind":"Zone","args":{
+                    "scope":{"Players":{"zone":"Hand","players":{"kind":"One","args":target}}},
+                    "kind":"Card","filter":{"kind":"Any"}
+                }},"constraints":[],"count":{"AsManyAsCan":{"kind":"AnnouncedX"}}
+            }}}},
+            {"kind":"Effect","args":{"result":8,"operation":{"kind":"LookAt","args":{
+                "player":{"kind":"AbilityController"},"objects":selected
+            }}}}
+        ]});
+        let lower = |value| {
+            let program: ir::Program = serde_json::from_value(value).unwrap();
+            let mut scope = scope();
+            scope.variable_x = true;
+            body::lower_program(&mut Lowering::default(), &mut scope, &program).map(|()| scope)
+        };
+        let mut changed = input.clone();
+        changed["instructions"][1]["args"]["operation"]["args"]["objects"]["args"] = 6.into();
+        assert!(lower(changed).is_err());
+        let mut missing = input.clone();
+        missing["instructions"].as_array_mut().unwrap().pop();
+        let offer = serde_json::json!({"kind":"PlayCards","args":{
+            "action":"CastSpell","actor":{"kind":"One","args":{"kind":"AbilityController"}},
+            "cards":selected,"count":{"UpTo":{"kind":"Constant","args":1}},"group":null,
+            "terms":{"cast_filter":null,"condition":null,"cost":"Free","during":null,
+                "effects":[],"face_down":null,"flash":false,"into_exile":false,
+                "limit":null,"may_look":false,"spend_as":null,"then":null}
+        }});
+        let allows = |mut scope: Scope, value| {
+            let operation = serde_json::from_value(value).unwrap();
+            play_cards::lower(&mut Lowering::default(), &mut scope, &operation, false).is_ok()
+        };
+        assert!(!allows(lower(missing).unwrap(), offer.clone()));
+        assert!(allows(lower(input.clone()).unwrap(), offer.clone()));
+        let mut wrong = offer;
+        wrong["args"]["actor"]["args"] = target;
+        assert!(!allows(lower(input).unwrap(), wrong));
+    }
+
+    #[test]
     fn inspected_hand_cast_requires_the_right_actor_filter_and_count() {
         let input = serde_json::json!({"kind":"PickFromHand","args":{
             "actor":{"kind":"One","args":{"kind":"AbilityController"}},
