@@ -1073,6 +1073,16 @@ impl RulesQuery<'_> {
             return None;
         }
         let predicate = group.predicate.individual();
+        // The short scan below visits only the battlefield and stack.
+        // A union can have its sole legal target in exile or a graveyard.
+        if let TargetPredicate::KindsMatching { kinds, .. } = predicate
+            && kinds.iter().any(|(domain, _)| {
+                use vizier_content_magic::TargetObjectDomain::{Permanent, Spell};
+                !matches!(domain, Permanent | Spell)
+            })
+        {
+            return None;
+        }
         if matches!(
             predicate,
             TargetPredicate::PermanentOtherThanTarget { .. }
