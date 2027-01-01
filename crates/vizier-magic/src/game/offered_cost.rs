@@ -907,6 +907,9 @@ pub(super) fn valid_cast_cost(
     if offer_of(engine, ability).is_some() {
         return true;
     }
+    if super::escape::elected(engine, subject, caster, choices).is_some() {
+        return super::casting_form::selected_cost(engine, subject, choices).is_none();
+    }
     valid_waiting_cost(engine, caster, subject, choices, id)
 }
 
