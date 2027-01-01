@@ -630,6 +630,9 @@ pub(super) fn push_mode_choice(
                             crate::ModeCountTestSpec::SourceKicked => {
                                 vizier_content_magic::ModeCountTest::SourceKicked
                             }
+                            crate::ModeCountTestSpec::PaidTimes(maximum) => {
+                                vizier_content_magic::ModeCountTest::PaidTimes(*maximum)
+                            }
                             crate::ModeCountTestSpec::Value { program, register } => {
                                 vizier_content_magic::ModeCountTest::Value {
                                     program: push(program)?,

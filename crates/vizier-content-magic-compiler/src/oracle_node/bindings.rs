@@ -985,6 +985,8 @@ pub struct Scope {
     pub(super) coins: super::coin_receipt::Receipts,
     /// The amounts that payers chose and paid, by the result of the payment.
     pub(super) paid_amounts: BTreeMap<u32, Register>,
+    /// A bounded number of payments and its result, for a later reflexive ability.
+    pub(super) repeated_mana: Option<(u32, u16)>,
     /// The result of the payments of any amount of life that the players of a
     /// loop made. The tally holds the amount of each.
     pub(super) tallied_payment: Option<u32>,

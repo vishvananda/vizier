@@ -202,6 +202,8 @@ pub(in crate::game) struct AnyAmount {
     pub(in crate::game) bounded: bool,
     /// The requested cost is paid a whole number of times.
     pub(in crate::game) repeated: bool,
+    /// The greatest number of units allowed by this request.
+    pub(in crate::game) repetitions: Option<i64>,
 }
 
 /// The requirements of `unit` paid `times` times (rule 118.3).
@@ -237,6 +239,17 @@ pub(in crate::game) fn any_amount(
             .sum(),
         bounded: cost.generic.is_some(),
         repeated: cost.repeated,
+        repetitions: cost.generic.filter(|_| cost.repeated).map(|bound| {
+            let Some(Some(EvaluationValue::Int(count))) = evaluation
+                .continuation
+                .registers
+                .values
+                .get(usize::from(bound.index))
+            else {
+                return 0;
+            };
+            (*count).max(0)
+        }),
     })
 }
 
@@ -316,6 +329,9 @@ pub(in crate::game) fn finish(
                 return rejected(CommandRejection::CannotPay);
             }
             let number = total / any.fixed;
+            if any.repetitions.is_some_and(|limit| number > limit) {
+                return rejected(CommandRejection::CannotPay);
+            }
             if let Err(error) = gather_amount(&mut evaluation, number) {
                 return faulted(error);
             }

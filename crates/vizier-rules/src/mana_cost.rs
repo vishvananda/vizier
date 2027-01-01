@@ -75,5 +75,6 @@ pub struct ManaCostOperand {
     /// The symbols are one unit that the payer pays a whole number of times,
     /// at least once, in one payment. That number is added to
     /// `GATHERED_AMOUNT_CAPTURE` (rules 118.3 and 601.2f).
+    /// When present, `generic` bounds the number of repetitions.
     pub repeated: bool,
 }

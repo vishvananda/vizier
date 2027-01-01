@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MSH.hawkeye-master-marksman-two-arrows";
+case = "Hawkeye, Master Marksman spends twice to stop one blocker and deal damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MSH"];
+covers = ["118.3", "603.12", "700.2b"];
+
+state {
+  card oracle "6b59bb1f-f2d4-4d47-bd57-23927d588381" as $archer { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $wood1 { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $wood2 { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = battlefield; owner = B; role = permanent; controller = B; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$archer] at B hold;
+  A pass priority;
+  B pass priority;
+  A payment activate $wood1;
+  A payment activate $wood2;
+  A payment commit;
+  A choose for $archer choice 0 = [1, 2];
+  A choose for $archer choice 0 = [$bear, B];
+  A pass priority;
+  B pass priority;
+  B block [];
+}

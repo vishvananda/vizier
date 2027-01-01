@@ -35,7 +35,8 @@ impl MagicEngine {
                     .saturating_add(any.fixed - 1)
                     .checked_div(any.fixed)
                     .unwrap_or(1)
-                    .max(1);
+                    .max(1)
+                    .min(any.repetitions.unwrap_or(i64::MAX));
                 return Some(vec![super::resolution_evaluation::mana_payment::times(
                     &cost, number,
                 )]);

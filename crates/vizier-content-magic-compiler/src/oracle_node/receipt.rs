@@ -1056,6 +1056,10 @@ pub(super) fn performed(
     if filter.is_some() || reads {
         return None;
     }
+    if scope.repeated_mana.is_some_and(|(id, _)| id == result) {
+        let amount = *scope.paid_amounts.get(&result)?;
+        return Some(Ok(when_positive(scope, amount)));
+    }
     elected::performed(scope, result).map(Ok)
 }
 

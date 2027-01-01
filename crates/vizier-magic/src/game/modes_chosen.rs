@@ -168,6 +168,21 @@ impl MagicEngine {
             return Vec::new();
         };
         let all = choice.modes.iter().map(|mode| ModeId(mode.ordinal));
+        if choice.maximum_condition.is_some_and(|count| {
+            matches!(count.test, vizier_content_magic::ModeCountTest::PaidTimes(_))
+        }) {
+            // A paid count grants no permission to choose a mode without
+            // legal targets (rules 603.3c and 700.2b).
+            return all
+                .filter(|mode| {
+                    let mut local = crate::state::StackChoices::default();
+                    local.modes.push(*mode);
+                    target_groups_have_completion(
+                        &self.legal_target_groups_for_subject_with_choices(subject, &local),
+                    )
+                })
+                .collect();
+        }
         if choice.unchosen.is_none() {
             return all.collect();
         }

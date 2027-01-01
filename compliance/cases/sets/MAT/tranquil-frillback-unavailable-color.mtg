@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MAT.tranquil-frillback-unavailable-color";
+case = "A Mountain cannot pay the green cost of Tranquil Frillback";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MAT"];
+covers = ["118.3", "603.12"];
+
+state {
+  card oracle "e87a4461-f3d1-443f-ad4c-dba91a993809" as $dino { zone = A.hand; owner = A; }
+  mana A = { green: 3 };
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $red { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $dino hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

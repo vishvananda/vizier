@@ -152,6 +152,9 @@ pub(super) fn valid(
         .link
         .is_some_and(|link| link.role == vizier_content_magic::REFLEXIVE_LINK_ROLE)
     {
+        if !super::commander_modes::valid_paid_modes(ability.mode_choice.as_deref(), values, &[]) {
+            return false;
+        }
         let beside = if let [TypedValue::Player(_), rest @ ..] = values {
             rest
         } else {

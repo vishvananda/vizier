@@ -87,6 +87,9 @@ pub enum ModeCountTest {
     Chooser(ProgramId),
     /// The source of the ability was kicked.
     SourceKicked,
+    /// A reflexive trigger captures the number of whole payments made.
+    /// The operand is the maximum number the creating instruction allowed.
+    PaidTimes(u16),
     /// "Choose up to X": the greatest number of modes is this value of the
     /// source and the chooser. The test holds for every choice.
     Value { program: ProgramId, register: u16 },
@@ -98,7 +101,7 @@ impl ModeCountTest {
     pub const fn program(self) -> Option<ProgramId> {
         match self {
             Self::Chooser(program) | Self::Value { program, .. } => Some(program),
-            Self::SourceKicked => None,
+            Self::SourceKicked | Self::PaidTimes(_) => None,
         }
     }
 }

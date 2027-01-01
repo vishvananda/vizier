@@ -41,6 +41,8 @@ pub(super) struct Lifting {
     paid_x: Option<u32>,
     /// The payments whose paid amounts the ability can read.
     paid: Vec<(u32, Register)>,
+    /// The creator paid this instruction up to a printed bound.
+    pub(super) repeated_mana: Option<(u32, u16)>,
     /// Bound values read from the public card that ended this reveal.
     pub(super) revealed: Vec<(u32, Register)>,
     /// The die results that the creator rolled (rule 706).
@@ -68,6 +70,7 @@ impl Lifting {
             result,
             paid_x,
             paid,
+            repeated_mana: None,
             revealed: Vec::new(),
             rolled: Vec::new(),
             object: None,

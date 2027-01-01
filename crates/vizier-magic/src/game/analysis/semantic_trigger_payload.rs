@@ -491,6 +491,13 @@ fn check(
     {
         return Err(SimulationError::InvalidObservation);
     }
+    if !super::super::commander_modes::valid_paid_modes(
+        definition.mode_choice.as_deref(),
+        captured,
+        &ability.choices.modes,
+    ) {
+        return Err(SimulationError::InvalidObservation);
+    }
     if !super::super::trigger_capture_schema::valid(definition, engine.pack.catalog(), captured)
         || ability.program != stacked_program(definition)
     {

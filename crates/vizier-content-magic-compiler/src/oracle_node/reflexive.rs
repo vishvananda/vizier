@@ -443,6 +443,30 @@ fn created(
     {
         return Err(refuse(lowering, operation, "value of the first ability"));
     }
+    // A count used only at announcement is a public capture, not a
+    // parameter of a mode's resolution program.
+    if let Some(crate::ModeCountTestSpec::PaidTimes(_)) = child
+        .modes
+        .as_ref()
+        .and_then(|modes| modes.maximum_condition.as_ref())
+        .map(|count| &count.test)
+    {
+        if !numbers.is_empty()
+            || reads_object
+            || child.observed_permanent.is_some()
+            || child.event_player.is_some()
+        {
+            return Err(refuse(
+                lowering,
+                operation,
+                "other captures beside a paid mode count",
+            ));
+        }
+        let paid = named
+            .and_then(|id| scope.paid_amounts.get(&id))
+            .ok_or_else(|| refuse(lowering, operation, "paid mode count"))?;
+        numbers.push(Lifted::Computed(*paid));
+    }
     let mut child = child;
     if reads_object {
         object_first(lowering, operation, &mut child)?;
@@ -585,6 +609,9 @@ fn readable(
         .with_rolls(rolled)
         .with_excess(excess)
         .with_amount(scope.damage_amount);
+    lifting.repeated_mana = scope
+        .repeated_mana
+        .filter(|(id, _)| Some(*id) == performed);
     if let Some((_, receipt::Test::Revealed(set))) = test {
         lifting.revealed = scope
             .bound_numbers

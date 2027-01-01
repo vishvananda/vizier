@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.MSH.hawkeye-master-marksman-reach";
+case = "Hawkeye, Master Marksman blocks an attacking flyer and deals first strike damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MSH"];
+covers = ["702.17b", "702.7b"];
+
+state {
+  card oracle "6b59bb1f-f2d4-4d47-bd57-23927d588381" as $archer { zone = battlefield; owner = B; role = permanent; controller = B; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $flyer { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$flyer] at B hold;
+  B block [$archer -> $flyer];
+}

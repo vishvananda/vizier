@@ -165,14 +165,19 @@ pub(super) fn pay_any(
 /// Ask `payer` to pay `unit` any whole number of times in one payment. The
 /// result says whether they paid; the number of times joins the gathered
 /// amount.
-pub(super) fn pay_times(scope: &mut Scope, payer: Register, unit: Vec<ManaCostSymbol>) -> Register {
+pub(super) fn pay_times(
+    scope: &mut Scope,
+    payer: Register,
+    unit: Vec<ManaCostSymbol>,
+    maximum: Option<Register>,
+) -> Register {
     let paid = scope.emitter.register(ValueType::Bool);
     scope.emitter.require(Capability::CostPayment);
     scope.emitter.push(Operation::PayCost {
         out: paid,
         cost: ManaCostOperand {
             symbols: unit,
-            generic: None,
+            generic: maximum,
             mandatory: false,
             of: None,
             less: 0,

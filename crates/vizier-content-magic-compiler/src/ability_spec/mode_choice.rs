@@ -50,6 +50,7 @@ pub struct ModeCountSpec {
 pub enum ModeCountTestSpec {
     Chooser(vizier_rules::Program),
     SourceKicked,
+    PaidTimes(u16),
     Value {
         program: vizier_rules::Program,
         register: u16,
@@ -63,7 +64,7 @@ impl ModeCountSpec {
             ModeCountTestSpec::Chooser(program) | ModeCountTestSpec::Value { program, .. } => {
                 Some(program)
             }
-            ModeCountTestSpec::SourceKicked => None,
+            ModeCountTestSpec::SourceKicked | ModeCountTestSpec::PaidTimes(_) => None,
         }
     }
 }

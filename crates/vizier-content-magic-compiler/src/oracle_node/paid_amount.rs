@@ -109,6 +109,7 @@ pub(super) fn lower(
     Some(Ok(()))
 }
 
+/// Repeated costs use a single payment, with the result in whole units.
 /// "Sacrifice a permanent" paid up to a number of times. The payer chooses
 /// at most that many permanents and sacrifices them together, so the number
 /// of times is the number of permanents. `None` is another cost.
@@ -125,15 +126,6 @@ pub(super) fn repeated(
     else {
         return None;
     };
-    let [
-        ir::CostPart::Sacrifice {
-            objects,
-            choose: Some(ir::Count::Exactly(ir::Expr::Constant(1))),
-        },
-    ] = cost.parts.as_slice()
-    else {
-        return None;
-    };
     let resolves = match scope.resolution {
         Resolution::Spell | Resolution::Triggered => true,
         Resolution::Activated => lowering.stack_activation || scope.bindings.announces(),
@@ -143,6 +135,43 @@ pub(super) fn repeated(
         return None;
     }
     let result = scope.result.filter(|result| *result != u32::MAX)?;
+    if let ([ir::CostPart::Mana(symbols)], ir::Expr::Constant(maximum)) =
+        (cost.parts.as_slice(), at_most)
+    {
+        let maximum = u16::try_from(*maximum).ok()?;
+        if maximum == 0 || scope.emitter.declares_capture(GATHERED_AMOUNT_CAPTURE) {
+            return None;
+        }
+        if symbols.iter().any(|symbol| matches!(symbol, ir::ManaSymbol::X)) {
+            return None;
+        }
+        let unit = accepted_payment::fixed_mana(scope, symbols)?;
+        let payer = scope.controller();
+        let bound = scope.emitter.constant(i64::from(maximum));
+        scope.emitter.capture(CaptureSpec {
+            tag: GATHERED_AMOUNT_CAPTURE,
+            kind: CaptureKind::ChosenValue,
+            value_type: ValueType::Int,
+        });
+        join_forces::pay_times(scope, payer, unit, Some(bound));
+        let amount = scope.emitter.register(ValueType::Int);
+        scope.emitter.push(Operation::LoadCapture {
+            out: amount,
+            capture_tag: GATHERED_AMOUNT_CAPTURE,
+        });
+        scope.paid_amounts.insert(result, amount);
+        scope.repeated_mana = Some((result, maximum));
+        return Some(Ok(()));
+    }
+    let [
+        ir::CostPart::Sacrifice {
+            objects,
+            choose: Some(ir::Count::Exactly(ir::Expr::Constant(1))),
+        },
+    ] = cost.parts.as_slice()
+    else {
+        return None;
+    };
     Some(sacrifices(lowering, scope, result, objects, at_most))
 }
 
@@ -242,7 +271,7 @@ fn chosen_times(
             value_type: ValueType::Int,
         });
         let payer = scope.controller();
-        let accepted = join_forces::pay_times(scope, payer, symbols);
+        let accepted = join_forces::pay_times(scope, payer, symbols, None);
         let amount = scope.emitter.register(ValueType::Int);
         scope.emitter.push(Operation::LoadCapture {
             out: amount,

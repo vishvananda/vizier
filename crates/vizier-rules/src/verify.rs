@@ -797,8 +797,9 @@ fn verify_pay_cost<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>
         }
     }
     if cost.repeated {
-        let unit = !cost.symbols.is_empty()
-            && cost.generic.is_none()
+        let unit = cost.symbols.iter().any(|symbol| {
+            !matches!(symbol, crate::ManaCostSymbol::Generic(0))
+        })
             && cost.of.is_none()
             && !cost.mandatory
             && !cost.any;
