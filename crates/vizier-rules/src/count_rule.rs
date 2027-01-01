@@ -15,6 +15,9 @@ pub enum CountEvent {
     /// The entry of a described permanent, which then enters with more
     /// counters of one kind (rules 122.6a and 614.1c).
     Entry,
+    /// A resolving effect applies to all matching permanents of the first
+    /// qualifying entry event, once for that whole group (rule 614.1c).
+    NextEntry,
     /// A player would mill cards (rule 701.17a). The players of the rule are
     /// the players who mill.
     Mill,
@@ -40,6 +43,7 @@ impl CountEvent {
             Self::Counters | Self::ModularCounters => true,
             Self::Tokens
             | Self::Entry
+            | Self::NextEntry
             | Self::Mill
             | Self::LoseLife
             | Self::Scry
@@ -222,6 +226,7 @@ impl CountRule {
             CountEvent::Counters => 1,
             CountEvent::Tokens => 2,
             CountEvent::Entry => 3,
+            CountEvent::NextEntry => 27,
             CountEvent::Mill => 4,
             CountEvent::LoseLife => 5,
             CountEvent::Scry => 6,
@@ -250,6 +255,7 @@ impl CountRule {
             1 => CountEvent::Counters,
             2 => CountEvent::Tokens,
             3 => CountEvent::Entry,
+            27 => CountEvent::NextEntry,
             4 => CountEvent::Mill,
             5 => CountEvent::LoseLife,
             6 => CountEvent::Scry,
@@ -330,6 +336,19 @@ impl CountRule {
                     && !self.permanents
                     && self.counter.is_none()
             }
+            CountEvent::NextEntry => {
+                matches!(
+                    self.change,
+                    CountChange::Plus(1..=MAXIMUM_COUNT_RULE_AMOUNT)
+                ) && self.permanents
+                    && self.players.is_none()
+                    && self.by == CountPlayers::Any
+                    && self
+                        .counter
+                        .and_then(crate::CounterKind::from_runtime_tag)
+                        .is_some()
+                    && !self.effect_only
+            }
             CountEvent::Entry => {
                 let counters = match self.change {
                     CountChange::Plus(_) | CountChange::Computed { .. } => self.counter.is_some(),
@@ -382,6 +401,44 @@ impl CountRule {
             | CountChange::Computed { .. }
             | CountChange::Becomes(_)
             | CountChange::KindsOfSource => false,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn next_entry_accepts_only_a_fixed_counter_addition() {
+        let rule = CountRule {
+            event: CountEvent::NextEntry,
+            change: CountChange::Plus(2),
+            effect_only: false,
+            by: CountPlayers::Any,
+            players: None,
+            permanents: true,
+            counter: Some(crate::CounterKind::PlusOnePlusOne.runtime_tag()),
+        };
+        let operands = rule.operands();
+        assert_eq!(operands[0], 27 * 16 + 2);
+        assert_eq!(CountRule::from_operands(&operands), Some(rule));
+        for (index, value) in [
+            (0, 27 * 16 + 1),
+            (0, 27 * 16 + 8),
+            (0, 255 * 16 + 2),
+            (1, 0),
+            (1, i64::from(MAXIMUM_COUNT_RULE_AMOUNT) + 1),
+            (2, 1),
+            (3, 2),
+            (4, 2),
+            (5, 0),
+            (6, -1),
+            (6, i64::MAX),
+        ] {
+            let mut invalid = operands;
+            invalid[index] = value;
+            assert!(CountRule::from_operands(&invalid).is_none());
         }
     }
 }

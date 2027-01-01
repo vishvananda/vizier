@@ -1827,6 +1827,34 @@ fn merge_observed_event_group_triggers(
     })
 }
 
+#[inline]
+fn needs_combat_membership_check(state: &MagicState) -> bool {
+    state.instances.len() > 1
+        || state
+            .active_flow_context()
+            .is_ok_and(|flow| flow.flow().combat.is_some())
+}
+
+fn finish_entry_observations(
+    state: &MagicState,
+    counting: Option<&mut super::counted_replacement::Staging>,
+    current: &MagicEventKind,
+    remaining: &mut VecDeque<MagicEventKind>,
+    removals: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    // A zone-change batch is one event. Consecutive token creations
+    // share the same event boundary as their entry triggers (614.1c).
+    if let Some(counting) = counting
+        && (matches!(current, MagicEventKind::ZoneChanged(_))
+            || (created_together::follows(Some(current))
+                && !created_together::follows(remaining.front())))
+    {
+        counting.finish_entries(state, removals)?;
+    }
+    remove_after_creations(remaining, removals);
+    Ok(())
+}
+
 /// Appends to an owned prefix. On failure the caller discards this command's
 /// events; the transaction still owns recovery of all staged state changes.
 fn stage_boundary_events_with_buffer(
@@ -1847,12 +1875,7 @@ fn stage_boundary_events_with_buffer(
     if owns_control_changes {
         context.control_changes = Some(super::control_continuity::Pending::new());
     }
-    let combat_games = if transaction.state().instances.len() > 1
-        || transaction
-            .state()
-            .active_flow_context()
-            .is_ok_and(|flow| flow.flow().combat.is_some())
-    {
+    let combat_games = if needs_combat_membership_check(transaction.state()) {
         super::combat_membership::affected_games(transaction.state(), &kinds)
     } else {
         smallvec::SmallVec::new()
@@ -1956,7 +1979,7 @@ fn stage_boundary_events_with_buffer(
         for mutation in inherent.into_iter().rev() {
             remaining.push_front(mutation);
         }
-        let mut tap_removals = if may_need_rare_boundary_observation(
+        let mut observation_removals = if may_need_rare_boundary_observation(
             transaction.state(),
             context,
             &event.kind,
@@ -1966,9 +1989,13 @@ fn stage_boundary_events_with_buffer(
         } else {
             Vec::new()
         };
-        if !tap_removals.is_empty() {
-            remove_after_creations(&mut remaining, &mut tap_removals);
-        }
+        finish_entry_observations(
+            transaction.state(),
+            counting.as_mut(),
+            &event.kind,
+            &mut remaining,
+            &mut observation_removals,
+        )?;
         let mut release_parent = Some(
             controller_retirements
                 .last()
@@ -1976,13 +2003,13 @@ fn stage_boundary_events_with_buffer(
         );
         let mut release_cause = CauseRef::Event(release_parent.expect("staged event sequence"));
         let mut release_events = controller_retirements;
-        if !tap_removals.is_empty() {
+        if !observation_removals.is_empty() {
             stage_release_removals(
                 transaction,
                 context,
                 &mut release_cause,
                 &mut release_parent,
-                tap_removals,
+                observation_removals,
                 &mut release_events,
             )?;
         }

@@ -179,7 +179,16 @@ fn rule(program: &Program) -> Option<PlayerRuleContribution> {
     if decode_static_library_top_permission(program) == Ok(StaticLibraryTopPermission::Look) {
         return Some(PlayerRuleContribution::LibraryLook);
     }
-    decode_static_restriction(program)
+    // Only an effect with a fixed player can own a one-use entry
+    // replacement. Decode its count program here before the static-only gate.
+    let restriction = if program.kind == ProgramKind::ContinuousContribution
+        && let Some(count) = crate::static_count_rule::decode(program)
+    {
+        count
+    } else {
+        decode_static_restriction(program)
+    };
+    restriction
         .ok()
         .filter(read_for_a_fixed_player)
         .map(PlayerRuleContribution::Restriction)
@@ -273,6 +282,12 @@ fn name_capture(tag: u16) -> CaptureSpec {
 /// owner.
 #[must_use]
 pub fn is_fixed_player_restriction(program: &Program) -> bool {
+    if matches!(crate::static_count_rule::decode(program),
+        Some(Ok(StaticRestriction::CountRule(body)))
+            if body.rule.event == vizier_rules::CountEvent::NextEntry)
+    {
+        return false;
+    }
     let tag = 0;
     matches!(
         player_rule_contribution(program, tag)
@@ -390,6 +405,44 @@ mod tests {
         ));
         assert!(decode_static_restriction(&contribution).is_err());
         assert!(decode_player_rule_contribution(&program).is_none());
+    }
+
+    #[test]
+    fn next_entry_needs_a_captured_player_and_an_effect_identity() {
+        use vizier_rules::{CountEvent, CountPlayers, CountRule, CounterKind};
+
+        let rule = CountRule {
+            event: CountEvent::NextEntry,
+            change: CountChange::Plus(2),
+            effect_only: false,
+            by: CountPlayers::Any,
+            players: None,
+            permanents: true,
+            counter: Some(CounterKind::PlusOnePlusOne.runtime_tag()),
+        };
+        let mut operations = Vec::new();
+        let mut inputs = Vec::new();
+        for (index, value) in rule.operands().into_iter().enumerate() {
+            let out = Register::new(u16::try_from(index).unwrap(), ValueType::Int);
+            operations.push(Operation::ConstInt { out, value });
+            inputs.push(out);
+        }
+        operations.push(Operation::EmitProhibition {
+            act: ProhibitedAct::ReplaceCount,
+            predicate: None,
+            inputs,
+        });
+        let program = statement(operations);
+        assert!(decode_static_restriction(&program).is_err());
+        assert!(!is_fixed_player_restriction(&program));
+        let mut contribution = player_rule_contribution(&program, 4).unwrap();
+        assert!(matches!(
+            decode_player_rule_contribution(&contribution),
+            Some((4, PlayerRuleContribution::Restriction(StaticRestriction::CountRule(body))))
+                if body.rule == rule
+        ));
+        contribution.captures.clear();
+        assert!(decode_player_rule_contribution(&contribution).is_none());
     }
 
     #[test]

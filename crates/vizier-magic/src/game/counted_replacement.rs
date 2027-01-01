@@ -28,7 +28,7 @@ use super::query_environment::RulesEnvironment;
 use super::turn::LiveStaticRestriction;
 use super::{EngineFault, MagicEngine, PendingReplacementOption, ReplacementChoiceKind};
 use crate::state::{
-    CounterKindId, DamageEvent, DamageRecipient, GameInstanceId, GameInt, MagicEventKind,
+    CounterKindId, DamageEvent, DamageRecipient, EffectId, GameInstanceId, GameInt, MagicEventKind,
     MagicState, ObjectReference, ObjectRole, ObjectState, RulesSource, ZoneKind,
 };
 
@@ -39,6 +39,8 @@ const MAXIMUM_PERMUTED_RULES: usize = 6;
 /// One rule of one permanent, with its operands bound.
 #[derive(Debug, Clone)]
 struct Applicable {
+    /// Only a next-entry rule has an effect that the event must retire.
+    one_use: Option<EffectId>,
     source: ObjectId,
     controller: PlayerId,
     event: CountEvent,
@@ -490,10 +492,11 @@ fn entry_additions(
     query: RulesQuery<'_>,
     object: &mut ObjectState,
     controller: PlayerId,
+    used: &mut BTreeSet<EffectId>,
 ) -> Result<(), EngineFault> {
     let mut added = Vec::new();
     for rule in &rules.rules {
-        if rule.event != CountEvent::Entry
+        if !matches!(rule.event, CountEvent::Entry | CountEvent::NextEntry)
             || !stands(query, rule.by, rule.controller, Some(controller))
         {
             continue;
@@ -505,6 +508,11 @@ fn entry_additions(
         let gets = query.with_prospective_created_permanent(object, |preview, id| {
             if !satisfies(preview, rule, id)? {
                 return Ok(Vec::new());
+            }
+            // Qualifying is enough, even if a prohibition prevents
+            // the counters. Do not retire a rule between simultaneous entries.
+            if let Some(effect) = rule.one_use {
+                used.insert(effect);
             }
             Ok(stated
                 .iter()
@@ -743,7 +751,13 @@ impl CountRules {
                 restriction.program,
                 body.rule.change,
             )?;
+            let one_use = if body.rule.event == CountEvent::NextEntry {
+                Some(restriction.effect.ok_or(EngineFault::AbilityDefinition)?)
+            } else {
+                None
+            };
             rules.push(Applicable {
+                one_use,
                 source: restriction.source,
                 controller,
                 event: body.rule.event,
@@ -1020,6 +1034,7 @@ fn graveyard_rules(
         rules.extend(stated.map(|(program, restriction)| LiveStaticRestriction {
             source,
             fixed_player: Some(player),
+            effect: None,
             program,
             timestamp: object.entered_location_at,
             restriction: restriction.clone(),
@@ -1133,11 +1148,12 @@ fn apply_token_rule(
 
 /// The counters that an entering permanent gets (rules 122.6a and 614.12).
 /// Its controller puts them, and an effect does so.
-pub(in crate::game) fn entry_counters(
+fn entry_counters(
     rules: &CountRules,
     query: RulesQuery<'_>,
     object: &mut ObjectState,
     first: &[ObjectId],
+    used: &mut BTreeSet<EffectId>,
 ) -> Result<(), EngineFault> {
     let ObjectRole::Permanent(permanent) = &object.role else {
         return Ok(());
@@ -1155,7 +1171,7 @@ pub(in crate::game) fn entry_counters(
     // What the permanent becomes decides which counter rules describe it
     // (rules 614.12 and 616.1f).
     entry_forms(rules, query, object, controller)?;
-    entry_additions(rules, query, object, controller)?;
+    entry_additions(rules, query, object, controller, used)?;
     let mut changes = Vec::new();
     for (kind, amount) in &object.counters {
         let placement = Placement {
@@ -1231,9 +1247,36 @@ pub(in crate::game) struct Staging {
     /// The counters whose later events in this batch must start from the
     /// number that the state holds.
     touched: BTreeSet<Held>,
+    /// One removal per effect for the entire current creation or move group.
+    used: BTreeSet<EffectId>,
+    /// Removal may wait for already allocated effect creations. Later groups
+    /// in the same transaction cannot use such a rule again.
+    retired: BTreeSet<EffectId>,
 }
 
 impl Staging {
+    pub(in crate::game) fn finish_entries(
+        &mut self,
+        state: &MagicState,
+        removals: &mut Vec<MagicEventKind>,
+    ) -> Result<(), EngineFault> {
+        if self.used.is_empty() {
+            return Ok(());
+        }
+        for effect in std::mem::take(&mut self.used) {
+            let before = state
+                .effects()
+                .get(effect)
+                .ok_or(EngineFault::Characteristics)?;
+            self.retired.insert(effect);
+            removals.push(MagicEventKind::EffectRemoved {
+                effect,
+                before: Box::new(before.clone()),
+            });
+        }
+        Ok(())
+    }
+
     pub(in crate::game) fn apply(
         &mut self,
         state: &MagicState,
@@ -1248,7 +1291,12 @@ impl Staging {
             MagicEventKind::ZoneChanged(_) | MagicEventKind::ObjectCreated { .. }
         );
         if !counts(event) && !enters(event) && !wounds(event) {
-            if brings {
+            if brings
+                || matches!(
+                    event,
+                    MagicEventKind::EffectCreated(_) | MagicEventKind::EffectRemoved { .. }
+                )
+            {
                 self.rules = None;
             }
             return Ok(());
@@ -1257,7 +1305,14 @@ impl Staging {
             .for_flow(state, state.active_flow_address())
             .map_err(|_| EngineFault::ZoneTriggerRegion)?;
         if self.rules.is_none() {
-            self.rules = Some(CountRules::gather(query)?);
+            let mut rules = CountRules::gather(query)?;
+            if !self.retired.is_empty() {
+                rules.rules.retain(|rule| {
+                    rule.one_use
+                        .is_none_or(|effect| !self.retired.contains(&effect))
+                });
+            }
+            self.rules = Some(rules);
         }
         // A permanent's own rule applies as it enters also when no rule is on
         // the battlefield.
@@ -1273,6 +1328,7 @@ impl Staging {
             query,
             environment.count_order(),
             &mut self.touched,
+            &mut self.used,
             event,
         )?;
         if brings {
@@ -1364,6 +1420,7 @@ fn replace(
     query: RulesQuery<'_>,
     first: &[ObjectId],
     touched: &mut BTreeSet<Held>,
+    used: &mut BTreeSet<EffectId>,
     event: &mut MagicEventKind,
 ) -> Result<(), EngineFault> {
     let effect = query.active_flow().stack.resolving.is_some();
@@ -1441,7 +1498,7 @@ fn replace(
             touched.insert(held);
         }
     } else if let MagicEventKind::ObjectCreated { object, .. } = event {
-        entry_counters(rules, query, object, first)?;
+        entry_counters(rules, query, object, first, used)?;
         // A later event of the batch was planned without the counters that a
         // rule gives here, so it starts from the number that the token has.
         for kind in object.counters.keys() {
@@ -1453,7 +1510,7 @@ fn replace(
             .iter_mut()
             .flat_map(|transition| &mut transition.successors)
         {
-            entry_counters(rules, query, &mut successor.object, first)?;
+            entry_counters(rules, query, &mut successor.object, first, used)?;
         }
     }
     Ok(())

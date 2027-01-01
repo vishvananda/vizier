@@ -563,3 +563,6 @@ mod inspected_hand;
 
 #[path = "printed_recipient_roots/linked_return.rs"]
 mod linked_return;
+
+#[path = "printed_recipient_roots/storyweave.rs"]
+mod storyweave;

@@ -220,6 +220,7 @@ impl RulesQuery<'_> {
                         .map(|(program, restriction)| LiveStaticRestriction {
                             source,
                             fixed_player: None,
+                            effect: None,
                             program,
                             timestamp,
                             restriction,
@@ -261,6 +262,7 @@ impl RulesQuery<'_> {
                     |(program, restriction)| LiveStaticRestriction {
                         source: *source,
                         fixed_player: Some(controller),
+                        effect: None,
                         program,
                         timestamp: object.created_at,
                         restriction: restriction.clone(),

@@ -516,12 +516,62 @@ fn kinds_rule(lowering: &mut Lowering, objects: &ir::ObjectFilter) -> Lowered<No
     }))
 }
 
+/// A one-use rule lasts through the first matching group of entrants.
+/// Its contribution captures the player, so the rule can outlive the spell.
+pub(super) fn next_entry(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    objects: &ir::ObjectFilter,
+    body: &ir::Program,
+) -> Lowered<()> {
+    let [instruction] = body.instructions.as_slice() else {
+        return Err(lowering.refuse(
+            "Program",
+            body,
+            NodeCapability::Engine("a single change to the next entry"),
+        ));
+    };
+    let Some(ir::EventChange::AddCounters {
+        kind,
+        amount: amount @ ir::Expr::Constant(_),
+    }) = modification(instruction)
+    else {
+        return Err(lowering.refuse(
+            "Program",
+            body,
+            NodeCapability::Engine("only a fixed addition of counters at the next entry"),
+        ));
+    };
+    let mut stated = stated_entry(lowering, objects, kind, amount)?;
+    stated.rule.event = CountEvent::NextEntry;
+    let NodeAbility::Static(rule) = program(stated) else {
+        unreachable!("count rules are static contributions")
+    };
+    continuous::entry_rule_this_turn(
+        lowering,
+        scope,
+        operation,
+        &rule.program,
+        &ir::Duration::EndOfTurn,
+    )
+}
+
 fn entry_rule(
     lowering: &mut Lowering,
     objects: &ir::ObjectFilter,
     kind: &oracle_ir::counter::CounterKind,
     amount: &ir::Expr,
 ) -> Lowered<NodeAbility> {
+    stated_entry(lowering, objects, kind, amount).map(program)
+}
+
+fn stated_entry(
+    lowering: &mut Lowering,
+    objects: &ir::ObjectFilter,
+    kind: &oracle_ir::counter::CounterKind,
+    amount: &ir::Expr,
+) -> Lowered<Stated> {
     let change = lowering.field("body", |lowering| entry_number(lowering, amount));
     let counter = lowering.field("body", |lowering| {
         vocabulary::counter_kind(lowering, kind).map(vizier_rules::CounterKind::runtime_tag)
@@ -532,7 +582,7 @@ fn entry_rule(
         described(lowering, &mut scope, &others)
     });
     let ((change, number), counter, (predicate, inputs)) = (change?, counter?, described?);
-    Ok(program(Stated {
+    Ok(Stated {
         rule: CountRule {
             event: CountEvent::Entry,
             change,
@@ -547,7 +597,7 @@ fn entry_rule(
         inputs,
         tokens: Vec::new(),
         number,
-    }))
+    })
 }
 
 /// The filter without "other than `object`".

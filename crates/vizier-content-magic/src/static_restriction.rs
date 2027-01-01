@@ -741,6 +741,12 @@ pub fn decode_static_restriction(
     if program.kind == ProgramKind::ContinuousContribution
         && let Some(restriction) = crate::static_count_rule::decode(program)
     {
+        // A permanent has no creation identity to retire after one use.
+        if matches!(&restriction, Ok(StaticRestriction::CountRule(body))
+            if body.rule.event == vizier_rules::CountEvent::NextEntry)
+        {
+            return Err(StaticRestrictionError);
+        }
         return restriction;
     }
     if let Some(restriction) = decode_counter_conditioned_source_untap(program)? {

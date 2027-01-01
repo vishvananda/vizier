@@ -1301,6 +1301,8 @@ impl MagicEngine {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct LiveStaticRestriction {
+    /// The creating effect, when a resolution supplies this restriction.
+    pub(super) effect: Option<crate::state::EffectId>,
     pub(super) source: ObjectId,
     /// The player whom a resolution fixed as "you". A rule of a permanent
     /// has none: it names the players relative to its source.

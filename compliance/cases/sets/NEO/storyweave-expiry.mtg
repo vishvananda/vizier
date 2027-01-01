@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.NEO.storyweave-expiry";
+case = "An unused entry replacement expires before the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:NEO"];
+covers = ["514.2", "611.2a", "614.1c"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card oracle "94389047-4976-4be2-aaca-25dcdc538abe" as $story { owner = A; zone = A.hand; }
+  card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $history { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; counters = { lore: 2 }; }
+  card oracle "a9b345ea-3e34-48cf-8ab8-887c2b67df9c" as $courser { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $draw { owner = A; zone = A.library; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $one { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $two { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $three { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  mana A = { green: 3 };
+}
+
+actions {
+  A cast $story targeting $history choosing { mode_group 1 = [mode 2]; }
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $courser;
+}

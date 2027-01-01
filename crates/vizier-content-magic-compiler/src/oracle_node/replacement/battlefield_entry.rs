@@ -16,6 +16,14 @@ pub(super) fn this_turn(
     operation: &ir::Operation,
     (objects, body): (&ir::ObjectFilter, &ir::Program),
 ) -> Lowered<()> {
+    if let ir::Operation::CreateReplacement {
+        limit: ir::ReplacementLimit::NextOccurrence,
+        duration: ir::Duration::EndOfTurn,
+        ..
+    } = operation
+    {
+        return super::count::next_entry(lowering, scope, operation, objects, body);
+    }
     let ir::Operation::CreateReplacement {
         limit: ir::ReplacementLimit::UntilExpired,
         duration:

@@ -179,6 +179,7 @@ pub(super) fn restrictions(
         live.push(LiveStaticRestriction {
             source,
             fixed_player: Some(player),
+            effect: Some(effect.id),
             program: effect.program,
             timestamp: effect.created_at,
             restriction,
