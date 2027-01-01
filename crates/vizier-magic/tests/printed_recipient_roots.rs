@@ -500,3 +500,6 @@ mod psychic_purge;
 
 #[path = "printed_recipient_roots/deadly_brew.rs"]
 mod deadly_brew;
+
+#[path = "printed_recipient_roots/fold_into_aether.rs"]
+mod fold_into_aether;

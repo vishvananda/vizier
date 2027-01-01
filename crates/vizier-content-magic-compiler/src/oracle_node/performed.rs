@@ -82,6 +82,10 @@ const TAKEN: u16 = u16::MAX - 2;
 /// the life that the controller lost by it (rules 119.5 and 701.12c).
 const EXCHANGED: u16 = u16::MAX - 3;
 
+/// A normal counter of a single targeted spell. This is an internal marker,
+/// never a capture tag. Its number is read at the counter instruction.
+const SPELL_COUNTER: u16 = u16::MAX - 4;
+
 /// Oracle IR does not say in which zone the text looks for what a
 /// destruction or a sacrifice took. The record of a draw and a discard
 /// holds the drawn cards as well as the discarded ones.
@@ -123,6 +127,18 @@ fn moves(operation: &ir::Operation) -> bool {
 /// that result is at most one object.
 fn total(scope: &Scope, operation: &ir::Operation) -> Option<(u16, bool)> {
     let entries = vizier_rules::PERFORMED_ENTRIES_CAPTURE;
+    if let ir::Operation::Counter {
+        objects: ir::ObjectSet::One(ir::ObjectRef::Target { slot, index }),
+        destination: ir::MovementDestination::OwnersGraveyard(arrival),
+        destination_when: None,
+    } = operation
+        && arrival.states.is_empty()
+        && arrival.counters.is_empty()
+        && let Some(target) = scope.bindings.target(slot.0, *index)
+        && scope.bindings.spell_targets.contains(&target.register)
+    {
+        return Some((SPELL_COUNTER, false));
+    }
     if let ir::Operation::Conjure { card, count, .. } = operation {
         let one = matches!(count, ir::Expr::Constant(1))
             && match card {
@@ -474,6 +490,9 @@ pub(super) fn amount(scope: &mut Scope, result: u32) -> Option<Register> {
     if instruction.total == EXCHANGED {
         return life_lost(scope, &instruction);
     }
+    if instruction.total == SPELL_COUNTER {
+        return countered_spell(scope, &instruction);
+    }
     if instruction.total == TAKEN {
         // "Destroyed this way": each one left the battlefield, wherever a
         // replacement put it (rules 701.8a and 608.2c).
@@ -507,6 +526,50 @@ pub(super) fn amount(scope: &mut Scope, result: u32) -> Option<Register> {
         },
     ];
     scope.emitter.insert_after(&last, reads).then_some(amount)
+}
+
+/// CR 701.6a and 101.2. Like the count for a stack sweep, the singleton
+/// count asks the engine's counter request at the point of the action.
+/// There is no intervening instruction. A prohibition gives zero, and a
+/// replacement of the resulting zone change does not undo a counter.
+/// Require a direct action so a bypassed conditional cannot report success.
+fn countered_spell(scope: &mut Scope, instruction: &Instruction) -> Option<Register> {
+    let (first, last) = span(scope, instruction, SPELL_COUNTER)?;
+    let Operation::ApplyAction {
+        kind: ActionKind::CounterStackObject,
+        inputs,
+        ..
+    } = &first
+    else {
+        return None;
+    };
+    let [target] = inputs.as_slice() else {
+        return None;
+    };
+    if first != last || !scope.bindings.spell_targets.contains(target) {
+        return None;
+    }
+    let object = scope.emitter.register(ValueType::Object);
+    let set = scope.emitter.register(ValueType::ObjectSet);
+    let count = scope.emitter.register(ValueType::Int);
+    scope.emitter.require(Capability::StateQuery);
+    let reads = vec![
+        Operation::Query {
+            out: object,
+            kind: QueryKind::TargetObject,
+            inputs: vec![*target],
+        },
+        Operation::AsObjectSet {
+            out: set,
+            input: object,
+        },
+        Operation::Query {
+            out: count,
+            kind: QueryKind::CounterableCount,
+            inputs: vec![set],
+        },
+    ];
+    scope.emitter.insert_before(&first, reads).then_some(count)
 }
 
 /// The life that the controller had before the instruction less the life
@@ -887,4 +950,60 @@ pub(super) fn check(
         ));
     }
     Ok(())
+}
+
+#[test]
+fn performed_counter_reads_only_the_named_spell_before_the_action() {
+    let mut scope = Scope {
+        resolution: Resolution::Spell,
+        ..Scope::default()
+    };
+    let target = scope.emitter.target(ValueType::Target);
+    scope.bindings.bind_target(0, 0, target, false);
+    scope.emitter.begin_body();
+    let operation = ir::Operation::Counter {
+        objects: ir::ObjectSet::One(ir::ObjectRef::Target {
+            slot: ir::TargetSlot(0),
+            index: 0,
+        }),
+        destination: ir::MovementDestination::OwnersGraveyard(ir::CardArrival {
+            counters: Vec::new(),
+            states: Vec::new(),
+        }),
+        destination_when: None,
+    };
+    assert_eq!(total(&scope, &operation), None);
+    scope.bindings.spell_targets.insert(target);
+    let mark = scope.emitter.mark();
+    super::operation::apply(&mut scope, ActionKind::CounterStackObject, vec![target], 1);
+    note(&mut scope, 7, &operation, mark);
+    assert!(amount(&mut scope, 8).is_none());
+    let count = amount(&mut scope, 7).unwrap();
+    let operations = scope.emitter.open_operations().cloned().collect::<Vec<_>>();
+    let [
+        Operation::Query {
+            out: object,
+            kind: QueryKind::TargetObject,
+            inputs: source,
+        },
+        Operation::AsObjectSet { out: set, input },
+        Operation::Query {
+            out,
+            kind: QueryKind::CounterableCount,
+            inputs: members,
+        },
+        Operation::ApplyAction {
+            kind: ActionKind::CounterStackObject,
+            inputs,
+            ..
+        },
+    ] = operations.as_slice()
+    else {
+        panic!("expected a singleton counterability query before the counter")
+    };
+    assert_eq!(source.as_slice(), [target]);
+    assert_eq!(input, object);
+    assert_eq!(members.as_slice(), [*set]);
+    assert_eq!(*out, count);
+    assert_eq!(inputs.as_slice(), [target]);
 }
