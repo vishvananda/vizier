@@ -521,7 +521,7 @@ fn observe_created_declaration(
             source: created.source.clone(),
             controller: created.controller,
             caused_by,
-            captured: Vec::new(),
+            captured: super::created_watchers::kept_values(&created.state.captured).to_vec(),
         });
     }
     Ok(())

@@ -1009,7 +1009,23 @@ fn goad(
     object: &ir::ObjectRef,
 ) -> Lowered<()> {
     controller_acts(lowering, operation, actor)?;
-    if let Some(target) = super::object_refs::permanent_target(scope, object) {
+    // "Goad it" names the source or the object of the event, which no
+    // announcement targets.
+    let target = match super::object_refs::permanent_target(scope, object) {
+        Some(target) => Some(target),
+        None if matches!(object, ir::ObjectRef::Source | ir::ObjectRef::EventSubject)
+            && scope.resolution != super::bindings::Resolution::Spell =>
+        {
+            let named = super::object_refs::lower_object(lowering, scope, object)?;
+            Some(if named.value_type == ValueType::Target {
+                named
+            } else {
+                objects::as_target(scope, named)
+            })
+        }
+        None => None,
+    };
+    if let Some(target) = target {
         scope.ability();
         scope.goad_action = true;
         scope.keyword_actions.insert("Goad");

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.targets80.counted_discard_asks_the_target";
+case = "The targeted player of three chooses as many cards as the controller of the ability has Shrines";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:targets80-counted_discard_asks_the_target"];
+covers = ["603.3d", "701.9b", "608.2h"];
+
+state {
+  player C { life = 20; }
+  turn { number = 3; active = C; phase = ending; step = end; upcoming = [A, B, C, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3776d11b-18fb-4451-a8f8-bda4c7c23776" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1cd1e3a8-e09d-4b61-8244-92b317132d6a" as $sanctum { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g3 { owner = B; zone = hand; }
+}
+
+actions {
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  checkpoint;
+  B choose for $card choice 0 = [$g1, $g3];
+}

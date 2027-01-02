@@ -176,6 +176,8 @@ pub(super) fn read(
             match zone_groups::counted_objects(lowering, scope, objects)? {
                 Objects::Set(set, _) => set,
                 Objects::One(object) => {
+                    // A set holds objects, not the target value of one.
+                    let object = super::object_refs::object_of(scope, object);
                     let set = scope.emitter.register(ValueType::ObjectSet);
                     scope.emitter.push(Operation::AsObjectSet {
                         out: set,

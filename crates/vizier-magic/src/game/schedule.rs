@@ -604,6 +604,13 @@ pub(super) fn triggered_definition_event<'a>(
                 None
             }
         }));
+        watched.extend(
+            captures
+                .iter()
+                .find_map(super::created_watchers::kept_permanent)
+                .into_iter()
+                .flatten(),
+        );
         if !linked_definition.trigger.as_ref().is_some_and(|trigger| {
             super::created_watchers::collected(trigger.event, event_kind == CREATED_NEXT_SCHEDULE)
         }) {

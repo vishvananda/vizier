@@ -1099,7 +1099,7 @@ fn spell_cast_counter(
 
 #[path = "created_watch.rs"]
 mod watch;
-pub(in crate::oracle_node) use watch::waiting;
+pub(in crate::oracle_node) use watch::{Watched, waiting};
 
 #[cfg(test)]
 #[path = "created_trigger_general_tests.rs"]
