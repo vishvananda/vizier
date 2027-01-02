@@ -777,6 +777,7 @@ fn requests() -> VecDeque<EvaluationRequest> {
             copy: None,
             exile_play: None,
             offer: Some(crate::state::OfferCast {
+                shares_card_type: None,
                 terms: vizier_rules::OfferTerms {
                     lands: true,
                     terms: vizier_rules::PlayTerms {

@@ -3,8 +3,10 @@
 //!
 //! `ActionKind::OfferPlays` takes the player, the offered cards, the code of
 //! `OfferTerms`, the number of plays and the code of `OfferFace`. The
-//! optional operands are the greatest mana value of a spell and then a
-//! subtype that the spell must have.
+//! optional operands are the greatest mana value of a spell and then either a
+//! subtype that the spell must have or an object that the spell must share a
+//! card type with (rule 601.3e). That last test reads the card types of the
+//! object, Kindred with them (rule 308.1).
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use crate::{PlayTerms, SpellGraveyard};

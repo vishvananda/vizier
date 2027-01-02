@@ -13,8 +13,9 @@ use oracle_ir_grammar::model::ir;
 use vizier_content_magic::{PermanentType, RegionCardType, Supertype};
 use vizier_rules::{
     ActionKind, Capability, EntryTerm, FaceTypes, GrantMana, IntegerComparison,
-    MAXIMUM_BOUNDED_ITEMS, MAXIMUM_OFFERED_PLAYS, ObjectNumber, ObjectPredicate, OfferFace,
-    OfferTerms, OfferedPart, OfferedParts, Operation, QueryKind, Register, SelectorKind, ValueType,
+    MAXIMUM_BOUNDED_ITEMS, MAXIMUM_OFFERED_PLAYS, ObjectNumber, ObjectPredicate, ObjectQuality,
+    OfferFace, OfferTerms, OfferedPart, OfferedParts, Operation, QueryKind, Register, SelectorKind,
+    SharedQuality, SharedWith, ValueType,
 };
 
 use super::bindings::{Extent, Scope};
@@ -417,9 +418,17 @@ fn emit(scope: &mut Scope, offer: &Offer, cards: Register) {
             .is_some()
             .then(|| scope.emitter.constant(i64::from(u32::MAX)))
     });
+    // The object follows the bound, which can be open.
+    let compared = offer.spell.shares_card_type;
+    let maximum = maximum.or_else(|| {
+        compared
+            .is_some()
+            .then(|| scope.emitter.constant(i64::from(u32::MAX)))
+    });
     let mut operands = vec![offer.player, cards, terms, plays, face];
     operands.extend(maximum);
     operands.extend(subtype);
+    operands.extend(compared);
     super::operation::apply(scope, ActionKind::OfferPlays, operands, 1);
 }
 
@@ -594,7 +603,8 @@ fn read(
     if offered_terms.lands
         && (spell.face != OfferFace::default()
             || spell.subtype.is_some()
-            || spell.maximum.is_some())
+            || spell.maximum.is_some()
+            || spell.shares_card_type.is_some())
     {
         return Err(lowering.refuse(
             "Operation",
@@ -1071,6 +1081,8 @@ struct SpellCondition {
     face: OfferFace,
     subtype: Option<String>,
     maximum: Option<Bound>,
+    /// The object that the spell shares a card type with.
+    shares_card_type: Option<Register>,
     /// The text names nonland cards, so no land is played.
     excludes_lands: bool,
 }
@@ -1102,7 +1114,11 @@ impl SpellCondition {
         let [ObjectPredicate::Subtype(input), types] = members else {
             return None;
         };
-        if self.subtype.is_some() || self.face.card_types != 0 || self.face.excluded_types != 0 {
+        if self.subtype.is_some()
+            || self.shares_card_type.is_some()
+            || self.face.card_types != 0
+            || self.face.excluded_types != 0
+        {
             return None;
         }
         let filter::Input::Subtype(word) = inputs.get(usize::from(*input))? else {
@@ -1155,7 +1171,9 @@ impl SpellCondition {
             ObjectPredicate::Colors(colors) if self.face.colors == 0 && *colors != 0 => {
                 self.face.colors = *colors;
             }
-            ObjectPredicate::Subtype(input) if self.subtype.is_none() => {
+            ObjectPredicate::Subtype(input)
+                if self.subtype.is_none() && self.shares_card_type.is_none() =>
+            {
                 let filter::Input::Subtype(word) = inputs.get(usize::from(*input))? else {
                     return None;
                 };
@@ -1223,6 +1241,13 @@ impl SpellCondition {
                 } else {
                     self.subtype_or_types(members, inputs)?;
                 }
+            }
+            ObjectPredicate::Shares {
+                quality: SharedQuality::Of(ObjectQuality::CardType),
+                with: SharedWith::Object,
+                input,
+            } if self.shares_card_type.is_none() && self.subtype.is_none() => {
+                self.shares_card_type = Some(register(*input)?);
             }
             ObjectPredicate::All(_)
             | ObjectPredicate::CardTypes(_)
