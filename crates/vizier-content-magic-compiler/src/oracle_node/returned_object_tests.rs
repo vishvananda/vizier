@@ -193,3 +193,9 @@ fn a_goad_names_the_creature_that_the_move_made() {
          Goad it.",
     );
 }
+
+#[test]
+fn a_detain_names_the_creature_that_the_move_made() {
+    // Rules 400.7j and 701.35: no printed card does this, so no case can.
+    lowers("Put target creature card from your graveyard onto the battlefield. Detain it.");
+}
