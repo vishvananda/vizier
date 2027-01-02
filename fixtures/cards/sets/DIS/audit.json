@@ -1018,7 +1018,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::attachedto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby.controllerof [engine:attached permanent of one of several targets or after a step]",
+          "ability_clause": "objectref::attachedto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby.controllerof [engine:attached permanent of one of several targets]",
           "semantic_fragments": [
             "ability:activated",
             "selection:target"
@@ -1603,7 +1603,7 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::attachedto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby.controllerof [engine:attached permanent of one of several targets or after a step]",
+      "normalized_template": "objectref::attachedto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby.controllerof [engine:attached permanent of one of several targets]",
       "semantic_fragments": [
         "ability:activated",
         "selection:target"
@@ -1824,7 +1824,7 @@
         "objectfilter::attachedto at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:object that any permanent is attached to]",
         "objectfilter::hasactivatedability at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:kind of the activated abilities of an object]",
         "objectfilter::hasactivatedability at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:whether an object has an activated ability]",
-        "objectref::attachedto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby.controllerof [engine:attached permanent of one of several targets or after a step]",
+        "objectref::attachedto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby.controllerof [engine:attached permanent of one of several targets]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.attachments.one [engine:a target that this frame does not hold]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]"
       ],

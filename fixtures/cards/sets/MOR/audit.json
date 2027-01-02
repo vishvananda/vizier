@@ -8,8 +8,8 @@
   },
   "card_count": 150,
   "status_counts": {
-    "parsed": 146,
-    "unsupported": 4
+    "parsed": 147,
+    "unsupported": 3
   },
   "cards": [
     {
@@ -909,28 +909,9 @@
     {
       "name": "Stinkdrinker Bandit",
       "oracle_id": "dadae60e-b91e-435f-85e0-518dfa419530",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].event.object.objects [engine:described permanent at the unblocked attacker observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Stomping Slabs",
@@ -1216,95 +1197,11 @@
           "oracle_id": "a067233b-cff0-45ae-89d9-377e94fcf3b3"
         }
       ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].event.object.objects [engine:described permanent at the unblocked attacker observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Stinkdrinker Bandit",
-          "oracle_id": "dadae60e-b91e-435f-85e0-518dfa419530"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Stinkdrinker Bandit",
-          "oracle_id": "dadae60e-b91e-435f-85e0-518dfa419530"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
     {
       "rank": 1,
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "ability_clauses": [
-        "objectfilter::allof at abilities[{number}].event.object.objects [engine:described permanent at the unblocked attacker observer]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
-        "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.filter.set.zone.filter.inset [engine:selection that no choice of this program records]"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2203,
-      "blocked_cards": [
-        {
-          "name": "Grimoire Thief",
-          "oracle_id": "a067233b-cff0-45ae-89d9-377e94fcf3b3",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Stinkdrinker Bandit",
-          "oracle_id": "dadae60e-b91e-435f-85e0-518dfa419530",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Grimoire Thief",
-          "oracle_id": "a067233b-cff0-45ae-89d9-377e94fcf3b3"
-        },
-        {
-          "name": "Stinkdrinker Bandit",
-          "oracle_id": "dadae60e-b91e-435f-85e0-518dfa419530"
-        }
-      ]
-    },
-    {
-      "rank": 2,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -1341,6 +1238,33 @@
         {
           "name": "Greatbow Doyen",
           "oracle_id": "b32c3a35-cc77-43fa-96e1-5ec8c0ab056f"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "ability_clauses": [
+        "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.filter.set.zone.filter.inset [engine:selection that no choice of this program records]"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Grimoire Thief",
+          "oracle_id": "a067233b-cff0-45ae-89d9-377e94fcf3b3",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Grimoire Thief",
+          "oracle_id": "a067233b-cff0-45ae-89d9-377e94fcf3b3"
         }
       ]
     }

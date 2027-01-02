@@ -8,8 +8,8 @@
   },
   "card_count": 45,
   "status_counts": {
-    "parsed": 31,
-    "unsupported": 14
+    "parsed": 32,
+    "unsupported": 13
   },
   "cards": [
     {
@@ -102,46 +102,9 @@
     {
       "name": "Dance, Pathetic Marionette",
       "oracle_id": "06549c83-0777-44c7-baca-b167b650b714",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a set difference]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::revealuntil at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:library walk within a loop]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Embrace My Diabolical Vision",
@@ -387,25 +350,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::compare at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::cardtype at abilities[{number}].event.object.objects [engine:described permanent at the unblocked attacker observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.states.blocking [engine:the object of this event at its observer]",
+          "ability_clause": "an ability of a command zone card that no observer of the zone reads [engine:command zone]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -597,6 +542,34 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "an ability of a command zone card that no observer of the zone reads [engine:command zone]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Nature Shields Its Own",
+          "oracle_id": "42154243-377f-4453-9d24-3c7f0e7ec550"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Nature Shields Its Own",
+          "oracle_id": "42154243-377f-4453-9d24-3c7f0e7ec550"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].intervening_if.players.intersection[{number}].matching.left [engine:history of a window other than this turn]",
       "semantic_fragments": [
         "ability:activated"
@@ -623,7 +596,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -651,7 +624,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::madeby at abilities[{number}].event.zonechange.objects.allof[{number}] [engine:record of the permanents that an ability made]",
       "semantic_fragments": [
@@ -679,7 +652,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]",
       "semantic_fragments": [
@@ -710,7 +683,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::gameeffect at abilities[{number}].body.instructions[{number}].operation [engine:no scheme deck]",
       "semantic_fragments": [
@@ -738,7 +711,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::intersection at abilities[{number}].body.instructions[{number}].operation.options[{number}].option.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -766,7 +739,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -794,53 +767,7 @@
       ]
     },
     {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::compare at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Nature Shields Its Own",
-          "oracle_id": "42154243-377f-4453-9d24-3c7f0e7ec550"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
       "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::cardtype at abilities[{number}].event.object.objects [engine:described permanent at the unblocked attacker observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Nature Shields Its Own",
-          "oracle_id": "42154243-377f-4453-9d24-3c7f0e7ec550"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::controlledby at abilities[{number}].affected.objects.zone.filter [engine:untap restriction that tests each permanent with a predicate]",
       "semantic_fragments": [
@@ -868,30 +795,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.states.blocking [engine:the object of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Nature Shields Its Own",
-          "oracle_id": "42154243-377f-4453-9d24-3c7f0e7ec550"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::earlier at abilities[{number}].body.instructions[{number}].body.cards [engine:earlier objects that nothing keeps]",
       "semantic_fragments": [
@@ -914,76 +818,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a set difference]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Dance, Pathetic Marionette",
-          "oracle_id": "06549c83-0777-44c7-baca-b167b650b714"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Dance, Pathetic Marionette",
-          "oracle_id": "06549c83-0777-44c7-baca-b167b650b714"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Dance, Pathetic Marionette",
-          "oracle_id": "06549c83-0777-44c7-baca-b167b650b714"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:private look at these objects]",
       "semantic_fragments": [
@@ -1006,7 +841,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -1032,30 +867,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::revealuntil at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:library walk within a loop]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Dance, Pathetic Marionette",
-          "oracle_id": "06549c83-0777-44c7-baca-b167b650b714"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 20,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].body.instructions[{number}].operation.affected [engine:no timed player rule for this set of players]",
       "semantic_fragments": [
@@ -1078,7 +890,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::untapstep at abilities[{number}].changes.rule [engine:untap during another player's untap step]",
       "semantic_fragments": [
@@ -1114,19 +926,13 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "condition::compare at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
+        "an ability of a command zone card that no observer of the zone reads [engine:command zone]",
         "expr::eventhistory at abilities[{number}].intervening_if.players.intersection[{number}].matching.left [engine:history of a window other than this turn]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
-        "objectfilter::cardtype at abilities[{number}].event.object.objects [engine:described permanent at the unblocked attacker observer]",
         "objectfilter::madeby at abilities[{number}].event.zonechange.objects.allof[{number}] [engine:record of the permanents that an ability made]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.states.blocking [engine:the object of this event at its observer]",
         "objectset::earlier at abilities[{number}].body.instructions[{number}].body.cards [engine:earlier objects that nothing keeps]",
-        "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a set difference]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:private look at these objects]",
         "operation::gameeffect at abilities[{number}].body.instructions[{number}].operation [engine:no scheme deck]",
-        "operation::revealuntil at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:library walk within a loop]",
         "playerrule::prohibit at abilities[{number}].body.instructions[{number}].operation.affected [engine:no timed player rule for this set of players]",
         "playerset::intersection at abilities[{number}].body.instructions[{number}].operation.options[{number}].option.instructions[{number}].operation.players [engine:several players for this instruction]",
         "playerset::matching at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
@@ -1134,9 +940,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 12,
-      "complete_unlock_count": 11,
-      "score": 12217,
+      "blocked_count": 11,
+      "complete_unlock_count": 10,
+      "score": 11111,
       "blocked_cards": [
         {
           "name": "All in Good Time",
@@ -1147,11 +953,6 @@
           "name": "Choose Your Champion",
           "oracle_id": "f860665e-9410-4d68-ad41-c064cf209ad3",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Dance, Pathetic Marionette",
-          "oracle_id": "06549c83-0777-44c7-baca-b167b650b714",
-          "remaining_blocker_count": 0
         },
         {
           "name": "I Bask in Your Silent Awe",
@@ -1203,10 +1004,6 @@
         {
           "name": "All in Good Time",
           "oracle_id": "402ba90d-6c41-49ee-ab50-7f0a466f66fe"
-        },
-        {
-          "name": "Dance, Pathetic Marionette",
-          "oracle_id": "06549c83-0777-44c7-baca-b167b650b714"
         },
         {
           "name": "I Bask in Your Silent Awe",

@@ -5,8 +5,17 @@
   "collector_numbers": [
     "80"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activated_team_boost.late_entry",
+    "foundation.library_top.defending_library_bottom"
+  ],
+  "set_cases": [
+    "set.MOR.stinkdrinker-bandit",
+    "set.MOR.stinkdrinker-bandit-no-prowl",
+    "set.MOR.stinkdrinker-bandit-prowl",
+    "set.MOR.stinkdrinker-bandit-theirs",
+    "set.MOR.stinkdrinker-bandit-until-end"
+  ]
 }

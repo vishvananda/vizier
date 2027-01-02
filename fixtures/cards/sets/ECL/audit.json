@@ -467,7 +467,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:added cost of a cast from exile]",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:added cost of a cast from exile]",
           "semantic_fragments": [
             "ability:activated",
             "action:exile",
@@ -861,15 +861,6 @@
       "status": "unsupported",
       "provisional_route": "B",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
@@ -2295,6 +2286,34 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Goliath Daydreamer",
+          "oracle_id": "9207facd-fbf9-4faa-ac44-6c0bcac81551"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Goliath Daydreamer",
+          "oracle_id": "9207facd-fbf9-4faa-ac44-6c0bcac81551"
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
       "semantic_fragments": [
         "ability:activated"
@@ -2321,7 +2340,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:a keyword action that this player cannot perform here]",
       "semantic_fragments": [
@@ -2349,7 +2368,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:blight continuation]",
       "semantic_fragments": [
@@ -2377,7 +2396,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:blight continuation]",
       "semantic_fragments": [
@@ -2405,9 +2424,9 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:added cost of a cast from exile]",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:added cost of a cast from exile]",
       "semantic_fragments": [
         "ability:activated",
         "action:exile",
@@ -2438,7 +2457,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].changes[{number}].filter.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
@@ -2456,29 +2475,6 @@
         {
           "name": "Maralen, Fae Ascendant",
           "oracle_id": "114e1d2c-cefc-4e2a-922e-3b2ceed1871d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Goliath Daydreamer",
-          "oracle_id": "9207facd-fbf9-4faa-ac44-6c0bcac81551"
         }
       ],
       "unlocked_cards": []
@@ -2560,29 +2556,6 @@
     {
       "rank": 17,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Goliath Daydreamer",
-          "oracle_id": "9207facd-fbf9-4faa-ac44-6c0bcac81551"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
         "ability:activated",
@@ -2620,7 +2593,6 @@
         "condition::objectmatches at abilities[{number}].condition [engine:a static guard cannot read this while layers apply]",
         "cost at abilities[{number}].ability [engine:a behold cost of more than one object]",
         "numbertest::compare at abilities[{number}].changes[{number}].filter.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
-        "objectfilter::allof at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
         "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.abilities[{number}].affected.objects.zone.filter [engine:choice that no single entry choice of the face makes]",
         "objectfilter::condition at abilities[{number}].ability.body.instructions[{number}].operation.filter.allof[{number}] [engine:candidate condition other than an event of this turn]",
         "objectref::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not [engine:record of an earlier object]",
@@ -2635,7 +2607,7 @@
       "provisional_route": "B",
       "blocked_count": 12,
       "complete_unlock_count": 10,
-      "score": 11214,
+      "score": 11213,
       "blocked_cards": [
         {
           "name": "Bark of Doran",
@@ -2750,7 +2722,7 @@
       "ability_clauses": [
         "objectfilter::history at abilities[{number}].changes[{number}].filter.allof[{number}] [engine:exile arrival of a card]",
         "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission cards outside exile]",
-        "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:added cost of a cast from exile]"
+        "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:added cost of a cast from exile]"
       ],
       "likely_primitives": [
         "ProposalKind::ZoneMove",

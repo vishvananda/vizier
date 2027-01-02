@@ -257,15 +257,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:copy prohibition]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -2098,6 +2089,34 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::changespell at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Choreographed Sparks",
+          "oracle_id": "61495793-b0c7-40a5-ad3e-9df8e2b8096b"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Choreographed Sparks",
+          "oracle_id": "61495793-b0c7-40a5-ad3e-9df8e2b8096b"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:reflexive trigger in a mana ability]",
       "semantic_fragments": [
         "ability:activated"
@@ -2124,7 +2143,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::repeat at abilities[{number}].body.instructions[{number}].operation [engine:a repeat of an instruction by a computed number]",
       "semantic_fragments": [
@@ -2152,7 +2171,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].affected.objects.zone.filter [engine:card name chosen for a filter]",
       "semantic_fragments": [
@@ -2175,7 +2194,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].activate [engine:card name chosen for a filter]",
       "semantic_fragments": [
@@ -2193,29 +2212,6 @@
         {
           "name": "Petrified Hamlet",
           "oracle_id": "78a2972c-14f4-41f3-99f9-167948bdd73a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::changespell at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Choreographed Sparks",
-          "oracle_id": "61495793-b0c7-40a5-ad3e-9df8e2b8096b"
         }
       ],
       "unlocked_cards": []
@@ -2245,29 +2241,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:copy prohibition]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Choreographed Sparks",
-          "oracle_id": "61495793-b0c7-40a5-ad3e-9df8e2b8096b"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2284,14 +2257,13 @@
         "objectfilter::chosen at abilities[{number}].changes[{number}].activate [engine:card name chosen for a filter]",
         "operation::changespell at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
         "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:reflexive trigger in a mana ability]",
-        "operation::repeat at abilities[{number}].body.instructions[{number}].operation [engine:a repeat of an instruction by a computed number]",
-        "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:copy prohibition]"
+        "operation::repeat at abilities[{number}].body.instructions[{number}].operation [engine:a repeat of an instruction by a computed number]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 7,
       "complete_unlock_count": 6,
-      "score": 6709,
+      "score": 6708,
       "blocked_cards": [
         {
           "name": "Choreographed Sparks",

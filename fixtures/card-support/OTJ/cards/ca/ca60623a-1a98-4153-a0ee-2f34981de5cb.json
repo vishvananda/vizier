@@ -5,8 +5,19 @@
   "collector_numbers": [
     "216"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.become_copy.until_end_of_turn",
+    "foundation.player_event.crime_by_activated_ability"
+  ],
+  "set_cases": [
+    "set.OTJ.lazav-familiar-stranger",
+    "set.OTJ.lazav-familiar-stranger-ends",
+    "set.OTJ.lazav-familiar-stranger-kept",
+    "set.OTJ.lazav-familiar-stranger-land",
+    "set.OTJ.lazav-familiar-stranger-none",
+    "set.OTJ.lazav-familiar-stranger-once",
+    "set.OTJ.lazav-familiar-stranger-own"
+  ]
 }

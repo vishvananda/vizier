@@ -6,8 +6,20 @@
     "218",
     "302"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.play_cards.mana_value_bound_two_attackers"
+  ],
+  "set_cases": [
+    "set.MOM.baral-and-kari-zev",
+    "set.MOM.baral-and-kari-zev-decline",
+    "set.MOM.baral-and-kari-zev-equal-value",
+    "set.MOM.baral-and-kari-zev-first-strike",
+    "set.MOM.baral-and-kari-zev-menace",
+    "set.MOM.baral-and-kari-zev-none",
+    "set.MOM.baral-and-kari-zev-other-type",
+    "set.MOM.baral-and-kari-zev-second"
+  ]
 }

@@ -8,8 +8,8 @@
   },
   "card_count": 335,
   "status_counts": {
-    "parsed": 324,
-    "unsupported": 11
+    "parsed": 325,
+    "unsupported": 10
   },
   "cards": [
     {
@@ -1794,19 +1794,9 @@
     {
       "name": "Risky Move",
       "oracle_id": "1a4c03ab-519a-4840-893a-769dfc5cf161",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::controlchanges at abilities[{number}].event [engine:former controller at the control observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Rorix Bladewing",
@@ -2568,34 +2558,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::controlchanges at abilities[{number}].event [engine:former controller at the control observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Risky Move",
-          "oracle_id": "1a4c03ab-519a-4840-893a-769dfc5cf161"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Risky Move",
-          "oracle_id": "1a4c03ab-519a-4840-893a-769dfc5cf161"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:private look at these objects]",
       "semantic_fragments": [
         "ability:activated"
@@ -2622,7 +2584,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:controller read before a control change]",
       "semantic_fragments": [
@@ -2650,7 +2612,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::assigndamageto at abilities[{number}].changes[{number}].rule [engine:combat damage assignment of this kind]",
       "semantic_fragments": [
@@ -2683,7 +2645,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::blockedbydefender at abilities[{number}].changes[{number}].rule [engine:block restriction by a fact of a player]",
       "semantic_fragments": [
@@ -2711,7 +2673,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::damage at abilities[{number}].body.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
       "semantic_fragments": [
@@ -2746,7 +2708,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::chosentype at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:continuous effect from a type that no resolution chose]",
       "semantic_fragments": [
@@ -2769,7 +2731,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::replaceword at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}] [engine:text change outside a spell or permanent pair]",
       "semantic_fragments": [
@@ -2792,7 +2754,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:choice that no single entry choice of the face makes]",
       "semantic_fragments": [
@@ -2818,7 +2780,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswitheach at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.filter.allof[{number}] [engine:a quality shared with each object of a set]",
       "semantic_fragments": [
@@ -2841,7 +2803,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2867,7 +2829,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2890,7 +2852,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -2916,7 +2878,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -2942,7 +2904,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:value choice in this resolution]",
       "semantic_fragments": [
@@ -2968,7 +2930,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no entry choice that is secret or ordered]",
       "semantic_fragments": [
@@ -2994,7 +2956,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::lookat at abilities[{number}].announcement.modes.options[{number}].body [engine:private library look after the initial state]",
       "semantic_fragments": [
@@ -3017,7 +2979,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]",
       "semantic_fragments": [
@@ -3052,7 +3014,6 @@
       "ability_clauses": [
         "change::chosentype at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:continuous effect from a type that no resolution chose]",
         "change::replaceword at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}] [engine:text change outside a spell or permanent pair]",
-        "eventspec::controlchanges at abilities[{number}].event [engine:former controller at the control observer]",
         "objectfilter::shareswitheach at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.filter.allof[{number}] [engine:a quality shared with each object of a set]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:private look at these objects]",
@@ -3062,9 +3023,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 7,
-      "complete_unlock_count": 5,
-      "score": 5709,
+      "blocked_count": 6,
+      "complete_unlock_count": 4,
+      "score": 4608,
       "blocked_cards": [
         {
           "name": "Artificial Evolution",
@@ -3084,11 +3045,6 @@
         {
           "name": "Graxiplon",
           "oracle_id": "b81ed78a-1bcc-4a98-8d06-6c9fdff0a8d3",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Risky Move",
-          "oracle_id": "1a4c03ab-519a-4840-893a-769dfc5cf161",
           "remaining_blocker_count": 0
         },
         {
@@ -3114,10 +3070,6 @@
         {
           "name": "Graxiplon",
           "oracle_id": "b81ed78a-1bcc-4a98-8d06-6c9fdff0a8d3"
-        },
-        {
-          "name": "Risky Move",
-          "oracle_id": "1a4c03ab-519a-4840-893a-769dfc5cf161"
         },
         {
           "name": "Spy Network",

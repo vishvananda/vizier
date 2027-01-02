@@ -5,8 +5,16 @@
   "collector_numbers": [
     "191"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.M15.phytotitan",
+    "set.M15.phytotitan-borrowed",
+    "set.M15.phytotitan-removed",
+    "set.M15.phytotitan-waits"
+  ]
 }

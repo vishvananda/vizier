@@ -32,6 +32,13 @@
       "ruleset_hash": "18ec0bcf1f52f2344fe46041cc9a37063970288e4c5a9e179d6fb085f93dfcf8"
     },
     {
+      "oracle_id": "0ac7bacd-944d-44f4-927b-28e8c0a4371d",
+      "structured_import_hash": "24f3e40d2ca658cc7b49d224a7bff8b937af03330893139b17a46281e66426ec",
+      "catalog_hash": "af75dec32911063b9582b72d37a53c5f7782a863eb335c8efa1ab62bb642a02e",
+      "semantic_catalog_hash": "93384ff24cd71b68146a86a3360e70b055683f8924f37e6faabe7fbf11743bb8",
+      "ruleset_hash": "3b4c128713ebaaff6671396710918fee63c2ac4b410c119d72f89155bc9177ea"
+    },
+    {
       "oracle_id": "0bf619f9-4b19-404c-995f-f23a4b859dd4",
       "structured_import_hash": "0b73c156c37431997928ebc4daade6b99554e324e3e08dfec3a2d73390029c8a",
       "catalog_hash": "0591afbe1e22ef29bca88ea545bf89d732e47ab12853847fe374edf6a424d640",
@@ -1392,9 +1399,9 @@
     {
       "oracle_id": "b38adaac-3714-4348-9fec-cb2e2ad518b1",
       "structured_import_hash": "832f28efda6bf9553f0af7a206b00b0704ac2b28b8d7c2a7efdac1d6e0a70e20",
-      "catalog_hash": "4168b5553b083ff9b1c9af579ce8bcf014d653a95b78ff3269bf84dc0c05a83d",
-      "semantic_catalog_hash": "5515e680fe4d431e03138022e9ed31c773f0ab69fb31f65345528170e9ca7f8e",
-      "ruleset_hash": "0ec7ee0ad8de61265eb96c00c391175857ad48f6e45f9ea678b8531bab2d999b"
+      "catalog_hash": "65c1c0957ddb64d5f60465aac6d145694c859a3091978f8f7c62a0cd9987b2ff",
+      "semantic_catalog_hash": "3558f876a51c923c4d375d5dd9359fd3f35e118cfd463937e6b2017f1c4eeae3",
+      "ruleset_hash": "72c0b8cf325553eb6e091a5f08cbd311510f2d64c51dcf746888a5bac4d3a47b"
     },
     {
       "oracle_id": "b3a84b75-a6a2-4521-a9f1-92596796c703",
@@ -2197,6 +2204,27 @@
           "start": 113,
           "end": 129,
           "text": "Flashback {5}{W}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "0ac7bacd-944d-44f4-927b-28e8c0a4371d",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.keyword.madness.mana",
+        "carrier_hash": "af75dec32911063b9582b72d37a53c5f7782a863eb335c8efa1ab62bb642a02e",
+        "location": "cost.madness",
+        "span": {
+          "start": 170,
+          "end": 184,
+          "text": "Madness {1}{B}"
         }
       },
       {

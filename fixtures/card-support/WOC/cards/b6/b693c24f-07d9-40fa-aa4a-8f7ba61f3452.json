@@ -5,8 +5,13 @@
   "collector_numbers": [
     "72"
   ],
-  "import_status": "unsupported",
+  "import_status": "compiled",
   "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.library_movement.spell_moves_two_tapped"
+  ],
+  "set_cases": [
+    "set.PLC.retether",
+    "set.PLC.retether-choice"
+  ]
 }

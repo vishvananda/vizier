@@ -5,8 +5,19 @@
   "collector_numbers": [
     "43"
   ],
-  "import_status": "unsupported",
+  "import_status": "compiled",
   "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.delayed_arrivals.simultaneous",
+    "foundation.each_player.curfew_player_without_creature"
+  ],
+  "set_cases": [
+    "set.MOC.kharasha-foothills",
+    "set.MOC.kharasha-foothills-both",
+    "set.MOC.kharasha-foothills-chaos",
+    "set.MOC.kharasha-foothills-chaos-one",
+    "set.MOC.kharasha-foothills-duel",
+    "set.MOC.kharasha-foothills-none",
+    "set.MOC.kharasha-foothills-planeswalker"
+  ]
 }
