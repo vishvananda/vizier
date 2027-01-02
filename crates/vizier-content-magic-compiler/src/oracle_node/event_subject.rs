@@ -34,6 +34,8 @@ pub(super) enum Role {
     CastOrCopiedSpell,
     ActivatedStackAbility,
     AttachedActivatedStackAbility,
+    /// The spell or ability that the observer tested on the stack.
+    StackObject,
     AttachedCombat,
     Attacker,
     /// The attacking object fixed by an attached-object trigger.
@@ -107,6 +109,12 @@ impl Role {
             && spec.activation_cost_filter == crate::TriggerActivationCostFilter::DoesNotTapSource
         {
             return Self::TappedOrActivated;
+        }
+        if trigger.alternatives.is_empty()
+            && trigger.captures.is_none()
+            && super::event_stack_object::observes(spec)
+        {
+            return Self::StackObject;
         }
         if trigger.alternatives.is_empty()
             && trigger.captures.is_none()

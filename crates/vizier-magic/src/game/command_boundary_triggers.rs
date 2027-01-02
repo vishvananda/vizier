@@ -160,11 +160,15 @@ pub(super) fn enqueue_observed_triggers(
         queries,
         &mut tail.observed_triggers,
     )?;
-    let mut trigger_mutations = crate::game::trigger_once_each_turn::admit_queued(
+    let mut trigger_mutations = crate::game::created_watchers::next_activations(
+        queries.query(transaction.state()),
+        &tail.observed_triggers,
+    )?;
+    trigger_mutations.extend(crate::game::trigger_once_each_turn::admit_queued(
         transaction.state(),
         queries,
         &mut tail.observed_triggers,
-    )?;
+    )?);
     trigger_mutations.extend(triggers::enqueue_triggers(
         transaction.state(),
         std::mem::take(&mut tail.observed_triggers),

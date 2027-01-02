@@ -56,6 +56,21 @@ impl CastingMana {
             _ => Self::default(),
         }
     }
+    /// The mana spent to cast this spell or to activate this ability. A copy
+    /// was neither cast nor activated (rule 707.10).
+    pub(super) fn from_stack(role: &ObjectRole) -> Self {
+        match role {
+            ObjectRole::StackAbility(ability) if !ability.is_copy => {
+                Self::from_payment(&ability.payment)
+            }
+            ObjectRole::StackAbility(_)
+            | ObjectRole::Spell(_)
+            | ObjectRole::InherentAbility(_)
+            | ObjectRole::Permanent(_)
+            | ObjectRole::ZoneCard
+            | ObjectRole::Emblem { .. } => Self::from_role(role),
+        }
+    }
     /// Whether any mana was spent.
     pub(super) fn any(&self) -> bool {
         self.amounts.iter().any(|amount| *amount > 0)

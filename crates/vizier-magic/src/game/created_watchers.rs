@@ -236,7 +236,39 @@ pub(in crate::game) fn next_attacks(
     query: RulesQuery<'_>,
     observed: &[ObservedTrigger],
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
-    Ok(watching(query, TriggerEventKind::AttackersDeclared)?
+    fired(query, TriggerEventKind::AttackersDeclared, observed)
+}
+
+/// Remove each watcher of the next activation that observed this one (rule
+/// 603.7b). A cast removes its own watchers, so one that also watches casts is
+/// gone here. Without an observed activation the work is one pass over the
+/// observed triggers.
+pub(in crate::game) fn next_activations(
+    query: RulesQuery<'_>,
+    observed: &[ObservedTrigger],
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let event = TriggerEventKind::AbilityActivated;
+    if observed.iter().any(|trigger| {
+        trigger
+            .ability
+            .trigger
+            .as_ref()
+            .is_some_and(|trigger| trigger.observes(event))
+    }) {
+        fired(query, event, observed)
+    } else {
+        Ok(Vec::new())
+    }
+}
+
+/// The removal of each watcher that fires once for `event` and that gave one
+/// of the observed triggers.
+fn fired(
+    query: RulesQuery<'_>,
+    event: TriggerEventKind,
+    observed: &[ObservedTrigger],
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    Ok(watching(query, event)?
         .into_iter()
         .filter(|created| {
             created.once()
@@ -258,7 +290,8 @@ pub(in crate::game) const fn collected(event: TriggerEventKind, once: bool) -> b
         TriggerEventKind::ZoneChange
         | TriggerEventKind::SpellCast
         | TriggerEventKind::StepOrPhase
-        | TriggerEventKind::AttackersDeclared => true,
+        | TriggerEventKind::AttackersDeclared
+        | TriggerEventKind::AbilityActivated => true,
         TriggerEventKind::Damage
         | TriggerEventKind::PermanentTapped
         | TriggerEventKind::BecomesUntapped
@@ -283,7 +316,6 @@ pub(in crate::game) const fn collected(event: TriggerEventKind, once: bool) -> b
         | TriggerEventKind::TurnsFaceUp
         | TriggerEventKind::Transforms
         | TriggerEventKind::BecomesMonstrous
-        | TriggerEventKind::AbilityActivated
         | TriggerEventKind::StateTrigger
         | TriggerEventKind::CombatBlock
         | TriggerEventKind::LandPlayed

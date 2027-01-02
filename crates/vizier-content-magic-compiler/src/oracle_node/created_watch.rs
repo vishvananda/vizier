@@ -34,7 +34,9 @@ use super::watched_player::{self, WatchedPlayer};
 use crate::oracle_node::bindings::{Resolution, Scope};
 use crate::oracle_node::context::{Lowered, Lowering, NodeCapability, Refused, same_ir};
 use crate::oracle_node::frame::{self, NodeAbility, NodeTriggered};
-use crate::oracle_node::{damage_results, flow, group, group_trigger, objects, performed};
+use crate::oracle_node::{
+    damage_results, event_stack_object, flow, group, group_trigger, objects, performed,
+};
 use crate::{
     TriggerCapture, TriggerControllerScope, TriggerEventKind, TriggerObservationCondition,
     TriggerSubject,
@@ -337,6 +339,7 @@ fn create(
                 | TriggerEventKind::SpellCast
                 | TriggerEventKind::StepOrPhase
                 | TriggerEventKind::AttackersDeclared
+                | TriggerEventKind::AbilityActivated
         )
     {
         return Err(refuse(lowering, operation, "created trigger event"));
@@ -871,13 +874,16 @@ fn check_timing(
     unchanged: bool,
 ) -> Lowered<()> {
     // Only a turn-based action declares attackers or blockers, or begins a
-    // step, so no instruction of this resolution is such an event.
+    // step, and only a player with priority activates an ability that uses the
+    // stack (rule 602.1). So no instruction of this resolution is such an
+    // event.
     if matches!(
         watcher.trigger.spec.event,
         TriggerEventKind::AttackersDeclared
             | TriggerEventKind::BecomesBlocking
             | TriggerEventKind::BecomesBlocked
             | TriggerEventKind::StepOrPhase
+            | TriggerEventKind::AbilityActivated
     ) || watcher.trigger.spec.event == TriggerEventKind::SpellCast
         && scope.emitter.casts_no_spell()
     {
@@ -990,6 +996,8 @@ fn check_watcher(
     let spec = &trigger.spec;
     let captures = trigger.captures.as_deref().unwrap_or(&[]);
     let zoneless = spec.from_zone.is_none() && spec.to_zone.is_none();
+    let stack = event_stack_object::observes(spec);
+    let keeps_stack_object = matches!(captures, [TriggerCapture::ActivatedStackAbility]);
     let (supported_condition, supported_captures, supported_subject) = if spec.event
         == TriggerEventKind::SpellCast
     {
@@ -1007,8 +1015,22 @@ fn check_watcher(
                             | TriggerObservationCondition::SpellTargetsPermanentTypes(_)
                     )
                 ),
-            matches!(captures, [] | [TriggerCapture::SpellCaster]),
+            matches!(captures, [] | [TriggerCapture::SpellCaster]) || stack && keeps_stack_object,
             spec.subject == TriggerSubject::Any,
+        )
+    } else if spec.event == TriggerEventKind::AbilityActivated {
+        (
+            zoneless && spec.observation_condition.is_none(),
+            captures.is_empty() || keeps_stack_object,
+            // The description excludes mana abilities, which have no object.
+            spec.subject == TriggerSubject::Any
+                && (stack
+                    || spec.object_filter.is_none()
+                        && matches!(
+                            spec.activation_kind_filter,
+                            crate::TriggerActivationKindFilter::NonMana
+                                | crate::TriggerActivationKindFilter::Loyalty
+                        )),
         )
     } else if spec.event == TriggerEventKind::ZoneChange {
         (
@@ -1099,7 +1121,7 @@ fn check_watcher(
         .alternatives
         .iter()
         .any(|other| other.event != TriggerEventKind::Damage || spec.event != other.event);
-    let slot = if other_events || !spec.additional_events.is_empty() {
+    let slot = if other_events || !spec.additional_events.is_empty() && !stack {
         "created trigger with several events"
     } else if !supported_subject {
         "created trigger watched object"

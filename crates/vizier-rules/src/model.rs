@@ -98,7 +98,7 @@ pub use predicate::{
     AttackedKind, BlockRole, COUNTERS_MEASURE_TAG, CastZone, CastZoneOwner, KeywordFamilyFact,
     MAXIMUM_PREDICATE_DEPTH, MAXIMUM_PREDICATE_NODES, ObjectMeasure, ObjectNumber, ObjectPredicate,
     ObjectQuality, ObjectReduction, PairAct, PairRole, PresentSet, SHARED_CARD_TYPE_AMONG_TAG,
-    SharedQuality, SharedWith, StackFact, TargetedPlayers,
+    SharedQuality, SharedWith, StackFact, StackManaAmount, TargetedPlayers,
 };
 pub use restriction_kind::RestrictionKind;
 pub use selector::{

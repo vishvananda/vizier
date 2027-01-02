@@ -52,5 +52,9 @@ pub(in crate::game) fn holds(query: RulesQuery<'_>, object: ObjectId, fact: Stac
         // A mana ability resolves as it is activated or triggered and never
         // uses the stack (rules 605.3b and 605.4a).
         StackFact::Mana => false,
+        StackFact::ManaSpentAtLeast(amount) => {
+            super::mana_spent::CastingMana::from_stack(&state.role).total()
+                >= i64::from(amount.get())
+        }
     }
 }

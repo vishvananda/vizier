@@ -1166,6 +1166,8 @@ mod library_search_ban;
 mod mana_ability_x;
 #[path = "printed_recipient_roots/observed_actors.rs"]
 mod observed_actors;
+#[path = "printed_recipient_roots/observed_stack_objects.rs"]
+mod observed_stack_objects;
 #[path = "printed_recipient_roots/paid_search.rs"]
 mod paid_search;
 #[path = "printed_recipient_roots/sequenced_retarget.rs"]

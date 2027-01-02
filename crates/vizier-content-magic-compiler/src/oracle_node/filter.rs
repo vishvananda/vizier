@@ -1603,6 +1603,7 @@ fn lower(
                 source: Box::new(test),
             }
         }
+        ir::ObjectFilter::ManaSpent { .. } => stack::mana_spent(lowering, inputs, filter)?,
         ir::ObjectFilter::Token => ObjectPredicate::Token,
         ir::ObjectFilter::Tapped => ObjectPredicate::Tapped,
         ir::ObjectFilter::Attacking => ObjectPredicate::Attacking,
@@ -1623,7 +1624,6 @@ fn lower(
         | ir::ObjectFilter::NthCast { .. }
         | ir::ObjectFilter::KickedWith(..)
         | ir::ObjectFilter::ChosenFilter
-        | ir::ObjectFilter::ManaSpent { .. }
         | ir::ObjectFilter::AlternateCostPaid(..)
         | ir::ObjectFilter::ManaCostIs(..)
         | ir::ObjectFilter::ManaSymbolInCost(..)

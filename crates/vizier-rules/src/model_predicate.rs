@@ -635,6 +635,34 @@ pub enum StackFact {
     Loyalty,
     /// A mana ability, which never uses the stack (rules 605.3b and 605.4a).
     Mana,
+    /// At least this much mana was spent to cast the spell or to activate the
+    /// ability. A copy spent none (rule 707.10).
+    ManaSpentAtLeast(StackManaAmount),
+}
+
+/// An amount of mana that a fact of a stack object keeps in its tag.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct StackManaAmount(u8);
+
+impl StackManaAmount {
+    /// The tags from this one on are amounts. The smaller ones are facts
+    /// without a number.
+    const FIRST_TAG: u8 = 128;
+
+    /// `None` for no mana, which is no test, and for more than a tag keeps.
+    #[must_use]
+    pub const fn new(amount: u8) -> Option<Self> {
+        if amount == 0 || amount > u8::MAX - Self::FIRST_TAG {
+            None
+        } else {
+            Some(Self(amount))
+        }
+    }
+
+    #[must_use]
+    pub const fn get(self) -> u8 {
+        self.0
+    }
 }
 
 impl StackFact {
@@ -648,6 +676,7 @@ impl StackFact {
             Self::SingleTarget => 5,
             Self::Loyalty => 6,
             Self::Mana => 7,
+            Self::ManaSpentAtLeast(amount) => StackManaAmount::FIRST_TAG + amount.get(),
         }
     }
 
@@ -661,6 +690,12 @@ impl StackFact {
             5 => Some(Self::SingleTarget),
             6 => Some(Self::Loyalty),
             7 => Some(Self::Mana),
+            StackManaAmount::FIRST_TAG.. => {
+                match StackManaAmount::new(tag - StackManaAmount::FIRST_TAG) {
+                    Some(amount) => Some(Self::ManaSpentAtLeast(amount)),
+                    None => None,
+                }
+            }
             _ => None,
         }
     }

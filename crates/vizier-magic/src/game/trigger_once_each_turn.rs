@@ -248,8 +248,13 @@ fn queued_limit(ability: &AbilityDefinition) -> Option<TriggerUseLimit> {
         ability
             .trigger
             .as_ref()
-            .is_some_and(|trigger| trigger.event.admits_limit_when_queued())
+            .is_some_and(|trigger| trigger.event.queues_limit(&trigger.additional_events))
     })
+}
+
+/// Whether the observer, not the queue, records the uses of this ability.
+pub(super) fn spends_as_observed(ability: &AbilityDefinition) -> bool {
+    uses_limit(ability) && queued_limit(ability).is_none()
 }
 
 /// Whether the ability triggers once for the members of one group, and the

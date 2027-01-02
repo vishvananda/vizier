@@ -1455,7 +1455,10 @@ pub(super) fn spell_cast_matches(
                         &super::super::text_words::ability_substitutions(query, source, ability.id),
                     );
             }
-            if *predicate == TargetPredicate::SpellTargetingSource {
+            if matches!(
+                predicate,
+                TargetPredicate::SpellTargetingSource | TargetPredicate::StackObject(_)
+            ) {
                 let ObjectReference::Live(spell) = observation.reference else {
                     return false;
                 };

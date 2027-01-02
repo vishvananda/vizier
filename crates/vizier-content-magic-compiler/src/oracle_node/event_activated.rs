@@ -72,13 +72,7 @@ pub(super) fn lower(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<N
     }
     if !matches!(abilities, ir::ObjectFilter::Not(filter) if matches!(filter.as_ref(), ir::ObjectFilter::OnStack(ir::StackTrait::Mana)))
     {
-        return Err(lowering.field("abilities", |lowering| {
-            lowering.refuse(
-                "ObjectFilter",
-                abilities,
-                NodeCapability::Engine(activation_gap(abilities)),
-            )
-        }));
+        return super::event_stack_object::activation(lowering, players, abilities);
     }
     let mut spec = trigger::spec(TriggerEventKind::AbilityActivated, TriggerSubject::Any);
     spec.controller_scope = controller_scope;
@@ -88,7 +82,7 @@ pub(super) fn lower(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<N
 
 /// The kinds of ability that a description names alone. A keyword ability
 /// keeps its kind also where it is a mana ability.
-fn named_kind(filter: &ir::ObjectFilter) -> Option<TriggerActivationKindFilter> {
+pub(super) fn named_kind(filter: &ir::ObjectFilter) -> Option<TriggerActivationKindFilter> {
     let ir::ObjectFilter::OnStack(named) = filter else {
         return None;
     };
@@ -275,7 +269,7 @@ fn permanent_ability(
     Some((kind, source?))
 }
 
-fn conjuncts(filter: &ir::ObjectFilter) -> &[ir::ObjectFilter] {
+pub(super) fn conjuncts(filter: &ir::ObjectFilter) -> &[ir::ObjectFilter] {
     if let ir::ObjectFilter::AllOf(parts) = filter {
         parts
     } else {
@@ -355,7 +349,7 @@ fn permanents(
 }
 
 /// What an activation observer does not read of the activated ability.
-fn activation_gap(filter: &ir::ObjectFilter) -> &'static str {
+pub(super) fn activation_gap(filter: &ir::ObjectFilter) -> &'static str {
     use ir::ObjectFilter as F;
     let parts = if let F::AllOf(parts) = filter {
         parts.as_slice()

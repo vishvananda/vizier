@@ -587,6 +587,15 @@ impl TriggerEventKind {
         )
     }
 
+    /// Whether the queue admits the triggers of this event and the
+    /// `additional` ones against one limit. An observer of casts and
+    /// activations leaves its limit to the queue for both.
+    #[must_use]
+    pub fn queues_limit(self, additional: &[Self]) -> bool {
+        self.admits_limit_when_queued()
+            || self == Self::SpellCast && additional == [Self::AbilityActivated]
+    }
+
     /// Events whose observers test an event condition that reads only the turn
     /// before they record a use (rule 603.2h).
     #[must_use]
@@ -607,6 +616,7 @@ impl TriggerEventKind {
                 .clone()
                 .all(|event| matches!(event, Self::PlayerAction(_)))
             || all.all(|event| event.admits_limit_when_queued())
+            || self.queues_limit(additional) && additional == [Self::AbilityActivated]
     }
 
     /// A permanent leaves the battlefield, for any destination.

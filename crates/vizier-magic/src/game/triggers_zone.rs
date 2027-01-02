@@ -1134,7 +1134,7 @@ fn collect_cast_triggers(
             1
         } else if !counted.insert(ability.id) {
             0
-        } else if super::super::trigger_once_each_turn::uses_limit(ability) {
+        } else if super::super::trigger_once_each_turn::spends_as_observed(ability) {
             1
         } else {
             query
@@ -1158,8 +1158,11 @@ fn collect_cast_triggers(
         )? {
             continue;
         }
-        let count =
-            super::super::trigger_once_each_turn::admit(query, object, ability, designations)?;
+        let count = if super::super::trigger_once_each_turn::spends_as_observed(ability) {
+            super::super::trigger_once_each_turn::admit(query, object, ability, designations)?
+        } else {
+            1
+        };
         if count == 0 {
             continue;
         }

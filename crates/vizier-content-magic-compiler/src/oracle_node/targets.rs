@@ -1318,7 +1318,7 @@ fn readable_on_stack(predicate: &ObjectPredicate) -> bool {
 
 /// A spell or ability on the stack that the older stack forms do not state:
 /// the whole filter is the shared predicate.
-fn stack_object_matching(
+pub(super) fn stack_object_matching(
     kinds: vizier_content_magic::StackKinds,
     filter: Filter,
 ) -> Option<(ValueType, TargetSpecPredicate)> {
