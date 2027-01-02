@@ -151,9 +151,10 @@ impl MagicEngine {
         {
             return MagicOutcome::Committed(batch);
         }
-        // No player gets priority in a turn that an effect ends (724.1f).
-        if ends_turn && crate::game::turn_end::waiting(self) {
-            return match crate::game::hand_size::begin_turn(self, meta) {
+        // No player gets priority in a turn or a combat phase that an effect
+        // ends (724.1f and 724.2f).
+        if ends_turn && let Some(outcome) = crate::game::turn_end::advance(self, meta) {
+            return match outcome {
                 error @ (MagicOutcome::Rejected(_) | MagicOutcome::Faulted(_)) => error,
                 _ => MagicOutcome::Committed(batch),
             };

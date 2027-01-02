@@ -410,6 +410,8 @@ mod empower;
 #[cfg(test)]
 mod empower_tests;
 #[cfg(test)]
+mod end_combat_tests;
+#[cfg(test)]
 mod entry_changes_tests;
 pub(crate) mod entry_counts;
 mod epic;

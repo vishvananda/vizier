@@ -106,8 +106,9 @@ pub fn resolving_spell_exit(
             let kind = CounterKind::from_runtime_tag(tag).ok_or(MalformedSpellExit)?;
             return Ok(Some(ResolvingSpellExit::Exile { counters, kind }));
         }
-        // Every object on the stack is exiled, this spell with them (724.1b).
-        if *kind == ActionKind::EndTheTurn {
+        // Every object on the stack is exiled, this spell with them (724.1b
+        // and 724.2b).
+        if matches!(kind, ActionKind::EndTheTurn | ActionKind::EndCombatPhase) {
             return Ok(Some(ResolvingSpellExit::Exile {
                 counters: 0,
                 kind: CounterKind::Time,

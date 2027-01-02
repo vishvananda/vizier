@@ -512,9 +512,11 @@ pub fn lower_keyword(
             super::door_choice::lock_or_unlock(lowering, scope, operation, actor, object)
         }
         ir::KeywordAction::EndTheTurn => {
-            end_the_turn(scope);
+            end_the_turn(scope, ActionKind::EndTheTurn);
             Ok(())
         }
+        ir::KeywordAction::EndCombat => controller_acts(lowering, operation, actor)
+            .map(|()| end_the_turn(scope, ActionKind::EndCombatPhase)),
         ir::KeywordAction::RemoveFromCombat { object } => {
             controller_acts(lowering, operation, actor)?;
             remove_from_combat(lowering, scope, object)
@@ -829,8 +831,7 @@ pub fn lower_keyword(
         ir::KeywordAction::Fateseal { amount } => {
             fateseal::lower(lowering, scope, operation, actor, amount)
         }
-        ir::KeywordAction::EndCombat
-        | ir::KeywordAction::TapOrUntap { .. }
+        ir::KeywordAction::TapOrUntap { .. }
         | ir::KeywordAction::GetTickets { .. }
         | ir::KeywordAction::Awaken { .. }
         | ir::KeywordAction::Suspect { .. }
@@ -2708,12 +2709,12 @@ fn become_monarch(
     Ok(())
 }
 
-/// Rule 724.1. The engine drops the abilities that triggered before the
+/// Rules 724.1 and 724.2. The engine drops the abilities that triggered before the
 /// process, also those that an earlier instruction of this resolution caused.
 /// The process exiles the resolving spell. A whole program says so to the
 /// exit of the spell; a branch moves the spell itself, so that another branch
 /// leaves it to its normal exit.
-fn end_the_turn(scope: &mut Scope) {
+fn end_the_turn(scope: &mut Scope, kind: ActionKind) {
     if scope.resolution == super::bindings::Resolution::Spell
         && scope.extent == super::bindings::Extent::Branch
     {
@@ -2726,7 +2727,7 @@ fn end_the_turn(scope: &mut Scope) {
             .require(Capability::CoreAction(ActionKind::MoveResolvingSpell));
         apply(scope, ActionKind::MoveResolvingSpell, vec![exile], 1);
     }
-    apply(scope, ActionKind::EndTheTurn, Vec::new(), 1);
+    apply(scope, kind, Vec::new(), 1);
 }
 
 fn lose_game(lowering: &mut Lowering, scope: &mut Scope, actor: &ir::PlayerSet) -> Lowered<()> {

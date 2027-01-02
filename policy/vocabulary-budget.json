@@ -1872,6 +1872,15 @@
         "Inniaz, the Gale Force gives each player a permanent of the player to their right, and Order of Succession gives one of the next player in the chosen direction.",
         "ExchangeControl has two permanents only. One control effect after another would read a controller that an earlier effect changed."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "EndCombatPhase",
+      "operation": "Exile the stack, remove every creature from combat and go on to the next phase (rule 724.2).",
+      "consumers": [
+        "Mandate of Peace ends the combat phase, and Merciful Mandate lets its controller do so.",
+        "EndTheTurn moves to the cleanup step and skips the second main phase."
+      ]
     }
   ]
 }

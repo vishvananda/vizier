@@ -777,6 +777,10 @@ fn evaluate_basic_action(
             win::evaluate(inputs, registers, effects)
         }
         (ActionKind::WinGame, [player]) => game_action::win(*player, registers, effects),
+        (ActionKind::EndCombatPhase, []) => {
+            effects.push(ProgramEffect::CoreAction(CoreActionEffect::EndCombatPhase));
+            Ok(())
+        }
         (ActionKind::EndTheTurn, []) => {
             effects.push(ProgramEffect::CoreAction(CoreActionEffect::EndTheTurn));
             Ok(())

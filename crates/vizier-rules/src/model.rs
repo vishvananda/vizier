@@ -1369,6 +1369,8 @@ tagged_kinds! {
         AddTurnPhases = 308 => crate::game_action_contract::add_phases(),
         /// CR 724.1.
         EndTheTurn = 730 => crate::game_action_contract::end_turn(),
+        /// End the combat phase (rule 724.2).
+        EndCombatPhase = 1501 => crate::game_action_contract::end_turn(),
         RegisterTopExilePlayGrant = 288 => ActionContract {
             inputs: &[ValueType::Player],
             required_capabilities: &[Capability::ZoneMoveProposal],

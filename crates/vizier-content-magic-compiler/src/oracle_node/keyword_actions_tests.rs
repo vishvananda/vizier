@@ -198,16 +198,6 @@ fn an_instruction_names_the_designation_that_the_game_gains() {
 }
 
 #[test]
-fn ending_the_combat_phase_names_the_missing_procedure() {
-    assert_eq!(
-        refusal(&ir::KeywordAction::EndCombat),
-        vec![NodeCapability::Engine(
-            "no procedure that ends the combat phase"
-        )]
-    );
-}
-
-#[test]
 fn an_effect_makes_a_target_attacker_blocked() {
     let card = compile(
         "Instant",
