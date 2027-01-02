@@ -103,6 +103,12 @@ pub(super) fn step(
     cause: CauseRef,
 ) -> Result<Step, EngineFault> {
     let context = context::Context::load(view.rules_query(), object)?;
+    // The wait holds no operand. A branch before it can have made the
+    // register file longer than that of a rebuild, so take the latter's.
+    evaluation.continuation.registers = context
+        .new_evaluation(view.rules_query())?
+        .continuation
+        .registers;
     evaluation.continuation.registers.values.fill(None);
     evaluation.continuation.state.validated_targets.clear();
     evaluation.continuation.state.invalid_registers.clear();

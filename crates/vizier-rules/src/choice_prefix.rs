@@ -1641,6 +1641,16 @@ const fn restarts_from_the_start(operation: &Operation) -> bool {
     )
 }
 
+const fn encodes(operation: &Operation) -> bool {
+    matches!(
+        operation,
+        Operation::ApplyAction {
+            kind: ActionKind::CipherEncode,
+            ..
+        }
+    )
+}
+
 /// A decision whose answer is one value without an object.
 const fn scalar(kind: DecisionKind) -> bool {
     matches!(
@@ -1742,7 +1752,9 @@ pub fn staged_gap(program: &Program) -> Option<StagedGap> {
             return Some(StagedGap::Position);
         };
         choices += usize::from(!is_draw(operation));
-        if !staged(operation) {
+        // The encoding of cipher is the last instruction and rebuilds its
+        // own wait (CR 702.99a). It asks for stages only after a choice.
+        if !staged(operation) && !(choices > 1 && encodes(operation)) {
             return Some(match operation {
                 Operation::ApplyAction { kind, .. } => StagedGap::Action(*kind),
                 Operation::Choose { .. } => StagedGap::ChoiceShape,
