@@ -611,6 +611,7 @@ pub(super) fn check_mana_trigger(
             .required_capabilities
             .contains(&vizier_rules::Capability::PlayerDecision)
         && body.targets.is_empty()
+        && crate::catalog_builder::adds_mana_immediately(&body.program)
     {
         return Err(lowering.refuse(
             TYPE,
@@ -650,16 +651,7 @@ pub(super) fn check_mana_trigger(
         )
         .is_none()
         && body.targets.is_empty()
-        && [
-            vizier_rules::ActionKind::AddResource,
-            vizier_rules::ActionKind::ProduceColoredMana,
-        ]
-        .into_iter()
-        .any(|kind| {
-            body.program
-                .required_capabilities
-                .contains(&vizier_rules::Capability::CoreAction(kind))
-        })
+        && crate::catalog_builder::adds_mana_immediately(&body.program)
     {
         return Err(lowering.refuse(
             TYPE,
