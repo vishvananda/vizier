@@ -244,10 +244,10 @@ fn write_outputs(
     let admitted = admission
         .admitted
         .iter()
-        .map(serde_json::to_string)
-        .collect::<Result<Vec<_>, _>>()?;
+        .map(|card| serde_json::to_string(card).map(|row| row + "\n"))
+        .collect::<Result<String, _>>()?;
     create_parent(&output.candidates)?;
-    fs::write(&output.candidates, admitted.join("\n") + "\n")?;
+    fs::write(&output.candidates, admitted)?;
     create_parent(&output.audit)?;
     fs::write(
         &output.audit,

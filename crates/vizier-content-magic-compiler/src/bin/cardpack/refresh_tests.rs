@@ -135,6 +135,33 @@ fn refresh_requires_complete_output_triples_and_single_set_arity() {
 }
 
 #[test]
+fn a_set_without_a_compiled_card_gets_an_empty_list() {
+    let fixture = Fixture::new();
+    let joke = serde_json::json!({
+        "object": "card", "lang": "en", "oracle_id": NEST_ID,
+        "name": "Any Joke", "layout": "normal", "type_line": "Sorcery",
+        "mana_cost": "{1}", "oracle_text": "Sing a song about this card.", "colors": [],
+    });
+    fs::write(fixture.0.join("source.jsonl"), format!("{joke}\n")).expect("source");
+    fs::write(
+        fixture.0.join("UNH.json"),
+        serde_json::json!({
+            "schema_version": 1, "set_code": "UNH", "oracle_release": "test",
+            "oracle_sha256": "0".repeat(64), "membership_sha256": "0".repeat(64),
+            "printing_count": 1, "oracle_card_count": 1,
+            "cards": [{"name": "Any Joke", "oracle_id": NEST_ID, "collector_numbers": [1]}],
+        })
+        .to_string(),
+    )
+    .expect("inventory");
+    command(&mut fixture.arguments("none", &["UNH"]).into_iter(), false).expect("refresh");
+    assert_eq!(
+        fs::read(fixture.0.join("none/UNH.jsonl")).expect("list"),
+        b""
+    );
+}
+
+#[test]
 fn refresh_keeps_compiled_cards_whose_rules_text_renders() {
     let fixture = Fixture::new();
     fs::write(
