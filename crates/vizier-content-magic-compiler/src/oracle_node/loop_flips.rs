@@ -35,20 +35,24 @@ pub(super) fn lower(
     else {
         return None;
     };
-    let sides = match rest {
-        [] => None,
-        [
-            ir::Instruction::If {
-                condition:
-                    ir::Condition::CoinFlip {
-                        result: read,
-                        outcome,
-                    },
-                then,
-                otherwise,
-            },
-        ] if read.0 == result.0 => Some((outcome, then, otherwise)),
-        _ => return None,
+    let sides = if rest.is_empty() {
+        None
+    } else if let [
+        ir::Instruction::If {
+            condition:
+                ir::Condition::CoinFlip {
+                    result: read,
+                    outcome,
+                },
+            then,
+            otherwise,
+        },
+    ] = rest
+        && read.0 == result.0
+    {
+        Some((outcome, then, otherwise))
+    } else {
+        return None;
     };
     if scope.loop_player.is_some() || !player_loop::batches_among_effects(scope) {
         return None;
