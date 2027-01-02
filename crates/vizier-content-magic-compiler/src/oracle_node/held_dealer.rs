@@ -24,6 +24,9 @@ pub(super) fn lower_event(
     if let Some(condition) = condition {
         condition.walk(&mut named);
     }
+    // A name that this list misses cannot drop a value that the program reads:
+    // a trigger without its captures supplies no player, so the binding
+    // refuses the read.
     lowering.event_unread = !named.found;
     let attached = names_attached_dealer(event);
     let trigger = lower_keeping(lowering, event, attached && sacrifices_subject(body));
@@ -72,7 +75,9 @@ impl Visitor for EventValue {
     fn object_set(&mut self, objects: &ir::ObjectSet) -> bool {
         self.found |= matches!(
             objects,
-            ir::ObjectSet::EventGroup
+            ir::ObjectSet::Damage(_)
+                | ir::ObjectSet::DamageSources(_)
+                | ir::ObjectSet::EventGroup
                 | ir::ObjectSet::EventGroupDeparture
                 | ir::ObjectSet::EventDepartureAuras
         );
@@ -94,6 +99,11 @@ impl Visitor for EventValue {
                 | ir::Expr::EventActivationX
                 | ir::Expr::EventActivationCountersRemoved { .. }
         );
+        !self.found
+    }
+
+    fn condition(&mut self, condition: &ir::Condition) -> bool {
+        self.found |= matches!(condition, ir::Condition::EventWasSacrifice);
         !self.found
     }
 }
@@ -221,5 +231,18 @@ mod tests {
             "Whenever an opponent attacks you with two or more creatures, draws their second card \
              each turn, or casts their second spell each turn, you draw a card.",
         ));
+    }
+
+    /// The two events keep different players. A body that names one of them
+    /// must not lower without it.
+    #[test]
+    fn a_body_that_names_a_player_of_an_unshared_event_refuses() {
+        for body in ["that player loses 1 life", "they discard a card"] {
+            let text = format!(
+                "Whenever an opponent attacks you with two or more creatures or draws their \
+                 second card each turn, {body}."
+            );
+            assert!(!lowers("Enchantment", &text), "{text}");
+        }
     }
 }
