@@ -1497,7 +1497,15 @@ impl Closure<'_> {
                 visibility.definition_visible,
                 &mut namespaces.history,
                 &mut namespaces.events,
-                |reference| self.reference(reference),
+                |reference| {
+                    // A copy keeps the values of a card that went back into a
+                    // library (rule 707.2b). Naming the card would tell its
+                    // place, so the layer names the copying object instead.
+                    if self.is_hidden_copy_source(card, reference) {
+                        return Ok(identity.2);
+                    }
+                    self.reference(reference)
+                },
             )?)
         };
         let row = SemanticObjectState {
@@ -1549,6 +1557,31 @@ impl Closure<'_> {
         };
         row.validate_entry_colors(&self.engine.pack)?;
         Ok(row)
+    }
+
+    /// Whether a copy layer of `card` names a card of a library that the
+    /// viewer cannot see.
+    fn is_hidden_copy_source(
+        &self,
+        card: &crate::state::CardLikeRepresentation,
+        reference: &ObjectReference,
+    ) -> bool {
+        let ObjectReference::Live(source) = reference else {
+            return false;
+        };
+        card.copy.as_ref().is_some_and(|top| {
+            std::iter::once(&**top)
+                .chain(&top.beneath)
+                .any(|layer| layer.copied_from == *reference)
+        }) && self.context.bound_object(*source).is_err()
+            && self.engine.rules_query().object(*source).is_some_and(|state| {
+                self.engine
+                    .rules_query()
+                    .active_game()
+                    .regions
+                    .get(state.location.region)
+                    .is_some_and(|region| region.kind == ZoneKind::Library)
+            })
     }
 
     fn designations(
