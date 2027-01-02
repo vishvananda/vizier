@@ -243,8 +243,12 @@ pub(super) fn bind_ready_spells(
             .and_then(|queue| queue.get(*offset))
             .copied()
             .ok_or(SimulationError::InvalidObservation)?;
-        let ready = if !spell.designations.is_empty() || needs_final_cost_sources(spell, relocated)
-        {
+        // The stated zone of a cast is no record of the spell and delays nothing.
+        let history = spell
+            .designations
+            .iter()
+            .any(|record| record.kind != crate::game::cast_record::STATED_CAST_ORIGIN);
+        let ready = if history || needs_final_cost_sources(spell, relocated) {
             false
         } else {
             match super::reconstruct_object_placement(
