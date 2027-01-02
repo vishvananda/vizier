@@ -72,6 +72,10 @@ pub(super) fn committed_outcome(engine: &MagicEngine, outcome: MagicOutcome) -> 
             || super::library_top::pending(engine)
             || super::public_library_piles::current(engine).is_some()
             || super::scry::pending(engine)
+            || engine
+                .in_flight
+                .as_ref()
+                .is_some_and(super::commander::active)
             || super::coordinated_land_selection::pending(engine))
     {
         pending_outcome(

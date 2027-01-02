@@ -72,7 +72,8 @@ pub(super) fn export(
         || crate::game::exert_attack::is_pending(engine, cursor);
     let evidence = crate::game::collect_evidence_cast::pending(engine);
     let miracle = *kind == crate::ObjectGroupChoiceKind::MiracleReveal;
-    // 903.9a at a turn boundary, 903.9b as an object resolves. Both are public.
+    // 903.9a at a turn boundary, 903.9b as an object resolves. Both are
+    // public unless a commander is in a hidden zone.
     let commander = *kind == crate::ObjectGroupChoiceKind::CommanderReturn
         || *kind == crate::ObjectGroupChoiceKind::FaceUpHost
             && cursor.subject == InFlightSubject::TurnBoundary;
@@ -85,7 +86,8 @@ pub(super) fn export(
             InFlightSubject::ResolutionSpell(_) | InFlightSubject::ResolutionAbility(_)
         ))
         || (!resource
-            && !commander
+            && !(commander
+                && !crate::game::commander_redirect::names_hidden_card(engine, candidates))
             && !public_order
             && !public_reveal
             && !cursor.evaluation.as_ref().is_some_and(|evaluation| {
@@ -239,6 +241,11 @@ fn evaluated_prefix(
     let evaluated = if enlist {
         crate::game::enlist_attack::validate(engine, cursor)
             .map_err(|_| SimulationError::InvalidObservation)?;
+        true
+    } else if crate::game::resolution_evaluation::commander::active(cursor) {
+        if !crate::game::resolution_evaluation::commander::rebuilds(engine, cursor) {
+            return Ok(None);
+        }
         true
     } else if crate::game::resolution_evaluation::devour::pending(engine) {
         crate::game::resolution_evaluation::devour::public::validate_history(engine, cursor)
@@ -480,6 +487,15 @@ pub(super) fn bound_prior(
         .iter()
         .zip(players)
         .filter(|(selection, player)| {
+            // The answer about a commander in a hidden zone tells that the
+            // card is there.
+            if selection.choice.kind == crate::ObjectGroupChoiceKind::CommanderReturn {
+                return engine.decision_authority(*player) == Some(context.view.viewer)
+                    || !crate::game::commander_redirect::names_hidden_card(
+                        engine,
+                        &selection.choice.candidates,
+                    );
+            }
             if let Some(evaluation) = waiting {
                 !crate::game::resolution_evaluation::players_selection::concealed(
                     engine,

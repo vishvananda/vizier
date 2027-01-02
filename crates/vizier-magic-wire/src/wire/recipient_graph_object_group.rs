@@ -236,7 +236,7 @@ fn validate_commander_return(value: &SemanticPendingObjectGroup) -> Wired<()> {
             || value.optional_sacrifice_or_damage
             || value.mandatory_payment
             || value.resource_payment.is_some()
-            || value.mode_position.is_some()
+            || (!resolving && value.mode_position.is_some())
             || value.combat_declaration.is_some()
             || value
                 .candidates

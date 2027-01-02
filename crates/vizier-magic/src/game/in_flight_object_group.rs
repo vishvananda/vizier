@@ -84,7 +84,9 @@ fn resume_object_group(
         .expect("validated object-group choice");
     // A departure can renew the decision under the concession's command ID.
     // The answer still belongs to the object that was already resolving.
-    let outcome = engine.resolve_top(origin_meta, stack_object);
+    let outcome =
+        crate::game::resolution_evaluation::commander::resume(engine, origin_meta, stack_object)
+            .unwrap_or_else(|| engine.resolve_top(origin_meta, stack_object));
     if outcome.refused() {
         engine.in_flight = Some(previous);
         return outcome;

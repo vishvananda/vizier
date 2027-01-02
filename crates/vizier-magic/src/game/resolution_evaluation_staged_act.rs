@@ -1,8 +1,10 @@
 //! Rebuild a wait that comes before an instruction.
 //!
 //! A player answers where a discarded card goes before the instruction that
-//! discards it (rules 614.1 and 701.9a). The cursor then stands at that
-//! instruction, and not after it as for a choice of the program.
+//! discards it (rules 614.1 and 701.9a). The owner of a commander answers
+//! before the instruction that would put it into a hand or a library (rule
+//! 903.9b). The cursor then stands at that instruction, and not after it as
+//! for a choice of the program.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use crate::game::evaluator::sequence::Stop;
@@ -22,7 +24,7 @@ fn reached(cursor: &EvaluationCursor) -> Option<ChoicePosition> {
 
 /// What a rebuild cannot evaluate again. A wait before the first change needs
 /// no record, because a new evaluation reaches it.
-pub(super) fn progress(
+pub(in crate::game::resolution_evaluation) fn progress(
     engine: &MagicEngine,
     evaluation: &ProgramEvaluation,
 ) -> Option<ResolutionRecord> {
@@ -83,13 +85,38 @@ pub(in crate::game) fn rebuild(
     object: ObjectId,
     mode: Option<u32>,
 ) -> Result<ProgramEvaluation, EngineFault> {
-    let query = engine.rules_query();
-    if !query.is_resolving_object(object) {
+    if !engine.rules_query().is_resolving_object(object) {
         return Err(EngineFault::InvalidInFlightCursor);
     }
-    let context = Context::load(query, object)?;
-    let mut evaluation = modal_prefix::rebuild(engine, object, mode)?;
-    if let Some(record) = recorded(engine, &evaluation) {
+    let evaluation = modal_prefix::rebuild(engine, object, mode)?;
+    let record = recorded(engine, &evaluation);
+    reach(engine, object, evaluation, record)
+}
+
+/// The evaluation that goes on in a game that changed while the question
+/// waited. The reads before the instruction run again, and the record gives
+/// the other values. Without a record the resolution had changed nothing.
+pub(in crate::game) fn again(
+    engine: &MagicEngine,
+    object: ObjectId,
+    mode: Option<u32>,
+    record: Option<ResolutionRecord>,
+) -> Result<ProgramEvaluation, EngineFault> {
+    let evaluation = modal_prefix::rebuild(engine, object, mode)?;
+    match record {
+        Some(_) => reach(engine, object, evaluation, record),
+        None => Ok(evaluation),
+    }
+}
+
+fn reach(
+    engine: &MagicEngine,
+    object: ObjectId,
+    mut evaluation: ProgramEvaluation,
+    record: Option<ResolutionRecord>,
+) -> Result<ProgramEvaluation, EngineFault> {
+    let context = Context::load(engine.rules_query(), object)?;
+    if let Some(record) = record {
         let (program, _) = engine
             .pack
             .verified_program(evaluation.program)

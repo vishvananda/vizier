@@ -1068,6 +1068,10 @@ fn validate_visible_library_positions(
             .map(|(_, objects)| objects)
             .unwrap_or_default(),
     );
+    inspected.extend(crate::game::projection::offered_cards_inspection(
+        engine,
+        graph.viewer,
+    ));
     for card in &graph.visible_library {
         let object = *bindings
             .get(&card.handle)

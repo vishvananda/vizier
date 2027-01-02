@@ -887,8 +887,8 @@ fn face_up_host_group(graph: &SemanticReferenceGraph) -> bool {
     })
 }
 
-/// CR 903.9b. The question of a resolving object is public: its commanders
-/// are in public zones.
+/// CR 903.9b. The question of a resolving object whose commanders this viewer
+/// sees. Another viewer only sees that a player decides.
 fn commander_redirect_group(graph: &SemanticReferenceGraph) -> bool {
     graph.pending_object_group.as_ref().is_some_and(|group| {
         group.kind == ObjectGroupChoiceKind::CommanderReturn

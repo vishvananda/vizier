@@ -19,19 +19,25 @@ pub(super) fn permitted_positions(
             card.depth,
         ))
     }));
-    // A search found these cards, and its entry question waits before they move.
-    // Only the deciding player's graph names them.
+    // A search found these cards, and a question waits before they move. Only
+    // the deciding player's graph names them.
     if graph.pending
         && graph
             .decision_control
             .is_some_and(|control| control.authority == graph.viewer)
     {
         let found = graph.entry_selection.as_deref().unwrap_or_default();
+        // The owner is asked about a commander that leaves their library.
+        let asked = graph
+            .pending_object_group
+            .as_ref()
+            .filter(|choice| choice.kind == ObjectGroupChoiceKind::CommanderReturn)
+            .map_or(&[][..], |choice| &choice.candidates);
         positions.extend(
             graph
                 .visible_library
                 .iter()
-                .filter(|card| found.contains(&card.handle))
+                .filter(|card| found.contains(&card.handle) || asked.contains(&card.handle))
                 .map(|card| (card.handle, card.owner, card.depth)),
         );
     }

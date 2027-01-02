@@ -1160,6 +1160,8 @@ mod created_payloads;
 mod door_choice;
 #[path = "printed_recipient_roots/held_by_creator.rs"]
 mod held_by_creator;
+#[path = "printed_recipient_roots/hidden_commander.rs"]
+mod hidden_commander;
 #[path = "printed_recipient_roots/hidden_strings.rs"]
 mod hidden_strings;
 #[path = "printed_recipient_roots/library_search_ban.rs"]

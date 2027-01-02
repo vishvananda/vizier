@@ -27,7 +27,7 @@ pub(super) fn step(
     cause: CauseRef,
     plan: BoundaryPlan,
     evaluation: &mut ProgramEvaluation,
-    before: ProgramEvaluation,
+    before: &ProgramEvaluation,
 ) -> Result<Step, EngineFault> {
     let (plan, decision) = match view.prepare_boundary_plan(plan)? {
         BoundaryPreparation::Ready(plan) => (*plan, None),
@@ -41,7 +41,7 @@ pub(super) fn step(
             // cursor can stand directly before it.
             let context = context::Context::load(view.rules_query(), object)?;
             *evaluation = staged_prefix::act::before_effect(view, &context, object, before.clone())
-                .unwrap_or(before);
+                .unwrap_or_else(|_| before.clone());
             evaluation.awaits_discard_placement = true;
             (
                 resolution_prefix(view, object),
