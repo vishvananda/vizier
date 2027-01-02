@@ -7,7 +7,7 @@
 use vizier_rules::{ActionKind, Operation, Program};
 
 /// Whether the program asks and does nothing else: a tap or untap, the card
-/// of manifest dread, or new targets. One visit of each operation.
+/// of manifest dread, new targets, or a copy with its targets. One visit of each operation.
 pub(super) fn is_all_of(program: &Program) -> bool {
     let mut questions = 0;
     only_reads_and_questions(&program.operations, &mut questions) && questions > 0
@@ -28,7 +28,8 @@ fn only_reads_and_questions(operations: &[Operation], questions: &mut usize) -> 
             kind:
                 ActionKind::ChooseTappedState
                 | ActionKind::ManifestFromInspectedLibraryTop
-                | ActionKind::RetargetStackObject,
+                | ActionKind::RetargetStackObject
+                | ActionKind::CopyTargetSpell,
             ..
         } = operation
         {
