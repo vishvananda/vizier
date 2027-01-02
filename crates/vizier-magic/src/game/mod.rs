@@ -302,6 +302,8 @@ mod planeswalker_damage_tests;
 mod player_departure;
 pub(crate) mod player_facts;
 pub(in crate::game) mod player_relations;
+#[cfg(test)]
+mod projection_offered_library_tests;
 mod random_block_assignment;
 mod remembered_player;
 mod repeated_graveyard_choice;
