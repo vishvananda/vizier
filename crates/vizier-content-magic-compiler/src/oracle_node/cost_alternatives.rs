@@ -12,6 +12,7 @@ use crate::{
     ManaKind, ManaSymbol, TargetSpecPredicate,
 };
 use oracle_ir_grammar::model::ir;
+use vizier_content_magic::TargetObjectDomain;
 
 const TYPE: &str = "CostPart";
 
@@ -260,6 +261,10 @@ pub(super) fn in_activation(
     part: &ir::CostPart,
     options: &[ir::Cost],
 ) -> Lowered<bool> {
+    if let Some(cost) = owned_or_suspended_removal(lowering, options)? {
+        activation.additional_costs.push(cost);
+        return Ok(false);
+    }
     let Some(choice) = hybrid(lowering, options) else {
         let cost = lower(lowering, part, options, ManaAlternative::Refused)?;
         activation.additional_costs.push(cost);
@@ -267,6 +272,128 @@ pub(super) fn in_activation(
     };
     let repeated_tap = choice.taps_source && std::mem::replace(&mut activation.taps_source, true);
     Ok(activation.mana_cost.replace(choice.cost).is_some() || repeated_tap)
+}
+
+/// The two alternatives of "a permanent you control or suspended card you own".
+struct OwnedOrSuspended<'a> {
+    permanents: &'a ir::ObjectFilter,
+    suspended: &'a ir::ObjectFilter,
+    counters: [&'a oracle_ir::counter::CounterKind; 2],
+}
+
+fn owned_or_suspended(options: &[ir::Cost]) -> Option<OwnedOrSuspended<'_>> {
+    use ir::{ObjectFilter as F, PlayerRef as P, PlayerSet};
+    let [first, second] = options else {
+        return None;
+    };
+    let (permanents, first_counter) =
+        one_counter(first, ir::EventZone::Battlefield, ir::ObjectKind::Permanent)?;
+    let (suspended, second_counter) =
+        one_counter(second, ir::EventZone::Exile, ir::ObjectKind::Card)?;
+    let controlled = matches!(
+        permanents,
+        F::ControlledBy(PlayerSet::One(P::AbilityController))
+    );
+    let owned = matches!(suspended, F::AllOf(terms) if matches!(
+        terms.as_slice(),
+        [
+            F::State(ir::ObjectState::Suspended),
+            F::OwnedBy(PlayerSet::One(P::AbilityController)),
+        ]
+    ));
+    (controlled && owned).then_some(OwnedOrSuspended {
+        permanents,
+        suspended,
+        counters: [first_counter, second_counter],
+    })
+}
+
+/// "Remove a time counter from a permanent you control or suspended card you
+/// own" is one removal from one chosen object of two kinds (rule 601.2h). The
+/// payment reads each of the two zones once.
+fn owned_or_suspended_removal(
+    lowering: &mut Lowering,
+    options: &[ir::Cost],
+) -> Lowered<Option<AdditionalCostSpec>> {
+    let Some(shape) = owned_or_suspended(options) else {
+        return Ok(None);
+    };
+    let OwnedOrSuspended {
+        permanents,
+        suspended,
+        counters: [first_counter, second_counter],
+    } = shape;
+    let counter = vocabulary::counter_kind(lowering, first_counter)?;
+    if vocabulary::counter_kind(lowering, second_counter)? != counter {
+        return Ok(None);
+    }
+    let reads = super::filter::Reads {
+        source: true,
+        ..super::filter::Reads::default()
+    };
+    let mut kinds = Vec::with_capacity(2);
+    let mut inputs = Vec::new();
+    for (domain, filter) in [
+        (TargetObjectDomain::Permanent, permanents),
+        (TargetObjectDomain::Exile, suspended),
+    ] {
+        let TargetSpecPredicate::ObjectMatching {
+            predicate,
+            inputs: read,
+            ..
+        } = cost::object_predicate(lowering, filter, reads, "counter removal predicate")?
+        else {
+            return Ok(None);
+        };
+        // The two predicates read one list of operands.
+        if inputs.is_empty() {
+            inputs = read;
+        } else if !read.is_empty() && read != inputs {
+            return Ok(None);
+        }
+        kinds.push((domain, predicate));
+    }
+    Ok(Some(AdditionalCostSpec::Extension(
+        AdditionalCostExtension::RemoveCountersExact {
+            predicate: TargetSpecPredicate::KindsMatching { kinds, inputs },
+            counter,
+            count: 1,
+        },
+    )))
+}
+
+/// The filter and the kind of a cost that takes one counter of a stated kind
+/// from one object of `zone` that the payer chooses.
+fn one_counter(
+    cost: &ir::Cost,
+    zone: ir::EventZone,
+    kind: ir::ObjectKind,
+) -> Option<(&ir::ObjectFilter, &oracle_ir::counter::CounterKind)> {
+    let [ir::CostPart::RemoveCounters { removals }] = cost.parts.as_slice() else {
+        return None;
+    };
+    let [
+        ir::CounterRemoval {
+            player: ir::PlayerRef::AbilityController,
+            recipients:
+                ir::Recipients::Objects(ir::ObjectSet::Zone {
+                    scope: ir::ZoneScope::Shared(found),
+                    kind: objects,
+                    filter,
+                }),
+            kind: Some(counter),
+            amount: ir::CounterAmount::Count(ir::Count::Exactly(ir::Expr::Constant(1))),
+            selection:
+                Some(ir::SelectionChoice {
+                    player: ir::PlayerRef::AbilityController,
+                    count: ir::Count::Exactly(ir::Expr::Constant(1)),
+                }),
+        },
+    ] = removals.as_slice()
+    else {
+        return None;
+    };
+    (*found == zone && *objects == kind).then_some((filter, counter))
 }
 
 /// Two mana costs that one hybrid symbol states exactly (rule 107.4e): two
@@ -349,6 +476,8 @@ fn removal_choice(cost: &ir::Cost) -> Option<Vec<ir::Cost>> {
     let (place, options) = cost.parts.iter().enumerate().find_map(|(place, part)| {
         if let ir::CostPart::Choice(options) = part
             && options.iter().all(removes)
+            // One removal states both kinds of object.
+            && owned_or_suspended(options).is_none()
         {
             Some((place, options))
         } else {
