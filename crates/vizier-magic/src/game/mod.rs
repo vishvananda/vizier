@@ -1071,6 +1071,8 @@ mod token_creation_attachment;
 mod token_creation_reflexive;
 #[cfg(test)]
 mod token_loyalty_tests;
+#[cfg(test)]
+mod granted_spell_switch_tests;
 mod token_role;
 mod transaction_query;
 mod transform;
