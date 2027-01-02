@@ -22,35 +22,46 @@ pub(super) fn with_other_events(
     let first = catalog
         .ability(granted)
         .ok_or(EngineFault::Characteristics)?;
-    let Some(MagicEventKind::EffectCreated(mut effect)) = granting else {
+    if granting.is_none() || first.kind != AbilityKind::Triggered || first.link.is_some() {
         return Ok(granting);
-    };
-    if first.kind == AbilityKind::Triggered
-        && first.link.is_none()
-        && let EffectKind::Continuous(continuous) = &mut effect.kind
-        && let ([part], [recipient, _]) = (continuous.parts.as_slice(), effect.captured.as_slice())
-    {
-        let (part, recipient) = (part.clone(), recipient.clone());
-        let printed = catalog
-            .intrinsic_abilities(first.owner)
-            .ok_or(EngineFault::Characteristics)?;
-        for id in printed.iter().filter(|id| **id != granted) {
-            let other = catalog.ability(*id).ok_or(EngineFault::Characteristics)?;
-            if other.ordinal != first.ordinal
-                || other.kind != AbilityKind::Triggered
-                || other.link.is_some()
-            {
-                continue;
-            }
-            let start =
-                u16::try_from(effect.captured.len()).map_err(|_| EngineFault::Characteristics)?;
-            effect.captured.push(recipient.clone());
-            effect.captured.push(TypedValue::AbilityDefinition(*id));
-            continuous.parts.push(LayerPart {
-                capture_range: start..start + GRANTED_ABILITY_CAPTURES,
-                ..part.clone()
-            });
+    }
+    let printed = catalog
+        .intrinsic_abilities(first.owner)
+        .ok_or(EngineFault::Characteristics)?;
+    let mut others = Vec::new();
+    for id in printed.iter().filter(|id| **id != granted) {
+        let other = catalog.ability(*id).ok_or(EngineFault::Characteristics)?;
+        if other.ordinal == first.ordinal
+            && other.kind == AbilityKind::Triggered
+            && other.link.is_none()
+        {
+            others.push(*id);
         }
+    }
+    if others.is_empty() {
+        return Ok(granting);
+    }
+    // Only a grant of one ability to one recipient has room for the others.
+    // Another form must not lose them in silence.
+    let Some(MagicEventKind::EffectCreated(mut effect)) = granting else {
+        return Err(EngineFault::Characteristics);
+    };
+    let EffectKind::Continuous(continuous) = &mut effect.kind else {
+        return Err(EngineFault::Characteristics);
+    };
+    let ([part], [recipient, _]) = (continuous.parts.as_slice(), effect.captured.as_slice()) else {
+        return Err(EngineFault::Characteristics);
+    };
+    let (part, recipient) = (part.clone(), recipient.clone());
+    for id in others {
+        let start =
+            u16::try_from(effect.captured.len()).map_err(|_| EngineFault::Characteristics)?;
+        effect.captured.push(recipient.clone());
+        effect.captured.push(TypedValue::AbilityDefinition(id));
+        continuous.parts.push(LayerPart {
+            capture_range: start..start + GRANTED_ABILITY_CAPTURES,
+            ..part.clone()
+        });
     }
     Ok(Some(MagicEventKind::EffectCreated(effect)))
 }
