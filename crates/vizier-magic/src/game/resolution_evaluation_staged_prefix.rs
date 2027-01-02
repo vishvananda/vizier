@@ -884,6 +884,15 @@ pub(in crate::game) fn equivalent(
     };
     let mut first = canonical(engine, left, &staged);
     let mut second = canonical(engine, right, &staged);
+    // The engine writes the result of every flip and roll. The record of the
+    // pause holds it only if a later instruction reads it.
+    let die = vizier_rules::DIE_RESULT_CAPTURE;
+    if !staged.kept_captures.contains(&die) {
+        for state in [&mut first, &mut second].map(|value| &mut value.continuation.state) {
+            state.captures.remove(&die);
+            state.invalid_captures.remove(&die);
+        }
+    }
     // Each visit writes these again, so a value of a finished visit that the
     // rebuild does not have is dead.
     for tag in visit_captures(program, &position) {
