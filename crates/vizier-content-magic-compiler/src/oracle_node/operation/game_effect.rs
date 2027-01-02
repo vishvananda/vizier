@@ -11,7 +11,7 @@ use vizier_rules::{ActionKind, Capability, Operation};
 
 use crate::oracle_node::bindings::{Resolution, Scope};
 use crate::oracle_node::context::{Lowered, Lowering, NodeCapability, Refused};
-use crate::oracle_node::{continuous, planar_rules};
+use crate::oracle_node::{continuous, planar_rules, temporary_requirement};
 
 fn refuse(lowering: &mut Lowering, operation: &ir::Operation, gap: &'static str) -> Refused {
     lowering.refuse("Operation", operation, NodeCapability::Engine(gap))
@@ -46,7 +46,7 @@ pub(super) fn lower(
             return cant_phase_in(lowering, scope, operation, operands, until);
         }
         "SpellsAndAbilitiesCantTargetPermanents" => {
-            "no timed targeting prohibition for a described set"
+            return kept_from_opponents(lowering, scope, operation, operands, until);
         }
         "PermanentsTappedByPlayerForManaProduceColorlessInstead" => {
             "no timed replacement of the mana type outside its printed pair"
@@ -100,6 +100,48 @@ fn cant_phase_in(
             evaluation: &ir::EffectEvaluation::Snapshot,
         },
     )
+}
+
+/// "Creatures you control can't be the targets of spells or abilities your
+/// opponents control this turn" (rule 101.2). The effect changes a rule and no
+/// characteristic, so it also applies to later members (rule 611.2c). It is
+/// the targeting rule of a continuous effect, which has its own owner.
+fn kept_from_opponents(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    operands: &[ir::Operand],
+    until: &ir::Duration,
+) -> Lowered<()> {
+    let refused = "targeting rule over other operands";
+    let [
+        ir::Operand::Term {
+            family,
+            form,
+            operands: sources,
+        },
+        ir::Operand::Objects(affected),
+    ] = operands
+    else {
+        return Err(refuse(lowering, operation, refused));
+    };
+    let [ir::Operand::Players(players)] = sources.as_slice() else {
+        return Err(refuse(lowering, operation, refused));
+    };
+    if family != "SpellsAndAbilities" || form != "ControlledByAPlayer" {
+        return Err(refuse(lowering, operation, refused));
+    }
+    let rule = ir::Operation::CreateContinuousEffect {
+        source: ir::ObjectRef::Source,
+        affected: ir::EffectSubjects::Objects(affected.clone()),
+        changes: vec![ir::Change::Rule(ir::RuleChange::Prohibit(
+            ir::ObjectAction::BeTargeted(ir::ObjectFilter::ControlledBy(players.clone())),
+        ))],
+        duration: until.clone(),
+        evaluation: ir::EffectEvaluation::LiveObjects,
+    };
+    temporary_requirement::create(lowering, scope, &rule)
+        .unwrap_or_else(|| Err(refuse(lowering, operation, refused)))
 }
 
 /// "Damage can't be prevented this turn" (rule 615.12). The action makes one
