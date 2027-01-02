@@ -2271,7 +2271,9 @@ fn stage_damage_event_observations(
     sequence: EventSeq,
     controller_retirements: &mut Vec<CommittedEvent>,
 ) -> Result<(), EngineFault> {
-    if context.pack.has_toxic() {
+    // This step also applies the count rules to the poison counters of
+    // infect damage, which a match without a toxic card can deal.
+    if context.pack.has_toxic() || damage.assignments.iter().any(|a| a.infect.is_some()) {
         let damage_parent = controller_retirements
             .last()
             .map_or(sequence, |last| last.sequence);
