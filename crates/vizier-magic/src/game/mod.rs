@@ -106,6 +106,8 @@ pub(crate) fn assert_companion_contract() {
 #[cfg(test)]
 mod cycling_tests;
 mod face_down_cost;
+#[cfg(test)]
+mod face_down_exile_filter_tests;
 mod first_draw_reveal;
 mod forbidden_change;
 mod forecast;
