@@ -20,6 +20,7 @@ state {
 }
 
 actions {
-  B activate $b ability granted $p slot 1;
   B cast $h;
+  B payment activate $b;
+  B payment commit;
 }

@@ -13,6 +13,7 @@ state {
   mana B = {};
   zone A.scheme_deck bottom_to_top { card oracle "d218019c-b4e9-42d2-b060-a57ae4da7aa5" as $n { owner = A; } card oracle "09a32aff-13fc-4699-90ca-3c9e0271beec" as $s { owner = A; } }
   card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3 { owner = A; } }
   zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m3 { owner = B; } }
 }
@@ -21,6 +22,13 @@ actions {
   A pass priority;
   B pass priority;
   A choose for $s choice 0 = $b;
+  A pass priority;
+  B pass priority;
+  A attack [$b] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$c -> $b];
+  A assign combat_damage from $b = [$c: 2, B: 3];
   A pass priority;
   B pass priority;
 }
