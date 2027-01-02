@@ -89,7 +89,9 @@ fn changes_characteristics(operation: &Operation) -> bool {
             | Operation::EmitContribution {
                 kind: ContributionKind::ModifyPowerToughness
                     | ContributionKind::GrantKeyword
-                    | ContributionKind::GrantAbility,
+                    | ContributionKind::GrantAbility
+                    | ContributionKind::SetColorSet
+                    | ContributionKind::AddColorSet,
                 ..
             }
             // The cost rules and the player rules are collected from the

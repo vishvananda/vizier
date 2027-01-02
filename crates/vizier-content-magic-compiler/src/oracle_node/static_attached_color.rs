@@ -1,22 +1,23 @@
-//! A color change of an attached permanent, or of the source itself, beside
-//! its other changes. Each supplies its own layer (rule 613.1).
+//! A color change beside the other changes of the same permanents. Each
+//! supplies its own layer (rule 613.1).
 use super::{
     Change, ColorChange, Emitter, NodeStatic, Operation, PermanentType, ProgramKind,
-    StaticObjectRelation, StaticPermanentSelector, contributions, selected_contribution,
+    StaticPermanentSelector, contributions, selected_contribution,
 };
 
-/// Independent characteristic changes to the attached object are emitted
+/// Independent characteristic changes of one selection are emitted
 /// together; the engine applies each contribution in its own layer.
 pub(super) fn attached_color_changes(
     selector: StaticPermanentSelector,
     changes: &[Change],
 ) -> Option<NodeStatic> {
-    // "This creature gets +1/+1 and is black": the source changes itself too.
-    let source = matches!(selector.object_relation, StaticObjectRelation::Source)
-        && changes
-            .iter()
-            .all(|change| !matches!(change, Change::Colors(ColorChange::Add(_))));
-    if !(selector.attached_to_source() || source) {
+    // "This creature gets +1/+1 and is black" and "All creatures are black
+    // and have deathtouch": as for one color change, a recipient that is not
+    // the attached permanent takes only a set color.
+    let set = changes
+        .iter()
+        .all(|change| !matches!(change, Change::Colors(ColorChange::Add(_))));
+    if !(selector.attached_to_source() || set) {
         return None;
     }
     let mut color = None;
