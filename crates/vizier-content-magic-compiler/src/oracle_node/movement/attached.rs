@@ -6,6 +6,7 @@
 //! The work is linear in the set.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
+use crate::gather::Gather as _;
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
     ActionKind, Capability, IntegerComparison, IterationAuthority, Operation, QueryKind, Register,
@@ -13,7 +14,7 @@ use vizier_rules::{
 };
 
 use super::super::bindings::Scope;
-use super::super::context::{Lowered, Lowering, NodeCapability};
+use super::super::context::{Lowered, Lowering, NodeCapability, same_ir};
 use super::super::objects::Objects;
 
 /// The description of the hosts that an arrival leaves to a choice, when being
@@ -36,6 +37,40 @@ pub(super) fn described_host(
         return None;
     }
     Some((filter, super::arrival::under_owner(controller)?))
+}
+
+/// The set without its test that a card could enchant one of the described
+/// hosts. The arrival states it again: a card that can be attached to none
+/// of them stays where it is (rules 303.4g and 303.4i).
+///
+/// Work: one visit of each member of the filter.
+pub(super) fn without_host_test(
+    objects: &ir::ObjectSet,
+    destination: &ir::MovementDestination,
+) -> Option<ir::ObjectSet> {
+    let (host, _) = described_host(destination)?;
+    let ir::ObjectSet::Zone {
+        scope,
+        kind,
+        filter: ir::ObjectFilter::AllOf(parts),
+    } = objects
+    else {
+        return None;
+    };
+    let hosts = |part: &ir::ObjectFilter| {
+        matches!(part, ir::ObjectFilter::CouldEnchant(set)
+            if matches!(set.as_ref(), ir::ObjectSet::Zone {
+                scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+                kind: ir::ObjectKind::Permanent,
+                filter,
+            } if same_ir(filter, host)))
+    };
+    let rest: Vec<_> = parts.iter().filter(|part| !hosts(part)).cloned().gather();
+    (rest.len() < parts.len()).then(|| ir::ObjectSet::Zone {
+        scope: scope.clone(),
+        kind: kind.clone(),
+        filter: ir::ObjectFilter::AllOf(rest),
+    })
 }
 
 /// The hosts are the permanents of the description as the cards enter.

@@ -942,6 +942,8 @@ pub(super) fn lower_set_or_object(
         return lowered;
     }
     let objects = announced_exile_card(objects, destination).unwrap_or(objects);
+    let attachable = attached::without_host_test(objects, destination);
+    let objects = attachable.as_ref().unwrap_or(objects);
     super::zone_groups::admit_move(lowering, objects, destination)?;
     if let Some(lowered) = super::zone_groups::shuffle_in(lowering, scope, objects, destination) {
         return lowered;
