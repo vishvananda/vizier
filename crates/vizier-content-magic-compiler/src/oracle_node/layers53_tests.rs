@@ -264,13 +264,11 @@ fn protection_reads_a_quality_that_only_permanents_have() {
     for text in [
         "Protection from permanents with corruption counters on them",
         "Wraiths you control have protection from Ring-bearers.",
+        // The quality also asks for a permanent (rule 109.2).
+        "Protection from creatures your opponents control",
     ] {
         compiles("Creature", text).unwrap();
     }
-    // Only the permanents of one player are not a quality that is held by
-    // permanents alone.
-    let opposed = "Protection from creatures your opponents control";
-    assert!(compiles("Creature", opposed).is_err());
 }
 
 #[test]
