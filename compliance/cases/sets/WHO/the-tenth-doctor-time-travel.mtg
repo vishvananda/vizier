@@ -12,7 +12,7 @@ state {
   mana A = { colorless: 7 };
   mana B = {};
   card oracle "23af0a0a-1d12-47c7-b191-2bd3f84eea93" as $doctor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
-  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $suspended { owner = A; zone = exile; counters = {"time": 4}; }
+  card oracle "61834b70-1b3e-49e6-aaf4-ee7d72155e51" as $suspended { owner = A; zone = exile; counters = {"time": 4}; }
 }
 
 actions {

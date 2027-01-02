@@ -1130,3 +1130,6 @@ mod dragonlord_kolaghan;
 
 #[path = "printed_recipient_roots/spell_observers.rs"]
 mod spell_observers;
+
+#[path = "printed_recipient_roots/fugitive_of_the_judoon.rs"]
+mod fugitive_of_the_judoon;
