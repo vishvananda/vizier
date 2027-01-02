@@ -8,8 +8,8 @@
   },
   "card_count": 285,
   "status_counts": {
-    "parsed": 268,
-    "unsupported": 17
+    "parsed": 270,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -2040,19 +2040,9 @@
     {
       "name": "Vindictive Triumph",
       "oracle_id": "d6b478d1-5015-49ba-b1aa-cbc2b08107a6",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Vinelasher Adept",
@@ -2106,22 +2096,9 @@
     {
       "name": "Way of the Cryomancer",
       "oracle_id": "7d32c63d-aa9e-4f5d-a3e6-51377a786009",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createtrigger at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation [engine:granted created trigger]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Way of the Deathbringer",
@@ -2376,34 +2353,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Vindictive Triumph",
-          "oracle_id": "d6b478d1-5015-49ba-b1aa-cbc2b08107a6"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Vindictive Triumph",
-          "oracle_id": "d6b478d1-5015-49ba-b1aa-cbc2b08107a6"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operand::term at abilities[{number}].ability.body.instructions[{number}].body [engine:offer of a card group with its own limit]",
       "semantic_fragments": [
         "ability:activated"
@@ -2430,7 +2379,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]",
       "semantic_fragments": [
@@ -2461,38 +2410,7 @@
       ]
     },
     {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createtrigger at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation [engine:granted created trigger]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Way of the Cryomancer",
-          "oracle_id": "7d32c63d-aa9e-4f5d-a3e6-51377a786009"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Way of the Cryomancer",
-          "oracle_id": "7d32c63d-aa9e-4f5d-a3e6-51377a786009"
-        }
-      ]
-    },
-    {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:value with two definitions across a decision]",
       "semantic_fragments": [
@@ -2520,7 +2438,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::legendruleexempt at abilities[{number}].body.instructions[{number}].operation.changes [engine:legend rule exemption]",
       "semantic_fragments": [
@@ -2548,7 +2466,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::unique at abilities[{number}].then[{number}].changes[{number}].rule [engine:combat damage of a negative power]",
       "semantic_fragments": [
@@ -2581,7 +2499,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}] [engine:limit on loyalty abilities]",
       "semantic_fragments": [
@@ -2604,7 +2522,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::movedtoownerslibrary at abilities[{number}].body.instructions[{number}].condition [engine:record of the cards put into a library]",
       "semantic_fragments": [
@@ -2627,7 +2545,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::anyof at abilities[{number}].event [engine:the activating player beside other events]",
       "semantic_fragments": [
@@ -2650,7 +2568,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].ability.intervening_if.left [engine:history of a window other than this turn]",
       "semantic_fragments": [
@@ -2673,7 +2591,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].body.instructions[{number}].operation.objects.filter.test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
@@ -2696,7 +2614,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].event.spells [engine:trigger subscription that tests its subject with a predicate]",
       "semantic_fragments": [
@@ -2719,7 +2637,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -2742,7 +2660,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -2765,7 +2683,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::difference at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
       "semantic_fragments": [
@@ -2788,7 +2706,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::observed at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -2814,7 +2732,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::outsidethegame at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:cards outside the game]",
       "semantic_fragments": [
@@ -2837,7 +2755,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2860,7 +2778,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2883,7 +2801,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::eachplayer at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no action that each player of a set takes as itself]",
       "semantic_fragments": [
@@ -2909,7 +2827,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::eachplayer at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation [engine:no action that each player of a set takes as itself]",
       "semantic_fragments": [
@@ -2935,7 +2853,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2958,7 +2876,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2998,7 +2916,6 @@
         "numbertest::compare at abilities[{number}].body.instructions[{number}].operation.objects.filter.test [engine:computed bound in a filter that the engine evaluates alone]",
         "objectfilter::state at abilities[{number}].event.spells [engine:trigger subscription that tests its subject with a predicate]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
-        "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
         "objectref::source at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone [engine:the source as an object in this frame]",
         "objectset::difference at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
         "objectset::outsidethegame at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:cards outside the game]",
@@ -3012,9 +2929,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "E",
-      "blocked_count": 14,
-      "complete_unlock_count": 12,
-      "score": 13421,
+      "blocked_count": 13,
+      "complete_unlock_count": 11,
+      "score": 12320,
       "blocked_cards": [
         {
           "name": "Clash of Elements",
@@ -3077,11 +2994,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Vindictive Triumph",
-          "oracle_id": "d6b478d1-5015-49ba-b1aa-cbc2b08107a6",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Way of the Mind Sculptor",
           "oracle_id": "94be2e86-ba0e-4b8d-9b9c-114adacb26db",
           "remaining_blocker_count": 0
@@ -3129,10 +3041,6 @@
           "oracle_id": "020d561b-2e5d-439e-9e6a-318d23e73542"
         },
         {
-          "name": "Vindictive Triumph",
-          "oracle_id": "d6b478d1-5015-49ba-b1aa-cbc2b08107a6"
-        },
-        {
           "name": "Way of the Mind Sculptor",
           "oracle_id": "94be2e86-ba0e-4b8d-9b9c-114adacb26db"
         }
@@ -3145,25 +3053,19 @@
         "action:create-token"
       ],
       "ability_clauses": [
-        "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]",
-        "operation::createtrigger at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation [engine:granted created trigger]"
+        "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]"
       ],
       "likely_primitives": [
         "EffectSpec::CreateToken"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
       "blocked_cards": [
         {
           "name": "Pyre Rhymer // Molten Tide",
           "oracle_id": "8940f503-fc6d-4fae-be74-22c660cae1a7",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Way of the Cryomancer",
-          "oracle_id": "7d32c63d-aa9e-4f5d-a3e6-51377a786009",
           "remaining_blocker_count": 0
         }
       ],
@@ -3171,10 +3073,6 @@
         {
           "name": "Pyre Rhymer // Molten Tide",
           "oracle_id": "8940f503-fc6d-4fae-be74-22c660cae1a7"
-        },
-        {
-          "name": "Way of the Cryomancer",
-          "oracle_id": "7d32c63d-aa9e-4f5d-a3e6-51377a786009"
         }
       ]
     },

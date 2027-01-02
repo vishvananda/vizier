@@ -8,8 +8,8 @@
   },
   "card_count": 335,
   "status_counts": {
-    "parsed": 313,
-    "unsupported": 22
+    "parsed": 314,
+    "unsupported": 21
   },
   "cards": [
     {
@@ -148,46 +148,9 @@
     {
       "name": "Barreling Attack",
       "oracle_id": "f44eab45-8ff9-40eb-9919-28fe5203fc48",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].power.countobjects.zone.filter.allof[{number}] [engine:one object of a group of targets]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].toughness.countobjects.zone.filter.allof[{number}] [engine:one object of a group of targets]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.event.object.objects [engine:a stored test that compares with a chosen target]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Basalt Golem",
@@ -3371,84 +3334,6 @@
     {
       "rank": 21,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].power.countobjects.zone.filter.allof[{number}] [engine:one object of a group of targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Barreling Attack",
-          "oracle_id": "f44eab45-8ff9-40eb-9919-28fe5203fc48"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 22,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].toughness.countobjects.zone.filter.allof[{number}] [engine:one object of a group of targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Barreling Attack",
-          "oracle_id": "f44eab45-8ff9-40eb-9919-28fe5203fc48"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.event.object.objects [engine:a stored test that compares with a chosen target]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Barreling Attack",
-          "oracle_id": "f44eab45-8ff9-40eb-9919-28fe5203fc48"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
         "ability:activated",
@@ -3473,7 +3358,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].affected.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -3496,7 +3381,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3519,7 +3404,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}].countobjects [engine:record of the objects that this instruction changed]",
       "semantic_fragments": [
@@ -3542,7 +3427,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -3568,7 +3453,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -3594,7 +3479,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::joinresults at abilities[{number}].body.instructions[{number}].operation [engine:one receipt for the results of alternative branches]",
       "semantic_fragments": [
@@ -3617,7 +3502,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::payrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
       "semantic_fragments": [
@@ -3640,7 +3525,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of this target]",
       "semantic_fragments": [
@@ -3666,7 +3551,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of a draw with this body or these players]",
       "semantic_fragments": [
@@ -3694,7 +3579,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::producemana at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of this mana event]",
       "semantic_fragments": [
@@ -3717,7 +3602,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::blockcapacity at abilities[{number}].body.instructions[{number}].operation [engine:resolved block rules other than both forced block rules]",
       "semantic_fragments": [
@@ -3740,7 +3625,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:prohibition on playing the affected object]",
       "semantic_fragments": [
@@ -3763,7 +3648,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -3938,9 +3823,6 @@
       "ability_clauses": [
         "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:candidate history of another event]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].power.countobjects.zone.filter.allof[{number}] [engine:one object of a group of targets]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].toughness.countobjects.zone.filter.allof[{number}] [engine:one object of a group of targets]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.event.object.objects [engine:a stored test that compares with a chosen target]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:a target that this frame does not hold]",
         "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of this target]"
       ],
@@ -3948,15 +3830,10 @@
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 2,
-      "score": 2307,
+      "blocked_count": 2,
+      "complete_unlock_count": 1,
+      "score": 1204,
       "blocked_cards": [
-        {
-          "name": "Barreling Attack",
-          "oracle_id": "f44eab45-8ff9-40eb-9919-28fe5203fc48",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Cycle of Life",
           "oracle_id": "5941374b-eeb8-4d0e-9367-f7f0f8b79739",
@@ -3969,10 +3846,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Barreling Attack",
-          "oracle_id": "f44eab45-8ff9-40eb-9919-28fe5203fc48"
-        },
         {
           "name": "Cycle of Life",
           "oracle_id": "5941374b-eeb8-4d0e-9367-f7f0f8b79739"

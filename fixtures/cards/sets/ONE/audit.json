@@ -1824,6 +1824,15 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
           "ability_clause": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
           "semantic_fragments": [
             "ability:activated"
@@ -1833,15 +1842,12 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger creation value]",
+          "ability_clause": "playerset::one at abilities[{number}].body.instructions[{number}].operation.event.turn.players [engine:step trigger on the turns of this set of players]",
           "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         }
       ]
     },
@@ -2764,7 +2770,7 @@
     {
       "rank": 22,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
+      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -2787,15 +2793,12 @@
     {
       "rank": 23,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger creation value]",
+      "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
       "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
+        "ability:activated"
       ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
+      "likely_primitives": [],
+      "provisional_route": "B",
       "blocked_count": 1,
       "complete_unlock_count": 0,
       "prerequisite_reuse": 1,
@@ -2860,6 +2863,29 @@
     {
       "rank": 26,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerset::one at abilities[{number}].body.instructions[{number}].operation.event.turn.players [engine:step trigger on the turns of this set of players]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "The Eternal Wanderer",
+          "oracle_id": "20a1671d-e8a4-4cf1-87a7-f2f6319f4b9e"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 27,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::requirecombat at abilities[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]",
       "semantic_fragments": [
         "ability:activated"
@@ -2881,7 +2907,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
@@ -2925,17 +2951,19 @@
         "expr::eventhistory at abilities[{number}].limits.condition.anyof[{number}].left [engine:total of this recorded event]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.attachments.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
         "objectset::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].objects.zone [engine:selection that no choice of this program records]",
+        "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
         "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.othersthan [engine:the player of this event at its observer]",
         "playerrule::activationgrant at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
+        "playerset::one at abilities[{number}].body.instructions[{number}].operation.event.turn.players [engine:step trigger on the turns of this set of players]",
         "replacementevent::counters at abilities[{number}].event [engine:no replacement of counter placement]",
         "rulechange::requirecombat at abilities[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 13,
-      "complete_unlock_count": 8,
-      "score": 9316,
+      "complete_unlock_count": 9,
+      "score": 10318,
       "blocked_cards": [
         {
           "name": "All Will Be One",
@@ -2985,7 +3013,7 @@
         {
           "name": "The Eternal Wanderer",
           "oracle_id": "20a1671d-e8a4-4cf1-87a7-f2f6319f4b9e",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "The Filigree Sylex",
@@ -3027,6 +3055,10 @@
         {
           "name": "Rhuk, Hexgold Nabber",
           "oracle_id": "06607cba-76ba-4145-a5b5-24d3428142ac"
+        },
+        {
+          "name": "The Eternal Wanderer",
+          "oracle_id": "20a1671d-e8a4-4cf1-87a7-f2f6319f4b9e"
         },
         {
           "name": "The Filigree Sylex",
@@ -3079,17 +3111,16 @@
         "objectset::created at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:no record of the created tokens of this instruction]",
         "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
         "objectset::created at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.affected.objects [engine:no record of the created tokens of this instruction]",
-        "objectset::created at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
-        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger creation value]"
+        "objectset::created at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]"
       ],
       "likely_primitives": [
         "EffectSpec::CreateToken",
         "ProposalKind::CreateToken"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
+      "blocked_count": 2,
       "complete_unlock_count": 0,
-      "score": 305,
+      "score": 204,
       "blocked_cards": [
         {
           "name": "Nahiri, the Unforgiving",
@@ -3099,11 +3130,6 @@
         {
           "name": "Red Sun's Twilight",
           "oracle_id": "21c77cdb-9ba1-4621-b096-7eb94c076cef",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "The Eternal Wanderer",
-          "oracle_id": "20a1671d-e8a4-4cf1-87a7-f2f6319f4b9e",
           "remaining_blocker_count": 1
         }
       ],

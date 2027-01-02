@@ -507,7 +507,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:permission for this set of cards]",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2814,7 +2814,7 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:permission for this set of cards]",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3372,7 +3372,7 @@
         "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:a spending trigger that also watches abilities or one turn]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:the player of this event at its observer]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
-        "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:permission for this set of cards]",
+        "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
         "playerset::intersection at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
         "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]"
       ],

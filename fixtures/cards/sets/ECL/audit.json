@@ -467,7 +467,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:added cost of a cast from exile]",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:added cost of a cast from exile]",
           "semantic_fragments": [
             "ability:activated",
             "action:exile",
@@ -2407,7 +2407,7 @@
     {
       "rank": 11,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:added cost of a cast from exile]",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:added cost of a cast from exile]",
       "semantic_fragments": [
         "ability:activated",
         "action:exile",
@@ -2750,7 +2750,7 @@
       "ability_clauses": [
         "objectfilter::history at abilities[{number}].changes[{number}].filter.allof[{number}] [engine:exile arrival of a card]",
         "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission cards outside exile]",
-        "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:added cost of a cast from exile]"
+        "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:added cost of a cast from exile]"
       ],
       "likely_primitives": [
         "ProposalKind::ZoneMove",

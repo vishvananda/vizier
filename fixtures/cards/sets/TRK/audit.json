@@ -8,8 +8,8 @@
   },
   "card_count": 311,
   "status_counts": {
-    "parsed": 291,
-    "unsupported": 20
+    "parsed": 293,
+    "unsupported": 18
   },
   "cards": [
     {
@@ -595,22 +595,9 @@
     {
       "name": "Dr. Leonard \"Bones\" McCoy",
       "oracle_id": "0157faee-f307-43c0-b308-bbf36ce02e32",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createtrigger at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:created trigger watched object]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Dr. McCoy, Surly Surgeon",
@@ -683,7 +670,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:decision inside a player loop]",
+          "ability_clause": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].objects [engine:share of one player in this action]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2423,19 +2410,9 @@
     {
       "name": "Zero, Incorporeal Sensate",
       "oracle_id": "746e494e-fdc4-415e-8a82-d35e11ebeccb",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     }
   ],
   "ranked_gaps": [
@@ -2582,7 +2559,7 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:decision inside a player loop]",
+      "normalized_template": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].objects [engine:share of one player in this action]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -2641,37 +2618,6 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createtrigger at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:created trigger watched object]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Dr. Leonard \"Bones\" McCoy",
-          "oracle_id": "0157faee-f307-43c0-b308-bbf36ce02e32"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Dr. Leonard \"Bones\" McCoy",
-          "oracle_id": "0157faee-f307-43c0-b308-bbf36ce02e32"
-        }
-      ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtriggerrule at abilities[{number}].body.instructions[{number}].operation [engine:no temporary change to how often abilities trigger]",
       "semantic_fragments": [
         "ability:activated",
@@ -2701,7 +2647,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle after a search step that is not modeled]",
       "semantic_fragments": [
@@ -2729,7 +2675,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:look at the cards of a permission]",
       "semantic_fragments": [
@@ -2757,35 +2703,7 @@
       ]
     },
     {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Zero, Incorporeal Sensate",
-          "oracle_id": "746e494e-fdc4-415e-8a82-d35e11ebeccb"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Zero, Incorporeal Sensate",
-          "oracle_id": "746e494e-fdc4-415e-8a82-d35e11ebeccb"
-        }
-      ]
-    },
-    {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -2813,7 +2731,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:sacrifice has many places]",
       "semantic_fragments": [
@@ -2846,7 +2764,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].then[{number}].body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
@@ -2878,7 +2796,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:beam up prohibition]",
       "semantic_fragments": [
@@ -2906,7 +2824,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosennumber at abilities[{number}].ability.event.spells.test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
@@ -2937,7 +2855,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countdistinct at abilities[{number}].ability.body.instructions[{number}] [engine:computed number of copies of a card]",
       "semantic_fragments": [
@@ -2960,7 +2878,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::performed at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:no record of the performed amount of this instruction]",
       "semantic_fragments": [
@@ -2983,7 +2901,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::abilityof at abilities[{number}].event.events[{number}].abilities [engine:test of the source of an observed activation]",
       "semantic_fragments": [
@@ -3006,7 +2924,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::copies at abilities[{number}].ability.body.instructions[{number}].operation.cards [engine:copies of cards outside the offer that casts them]",
       "semantic_fragments": [
@@ -3029,7 +2947,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::acting at abilities[{number}].ability.body.instructions[{number}].operation.amount.event.one [engine:record of the player who acted]",
       "semantic_fragments": [
@@ -3052,7 +2970,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3089,22 +3007,21 @@
         "expr::countdistinct at abilities[{number}].ability.body.instructions[{number}] [engine:computed number of copies of a card]",
         "expr::eventhistory at abilities[{number}].stages[{number}].abilities[{number}].body.instructions[{number}].condition.allof[{number}].left [engine:history of a window other than this turn]",
         "expr::performed at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:no record of the performed amount of this instruction]",
-        "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:decision inside a player loop]",
         "objectfilter::abilityof at abilities[{number}].event.events[{number}].abilities [engine:test of the source of an observed activation]",
         "objectset::copies at abilities[{number}].ability.body.instructions[{number}].operation.cards [engine:copies of cards outside the offer that casts them]",
+        "objectset::matching at abilities[{number}].ability.body.instructions[{number}].objects [engine:share of one player in this action]",
         "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle after a search step that is not modeled]",
         "playerref::acting at abilities[{number}].ability.body.instructions[{number}].operation.amount.event.one [engine:record of the player who acted]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:look at the cards of a permission]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
         "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
         "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:beam up prohibition]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 14,
-      "complete_unlock_count": 14,
-      "score": 15417,
+      "blocked_count": 13,
+      "complete_unlock_count": 13,
+      "score": 14316,
       "blocked_cards": [
         {
           "name": "Captain Jean-Luc Picard",
@@ -3170,11 +3087,6 @@
           "name": "Vulcan Mind-Meld",
           "oracle_id": "a6aa204a-0be9-4a38-b54c-82538adfe7f1",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Zero, Incorporeal Sensate",
-          "oracle_id": "746e494e-fdc4-415e-8a82-d35e11ebeccb",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -3229,10 +3141,6 @@
         {
           "name": "Vulcan Mind-Meld",
           "oracle_id": "a6aa204a-0be9-4a38-b54c-82538adfe7f1"
-        },
-        {
-          "name": "Zero, Incorporeal Sensate",
-          "oracle_id": "746e494e-fdc4-415e-8a82-d35e11ebeccb"
         }
       ]
     },
@@ -3244,22 +3152,16 @@
       ],
       "ability_clauses": [
         "operation::createdelayedtrigger at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:delayed trigger of a step with a stated duration]",
-        "operation::createtrigger at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:created trigger watched object]",
         "operation::createtriggerrule at abilities[{number}].body.instructions[{number}].operation [engine:no temporary change to how often abilities trigger]"
       ],
       "likely_primitives": [
         "EffectSpec::CreateToken"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "score": 3303,
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2202,
       "blocked_cards": [
-        {
-          "name": "Dr. Leonard \"Bones\" McCoy",
-          "oracle_id": "0157faee-f307-43c0-b308-bbf36ce02e32",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Lwaxana Troi, Charming Guest",
           "oracle_id": "e56472ec-6ae8-48b2-a4ce-0ed154161c06",
@@ -3272,10 +3174,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Dr. Leonard \"Bones\" McCoy",
-          "oracle_id": "0157faee-f307-43c0-b308-bbf36ce02e32"
-        },
         {
           "name": "Lwaxana Troi, Charming Guest",
           "oracle_id": "e56472ec-6ae8-48b2-a4ce-0ed154161c06"
