@@ -867,8 +867,8 @@
     {
       "oracle_id": "d9c1c4d5-cc60-4762-9fc1-c768a1f61539",
       "structured_import_hash": "94b6a15d66e2de6562d57cfb1cdfa6183599bef0dd61026c4fded5ee3aae1b88",
-      "catalog_hash": "f76f65235aafa06546a4d47885653e4a7bb97ea6e03d1e4dda055900a6285650",
-      "semantic_catalog_hash": "66ae12929cc75c11fec51468772570edbd8d121392ee8f53b91e825e2fdd617b",
+      "catalog_hash": "516ecb92ff78152411aad0d02d543a11a7b5042db94de11c20e434e166fdd496",
+      "semantic_catalog_hash": "4aa795153a22ce82832df397b49ad14ac97be3fc538b88d6ddf7ca9a5c470c2f",
       "ruleset_hash": "f9eb9811eeb8138d856f2d8d72a0e8d49886e712675593f94c8ef877d37da687"
     },
     {
@@ -877,6 +877,13 @@
       "catalog_hash": "9ea978e951e9cf0c8eea161d032430ec74bc72b1246e72d2f181a816996b7a8b",
       "semantic_catalog_hash": "c52139556b5d13882200609f4a8da04479d49d30490678432781d1171b007f4a",
       "ruleset_hash": "890ebb2a13b53d2e465c059a9616c809a3bc895adb72e67f4e268ba12cfa57ff"
+    },
+    {
+      "oracle_id": "dadae60e-b91e-435f-85e0-518dfa419530",
+      "structured_import_hash": "7c6a015dc5c1f016e08ae31040e9f880a584d63753bf0f437023010a5db5c592",
+      "catalog_hash": "fb0492894699d12c00761f3a01e0fab7bb87a4e8d78491203a346e4523e4d1fa",
+      "semantic_catalog_hash": "e19b93e4e320a138a7d37d7dce9413945a657ad4b345b3f1a620e08bb4355a7c",
+      "ruleset_hash": "f4d5a04b86aefaaa648836efcdc3f152032a62618976df4a6eade1a878544c10"
     },
     {
       "oracle_id": "dae4815e-9025-4993-ab46-52a3f1a7219e",
@@ -1496,6 +1503,27 @@
         "span": {
           "start": 27,
           "end": 39,
+          "text": "Prowl {1}{B}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "dadae60e-b91e-435f-85e0-518dfa419530",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.prowl",
+        "carrier_hash": "fb0492894699d12c00761f3a01e0fab7bb87a4e8d78491203a346e4523e4d1fa",
+        "location": "cost.prowl",
+        "span": {
+          "start": 0,
+          "end": 12,
           "text": "Prowl {1}{B}"
         }
       },
