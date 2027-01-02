@@ -123,12 +123,9 @@ fn a_flashback_cost_takes_parts_beside_its_mana() {
 
 #[test]
 fn a_cost_names_the_operand_that_no_payment_states() {
-    for (text, gap) in [(
-        "Pay half your life, rounded down: You gain 1 life.",
-        "a cost amount that reads the game state",
-    )] {
-        refuses("Artifact", text, NodeCapability::Engine(gap));
-    }
+    let text = "Pay half your life, rounded down: You gain 1 life.";
+    let gap = "a cost amount that reads the game state";
+    refuses("Artifact", text, NodeCapability::Engine(gap));
     lowers(
         "Artifact",
         "{B}, Sacrifice two Blood tokens: You gain 1 life.",

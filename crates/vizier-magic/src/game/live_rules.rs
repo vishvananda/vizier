@@ -344,8 +344,8 @@ pub(super) fn attacked_players<'a>(
 }
 
 /// The second captures of the effects that state `wanted` for `object`.
-fn captured_players<'a>(
-    engine: RulesQuery<'a>,
+fn captured_players(
+    engine: RulesQuery<'_>,
     object: ObjectId,
     wanted: LiveRule,
 ) -> impl Iterator<Item = PlayerId> {

@@ -130,13 +130,12 @@ pub(super) fn condition(
     } else {
         None
     };
-    let (player, result, participants) = match shuffled {
-        Some(read) => read,
-        None => {
-            let (player, result) = who_did(condition)?;
-            let participants = *scope.participation.done.get(&result)?;
-            (player, Some(result), participants)
-        }
+    let (player, result, participants) = if let Some(read) = shuffled {
+        read
+    } else {
+        let (player, result) = who_did(condition)?;
+        let participants = *scope.participation.done.get(&result)?;
+        (player, Some(result), participants)
     };
     // A gathered player set can answer who could act, but cannot identify
     // the permanent that player actually sacrificed. Let the receipt owner

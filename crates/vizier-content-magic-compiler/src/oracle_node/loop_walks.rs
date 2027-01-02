@@ -49,8 +49,8 @@ pub(super) fn lower(
     };
     // The joint move of the cards puts the program on the cursor, which commits
     // each earlier instruction before the walks (rule 608.2c).
-    let moves = !steps.iter().all(|step| own_library_step(step, binding));
-    if !(scan::orders_known(scope) || moves && scan::order_committed(scope, false)) {
+    let joint = !steps.iter().all(|step| own_library_step(step, binding));
+    if !(scan::orders_known(scope) || joint && scan::order_committed(scope, false)) {
         let gap = "zone order after an earlier instruction of the program";
         return Some(Err(refuse(lowering, gap)));
     }
