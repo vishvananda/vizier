@@ -1701,6 +1701,8 @@ fn cumulative_upkeep(
             unreachable!()
         };
         triggered.body.payment_alternate = Some(sacrifice_source());
+        // The two names say "land" but also serve a creature. Published
+        // packs and the ID ledger hold them, so a new name needs new packs.
         let mut part = triggered_part(
             node,
             Vec::new(),
