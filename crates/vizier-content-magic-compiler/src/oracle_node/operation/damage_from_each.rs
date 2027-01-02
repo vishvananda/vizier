@@ -56,6 +56,19 @@ pub(super) fn lower(
             "damage from each source to itself other than its power",
         ));
     }
+    // "Each creature deals 1 damage to its controller" (rule 120.2b).
+    let to_controllers = matches!(
+        recipients,
+        ir::Recipients::Players(ir::PlayerSet::One(ir::PlayerRef::ControllerOf(object)))
+            if matches!(object.as_ref(), ir::ObjectRef::Affected)
+    );
+    if to_controllers && printed.is_none() {
+        return Err(gap(
+            lowering,
+            operation,
+            "damage from each source to its controller equal to its power",
+        ));
+    }
     // "Up to one target": the loop runs once for a legal target and not at
     // all without one, so the damage stays one event (rule 608.2b).
     let announced = match recipients {
@@ -73,7 +86,7 @@ pub(super) fn lower(
         | ir::Recipients::Chosen
         | ir::Recipients::DamagedByEvent => None,
     };
-    let recipient = if themselves || announced.is_some() {
+    let recipient = if themselves || to_controllers || announced.is_some() {
         None
     } else {
         Some(lowering.field("recipients", |lowering| {
@@ -110,6 +123,17 @@ pub(super) fn lower(
             authority: IterationAuthority::FiniteCollection,
             operations,
         });
+        return Ok(());
+    }
+    if to_controllers {
+        if let Some(amount) = amount {
+            apply(
+                scope,
+                ActionKind::ApplySourceAmountDamageToController,
+                vec![dealers, amount],
+                bound,
+            );
+        }
         return Ok(());
     }
     match recipient {

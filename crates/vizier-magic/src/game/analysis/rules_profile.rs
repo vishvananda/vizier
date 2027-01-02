@@ -912,6 +912,7 @@ const CORE_HASH_EXCLUDED_ACTIONS: &[vizier_rules::ActionKind] = &[
     vizier_rules::ActionKind::GiveAnotherOfEachCounter,
     vizier_rules::ActionKind::ApplyObjectPowerDamageToSelf,
     vizier_rules::ActionKind::ApplySourceAmountDamageToTarget,
+    vizier_rules::ActionKind::ApplySourceAmountDamageToController,
     vizier_rules::ActionKind::PlaceTargetAtLibraryBottom,
     vizier_rules::ActionKind::WinGame,
     vizier_rules::ActionKind::ExchangeControl,

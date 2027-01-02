@@ -127,7 +127,8 @@ pub(in crate::game) fn action(value: ActionKind) -> bool {
         | ActionKind::RecordSourceDirection
         | ActionKind::ForbidDamagePreventionThisTurn | ActionKind::ForbidOwnDamagePrevention
         | ActionKind::ApplySourcePowerDamageToTarget | ActionKind::ApplyObjectPowerDamageToSelf
-        | ActionKind::ApplySourceAmountDamageToTarget | ActionKind::AdjustExistingCounters
+        | ActionKind::ApplySourceAmountDamageToTarget | ActionKind::ApplySourceAmountDamageToController
+        | ActionKind::AdjustExistingCounters
         | ActionKind::DistributeCopiedCounterKinds
         | ActionKind::DistributeCountersAtResolution | ActionKind::RemoveChosenCounters
         | ActionKind::RemoveChosenCountersOfKind

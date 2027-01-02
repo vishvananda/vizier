@@ -222,6 +222,11 @@ pub enum PowerDamageSources {
         amount: Option<i64>,
     },
     ToThemselves(Vec<ObjectReference>),
+    /// Each dealer deals the amount to its own controller.
+    ToControllers {
+        sources: Vec<ObjectReference>,
+        amount: i64,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

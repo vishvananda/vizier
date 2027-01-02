@@ -1263,6 +1263,7 @@ tagged_kinds! {
         ApplySourcePowerDamageToTarget = 271 => each_power_damage_contract(&[ValueType::TargetSet, ValueType::Target]),
         ApplyObjectPowerDamageToSelf = 272 => each_power_damage_contract(&[ValueType::ObjectSet]),
         ApplySourceAmountDamageToTarget = 1004 => each_power_damage_contract(&[ValueType::ObjectSet, ValueType::Target, ValueType::Int]),
+        ApplySourceAmountDamageToController = 1500 => each_power_damage_contract(&[ValueType::ObjectSet, ValueType::Int]),
         AdjustExistingCounters = 273 => super::counter_move_action_contract::adjust_existing_contract(),
         /// Copy each distinct kind among the donors to one chosen recipient.
         DistributeCopiedCounterKinds = 1204 => super::counter_move_action_contract::copied_kinds_contract(),
