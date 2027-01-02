@@ -238,6 +238,18 @@ pub(super) fn order_committed(scope: &Scope, visit: bool) -> bool {
             .any(vizier_rules::choice_prefix::bypasses_cursor)
 }
 
+/// Whether the order of every library is known to a step of all players. No
+/// effect so far moved a top card, or the cursor commits a batch of several
+/// players before that step reads (rule 608.2c).
+pub(super) fn orders_known(scope: &Scope) -> bool {
+    library_top::tops_unmoved(scope)
+        || order_committed(scope, false)
+            && scope
+                .emitter
+                .effects()
+                .any(|effect| matches!(effect, Operation::Simultaneous { .. }))
+}
+
 /// The two references name one player in the same words.
 fn same_player(actor: &ir::PlayerRef, library: &ir::PlayerRef) -> bool {
     matches!(

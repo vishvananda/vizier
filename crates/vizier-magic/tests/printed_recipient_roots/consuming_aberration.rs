@@ -120,6 +120,17 @@ fn printed_aberration_trigger_resolves_from_both_serialized_recipient_roots() {
         let mut branch = root(&game, viewer).expect("independent recipient root");
         let mut id = 8000 + u64::from(viewer.0) * 100;
         resolve(&mut branch, &mut id);
+        // The owner arranges several cards that enter a graveyard at the same
+        // time (rule 404.3).
+        let question = branch.pending_object_group_decision();
+        assert_eq!(question.is_some(), prefix.len() > 1);
+        if let Some(question) = question {
+            assert!(question.ordered && question.player == B);
+            let order = question.choose(question.candidates.clone()).unwrap();
+            id = branch.pending_command_id().unwrap().0;
+            let arranged = submit(&mut branch, &mut id, B, order);
+            assert!(matches!(arranged, MagicOutcome::Committed(_)));
+        }
         let mut actual = region(&branch, B, ZoneKind::Graveyard)
             .into_iter()
             .map(|object| definition(&branch, object))

@@ -358,7 +358,7 @@ fn root<'a>(scope: &'a Scope, objects: &ir::ObjectSet) -> Option<&'a CardSet> {
 }
 
 /// The look that the cards come from.
-fn observed_result(objects: &ir::ObjectSet) -> Option<u32> {
+pub(super) fn observed_result(objects: &ir::ObjectSet) -> Option<u32> {
     if let ir::ObjectSet::Observed(result) = objects {
         return Some(result.0);
     }
@@ -1199,7 +1199,7 @@ pub(super) fn reveal_each(
         || !matches!(domain, ir::PlayerSet::All)
         || scope.paying_cost
         || scope.loop_player.is_some()
-        || !super::library_top::tops_unmoved(scope)
+        || !super::scan::orders_known(scope)
     {
         return None;
     }
@@ -1217,12 +1217,16 @@ pub(super) fn reveal_each(
             segment.map(|(_, cards)| cards)
         })
     };
-    Some(cards.map(|cards| {
-        show(scope, cards);
-        let outer = scope.result.replace(result.0);
-        record(scope, None, RegionKind::Library, cards, false, false);
-        scope.result = outer;
-    }))
+    Some(cards.map(|cards| revealed_in_libraries(scope, result.0, cards)))
+}
+
+/// Show the cards that all players revealed from their libraries by the
+/// instruction `result`, as one public set.
+pub(super) fn revealed_in_libraries(scope: &mut Scope, result: u32, cards: Register) {
+    show(scope, cards);
+    let outer = scope.result.replace(result);
+    record(scope, None, RegionKind::Library, cards, false, false);
+    scope.result = outer;
 }
 
 /// A public observation across libraries has no single zone owner. Each

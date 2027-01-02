@@ -18,7 +18,7 @@ mod counter_choice;
 
 /// The number of earlier object choices that one record can hold.
 const MAXIMUM_RECORDED_SELECTIONS: usize = 32;
-/// The number of kept values, or of players in one of them.
+/// The number of kept values.
 const MAXIMUM_RECORDED_VALUES: usize = 32;
 
 pub(super) fn encode_progress(
@@ -119,7 +119,7 @@ fn missing_target() -> WireError {
     )
 }
 
-/// The count of targets or recipients that one value can hold.
+/// The count of targets, recipients or players that one value can hold.
 fn bounded(count: usize) -> Wired<()> {
     if count > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) {
         return Err(WireError::new(
@@ -150,12 +150,8 @@ fn decode_value(value: proto::RecordedValue) -> Wired<RecordedValue> {
         Value::Integer(value) => SemanticRecordedValue::Integer(value),
         Value::Player(player) => SemanticRecordedValue::Player(PlayerId(player)),
         Value::Players(players) => {
-            if players.players.len() > MAXIMUM_RECORDED_VALUES {
-                return Err(WireError::new(
-                    WireErrorKind::CollectionTooLarge,
-                    "graph.resolution_progress.values.players",
-                ));
-            }
+            // An amount of a player names that player once for each 1 of it.
+            bounded(players.players.len())?;
             SemanticRecordedValue::Players(players.players.into_iter().map(PlayerId).collect())
         }
         Value::Object(object) => SemanticRecordedValue::Object(seen(decode_object(object)?)?),

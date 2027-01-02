@@ -869,9 +869,6 @@ pub struct Scope {
     /// The results of the looks and the searches of the visited player in
     /// such a visit. No other player sees their cards.
     pub(super) visitor_saw: BTreeSet<u32>,
-    /// The visited player binding and the order proof made before entering
-    /// an ordered reveal-walk and move. Neither escapes the visit.
-    pub(super) ordered_reveal_walk: Option<(u32, bool)>,
     /// Only the enclosed body of a loop over objects can read this object's
     /// register.
     pub(super) loop_object: Option<(u32, Register)>,
@@ -889,9 +886,14 @@ pub struct Scope {
     /// Results by which a loop of all players moved each player's own cards,
     /// so that a later loop can name "the cards they" moved.
     pub(super) each_player_moves: std::collections::BTreeSet<u32>,
-    /// Results by which each visit of a loop moved only cards that its player
-    /// owns. The loop need not visit all players.
+    /// Results by which each visit of a loop moved only objects that its
+    /// player owns. The loop need not visit all players.
     pub(super) own_card_moves: std::collections::BTreeSet<u32>,
+    /// Those of them that put cards into the library of that player.
+    pub(super) cards_to_library: std::collections::BTreeSet<u32>,
+    /// The result of the loop whose visits kept how many objects each player
+    /// moved.
+    pub(super) moved_tally: Option<u32>,
     /// The cards of the last joint discard of this program.
     pub(super) joint_discard: Option<Register>,
     /// The friends that the controller chose.

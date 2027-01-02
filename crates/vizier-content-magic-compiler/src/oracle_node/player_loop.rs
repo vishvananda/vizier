@@ -47,10 +47,10 @@ struct Part {
     captured: (bool, bool),
     /// The part adds to a set that an instruction after the loop takes.
     gathers: bool,
-    /// The body ends in a shuffle instruction of its own.
+    /// The body ends in a shuffle.
     separate_shuffle: bool,
-    /// Shuffles taken out of the part, to follow the moves of all players.
-    deferred_shuffle: bool,
+    /// The shuffle taken out of the part, to follow the moves of all players.
+    deferred_shuffle: Option<Operation>,
 }
 
 pub(super) fn lower(
@@ -145,6 +145,12 @@ pub(super) fn lower(
     if let Some(lowered) = super::ordered_visits::lower(lowering, scope, &visits) {
         return lowered;
     }
+    // Each player walks their own library, and then all cards move at once.
+    if let Some(lowered) =
+        super::loop_walks::lower(lowering, scope, instruction, (domain, binding.0), body)
+    {
+        return lowered;
+    }
     // Each player flips a coin, and then all players of one side act.
     if let Some(lowered) =
         super::loop_flips::lower(lowering, scope, instruction, (domain, binding.0), body)
@@ -198,6 +204,30 @@ pub(super) fn lower(
     ] = body.instructions.as_slice()
     {
         return one_part_each(lowering, scope, instruction, domain, binding.0, body, true);
+    }
+    // "Shuffles ... into their library" is the move and the shuffle in one.
+    if let [
+        ir::Instruction::Effect {
+            result,
+            operation:
+                ir::Operation::Move {
+                    destination:
+                        ir::MovementDestination::Library {
+                            position: ir::LibraryPosition::Shuffled,
+                            ..
+                        },
+                    ..
+                },
+            ..
+        },
+    ] = body.instructions.as_slice()
+    {
+        one_part_each(lowering, scope, instruction, domain, binding.0, body, true)?;
+        if scope.final_step {
+            return Ok(());
+        }
+        note_own_cards(scope, instruction);
+        return super::receipt::keep_moved(lowering, scope, domain, result.0);
     }
     // Each player gives up one of their own, as told of that player.
     if let Some(lowered) =
@@ -322,9 +352,9 @@ fn stated_order(
     super::ordered_visits::lower(lowering, scope, &visits)
 }
 
-/// Note the moves of a lowered loop in which each visit takes cards from its
-/// player's own library, hand or graveyard. Such a zone holds only cards that
-/// its player owns (rule 400.3).
+/// Note the moves of a lowered loop in which each visit takes objects that its
+/// player owns. A library, a hand and a graveyard hold only such cards (rule
+/// 400.3).
 pub(super) fn note_own_cards(scope: &mut Scope, instruction: &ir::Instruction) {
     let ir::Instruction::ForEachPlayer { binding, body, .. } = instruction else {
         return;
@@ -332,7 +362,12 @@ pub(super) fn note_own_cards(scope: &mut Scope, instruction: &ir::Instruction) {
     for step in &body.instructions {
         let ir::Instruction::Effect {
             result,
-            operation: ir::Operation::Move { objects, .. },
+            operation:
+                ir::Operation::Move {
+                    objects,
+                    destination,
+                    ..
+                },
         } = step
         else {
             continue;
@@ -342,17 +377,36 @@ pub(super) fn note_own_cards(scope: &mut Scope, instruction: &ir::Instruction) {
         } else {
             objects
         };
-        let own = matches!(cards, ir::ObjectSet::Zone {
+        let own_cards = matches!(cards, ir::ObjectSet::Zone {
             scope: ir::ZoneScope::Players {
                 zone: ir::EventZone::Library | ir::EventZone::Hand | ir::EventZone::Graveyard,
                 players: ir::PlayerSet::One(ir::PlayerRef::Bound(id)),
             },
             ..
         } if id.0 == binding.0);
-        if own && result.0 != u32::MAX {
-            scope.own_card_moves.insert(result.0);
+        let own_permanents =
+            matches!(cards, ir::ObjectSet::Zone { filter, .. } if names_owner(filter, binding.0));
+        if result.0 == u32::MAX || !(own_cards || own_permanents) {
+            continue;
+        }
+        scope.own_card_moves.insert(result.0);
+        if own_cards && matches!(destination, ir::MovementDestination::Library { .. }) {
+            scope.cards_to_library.insert(result.0);
         }
     }
+}
+
+/// Whether each object that the filter admits is one that the visited player
+/// owns.
+fn names_owner(filter: &ir::ObjectFilter, binding: u32) -> bool {
+    if let ir::ObjectFilter::AllOf(parts) = filter {
+        return parts.iter().any(|part| names_owner(part, binding));
+    }
+    matches!(
+        filter,
+        ir::ObjectFilter::OwnedBy(ir::PlayerSet::One(ir::PlayerRef::Bound(id)))
+            if id.0 == binding
+    )
 }
 
 /// The player loops of a permission for exiled cards: the exile whose cards a
@@ -1034,7 +1088,7 @@ fn one_part_each(
             | (false, true, false, false, false)
             | (false, false, false, true, false)
     );
-    if !(rereadable || batched && !part.deferred_shuffle) {
+    if !(rereadable || batched && part.deferred_shuffle.is_none()) {
         return Err(lowering.refuse("PlayerSet", domain, selected));
     }
     match (
@@ -1077,7 +1131,9 @@ fn one_part_each(
     for operation in operations {
         scope.emitter.push(operation);
     }
-    if part.deferred_shuffle {
+    if let Some(shuffle) = &part.deferred_shuffle {
+        // The record of the move keeps the moves alone.
+        super::performed::leave_out(scope, shuffle);
         // Each player shuffles, also one who moved no card (rule 701.24c).
         let visited = lowering.field("players", |lowering| {
             players::visited_players(lowering, scope, domain)
@@ -1233,7 +1289,7 @@ fn combine(operations: Vec<Operation>, part: &mut Part) -> Result<Vec<Operation>
                 }
                 require_own(part, inputs)?;
                 if part.separate_shuffle && part.moves {
-                    part.deferred_shuffle = true;
+                    part.deferred_shuffle = Some(operation);
                     continue;
                 }
                 part.shuffles = true;
