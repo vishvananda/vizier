@@ -43,6 +43,7 @@ pub(super) mod live;
 mod multiple;
 #[path = "continuous_player_rule.rs"]
 mod player_rule;
+pub(in crate::oracle_node) use player_rule::attack_ban_of_players;
 pub(in crate::oracle_node) use player_rule::lower as player_rules_for_a_time;
 #[path = "continuous_prohibition.rs"]
 pub(super) mod prohibition;

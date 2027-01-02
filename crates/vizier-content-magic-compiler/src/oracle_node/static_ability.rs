@@ -235,6 +235,9 @@ pub fn lower_static(
     if let Some(rule) = rules::equipment_capacity(lowering, ability) {
         return Ok(rule);
     }
+    if let Some(creatures) = super::continuous::attack_ban_of_players(ability) {
+        return lower_static(lowering, &creatures, host);
+    }
     if let ir::Ability::Static {
         kind: ir::StaticKind::Ordinary,
         affected: ir::EffectSubjects::Players(players),

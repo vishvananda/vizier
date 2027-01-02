@@ -689,3 +689,33 @@ fn relative(
         )),
     }
 }
+
+/// "You can't attack with creatures": creatures are declared by their
+/// controller, so the rule is one of the creatures that the players control
+/// (rule 508.1c).
+pub(in crate::oracle_node) fn attack_ban_of_players(ability: &ir::Ability) -> Option<ir::Ability> {
+    let ir::Ability::Static {
+        kind: ir::StaticKind::Ordinary,
+        affected: ir::EffectSubjects::Players(players),
+        changes,
+    } = ability
+    else {
+        return None;
+    };
+    let [ir::Change::PlayerRule(ir::PlayerRule::Prohibit(ir::PlayerAction::AttackWith(attackers)))] =
+        changes.as_slice()
+    else {
+        return None;
+    };
+    Some(ir::Ability::Static {
+        kind: ir::StaticKind::Ordinary,
+        affected: ir::EffectSubjects::Objects(ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            kind: ir::ObjectKind::Permanent,
+            filter: creatures_of(players, Some(attackers))?,
+        }),
+        changes: vec![ir::Change::Rule(ir::RuleChange::Prohibit(
+            ir::ObjectAction::Attack(ir::AttackDefenders::Any),
+        ))],
+    })
+}
