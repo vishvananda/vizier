@@ -46,6 +46,7 @@ pub(crate) fn query_layouts(query: &RuleQueryEffect) -> Option<&'static [Capture
                 &[
                     CaptureLayout::Fixed(&[Object, Integer]),
                     CaptureLayout::Fixed(&[Object, Integer, Integer]),
+                    CaptureLayout::Fixed(&[Object, Integer, AbilityDefinition]),
                 ]
             };
         return (query.kind == Permission && query.predicate.is_none() && query.priority == 0)

@@ -26,6 +26,11 @@ pub(super) fn lower(
     changes: &[ir::Change],
 ) -> Lowered<()> {
     if let ir::SpellSubject::One(object) = subject
+        && let Some(ability) = gained_rebound(changes)
+    {
+        return rebound_of_cast_spell(lowering, scope, operation, object, ability);
+    }
+    if let ir::SpellSubject::One(object) = subject
         && let Some((changes, duration)) = lasting(changes)
     {
         // A spell that becomes a permanent keeps these changes, and the
@@ -121,6 +126,50 @@ pub(super) fn lower(
         inputs,
         next,
         changes,
+    });
+    Ok(())
+}
+
+/// "That spell gains rebound": the only change of the instruction.
+fn gained_rebound(changes: &[ir::Change]) -> Option<&ir::Ability> {
+    let [ir::Change::GrantAbility(ability)] = changes else {
+        return None;
+    };
+    matches!(
+        ability.as_ref(),
+        ir::Ability::Mechanic {
+            mechanic: ir::Mechanic::Rebound,
+            cost: None,
+            amount: None,
+            filter: None,
+        }
+    )
+    .then_some(ability)
+}
+
+/// A spell that is cast already gains rebound (rule 702.88a). It is no
+/// characteristic: the record of the spell is read as it resolves, and the
+/// linked ability casts the card later.
+fn rebound_of_cast_spell(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    object: &ir::ObjectRef,
+    ability: &ir::Ability,
+) -> Lowered<()> {
+    if !resolves(scope) {
+        return Err(refuse(
+            lowering,
+            operation,
+            "spell change outside a resolution",
+        ));
+    }
+    let spell = lowering.field("subject", |lowering| changed_spell(lowering, scope, object))?;
+    link_trigger(lowering, scope, ability, ir::Mechanic::Rebound)?;
+    scope.emitter.push(Operation::ChangeSpell {
+        inputs: vec![spell],
+        next: None,
+        changes: vec![SpellChange::GrantAbility(SpellAbility::Rebound)],
     });
     Ok(())
 }

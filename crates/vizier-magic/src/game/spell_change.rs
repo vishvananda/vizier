@@ -890,6 +890,44 @@ fn changes_to(query: RulesQuery<'_>, spell: ObjectId) -> Result<Vec<&SpellChange
     Ok(changes)
 }
 
+/// The linked ability of a rebound that an effect gave to this spell after it
+/// was cast. More instances are redundant (rule 702.88c).
+pub(super) fn bound_rebound(
+    query: RulesQuery<'_>,
+    spell: ObjectId,
+) -> Result<Option<AbilityDefId>, EngineFault> {
+    let granted = SpellChange::GrantAbility(SpellAbility::Rebound);
+    for (_, record) in records(query, BOUND_SPELL_CHANGE) {
+        let [
+            TypedValue::Object(reference),
+            _,
+            TypedValue::AbilityDefinition(ability),
+        ] = record.captured.as_slice()
+        else {
+            continue;
+        };
+        // The record of a spell that has left the stack names it as it last
+        // existed.
+        let named = match reference {
+            ObjectReference::Live(object) => *object == spell,
+            ObjectReference::LastKnown(id) => query
+                .last_known(*id)
+                .is_some_and(|known| known.object.id == spell),
+        };
+        if !named {
+            continue;
+        }
+        if declared(query, record)
+            .ok_or(EngineFault::ProgramEvaluation)?
+            .changes
+            .contains(&granted)
+        {
+            return Ok(Some(*ability));
+        }
+    }
+    Ok(None)
+}
+
 /// Where this spell goes as it resolves instead of its owner's graveyard, and
 /// the source of the record that says so. One pass over the bound records.
 pub(super) fn resolves_instead(

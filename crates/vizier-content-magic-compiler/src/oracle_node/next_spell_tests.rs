@@ -238,8 +238,8 @@ fn rebound_grants_are_bound_to_the_cast_spell() {
     waiting["Next"]["from_hand"] = json!(true);
     assert!(run(&mut activated(), &waiting, &rebound).is_err());
 
-    // Even an exact cast-spell binding remains refused until recipient roots
-    // can retain the cast origin needed by the rebound continuation.
+    // The spell of a cast trigger can gain it: the record is read as that
+    // spell resolves (rule 702.88a).
     let mut resolving_trigger = Scope {
         resolution: Resolution::Triggered,
         subject_role: Role::CastSpell,
@@ -251,7 +251,7 @@ fn rebound_grants_are_bound_to_the_cast_spell() {
             &json!({ "One": { "kind": "EventSubject" } }),
             &rebound,
         )
-        .is_err()
+        .is_ok()
     );
 
     // An unrelated event cannot identify the spell, even after a failed change.
