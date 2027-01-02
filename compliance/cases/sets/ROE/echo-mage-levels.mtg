@@ -10,7 +10,7 @@ covers = ["702.87a", "711.2a", "707.10"];
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
-  mana A = { blue: 10, colorless: 3 };
+  mana A = { blue: 5, colorless: 4 };
   mana B = {};
   card oracle "fb98f6b7-5986-4c5d-98fc-e5c4106f48bf" as $mage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
@@ -24,7 +24,7 @@ actions {
   A activate $mage ability printed 1;
   A activate $mage ability printed 1;
   A cast $div hold;
-  A activate $mage ability printed 2 targeting $div hold;
+  A activate $mage ability printed 4 targeting $div hold;
   A pass priority;
   B pass priority;
   A pass priority;
