@@ -400,6 +400,35 @@ fn build_target_prompt(
     }
 }
 
+/// What the seat selects the objects for. A bot acts on it, so a kind that
+/// the protocol has no name for gets a tag and not the nearest purpose.
+fn object_group_purpose(kind: ObjectGroupChoiceKind) -> DecisionPurpose {
+    match kind {
+        ObjectGroupChoiceKind::OpeningHandBottom => DecisionPurpose::OpeningHandBottom,
+        ObjectGroupChoiceKind::CleanupDiscard => DecisionPurpose::CleanupDiscard,
+        ObjectGroupChoiceKind::LibrarySelection => DecisionPurpose::SearchLibrary,
+        ObjectGroupChoiceKind::SacrificePermanents => DecisionPurpose::Sacrifice,
+        ObjectGroupChoiceKind::CostPayment => other_purpose("cost_payment"),
+        ObjectGroupChoiceKind::MiracleReveal => other_purpose("miracle_reveal"),
+        ObjectGroupChoiceKind::RevealHandCards => other_purpose("reveal_hand_cards"),
+        ObjectGroupChoiceKind::CoordinatedLandSelection => {
+            other_purpose("coordinated_land_selection")
+        }
+        ObjectGroupChoiceKind::PutPermanentFromHand => other_purpose("put_permanent_from_hand"),
+        ObjectGroupChoiceKind::PhaseOutSubset => other_purpose("phase_out_subset"),
+        ObjectGroupChoiceKind::CommanderReturn => other_purpose("commander_return"),
+        ObjectGroupChoiceKind::FaceUpHost => other_purpose("face_up_host"),
+        // One planeswalker, or nothing to let its controller take the damage.
+        ObjectGroupChoiceKind::PlayerOrPlaneswalker => other_purpose("player_or_planeswalker"),
+    }
+}
+
+fn other_purpose(tag: &str) -> DecisionPurpose {
+    DecisionPurpose::Other {
+        tag: tag.to_owned(),
+    }
+}
+
 fn build_object_group_prompt(
     engine: &MagicEngine,
     view: &MagicView,
@@ -425,21 +454,6 @@ fn build_object_group_prompt(
             role: None,
         });
     }
-    let purpose = match og.kind {
-        ObjectGroupChoiceKind::OpeningHandBottom => DecisionPurpose::OpeningHandBottom,
-        ObjectGroupChoiceKind::CleanupDiscard => DecisionPurpose::CleanupDiscard,
-        ObjectGroupChoiceKind::LibrarySelection => DecisionPurpose::SearchLibrary,
-        ObjectGroupChoiceKind::SacrificePermanents
-        | ObjectGroupChoiceKind::CostPayment
-        | ObjectGroupChoiceKind::MiracleReveal
-        | ObjectGroupChoiceKind::CoordinatedLandSelection
-        | ObjectGroupChoiceKind::PutPermanentFromHand
-        | ObjectGroupChoiceKind::PhaseOutSubset
-        | ObjectGroupChoiceKind::RevealHandCards
-        | ObjectGroupChoiceKind::CommanderReturn
-        | ObjectGroupChoiceKind::FaceUpHost
-        | ObjectGroupChoiceKind::PlayerOrPlaneswalker => DecisionPurpose::Sacrifice,
-    };
     let len = u32::try_from(candidates.len()).unwrap_or(0);
     let min = og.minimum.min(len);
     let max = og.maximum.max(min).min(len);
@@ -453,7 +467,7 @@ fn build_object_group_prompt(
         affected_seat: player_to_seat(og.subject),
         controller_seat: player_to_seat(og.authority),
         slot_kind: PromptSlotKind::Normal,
-        purpose,
+        purpose: object_group_purpose(og.kind),
         source_handle: None,
         source_card: None,
         can_cancel: og.cancelable,
@@ -526,7 +540,7 @@ fn build_object_choice_prompt(
         affected_seat: player_to_seat(oc.subject),
         controller_seat: player_to_seat(oc.authority),
         slot_kind: PromptSlotKind::Normal,
-        purpose: DecisionPurpose::Scry,
+        purpose: other_purpose("choose_object"),
         source_handle: None,
         source_card: None,
         can_cancel: oc.cancelable,
@@ -779,6 +793,7 @@ fn build_other_open_prompt(
     decision_seq: u64,
 ) -> Option<ActivePromptMapping> {
     let make_discrete = |tag: &str,
+                         purpose: DecisionPurpose,
                          subject: PlayerId,
                          authority: PlayerId,
                          cancel: Option<MagicCommand>,
@@ -804,7 +819,7 @@ fn build_other_open_prompt(
             affected_seat: player_to_seat(subject),
             controller_seat: player_to_seat(authority),
             slot_kind: PromptSlotKind::Normal,
-            purpose: DecisionPurpose::ChooseValue,
+            purpose,
             source_handle: None,
             source_card: None,
             can_cancel: cancel.is_some(),
@@ -840,7 +855,14 @@ fn build_other_open_prompt(
                 },
             ),
         ];
-        return Some(make_discrete("tap", ts.subject, ts.authority, None, pairs));
+        return Some(make_discrete(
+            "tap",
+            DecisionPurpose::ChooseValue,
+            ts.subject,
+            ts.authority,
+            None,
+            pairs,
+        ));
     }
     if let Some(blt) = &view.basic_land_type {
         let pairs = blt
@@ -859,6 +881,7 @@ fn build_other_open_prompt(
             .collect();
         return Some(make_discrete(
             "blt",
+            DecisionPurpose::ChooseValue,
             blt.subject,
             blt.authority,
             None,
@@ -882,6 +905,7 @@ fn build_other_open_prompt(
             .collect();
         return Some(make_discrete(
             "rep",
+            DecisionPurpose::ChooseReplacement,
             rep.subject,
             rep.authority,
             None,
@@ -903,7 +927,14 @@ fn build_other_open_prompt(
                 )
             })
             .collect();
-        return Some(make_discrete("dmg", dm.subject, dm.authority, None, pairs));
+        return Some(make_discrete(
+            "dmg",
+            DecisionPurpose::ChooseReplacement,
+            dm.subject,
+            dm.authority,
+            None,
+            pairs,
+        ));
     }
     if let Some(ve) = &view.venture {
         let pairs = ve
@@ -920,7 +951,14 @@ fn build_other_open_prompt(
                 )
             })
             .collect();
-        return Some(make_discrete("ven", ve.subject, ve.authority, None, pairs));
+        return Some(make_discrete(
+            "ven",
+            DecisionPurpose::ChooseValue,
+            ve.subject,
+            ve.authority,
+            None,
+            pairs,
+        ));
     }
     if let Some(pr) = &view.proliferate {
         let pairs = vec![(
@@ -932,7 +970,14 @@ fn build_other_open_prompt(
                 players: Vec::new(),
             },
         )];
-        return Some(make_discrete("prol", pr.subject, pr.authority, None, pairs));
+        return Some(make_discrete(
+            "prol",
+            DecisionPurpose::Proliferate,
+            pr.subject,
+            pr.authority,
+            None,
+            pairs,
+        ));
     }
     if let Some(dp) = &view.discard_placement {
         let pairs = vec![(
@@ -943,7 +988,14 @@ fn build_other_open_prompt(
                 library_top: Vec::new(),
             },
         )];
-        return Some(make_discrete("dp", dp.subject, dp.authority, None, pairs));
+        return Some(make_discrete(
+            "dp",
+            other_purpose("discard_placement"),
+            dp.subject,
+            dp.authority,
+            None,
+            pairs,
+        ));
     }
     if let Some(ma) = &view.mana_ability {
         let pairs = ma
@@ -967,7 +1019,14 @@ fn build_other_open_prompt(
                 ))
             })
             .collect();
-        return Some(make_discrete("ma", ma.subject, ma.authority, None, pairs));
+        return Some(make_discrete(
+            "ma",
+            other_purpose("mana_ability"),
+            ma.subject,
+            ma.authority,
+            None,
+            pairs,
+        ));
     }
     if let Some(comp) = &view.component {
         let pairs = comp
@@ -987,6 +1046,7 @@ fn build_other_open_prompt(
             .collect();
         return Some(make_discrete(
             "comp",
+            other_purpose("component"),
             comp.subject,
             comp.authority,
             None,

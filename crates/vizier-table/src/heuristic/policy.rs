@@ -43,12 +43,11 @@ pub(super) fn answer(
         PromptSpec::PayMana {
             can_confirm_auto, ..
         } => can_confirm_auto.then_some(AnswerSpec::Mana(ManaAnswer::ConfirmAuto)),
-        // A search that finds nothing is a card lost.
         PromptSpec::SelectObjects {
             candidates,
             constraint: SelectionConstraint::Count { max, .. },
             ..
-        } if prompt.purpose == DecisionPurpose::SearchLibrary => Some(AnswerSpec::Objects {
+        } if is_gain(&prompt.purpose) => Some(AnswerSpec::Objects {
             choice_ids: candidates
                 .iter()
                 .take(*max as usize)
@@ -65,6 +64,19 @@ pub(super) fn answer(
         | PromptSpec::ChooseValue { .. }
         | PromptSpec::MatchControl { .. } => None,
     }
+}
+
+/// Whether the selected objects are to the seat's good, so that more of them
+/// is better. Anything else is a cost or a loss, or not known to be a gain.
+fn is_gain(purpose: &DecisionPurpose) -> bool {
+    *purpose == DecisionPurpose::SearchLibrary
+        || [
+            "put_permanent_from_hand",
+            "miracle_reveal",
+            "commander_return",
+        ]
+        .iter()
+        .any(|gain| matches!(purpose, DecisionPurpose::Other { tag } if tag == gain))
 }
 
 /// Whether the offer does something, in contrast to a pass or a refusal.
