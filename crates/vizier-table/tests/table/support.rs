@@ -4,7 +4,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::sync::OnceLock;
 
-use magic_table_proto::{DecisionAnswer, DecisionPrompt, RedactedEvent, SeatId};
+use magic_table_proto::{
+    DecisionAnswer, DecisionPrompt, ObjHandle, RedactedEvent, SeatId, SeatObservation,
+    StackItemKind,
+};
 use vizier_content_magic::content_parts::{load_pack_cards, supported_playtest_pack};
 use vizier_core::{CardDefId, CheckedI64, MatchId, PlayerId};
 use vizier_magic::state::{PlayerTopology, SeatId as EngineSeat, TopologyDescriptor, ZoneKind};
@@ -69,6 +72,17 @@ pub const MADNESS: Deck = &[
     (4, "Masked Meower"),
     (4, "Sneaky Snacker"),
     (4, "Voldaren Epicure"),
+];
+
+/// Permanents that go for their own effects, and creatures that die.
+pub const SACRIFICE: Deck = &[
+    (16, "Swamp"),
+    (8, "Mountain"),
+    (8, "Nihil Spellbomb"),
+    (8, "Butcher Ghoul"),
+    (4, "Mogg Fanatic"),
+    (8, "Lightning Bolt"),
+    (8, "Typhoid Rats"),
 ];
 
 /// Ends the game of a big table in few turns.
@@ -173,6 +187,29 @@ pub fn engine_with_seeds(
     engine
 }
 
+/// The handles of all that an observation shows outside the stack, or tells of
+/// what is gone.
+fn places_of(view: &SeatObservation) -> BTreeSet<ObjHandle> {
+    let zones = view.players.iter().flat_map(|player| {
+        player
+            .battlefield
+            .iter()
+            .map(|permanent| permanent.handle)
+            .chain(
+                player
+                    .hand
+                    .iter()
+                    .flatten()
+                    .chain(&player.graveyard)
+                    .chain(&player.exile)
+                    .chain(&player.command)
+                    .map(|card| card.handle),
+            )
+    });
+    let gone = view.lki_objects.iter().map(|object| object.handle);
+    zones.chain(gone).collect()
+}
+
 /// A game between heuristic bots, one answer at a time.
 pub struct Table {
     pub engine: MagicEngine,
@@ -245,11 +282,40 @@ impl Table {
                 "seat {asked:?} is asked and not told"
             );
         }
+        self.check_stacks();
         for (&seat, view) in &self.step.seat_views {
             self.inbox
                 .entry(seat)
                 .or_default()
                 .extend(view.events.iter().cloned());
+        }
+    }
+
+    /// An ability names where it comes from, and whoever is told its source
+    /// finds it in the observation. A spectator is told no more than anyone.
+    fn check_stacks(&self) {
+        let seats = || self.step.seat_views.values();
+        for view in seats().chain(self.step.public_view.as_deref()) {
+            let sources = places_of(&view.observation);
+            for item in &view.observation.stack {
+                match item.source_handle {
+                    Some(source) => assert!(sources.contains(&source), "{item:?}"),
+                    None => assert!(
+                        item.kind == StackItemKind::Spell || item.card.is_none(),
+                        "{item:?} names its source and has no handle for it"
+                    ),
+                }
+            }
+        }
+        // A silent seat still sees the stack as it was.
+        let public = self.step.public_view.as_ref();
+        let Some(public) = public.filter(|_| self.step.silent_seats.is_empty()) else {
+            return;
+        };
+        for (at, item) in public.observation.stack.iter().enumerate() {
+            for view in seats().filter(|_| item.card.is_some()) {
+                assert_eq!(view.observation.stack[at].card, item.card);
+            }
         }
     }
 

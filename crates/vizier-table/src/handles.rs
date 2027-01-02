@@ -168,6 +168,21 @@ impl ViewerStreamState {
             .copied()
     }
 
+    /// The handle of an object that is gone: the one that this viewer had for
+    /// it in `zone`, its last, or a new one if the viewer never saw it there.
+    pub(crate) fn last_handle(
+        &mut self,
+        object: ObjectId,
+        zone: ZoneKind,
+        owner: SeatId,
+    ) -> ObjHandle {
+        self.handles
+            .get(&self.key_for(object, zone, owner))
+            .copied()
+            .or_else(|| self.departed(object))
+            .unwrap_or_else(|| self.handle_for(ObjKey::departed(object)))
+    }
+
     /// The cursor of a delivery without events.
     pub(crate) fn current_cursor(&self) -> StreamCursor {
         StreamCursor {

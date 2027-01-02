@@ -16,3 +16,17 @@ fn a_departed_object_keeps_the_handle_of_who_saw_it() {
     assert_eq!(caster.known(), known, "the question makes no handle");
     assert_eq!(ViewerStreamState::new(None).departed(spell), None);
 }
+
+#[test]
+fn what_is_gone_keeps_its_last_handle() {
+    let card = ObjectId::from_parts(3, 1);
+    let owner = SeatId(0);
+    let mut viewer = ViewerStreamState::new(Some(owner));
+    let in_hand = viewer.handle_for(viewer.key_for(card, ZoneKind::Hand, owner));
+    assert_eq!(viewer.last_handle(card, ZoneKind::Hand, owner), in_hand);
+
+    let mut other = ViewerStreamState::new(Some(SeatId(1)));
+    let gone = other.last_handle(card, ZoneKind::Hand, owner);
+    assert_eq!(other.known(), 1, "the card never had a handle here");
+    assert_eq!(other.last_handle(card, ZoneKind::Hand, owner), gone);
+}

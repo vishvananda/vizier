@@ -14,7 +14,9 @@ use magic_table_proto::{
 };
 use vizier_content_magic::{CounterKind, ManaColor};
 use vizier_core::{ObjectId, PlayerId};
-use vizier_magic::state::{PhaseKind as VPhase, StepKind as VStep};
+use vizier_magic::state::{
+    CurrentCharacteristics, ObjectReference, ObjectRole, PhaseKind as VPhase, StepKind as VStep,
+};
 use vizier_magic::{
     MagicEngine, MagicView, ViewerProjection, VisibleCard, VisibleDefender, VisibleMagicPlayer,
     VisiblePermanent, VisiblePermanentDefinition, VisibleStackObject, VisibleStackObjectKind,
@@ -22,8 +24,11 @@ use vizier_magic::{
 };
 
 use crate::cards::{card_ref, token_ref};
-use crate::events::{map_end_reason_loss, map_phase_step, map_zone_kind};
-use crate::handles::{ObjKey, ViewerStreamState, player_to_seat, seat_to_player};
+use crate::events::{
+    card_ref_from_representation, is_face_down, map_end_reason_loss, map_phase_step, map_zone_kind,
+    viewer_in_scope, zone_for_location,
+};
+use crate::handles::{ViewerStreamState, player_to_seat, seat_to_player};
 
 const fn color_symbol(color: ManaColor) -> Option<&'static str> {
     match color {
@@ -36,12 +41,22 @@ const fn color_symbol(color: ManaColor) -> Option<&'static str> {
     }
 }
 
+fn small(value: i64) -> i32 {
+    i32::try_from(value).unwrap_or(0)
+}
+
 /// What the rules call a kind of counter, such as "+1/+1" or "loyalty".
 fn counter_name(kind: u32) -> String {
     CounterKind::from_runtime_tag(i64::from(kind)).map_or_else(
         || format!("counter_{kind}"),
         |kind| kind.source_name().to_owned(),
     )
+}
+
+/// The name of a kind of counter and how many there are, if any.
+fn counter(kind: u32, amount: i64) -> Option<(String, u32)> {
+    let amount = u32::try_from(amount).ok().filter(|&count| count > 0)?;
+    Some((counter_name(kind), amount))
 }
 
 /// One view of the engine together with the names this viewer's wire has for
@@ -389,10 +404,7 @@ impl Scene<'_> {
         let counters = detail
             .into_iter()
             .flat_map(|detail| &detail.counters)
-            .filter_map(|counter| {
-                let amount = u32::try_from(counter.amount).ok().filter(|&n| n > 0)?;
-                Some((counter_name(counter.kind), amount))
-            })
+            .filter_map(|seen| counter(seen.kind, seen.amount))
             .collect();
         Some(PermanentView {
             handle,
@@ -428,24 +440,32 @@ impl Scene<'_> {
     }
 
     fn characteristics(&self, permanent: &VisiblePermanent) -> CharacteristicsView {
-        let small = |value: i64| i32::try_from(value).unwrap_or(0);
-        let mut out = CharacteristicsView {
-            colors: permanent
-                .colors
-                .iter()
-                .filter_map(|&color| color_symbol(color).map(str::to_owned))
-                .collect(),
-            power: permanent.power.map(small),
-            toughness: permanent.toughness.map(small),
-            ..CharacteristicsView::default()
-        };
-        let Some(current) = self
+        let mut out = CharacteristicsView::default();
+        if let Some(current) = self
             .projection
             .resolve(permanent.handle)
             .and_then(|object| self.engine.current_characteristics(object).ok())
-        else {
-            return out;
-        };
+        {
+            self.describe(&current, &mut out);
+        }
+        out.colors = permanent
+            .colors
+            .iter()
+            .filter_map(|&color| color_symbol(color).map(str::to_owned))
+            .collect();
+        out.power = permanent.power.map(small);
+        out.toughness = permanent.toughness.map(small);
+        out
+    }
+
+    fn describe(&self, current: &CurrentCharacteristics, out: &mut CharacteristicsView) {
+        out.colors = ManaColor::ALL
+            .into_iter()
+            .filter(|&color| current.colors.contains(color))
+            .filter_map(|color| color_symbol(color).map(str::to_owned))
+            .collect();
+        out.power = current.power.map(|value| small(value.get()));
+        out.toughness = current.toughness.map(|value| small(value.get()));
         let names = &self.engine.card_pack().catalog().registries;
         let line = &current.type_line;
         out.supertypes
@@ -478,7 +498,6 @@ impl Scene<'_> {
             }));
         out.loyalty = current.loyalty.map(|value| small(value.get()));
         out.defense = current.defense.map(|value| small(value.get()));
-        out
     }
 
     /// The stack from the top down, and the departed sources it still names.
@@ -487,41 +506,50 @@ impl Scene<'_> {
         viewer_state: &mut ViewerStreamState,
     ) -> (Vec<StackItemView>, Vec<LkiObjectView>) {
         let mut stack = Vec::with_capacity(self.view.stack.len());
-        let mut departed = Vec::new();
+        let mut departed: Vec<LkiObjectView> = Vec::new();
         for (index, item) in self.view.stack.iter().rev().enumerate() {
             let Some(&handle) = self.handles.get(&item.handle) else {
                 continue;
             };
             let kind = stack_item_kind(item.object_kind);
-            let source_handle =
-                item.source
-                    .filter(|_| kind != StackItemKind::Spell)
-                    .map(|source| {
-                        self.handles.get(&source).copied().unwrap_or_else(|| {
-                            let view = self.departed_source(item, source, viewer_state);
-                            let handle = view.handle;
-                            departed.push(view);
-                            handle
-                        })
-                    });
+            let mut source_handle = None;
+            if kind != StackItemKind::Spell {
+                let seen = item.source.and_then(|source| self.handles.get(&source));
+                source_handle = seen.copied().or_else(|| {
+                    let view = match item.source {
+                        Some(source) => self.emblem_source(item, source, viewer_state),
+                        None => self.departed_source(item, viewer_state),
+                    }?;
+                    let handle = view.handle;
+                    if departed.iter().all(|other| other.handle != handle) {
+                        departed.push(view);
+                    }
+                    Some(handle)
+                });
+            }
             stack.push(self.stack_item(index, item, handle, kind, source_handle));
         }
         (stack, departed)
     }
 
-    fn departed_source(
+    /// A source that exists but that no zone of the observation lists, which
+    /// an emblem is. A spectator borrows the view of one player, and what only
+    /// that player sees is no source to a spectator.
+    fn emblem_source(
         &self,
         item: &VisibleStackObject,
         source: u64,
         viewer_state: &mut ViewerStreamState,
-    ) -> LkiObjectView {
-        let object = self
-            .projection
-            .resolve(source)
-            .unwrap_or_else(|| ObjectId::from_parts(u32::try_from(source).unwrap_or(0), 0));
-        LkiObjectView {
-            handle: viewer_state.handle_for(ObjKey::departed(object)),
-            last_zone: ZoneKind::Battlefield,
+    ) -> Option<LkiObjectView> {
+        let object = self.projection.resolve(source)?;
+        let state = self.engine.state().active_object(object)?;
+        let (zone, _) = zone_for_location(self.engine, state.location);
+        if self.viewer.is_none() && zone != ZoneKind::Command {
+            return None;
+        }
+        Some(LkiObjectView {
+            handle: viewer_state.last_handle(object, zone, player_to_seat(item.owner)),
+            last_zone: zone,
             owner: player_to_seat(item.owner),
             controller: player_to_seat(item.controller),
             card: item
@@ -529,7 +557,54 @@ impl Scene<'_> {
                 .map(|definition| card_ref(self.engine.card_pack(), definition)),
             derived: CharacteristicsView::default(),
             counters: BTreeMap::new(),
+        })
+    }
+
+    /// The source of an ability as it last was, if the viewer could see it
+    /// then. A source that was face down stays unnamed.
+    fn departed_source(
+        &self,
+        item: &VisibleStackObject,
+        viewer_state: &mut ViewerStreamState,
+    ) -> Option<LkiObjectView> {
+        let state = self.engine.state();
+        let ability = state.active_object(self.projection.resolve(item.handle)?)?;
+        let ObjectRole::StackAbility(ability) = &ability.role else {
+            return None;
+        };
+        let ObjectReference::LastKnown(id) = ability.source else {
+            return None;
+        };
+        let known = state.last_known.get(id)?;
+        let seen = viewer_in_scope(self.viewer, &known.visibility)
+            || self.viewer.is_some() && item.source_definition.is_some();
+        if !seen {
+            return None;
         }
+        let object = &known.object;
+        let (zone, _) = zone_for_location(self.engine, object.location);
+        let owner = player_to_seat(known.effective_owner);
+        let mut view = LkiObjectView {
+            handle: viewer_state.last_handle(object.id, zone, owner),
+            last_zone: zone,
+            owner,
+            controller: known
+                .characteristics
+                .controller
+                .map_or(owner, player_to_seat),
+            card: None,
+            derived: CharacteristicsView::default(),
+            counters: object
+                .counters
+                .iter()
+                .filter_map(|(kind, amount)| counter(kind.0, amount.get()))
+                .collect(),
+        };
+        if !is_face_down(&object.representation) {
+            view.card = card_ref_from_representation(self.engine, &object.representation);
+            self.describe(&known.characteristics, &mut view.derived);
+        }
+        Some(view)
     }
 
     fn stack_item(
@@ -542,6 +617,10 @@ impl Scene<'_> {
     ) -> StackItemView {
         let controller = player_to_seat(item.controller);
         let sees_card = !item.face_down || self.viewer == Some(controller);
+        // A source that a spectator cannot see has no name for them either.
+        let source_definition = item
+            .source_definition
+            .filter(|_| self.viewer.is_some() || source_handle.is_some());
         let below = self.view.stack.len().saturating_sub(1 + index);
         StackItemView {
             handle,
@@ -552,7 +631,7 @@ impl Scene<'_> {
             owner: player_to_seat(item.owner),
             card: item
                 .definition
-                .or(item.source_definition)
+                .or(source_definition)
                 .filter(|_| sees_card)
                 .map(|definition| card_ref(self.engine.card_pack(), definition)),
             source_handle,

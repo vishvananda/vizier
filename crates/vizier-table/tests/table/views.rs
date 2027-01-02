@@ -1,17 +1,18 @@
 //! What a viewer is told, and what it must not learn.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use magic_table_proto::messages::ViewerProjectionBundle;
 use magic_table_proto::{
     ActionCode, AnswerSpec, CardRef, DecisionAnswer, DecisionPrompt, DecisionPurpose,
-    MoveReasonTag, ObjHandle, PhaseKind, PromptSpec, RedactedEvent, SeatId, TargetRef, ZoneKind,
+    MoveReasonTag, ObjHandle, PhaseKind, PromptSpec, RedactedEvent, SeatId, StackItemView,
+    TargetRef, ZoneKind,
 };
 use vizier_magic::CardPack;
 use vizier_table::session::TableOptions;
 
 use crate::support::{
-    BLUE_BLACK, BURN, Deck, RED_GREEN, Table, WHITE_RED, engine, match_pack, pack,
+    BLUE_BLACK, BURN, Deck, RED_GREEN, SACRIFICE, Table, WHITE_RED, engine, match_pack, pack,
 };
 
 const PUBLIC: TableOptions = TableOptions { public_view: true };
@@ -345,6 +346,39 @@ fn a_counter_has_the_name_that_the_rules_give_it() {
             }
         }
     }
+}
+
+/// The death of a creature and the sacrifice of an artifact leave abilities on
+/// the stack whose sources are gone.
+#[test]
+fn an_ability_keeps_the_handle_of_its_departed_source() {
+    let engine = engine(pack(), &[BLUE_BLACK, SACRIFICE], 3);
+    let mut table = Table::new(engine, 3, PUBLIC);
+    let mut on_battlefield = BTreeMap::<Option<SeatId>, BTreeSet<ObjHandle>>::new();
+    let mut names = BTreeSet::new();
+    while !table.step.finished {
+        assert!(table.answers.len() < 2_500, "the game has no end");
+        let views = table.step.seat_views.values();
+        for view in views.chain(table.step.public_view.as_deref()) {
+            let view = &view.observation;
+            let known = on_battlefield.entry(view.viewer).or_default();
+            for gone in &view.lki_objects {
+                let uses = |item: &StackItemView| item.source_handle == Some(gone.handle);
+                assert!(view.stack.iter().any(uses), "{gone:?}");
+                if gone.last_zone == ZoneKind::Battlefield {
+                    assert!(known.contains(&gone.handle), "a new handle: {gone:?}");
+                    let card = gone.card.as_ref().expect("its card");
+                    names.insert(card.full_name.clone());
+                    assert!(!gone.derived.types.is_empty());
+                }
+            }
+            let permanents = view.players.iter().flat_map(|player| &player.battlefield);
+            known.extend(permanents.map(|permanent| permanent.handle));
+        }
+        table.advance();
+    }
+    assert!(names.contains("Butcher Ghoul"), "{names:?}");
+    assert!(names.contains("Nihil Spellbomb"), "{names:?}");
 }
 
 #[test]

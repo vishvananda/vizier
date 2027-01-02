@@ -95,7 +95,11 @@ pub(crate) fn zone_for_location(
     (zone, owner)
 }
 
-fn viewer_can_see_zone(viewer: Option<SeatId>, zone: ZoneKind, owner: Option<SeatId>) -> bool {
+pub(crate) fn viewer_can_see_zone(
+    viewer: Option<SeatId>,
+    zone: ZoneKind,
+    owner: Option<SeatId>,
+) -> bool {
     match zone {
         ZoneKind::Battlefield
         | ZoneKind::Stack
@@ -107,7 +111,7 @@ fn viewer_can_see_zone(viewer: Option<SeatId>, zone: ZoneKind, owner: Option<Sea
     }
 }
 
-fn viewer_in_scope(viewer: Option<SeatId>, scope: &VisibilityScope) -> bool {
+pub(crate) fn viewer_in_scope(viewer: Option<SeatId>, scope: &VisibilityScope) -> bool {
     match scope {
         VisibilityScope::Public => true,
         VisibilityScope::Private => false,
@@ -212,13 +216,16 @@ fn emit_zone_transitions(
     }
 }
 
-fn is_face_down(representation: &Representation) -> bool {
+pub(crate) fn is_face_down(representation: &Representation) -> bool {
     representation
         .card_like()
         .is_some_and(|card| card.face.face_down.is_some())
 }
 
-fn card_ref_from_representation(engine: &MagicEngine, rep: &Representation) -> Option<CardRef> {
+pub(crate) fn card_ref_from_representation(
+    engine: &MagicEngine,
+    rep: &Representation,
+) -> Option<CardRef> {
     let pack = engine.card_pack();
     match rep {
         Representation::CardLike(card_like) => match &card_like.substrate {
