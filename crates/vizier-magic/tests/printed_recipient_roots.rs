@@ -1140,3 +1140,5 @@ mod copy_and_return;
 mod tap_state_beside_draw;
 #[path = "printed_recipient_roots/vote_after_draw.rs"]
 mod vote_after_draw;
+#[path = "printed_recipient_roots/library_search_ban.rs"]
+mod library_search_ban;

@@ -427,6 +427,7 @@ pub(crate) fn restriction(
         | ProhibitedAct::GetCounters(_)
         | ProhibitedAct::GetPoisonCounters(_)
         | ProhibitedAct::Draw(_)
+        | ProhibitedAct::SearchLibraries(_)
         | ProhibitedAct::MadeToSacrifice(_)
         | ProhibitedAct::MadeToDiscard(_)
         | ProhibitedAct::PayLifeForSpell(_)

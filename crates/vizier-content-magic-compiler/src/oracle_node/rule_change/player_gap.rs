@@ -115,7 +115,7 @@ fn prohibited(action: &ir::PlayerAction) -> &'static str {
         A::LoseLife => "life loss of this player set",
         A::WinGame => "game win of this player set",
         A::LoseGame { .. } => "game loss for this reason",
-        A::SearchLibraries => "library search has no single place",
+        A::SearchLibraries => "library search of this player set",
         A::BecomeMonarch => "monarch designation has no single place",
         A::ReceiveCounters(..) => "player counters have no single place",
         A::PlayLand { .. } => "land play zone or filter",

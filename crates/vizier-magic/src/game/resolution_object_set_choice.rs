@@ -42,6 +42,7 @@ pub(super) fn current_choice(
             &subject.source(object),
             choice,
         )?;
+        super::library_search_act::restrict(query, controller, &mut candidates);
         super::library_search::sort_inspected_candidates(query, &mut candidates);
         candidates
     } else {
@@ -60,7 +61,8 @@ pub(super) fn current_choice(
         ObjectGroupChoiceSpec {
             source: Some(object),
             kind: ObjectGroupChoiceKind::LibrarySelection,
-            minimum: u32::from(choice.minimum),
+            // A search that finds nothing asks for nothing.
+            minimum: available.min(u32::from(choice.minimum)),
             maximum: available.min(u32::from(choice.maximum)),
             ordered: false,
             candidates,

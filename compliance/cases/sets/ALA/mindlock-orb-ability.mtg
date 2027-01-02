@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ALA.mindlock-orb-ability";
+case = "The search of an activated ability finds nothing and the cost stays paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Mindlock Orb"];
+covers = ["701.23a", "101.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "5794b58e-f3b6-4637-b288-283b3a72a718" as $orb { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75445d3-1303-4bb5-89ad-26ea93fecd48" as $wilds { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $wanted; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+  }
+}
+
+actions {
+  A activate $wilds ability printed 1;
+}

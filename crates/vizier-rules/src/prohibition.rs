@@ -54,6 +54,9 @@ pub enum ProhibitedAct {
     Activate(ActivationClass, Option<ProhibitedPlayers>),
     /// Playing a land (rules 101.2 and 305.2).
     PlayLand(ProhibitedPlayers),
+    /// Searching a library (rule 101.2). The rest of an effect that states
+    /// a search still happens (rule 101.3).
+    SearchLibraries(ProhibitedPlayers),
     /// Tapping the object that receives the rule to crew a Vehicle (rule
     /// 702.122a).
     Crew,
@@ -1095,6 +1098,7 @@ impl ProhibitedAct {
             Self::PayLifeForNonManaAbility(players) => (103, players.tag()),
             Self::SacrificeForSpell(players) => (104, players.tag()),
             Self::SacrificeForAbility(players) => (105, players.tag()),
+            Self::SearchLibraries(players) => (106, players.tag()),
             Self::AttachOnlyTo => (58, 0),
             // No keyword has the tag zero.
             Self::HaveKeyword(keyword) => (55, keyword),
@@ -1327,6 +1331,7 @@ impl ProhibitedAct {
             103 => Some(Self::PayLifeForNonManaAbility(players)),
             104 => Some(Self::SacrificeForSpell(players)),
             105 => Some(Self::SacrificeForAbility(players)),
+            106 => Some(Self::SearchLibraries(players)),
             88 => Some(Self::LoseLife(players)),
             89 => Some(Self::ChangeLife(players)),
             _ => None,
