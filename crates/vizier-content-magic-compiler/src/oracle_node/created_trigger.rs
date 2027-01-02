@@ -1097,6 +1097,9 @@ fn spell_cast_counter(
     })())
 }
 
+#[path = "watched_player.rs"]
+mod watched_player;
+
 #[path = "created_watch.rs"]
 mod watch;
 pub(in crate::oracle_node) use watch::{Watched, waiting};
@@ -1104,6 +1107,10 @@ pub(in crate::oracle_node) use watch::{Watched, waiting};
 #[cfg(test)]
 #[path = "created_trigger_general_tests.rs"]
 mod general_tests;
+
+#[cfg(test)]
+#[path = "created_nesting_tests.rs"]
+mod nesting_tests;
 
 #[cfg(test)]
 #[path = "created_trigger_tests.rs"]

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.KHM.niko-aris-damage";
+case = "The second ability deals 2 damage for each card you have drawn this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Niko Aris"];
+covers = ["120.3e"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "781162c4-9c0f-436c-b9a5-214e60e009e4" as $niko { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $divination { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 2 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib3 { owner = B; } }
+}
+
+actions {
+  A cast $divination;
+  A activate $niko ability printed 3 targeting $wall;
+}

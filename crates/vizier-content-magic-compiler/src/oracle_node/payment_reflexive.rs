@@ -227,18 +227,17 @@ pub(in crate::oracle_node) fn lower(
             let source = scope.event_is_source;
             child(lowering, announcement, body, inherits, player, source)?
         };
-        if child_body.payment.is_some()
-            || child_body.scheduled.is_some()
-            || child_body.optional_resolution
-        {
+        if child_body.payment.is_some() || child_body.optional_resolution {
             return Err(lowering.refuse(
                 "Operation",
                 reflexive,
                 NodeCapability::Binding("reflexive payment result"),
             ));
         }
-        // The payment stage captures nothing for its trigger.
+        // The payment stage captures nothing for its trigger, which creates
+        // no ability of its own.
         if !child_body.program.captures.is_empty()
+            || child_body.scheduled.is_some()
             || child_body.observed_permanent == Some(ObservedPermanent::Inherited)
             || child_body.event_player.is_some()
         {

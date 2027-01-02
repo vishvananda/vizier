@@ -44,12 +44,38 @@ pub struct NodePart {
     pub effects: Vec<EffectSpec>,
     /// The duration recorded for those effects.
     pub duration: Option<crate::EffectDuration>,
+    /// How many created abilities stand between the printed ability and the
+    /// creator of this one.
+    pub depth: u8,
 }
 
 impl NodePart {
+    /// Whether the ability that creates this one creates another one first.
+    fn is_further(&self) -> bool {
+        self.role == PartRole::ScheduledFollowup
+            || self.created_role().is_some_and(|role| {
+                role == vizier_content_magic::SECOND_CREATED_WATCH_LINK_ROLE
+                    || role == vizier_content_magic::SECOND_CREATED_NEXT_LINK_ROLE
+            })
+    }
+
     /// Whether this part is the child of a created trigger.
     pub(super) fn is_created_watch(&self) -> bool {
         matches!(self.role, PartRole::CreatedWatch(_))
+    }
+
+    /// Whether a created ability can create this one: a linked group of its own
+    /// holds the two, and this one creates nothing more.
+    pub(super) fn can_nest(&self) -> bool {
+        let linked = self.role == PartRole::Scheduled
+            || self.created_role().is_some_and(|role| {
+                role == vizier_content_magic::CREATED_WATCH_LINK_ROLE
+                    || role == vizier_content_magic::CREATED_NEXT_LINK_ROLE
+                    || role == vizier_content_magic::REFLEXIVE_LINK_ROLE
+            });
+        linked
+            && matches!(&self.ability, NodeAbility::Triggered(trigger)
+                if trigger.body.scheduled.is_none())
     }
 
     /// The link role of a created trigger's child.
@@ -96,6 +122,7 @@ impl NodePart {
             role: PartRole::Printed,
             effects: Vec::new(),
             duration: None,
+            depth: 0,
             preparation: None,
             condition: None,
             syntax_form: Some(syntax_form),
@@ -195,6 +222,7 @@ pub(super) fn part(ability: NodeAbility, role: PartRole) -> NodePart {
         condition: None,
         effects: Vec::new(),
         duration: None,
+        depth: 0,
     }
 }
 
@@ -373,10 +401,21 @@ pub(super) fn with_companion(mut ability: NodeAbility, ordinal: usize) -> NodeAb
             super::attachment::companion_ordinal(ordinal),
         );
     }
+    // The returns of every earthbent land, also of one that a created ability
+    // earthbends, are one ability of the card.
+    let mut land_return = super::earthbend::companion(body, ordinal);
+    let mut inner = body.scheduled.as_mut();
+    while let Some(part) = inner {
+        let NodeAbility::Triggered(created) = &mut part.ability else {
+            break;
+        };
+        land_return = super::earthbend::companion(&mut created.body, ordinal).or(land_return);
+        inner = created.body.scheduled.as_mut();
+    }
     let scheduled = body
         .scheduled
         .take()
-        .or_else(|| super::earthbend::companion(body, ordinal))
+        .or_else(|| land_return.take())
         .or_else(|| {
             body.keyword_actions.remove("Cloak").then(|| {
                 Box::new(part(
@@ -398,19 +437,27 @@ pub(super) fn with_companion(mut ability: NodeAbility, ordinal: usize) -> NodeAb
             super::attachment::companion_ordinal(ordinal),
         );
     }
-    let mut scheduled = scheduled;
-    let followup = scheduled.as_mut().and_then(|program| {
-        if let NodeAbility::Triggered(trigger) = &mut program.ability {
+    // What a created ability creates stands after it, in a group of its own.
+    let mut created = Vec::new();
+    let mut next = scheduled;
+    let mut depth = 0;
+    while let Some(mut program) = next {
+        next = if let NodeAbility::Triggered(trigger) = &mut program.ability {
             trigger.body.scheduled.take()
         } else {
             None
+        };
+        program.depth = depth;
+        if next.as_ref().is_some_and(|later| !later.is_further()) {
+            depth += 1;
         }
-    });
+        created.push(*program);
+    }
     let preparation = body.payment_preparation.take();
     // The renderer validates both programs and the delayed return step.
     let delayed_aura = vizier_content_magic::delayed_aura_return::is_primary(&body.program);
-    let role = if scheduled
-        .as_ref()
+    let role = if created
+        .first()
         .is_some_and(|program| program.role == PartRole::EquivalentGrantCompanion)
     {
         PartRole::EquivalentTargetGrant
@@ -428,12 +475,8 @@ pub(super) fn with_companion(mut ability: NodeAbility, ordinal: usize) -> NodeAb
     printed.preparation = preparation.map(|program| *program);
     let mut parts = vec![printed];
     parts.extend(grants);
-    if let Some(program) = scheduled {
-        parts.push(*program);
-    }
-    if let Some(followup) = followup {
-        parts.push(*followup);
-    }
+    parts.extend(created);
+    parts.extend(land_return.map(|part| *part));
     NodeAbility::Group(Box::new(NodeGroup {
         kind: GroupKind::Mechanic,
         keyword: "",

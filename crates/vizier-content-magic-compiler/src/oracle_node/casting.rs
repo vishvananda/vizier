@@ -1056,6 +1056,7 @@ fn rule(syntax: &'static str, mechanic: &'static str, ability: NodeAbility) -> N
             condition: None,
             effects: Vec::new(),
             duration: None,
+            depth: 0,
         }],
         catalog: Some((syntax, mechanic)),
     }))

@@ -176,11 +176,13 @@ fn caller<'a>(
         catalog
             .linked_ability_with_role(caller.id, vizier_content_magic::DELAYED_FOLLOWUP_LINK_ROLE)
     };
-    (caller.owner == ability.owner
-        && caller.link?.group == ability.link?.group
-        && caller.link?.role == role
-        && armed == Some(ability.id))
-    .then_some(caller)
+    let (link, created) = (caller.link?, ability.link?);
+    let linked = if role == AbilityLinkRole::LinkedReference {
+        link.creates(created)
+    } else {
+        link.group == created.group && link.role == role
+    };
+    (caller.owner == ability.owner && linked && armed == Some(ability.id)).then_some(caller)
 }
 
 pub(in crate::game) fn cancellable_schedule_for(

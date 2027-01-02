@@ -44,9 +44,14 @@ pub(super) fn check_cost_bindings(
             NodeCapability::Slot("linked spell trigger"),
         ));
     }
-    if scope.scheduled.is_some()
-        && (scope.land_return.is_some() || scope.keyword_actions.contains("Cloak"))
-    {
+    // The return of an earthbent land is found by its ordinal, and a created
+    // ability by the role of its link.
+    if scope.scheduled.as_ref().is_some_and(|part| {
+        scope.land_return.is_some()
+            && part.role != group::PartRole::Scheduled
+            && part.created_role().is_none()
+            || scope.keyword_actions.contains("Cloak")
+    }) {
         return Err(lowering.refuse(
             "Program",
             program,

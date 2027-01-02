@@ -28,19 +28,13 @@ fn a_created_attack_trigger_reads_its_attackers_or_fires_once() {
             "Sorcery",
             "When you next attack this turn, untap each creature you control.",
         ),
+        (
+            "Land",
+            "{2}{W}, {T}: Whenever you attack this turn, create two 1/1 red Warrior creature \
+             tokens that are tapped and attacking. Sacrifice them at the beginning of the next \
+             end step.",
+        ),
     ] {
         assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
     }
-    // A body that creates a delayed trigger of its own has no registration.
-    let nested = refusals(
-        "Land",
-        "{2}{W}, {T}: Whenever you attack this turn, create two 1/1 red Warrior creature tokens \
-         that are tapped and attacking. Sacrifice them at the beginning of the next end step.",
-    );
-    assert!(
-        nested
-            .iter()
-            .any(|refusal| refusal.contains("created trigger body ability")),
-        "{nested:?}"
-    );
 }

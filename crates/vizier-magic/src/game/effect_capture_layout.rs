@@ -677,6 +677,11 @@ pub(crate) fn delayed_registration_disclosable<O: Ord, C>(
             // Or the number that its body reads.
             None => {
                 matches!(own, [] | [TypedValue::Object(_)])
+                    // The player whose casts it watches.
+                    || matches!(own, [TypedValue::Player(_)])
+                        && payload.trigger.as_ref().is_some_and(|trigger| {
+                            trigger.event == vizier_content_magic::TriggerEventKind::SpellCast
+                        })
                     || matches!(own, [TypedValue::Integer(_)])
                         && super::schedule::reads_number(catalog, payload.id)
             }

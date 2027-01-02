@@ -69,7 +69,7 @@ pub(super) fn valid(
         && source
             .link
             .zip(ability.link)
-            .is_some_and(|(source, payload)| source.group == payload.group)
+            .is_some_and(|(source, payload)| source.creates(payload))
         && catalog.linked_ability_pair(source.id) == Some(ability.id)
         && source
             .programs

@@ -691,6 +691,7 @@ fn triggered_part(
         syntax_form: Some(syntax_form),
         mechanic_id: Some(mechanic_id),
         role: super::group::PartRole::Printed,
+        depth: 0,
     }
 }
 
