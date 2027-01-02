@@ -2001,7 +2001,6 @@ impl Bindings {
         self.sole_target(0)
     }
 
-    /// The only target of the entire announcement is one permanent.
     /// Whether the frame holds this target as a permanent, alone or as the
     /// only member of a group of at most one.
     pub(super) fn holds_permanent_target(&self, slot: u16, index: u16) -> bool {
@@ -2016,6 +2015,7 @@ impl Bindings {
         )
     }
 
+    /// The only target of the entire announcement is one permanent.
     pub(super) fn single_permanent_target(&self) -> bool {
         !self.has_groups()
             && self.targets.len() == 1
