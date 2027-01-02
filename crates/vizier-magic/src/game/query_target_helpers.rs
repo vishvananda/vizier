@@ -128,7 +128,7 @@ pub(super) fn permanent_colors_match(
             .is_ok_and(|current| colors.iter().any(|color| current.colors.contains(*color)))
 }
 
-pub(super) fn reference_characteristics(
+pub(in crate::game) fn reference_characteristics(
     engine: RulesQuery<'_>,
     reference: &ObjectReference,
 ) -> Option<crate::state::CurrentCharacteristics> {
