@@ -248,6 +248,7 @@ fn a_look_at_hand_cards_exiled_face_down_belongs_to_the_exile() {
     let rack = "{1}, {T}: Exile any number of cards from your hand face down. Put that many cards from the top of your library into your hand. Then look at the exiled cards and put them on top of your library in any order.";
     compiled("Artifact", rack).expect("the owner saw each card as they chose it");
     // A card of a library that went face down unseen takes no such look.
-    let unseen = "{T}: Exile the top card of your library face down. Then look at the exiled cards.";
+    let unseen =
+        "{T}: Exile the top card of your library face down. Then look at the exiled cards.";
     assert!(compiled("Artifact", unseen).is_none());
 }
