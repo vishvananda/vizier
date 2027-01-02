@@ -624,6 +624,34 @@ fn a_prompt_that_can_only_be_canceled_is_canceled() {
     assert!(matches!(answer, DecisionAnswer::Cancel { .. }));
 }
 
+#[test]
+fn a_bot_takes_what_it_gains_and_gives_no_more_than_it_must() {
+    let picks = |purpose: DecisionPurpose| {
+        let mut asked = prompt(6, &mut Draw(3));
+        let PromptSpec::SelectObjects { constraint, .. } = &mut asked.spec else {
+            panic!("not a selection");
+        };
+        *constraint = SelectionConstraint::Count { min: 0, max: 1 };
+        asked.purpose = purpose;
+        match HeuristicBot::new(1).choose(SeatId(0), None, &[], &asked) {
+            DecisionAnswer::Submit {
+                payload: AnswerSpec::Objects { choice_ids },
+                ..
+            } => choice_ids.len(),
+            other => panic!("{other:?}"),
+        }
+    };
+    let other = |tag: &str| DecisionPurpose::Other {
+        tag: tag.to_owned(),
+    };
+    assert_eq!(picks(DecisionPurpose::SearchLibrary), 1);
+    assert_eq!(picks(other("put_permanent_from_hand")), 1);
+    // No planeswalker: the damage is for its controller.
+    assert_eq!(picks(other("player_or_planeswalker")), 0);
+    assert_eq!(picks(DecisionPurpose::Sacrifice), 0);
+    assert_eq!(picks(other("cost_payment")), 0);
+}
+
 /// An offer that leads to nothing, and one that is free and always there.
 #[test]
 fn a_bot_passes_when_its_offers_lead_nowhere() {

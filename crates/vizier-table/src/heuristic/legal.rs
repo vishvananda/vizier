@@ -192,7 +192,7 @@ pub(super) fn answer(
     }
 }
 
-fn modes_within(
+pub(super) fn modes_within(
     modes: &[ModeOption],
     count: usize,
     budget: Option<u32>,

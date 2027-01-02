@@ -1,23 +1,15 @@
-#![forbid(unsafe_code)]
-#![forbid(clippy::wildcard_enum_match_arm)]
-
-//! Redacted-observation shadow hydration and belief search (`vizier-search`
-//! `belief_mcts_steps` / `belief_minimax` + `ResidualEvaluator` + `SearchMemo`)
-//! for `VizierBot`.
+//! Search over worlds that fit what the seat knows.
 //!
-//! Hydrates independent hypothesis `MagicEngine` worlds strictly from the
-//! redacted `SeatObservation`, `BeliefTracker`, and `DeckPosterior` — never
-//! consulting hidden opponent zones or host-private state.
+//! Each world is an engine position built from the seat's observation. Hidden
+//! cards in it are drawn from the known decks, never read from a host.
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use magic_table_botkit::client::{ChooseContext, GameStartInfo};
-use magic_table_botkit::{BeliefTracker, DeckPosterior};
 use magic_table_proto::decision::{AttackPick, BlockPick};
 use magic_table_proto::{
     ActionCode, ActionOption, AnswerSpec, AttackTargetRef, AttackerConstraint, AttackerSpec,
-    BlockerSpec, CardRef, ChoiceId, DecisionPurpose, DeckSpec, DisclosedDeck, KeywordInstance,
-    ObjHandle, PermanentView, PhaseKind, PromptSpec, SeatId, SeatObservation, StepKind, TargetRef,
+    BlockerSpec, CardRef, ChoiceId, DecisionPrompt, DecisionPurpose, KeywordInstance, ObjHandle,
+    PermanentView, PhaseKind, PlayerView, PromptSpec, SeatId, SeatObservation, StepKind, TargetRef,
     TargetSlotPick, TargetSlotSpec, ZoneKind,
 };
 use vizier_content_magic::{CardDefId, CounterKind};
@@ -30,64 +22,38 @@ use vizier_magic::state::{
     CardSubstrate, DefenderRef, ObjectReference, ObjectState, RegionPlacement, Representation,
 };
 use vizier_magic::{
-    AnalysisHandle, AttackerDefender, CardPack, CardPackError, CommandOrigin,
-    EditorAttachmentTarget, EditorSetupStart, EditorTurnBoundary, EditorZone, HypotheticalPosition,
-    MagicCommand, MagicCommandMeta, MagicEngine, MagicOutcome, PinnedMatchDecks, PositionEdit,
-    PositionSetup, SimulationAction, SimulationActionKind, SimulationDecision, SimulationTarget,
+    AnalysisHandle, AttackerDefender, CardPack, CommandOrigin, EditorAttachmentTarget,
+    EditorSetupStart, EditorTurnBoundary, EditorZone, HypotheticalPosition, MagicCommand,
+    MagicCommandMeta, MagicEngine, MagicOutcome, PinnedMatchDecks, PositionEdit, PositionSetup,
+    SimulationAction, SimulationActionKind, SimulationDecision, SimulationTarget,
 };
 
+use super::knowledge::Knowledge;
+use super::{BotMode, BotOptions};
 use crate::cards::VizierCardIndex;
 use crate::events::zone_for_location;
-use crate::handles::{player_to_seat, seat_to_player};
-use crate::native::load_default_pack;
+use crate::handles::{player_to_seat, seat_to_player, splitmix64};
 
-/// Search algorithm mode for [`VizierShadowSearch`].
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum VizierBotMode {
-    /// Step-horizon belief MCTS (`belief_mcts_steps`, default).
-    #[default]
-    Mcts,
-    /// Belief minimax (`belief_minimax`).
-    Minimax,
-    /// Fast tactical heuristic only (no engine hydration or tree search).
-    Heuristic,
-}
+/// The most cards of a library that a world holds. Deeper cards do not
+/// matter within the search's depth.
+const LIBRARY_CARDS: u32 = 18;
 
-/// Configuration for Vizier's native shadow belief search.
-#[derive(Clone, Debug)]
-pub struct VizierSearchOptions {
-    /// Search mode (`mcts` default).
-    pub mode: VizierBotMode,
-    /// Maximum search nodes per decision (`SearchLimits::max_nodes`).
-    pub sims: u64,
-    /// Number of sampled hidden-information worlds (`1..=8`).
-    pub worlds: usize,
-    /// Per-decision wall-clock deadline in milliseconds.
-    pub deadline_ms: u64,
-    /// Maximum search depth (`SearchLimits::max_depth`).
-    pub max_depth: u16,
-    /// Deterministic RNG seed for posterior world sampling.
-    pub seed: u64,
-}
-
-impl Default for VizierSearchOptions {
-    fn default() -> Self {
-        Self {
-            mode: VizierBotMode::Mcts,
-            sims: 250,
-            worlds: 2,
-            deadline_ms: 250,
-            max_depth: 4,
-            seed: 0x5649_5a49_4552_0001,
-        }
-    }
-}
-
-/// A planned target hint cached from a multi-step `SimulationDecision`.
+/// A target of a later step of the last plan.
 #[derive(Clone, Debug)]
 enum PlannedTargetHint {
     Player(SeatId),
     PermanentName(String),
+}
+
+/// The decision to search, from the seat's point of view.
+#[derive(Clone, Copy)]
+pub(super) struct Question<'a> {
+    pub(super) observation: &'a SeatObservation,
+    pub(super) prompt: &'a DecisionPrompt,
+    pub(super) knowledge: &'a Knowledge,
+    /// Seeds the worlds of this decision.
+    pub(super) seed: u64,
+    pub(super) deadline: Option<Deadline>,
 }
 
 struct HydratedWorld {
@@ -95,61 +61,39 @@ struct HydratedWorld {
     wire_to_name: BTreeMap<ObjHandle, String>,
 }
 
-/// Stateful belief-search driver for `VizierBot`.
-pub struct VizierShadowSearch {
+/// The search of one bot with what it keeps between decisions.
+pub(super) struct BeliefSearch {
     pack: CardPack,
     card_index: VizierCardIndex,
     evaluator: MaterialEvaluator,
     memo: SearchMemo,
-    opts: VizierSearchOptions,
-    own_seat: SeatId,
-    own_deck: Option<DeckSpec>,
-    other_decks: BTreeMap<SeatId, DisclosedDeck>,
-    step_counter: u64,
     planned_targets: Vec<PlannedTargetHint>,
 }
 
-impl VizierShadowSearch {
-    /// Loads the pinned Vizier playtest card pack once and initializes search state.
-    ///
-    /// # Errors
-    /// Returns why the Vizier card pack cannot be loaded.
-    pub fn new(opts: VizierSearchOptions) -> Result<Self, CardPackError> {
-        let pack = load_default_pack()?;
-        let card_index = VizierCardIndex::from_pack(&pack);
-        let evaluator = MaterialEvaluator::new(pack.clone());
-        Ok(Self {
+impl BeliefSearch {
+    pub(super) fn new(pack: CardPack) -> Self {
+        Self {
+            card_index: VizierCardIndex::from_pack(&pack),
+            evaluator: MaterialEvaluator::new(pack.clone()),
             pack,
-            card_index,
-            evaluator,
             memo: SearchMemo::default(),
-            opts,
-            own_seat: SeatId(0),
-            own_deck: None,
-            other_decks: BTreeMap::new(),
-            step_counter: 0,
             planned_targets: Vec::new(),
-        })
+        }
     }
 
-    /// Resets per-game state on `game_start`.
-    pub fn on_game_start(&mut self, info: &GameStartInfo) {
-        self.own_seat = info.seat.unwrap_or(SeatId(0));
-        self.own_deck.clone_from(&info.own_deck);
-        self.other_decks = info.other_decks.clone();
-        self.step_counter = 0;
+    pub(super) fn start_game(&mut self) {
         self.memo = SearchMemo::default();
         self.planned_targets.clear();
     }
 
     /// Clears any cached multi-step target plan (e.g., on cancellation/rejection).
-    pub fn clear_plan(&mut self) {
+    pub(super) fn clear_plan(&mut self) {
         self.planned_targets.clear();
     }
 
     /// Attempts to answer a follow-up `SelectTargets` prompt using a target
     /// selected by the preceding search decision's multi-step plan.
-    pub fn take_planned_targets(
+    pub(super) fn take_planned_targets(
         &mut self,
         obs: Option<&SeatObservation>,
         slots: &[TargetSlotSpec],
@@ -193,131 +137,106 @@ impl VizierShadowSearch {
         Some(AnswerSpec::Targets { slots: out })
     }
 
-    /// Hydrates `K` redacted worlds and runs Vizier's native belief search.
-    ///
-    /// Returns `None` if the prompt/state falls outside 2-player hydrated
-    /// coverage (e.g., multiplayer 3+ seats, non-empty complex stack, or cards
-    /// outside the Vizier playtest pack), allowing the caller to fall back
-    /// cleanly to its tactical heuristic.
-    pub fn choose(
+    /// Searches the decision, or returns `None` for one that no world can
+    /// stand for: more than two seats, a stack in progress, a card that the
+    /// pack does not have, or a prompt that is no root of the search.
+    pub(super) fn choose(
         &mut self,
-        ctx: &ChooseContext<'_>,
-        posteriors: &BTreeMap<SeatId, DeckPosterior>,
+        question: Question<'_>,
+        options: &BotOptions,
         rejected: &BTreeSet<ChoiceId>,
     ) -> Option<AnswerSpec> {
-        if self.opts.mode == VizierBotMode::Heuristic {
+        let Question {
+            observation,
+            prompt,
+            seed,
+            deadline,
+            ..
+        } = question;
+        if observation.players.len() != 2 || !is_root(prompt, observation) {
             return None;
         }
-        let obs = ctx.observation?;
-        if obs.players.len() != 2 {
-            return None;
-        }
-        // Only hydrate prompts that map cleanly to Vizier's root decision boundaries.
-        let supported_prompt = match &ctx.prompt.spec {
-            PromptSpec::SelectAction { .. } => {
-                ctx.prompt.purpose == DecisionPurpose::Priority && obs.stack.is_empty()
-            }
-            PromptSpec::DeclareAttackers { .. } | PromptSpec::DeclareBlockers { .. } => true,
-            PromptSpec::SelectTargets { .. }
-            | PromptSpec::SelectModes { .. }
-            | PromptSpec::ChooseNumber { .. }
-            | PromptSpec::AssignAmounts { .. }
-            | PromptSpec::SelectObjects { .. }
-            | PromptSpec::ArrangeCards { .. }
-            | PromptSpec::OrderObjects { .. }
-            | PromptSpec::PayMana { .. }
-            | PromptSpec::AssignCombatDamage { .. }
-            | PromptSpec::ChooseValue { .. }
-            | PromptSpec::MatchControl { .. } => false,
-        };
-        if !supported_prompt {
-            return None;
-        }
-
-        let me = ctx.prompt.controller_seat;
-        let me_pid = seat_to_player(me);
-        self.step_counter = self.step_counter.saturating_add(1);
-
-        let world_count = self.opts.worlds.clamp(1, 8);
-        let mut hydrated = Vec::with_capacity(world_count);
-        for w in 0..world_count {
-            let world_seed = self
-                .opts
-                .seed
-                .wrapping_add(self.step_counter.wrapping_mul(0x9e37_79b9))
-                .wrapping_add((w as u64).wrapping_mul(0x517c_c1b7))
-                ^ u64::from(obs.turn).wrapping_shl(16);
-            if let Some(hw) = self.hydrate_world(obs, ctx, posteriors, me, world_seed) {
-                hydrated.push(hw);
-            }
-        }
-        if hydrated.is_empty() {
-            return None;
-        }
-
-        let ref_world = hydrated[0].position.clone();
-        let wire_to_name = hydrated[0].wire_to_name.clone();
-        let decision_worlds: Vec<DecisionPosition> = hydrated
+        let worlds: Vec<HydratedWorld> = (0..options.worlds.clamp(1, 8) as u64)
+            .filter_map(|world| self.hydrate_world(question, splitmix64(seed ^ world)))
+            .collect();
+        let first = worlds.first()?;
+        let (reference, names) = (first.position.clone(), first.wire_to_name.clone());
+        let positions: Vec<DecisionPosition> = worlds
             .into_iter()
-            .map(|hw| {
-                DecisionPosition::new(hw.position)
+            .map(|world| {
+                DecisionPosition::new(world.position)
                     .with_step_horizon()
                     .with_quick_order()
                     .sharing_memo(self.memo.clone())
             })
             .collect();
-
         let limits = SearchLimits {
-            max_depth: self.opts.max_depth,
-            max_nodes: self.opts.sims.max(16),
-            max_rules_work: self.opts.sims.saturating_mul(600).max(20_000),
+            max_depth: options.max_depth,
+            max_nodes: options.max_nodes.max(16),
+            max_rules_work: options.max_nodes.saturating_mul(600).max(20_000),
             work_per_transition: 2_000,
             actions_per_node: 48,
             table_entries: 4_096,
-            deadline: Some(Deadline::after_ms(self.opts.deadline_ms.max(20))),
+            deadline,
         };
-
-        let report = match self.opts.mode {
-            VizierBotMode::Mcts => {
-                belief_mcts_steps(&decision_worlds, &self.evaluator, me_pid, limits, |pos| {
-                    pos.position().clone()
-                })
-                .ok()?
-            }
-            VizierBotMode::Minimax => {
-                belief_minimax(&decision_worlds, &self.evaluator, me_pid, limits).ok()?
-            }
-            VizierBotMode::Heuristic => return None,
-        };
-
+        let me = seat_to_player(prompt.controller_seat);
+        let report = match options.mode {
+            BotMode::Mcts => belief_mcts_steps(&positions, &self.evaluator, me, limits, |at| {
+                at.position().clone()
+            }),
+            BotMode::Minimax => belief_minimax(&positions, &self.evaluator, me, limits),
+            BotMode::Heuristic => return None,
+        }
+        .ok()?;
         let chosen = report.action.or(report.static_action)?;
-        self.decode_decision(&chosen, &ref_world, obs, ctx, rejected, &wire_to_name)
+        self.decode_decision(&chosen, &reference, question, rejected, &names)
     }
 
     fn resolve_card(&self, card: Option<&CardRef>) -> Option<CardDefId> {
         self.card_index.resolve(&self.pack, card?)
     }
 
-    fn fallback_land_def(&self) -> Option<CardDefId> {
-        self.pack
-            .id_for_name("Plains")
-            .or_else(|| self.pack.id_for_name("Forest"))
-            .or_else(|| self.pack.id_for_name("Mountain"))
+    /// A card for the places where the seat has no idea: a basic land, or
+    /// any card of a known deck when the pack has no basic land.
+    fn filler(&self, knowledge: &Knowledge) -> Option<CardDefId> {
+        ["Plains", "Forest", "Mountain", "Island", "Swamp", "Wastes"]
+            .into_iter()
+            .find_map(|name| self.pack.id_for_name(name))
+            .or_else(|| {
+                knowledge
+                    .deck_cards()
+                    .find_map(|card| self.resolve_card(Some(card)))
+            })
     }
 
-    fn hydrate_world(
+    /// `count` cards for the places of `player` that the seat does not see.
+    fn hidden_cards(
         &self,
-        obs: &SeatObservation,
-        ctx: &ChooseContext<'_>,
-        posteriors: &BTreeMap<SeatId, DeckPosterior>,
-        me: SeatId,
-        world_seed: u64,
-    ) -> Option<HydratedWorld> {
+        question: Question<'_>,
+        player: &PlayerView,
+        count: u32,
+        seed: u64,
+    ) -> Option<Vec<CardDefId>> {
+        let count = count as usize;
+        let filler = self.filler(question.knowledge)?;
+        let mut cards: Vec<_> = question
+            .knowledge
+            .sample_hidden(player, question.observation, seed, count)
+            .iter()
+            .map(|card| self.resolve_card(Some(card)).unwrap_or(filler))
+            .collect();
+        cards.resize(count, filler);
+        Some(cards)
+    }
+
+    fn hydrate_world(&self, question: Question<'_>, world_seed: u64) -> Option<HydratedWorld> {
+        let obs = question.observation;
+        let spec = &question.prompt.spec;
+        let me = question.prompt.controller_seat;
         let p0_seat = obs.players[0].seat;
         let p1_seat = obs.players[1].seat;
         let p0_pid = seat_to_player(p0_seat);
         let p1_pid = seat_to_player(p1_seat);
-        let filler_def = self.fallback_land_def()?;
 
         let mut wire_to_name: BTreeMap<ObjHandle, String> = BTreeMap::new();
         let mut seat_cards: [Vec<CardDefId>; 2] = [Vec::new(), Vec::new()];
@@ -341,6 +260,10 @@ impl VizierShadowSearch {
                 let owner_idx = usize::from(perm.owner == p1_seat);
                 seat_cards[owner_idx].push(def);
             }
+            let library = pv.library_count.min(LIBRARY_CARDS);
+            let unseen_hand = if pv.hand.is_some() { 0 } else { pv.hand_count };
+            let mut unseen = self.hidden_cards(question, pv, unseen_hand + library, world_seed)?;
+            let library = unseen.split_off(unseen_hand as usize);
             if let Some(hand) = &pv.hand {
                 for zo in hand {
                     let def = self.resolve_card(zo.card.as_ref())?;
@@ -350,16 +273,8 @@ impl VizierShadowSearch {
                     defs.push(def);
                 }
             } else {
-                let sampled = self.sample_hidden_hand(
-                    pv.seat,
-                    pv.hand_count as usize,
-                    ctx.belief,
-                    posteriors,
-                    world_seed ^ 0x1111,
-                    filler_def,
-                );
-                defs.extend(sampled.iter().copied());
-                hidden_hands[idx] = sampled;
+                defs.extend(&unseen);
+                hidden_hands[idx] = unseen;
             }
             for zo in &pv.graveyard {
                 if let Some(def) = self.resolve_card(zo.card.as_ref()) {
@@ -371,11 +286,8 @@ impl VizierShadowSearch {
                     defs.push(def);
                 }
             }
-            let lib_n = (pv.library_count as usize).min(18);
-            let lib_sampled =
-                self.sample_library(pv.seat, lib_n, posteriors, world_seed ^ 0x2222, filler_def);
             // Put library remainder at bottom of deck (front of bottom-to-top vec).
-            let mut combined = lib_sampled;
+            let mut combined = library;
             combined.extend(defs);
             seat_cards[idx].extend(combined);
         }
@@ -501,7 +413,7 @@ impl VizierShadowSearch {
 
         let active_pid = seat_to_player(obs.active_seat);
         let me_pid = seat_to_player(me);
-        let boundary = map_turn_boundary(obs, &ctx.prompt.spec);
+        let boundary = map_turn_boundary(obs, spec);
         let rev = setup.revision();
         let mut engine = setup
             .validate(
@@ -515,7 +427,7 @@ impl VizierShadowSearch {
 
         align_shadow_actor(
             &mut engine,
-            &ctx.prompt.spec,
+            spec,
             active_pid,
             me_pid,
             &attacking_handles,
@@ -532,81 +444,18 @@ impl VizierShadowSearch {
         })
     }
 
-    fn sample_hidden_hand(
-        &self,
-        seat: SeatId,
-        hand_count: usize,
-        belief: &BeliefTracker,
-        posteriors: &BTreeMap<SeatId, DeckPosterior>,
-        seed: u64,
-        filler: CardDefId,
-    ) -> Vec<CardDefId> {
-        let mut out = Vec::with_capacity(hand_count);
-        if let Some(sb) = belief.seat_belief(seat) {
-            for kc in &sb.known_hand_cards {
-                if out.len() >= hand_count {
-                    break;
-                }
-                if let Some(def) = self.resolve_card(Some(kc)) {
-                    out.push(def);
-                }
-            }
-        }
-        let rem = hand_count.saturating_sub(out.len());
-        if rem > 0 {
-            let sampled = posteriors
-                .get(&seat)
-                .map(|p| p.sample_unknown_cards(seed, rem))
-                .unwrap_or_default();
-            for i in 0..rem {
-                let def = sampled
-                    .get(i)
-                    .and_then(|c| self.resolve_card(Some(c)))
-                    .unwrap_or(filler);
-                out.push(def);
-            }
-        }
-        out
-    }
-
-    fn sample_library(
-        &self,
-        seat: SeatId,
-        count: usize,
-        posteriors: &BTreeMap<SeatId, DeckPosterior>,
-        seed: u64,
-        filler: CardDefId,
-    ) -> Vec<CardDefId> {
-        if count == 0 {
-            return Vec::new();
-        }
-        let sampled = posteriors
-            .get(&seat)
-            .map(|p| p.sample_unknown_cards(seed, count))
-            .unwrap_or_default();
-        (0..count)
-            .map(|i| {
-                sampled
-                    .get(i)
-                    .and_then(|c| self.resolve_card(Some(c)))
-                    .unwrap_or(filler)
-            })
-            .collect()
-    }
-
     fn decode_decision(
         &mut self,
         decision: &SimulationDecision,
         world: &HypotheticalPosition,
-        obs: &SeatObservation,
-        ctx: &ChooseContext<'_>,
+        question: Question<'_>,
         rejected: &BTreeSet<ChoiceId>,
         wire_to_name: &BTreeMap<ObjHandle, String>,
     ) -> Option<AnswerSpec> {
         let first = decision.steps.first()?;
         self.planned_targets = extract_planned_targets(&decision.steps[1..], world);
 
-        match &ctx.prompt.spec {
+        match &question.prompt.spec {
             PromptSpec::SelectAction { options } => {
                 decode_action_step(first, world, options, rejected, wire_to_name)
             }
@@ -619,7 +468,7 @@ impl VizierShadowSearch {
             } => decode_blockers_step(
                 first,
                 world,
-                obs,
+                question.observation,
                 blockers,
                 attacker_constraints,
                 wire_to_name,
@@ -636,6 +485,27 @@ impl VizierShadowSearch {
             | PromptSpec::ChooseValue { .. }
             | PromptSpec::MatchControl { .. } => None,
         }
+    }
+}
+
+/// Whether the search can start at this prompt.
+fn is_root(prompt: &DecisionPrompt, observation: &SeatObservation) -> bool {
+    match &prompt.spec {
+        PromptSpec::SelectAction { .. } => {
+            prompt.purpose == DecisionPurpose::Priority && observation.stack.is_empty()
+        }
+        PromptSpec::DeclareAttackers { .. } | PromptSpec::DeclareBlockers { .. } => true,
+        PromptSpec::SelectTargets { .. }
+        | PromptSpec::SelectModes { .. }
+        | PromptSpec::ChooseNumber { .. }
+        | PromptSpec::AssignAmounts { .. }
+        | PromptSpec::SelectObjects { .. }
+        | PromptSpec::ArrangeCards { .. }
+        | PromptSpec::OrderObjects { .. }
+        | PromptSpec::PayMana { .. }
+        | PromptSpec::AssignCombatDamage { .. }
+        | PromptSpec::ChooseValue { .. }
+        | PromptSpec::MatchControl { .. } => false,
     }
 }
 
@@ -1287,171 +1157,4 @@ fn find_perm_name(obs: &SeatObservation, handle: ObjHandle) -> Option<&str> {
         .find(|perm| perm.handle == handle)
         .and_then(|perm| perm.card.as_ref())
         .map(|c| c.face_name.as_str())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::host::VizierTableHost;
-    use magic_table_proto::{
-        ClockSnapshot, CombatDamageMode, DecisionAnswer, DeckCardEntry, DeckDisclosure,
-        HostToRunnerMessage, ManaMode, RunnerToHostMessage, StreamCursor, TimeControl,
-    };
-
-    fn test_deck() -> DeckSpec {
-        DeckSpec {
-            main: vec![
-                DeckCardEntry {
-                    card: CardRef::normal("Mountain", None),
-                    count: 24,
-                },
-                DeckCardEntry {
-                    card: CardRef::normal("Lightning Bolt", None),
-                    count: 4,
-                },
-                DeckCardEntry {
-                    card: CardRef::normal("Goblin Guide", None),
-                    count: 4,
-                },
-                DeckCardEntry {
-                    card: CardRef::normal("Grizzly Bears", None),
-                    count: 4,
-                },
-                DeckCardEntry {
-                    card: CardRef::normal("Forest", None),
-                    count: 24,
-                },
-            ],
-            sideboard: Vec::new(),
-            commanders: Vec::new(),
-            companion: None,
-        }
-    }
-
-    #[test]
-    fn redacted_hydration_runs_belief_mcts_without_hidden_leakage() {
-        let mut host = VizierTableHost::with_pack(load_default_pack().expect("playtest pack"));
-        let deck = test_deck();
-        let mut msg = host.handle(RunnerToHostMessage::NewGame {
-            game_id: "shadow-test".to_owned(),
-            host_seed: 77,
-            format: "freeform".to_owned(),
-            decks: vec![deck.clone(), deck.clone()],
-            starting_life: 20,
-            mana_mode: ManaMode::EngineAutopay,
-            combat_damage_mode: CombatDamageMode::AutoDefaultLethal,
-            emit_public_view: false,
-        });
-
-        let mut search = VizierShadowSearch::new(VizierSearchOptions {
-            mode: VizierBotMode::Mcts,
-            sims: 48,
-            worlds: 2,
-            deadline_ms: 500,
-            max_depth: 2,
-            seed: 42,
-        })
-        .expect("vizier shadow search should initialize");
-        let info = GameStartInfo {
-            game_id: "shadow-test".to_owned(),
-            seat: Some(SeatId(0)),
-            num_seats: 2,
-            format: "freeform".to_owned(),
-            deck_disclosure: DeckDisclosure::Open,
-            time_control: TimeControl {
-                bank_ms: 60_000,
-                increment_ms: 0,
-                max_decision_ms: 10_000,
-                network_grace_ms: 0,
-                reconnect_grace_ms: 0,
-            },
-            bot_seed: 42,
-            own_deck: Some(deck.clone()),
-            other_decks: BTreeMap::from([(SeatId(1), DisclosedDeck::Exact { deck })]),
-        };
-        search.on_game_start(&info);
-
-        // Advance through pregame play/draw + mulligans until first main-phase Priority prompt.
-        let mut checked_priority = false;
-        for _ in 0..16 {
-            let HostToRunnerMessage::StepResult {
-                seat_views,
-                prompts,
-                ..
-            } = msg
-            else {
-                break;
-            };
-            let Some(prompt) = prompts.first() else {
-                break;
-            };
-            let seat = prompt.controller_seat;
-            let obs = &seat_views
-                .get(&seat)
-                .expect("seat observation present")
-                .observation;
-
-            if prompt.purpose == DecisionPurpose::Priority && seat == SeatId(0) {
-                // Verify opponent hand is strictly redacted (`None`) before calling search.
-                assert!(obs.players[1].hand.is_none());
-                let belief = BeliefTracker::new(Some(SeatId(0)), 2);
-                let mut posteriors = BTreeMap::new();
-                for (&s, disclosed) in &info.other_decks {
-                    posteriors.insert(s, DeckPosterior::from_disclosed(s, disclosed, None));
-                }
-                let cursor = StreamCursor {
-                    viewer: Some(SeatId(0)),
-                    prev_seq: 0,
-                    seq: 0,
-                    digest: "sha256:genesis".to_owned(),
-                };
-                let ctx = ChooseContext {
-                    game_id: "shadow-test",
-                    clock: ClockSnapshot {
-                        remaining_bank_ms: 60_000,
-                        max_decision_ms: 10_000,
-                    },
-                    cursor: &cursor,
-                    events: &[],
-                    observation: Some(obs),
-                    prompt,
-                    belief: &belief,
-                };
-                let ans = search.choose(&ctx, &posteriors, &BTreeSet::new());
-                assert!(
-                    ans.is_some(),
-                    "belief_mcts_steps should produce a legal priority action"
-                );
-                checked_priority = true;
-                break;
-            }
-
-            // Accept opening keep / play first.
-            let PromptSpec::SelectAction { options } = &prompt.spec else {
-                break;
-            };
-            let choice_id = options
-                .iter()
-                .find(|o| {
-                    o.semantic.action == Some(ActionCode::Accept)
-                        || o.semantic.action == Some(ActionCode::PlayFirst)
-                        || o.semantic.boolean_value == Some(true)
-                })
-                .unwrap_or(&options[0])
-                .choice_id
-                .clone();
-            msg = host.handle(RunnerToHostMessage::Step {
-                game_id: "shadow-test".to_owned(),
-                actor_seat: seat,
-                answer: DecisionAnswer::Submit {
-                    interaction_id: prompt.interaction_id.clone(),
-                    payload: AnswerSpec::Choose { choice_id },
-                },
-            });
-        }
-        assert!(
-            checked_priority,
-            "should have reached turn 1 priority for seat 0"
-        );
-    }
 }

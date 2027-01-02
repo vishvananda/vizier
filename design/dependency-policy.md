@@ -17,8 +17,8 @@ its reviewed license expression.
 
 The one Git source is `magic-table`, which is not published to a registry. Its
 `magic-table-proto` crate defines the messages that `vizier-table` speaks, and
-a copy of them here could drift from the protocol. Its transport and bot kit
-are used only behind the `native` feature of `vizier-table`.
+a copy of them here could drift from the protocol. Its transport crate is used
+only behind the `native` feature of `vizier-table`, for the two binaries.
 
 Run `python3 scripts/check-dependencies.py` after changing a manifest or
 `Cargo.lock`. Dependency updates should be reviewed at least monthly while the

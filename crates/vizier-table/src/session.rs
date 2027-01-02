@@ -50,6 +50,7 @@ use vizier_magic::{
 };
 
 use crate::answer::{Refusal, command_for};
+use crate::decision_kind::DecisionKind;
 use crate::events::project_batches;
 use crate::handles::{MAX_SEATS, ViewerStreamState, player_to_seat, seat_to_player};
 use crate::project::project_observation;
@@ -77,6 +78,10 @@ pub enum TableError {
     EngineBehind { observed: u64, actual: u64 },
     /// The engine reached the observed revision through other events.
     OtherHistory { revision: u64 },
+    /// The game goes on, but the engine waits for something that the session
+    /// cannot ask a seat for. No answer can move such a table, so its host
+    /// must end it. Says what the engine waits for.
+    NoPrompt(String),
     /// The engine dropped committed events that no viewer has seen yet.
     EventsNotRetained { next: u64 },
     /// A forfeit cannot end the game while these seats are in it.
@@ -106,6 +111,12 @@ impl std::fmt::Display for TableError {
                 f,
                 "the engine reached revision {revision} through other events"
             ),
+            Self::NoPrompt(waiting) => {
+                write!(
+                    f,
+                    "no seat can be asked for what the engine waits for: {waiting}"
+                )
+            }
             Self::EventsNotRetained { next } => {
                 write!(f, "the engine no longer holds its events from {next} on")
             }
@@ -453,6 +464,7 @@ impl TableSession {
             self.served = Some(served);
             return Ok(step);
         }
+        let before = self.clone();
         let first = self.served.is_none();
         let unsent = match &self.served {
             Some(served) => batches_from(engine, served.unsent)?,
@@ -484,6 +496,10 @@ impl TableSession {
         } else {
             self.build_prompt(engine)
         };
+        if self.prompt.is_none() && served.outcome.is_none() {
+            *self = before;
+            return Err(TableError::NoPrompt(waiting_for(engine).to_owned()));
+        }
         served.asked = self.prompt().map(|prompt| prompt.controller_seat);
         let step = self.step(step_views, &served);
         self.served = Some(served);
@@ -853,6 +869,13 @@ fn in_game(engine: &MagicEngine, seat: SeatId) -> bool {
         .players
         .get(&seat_to_player(seat))
         .is_some_and(|player| matches!(player.participation, PlayerParticipation::Playing))
+}
+
+/// What holds the engine up, without anything that a player may not know.
+fn waiting_for(engine: &MagicEngine) -> &'static str {
+    engine
+        .open_decision()
+        .map_or("an action", |open| DecisionKind::of(&open).words())
 }
 
 /// How the game ended, if it did. Every player sees the same end.

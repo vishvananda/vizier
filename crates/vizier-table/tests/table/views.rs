@@ -5,12 +5,14 @@ use std::collections::BTreeSet;
 use magic_table_proto::messages::ViewerProjectionBundle;
 use magic_table_proto::{
     ActionCode, AnswerSpec, CardRef, DecisionAnswer, DecisionPrompt, DecisionPurpose,
-    MoveReasonTag, ObjHandle, PhaseKind, PromptSpec, RedactedEvent, SeatId, ZoneKind,
+    MoveReasonTag, ObjHandle, PhaseKind, PromptSpec, RedactedEvent, SeatId, TargetRef, ZoneKind,
 };
 use vizier_magic::CardPack;
 use vizier_table::session::TableOptions;
 
-use crate::support::{BLUE_BLACK, BURN, RED_GREEN, Table, WHITE_RED, engine, match_pack, pack};
+use crate::support::{
+    BLUE_BLACK, BURN, Deck, RED_GREEN, Table, WHITE_RED, engine, match_pack, pack,
+};
 
 const PUBLIC: TableOptions = TableOptions { public_view: true };
 const ME: SeatId = SeatId(0);
@@ -279,4 +281,64 @@ fn draws_of_the_other_seat_have_no_card() {
         table.advance();
     }
     assert!(draws > 4);
+}
+
+/// A spell has left the stack when its damage is told, and a creature that
+/// died of it the battlefield. Both keep the handles they had there.
+#[test]
+fn damage_names_the_spell_and_the_creature_that_are_gone() {
+    let mut table = Table::new(engine(pack(), &[BURN, RED_GREEN], 108), 108, PUBLIC);
+    let (mut to_players, mut to_creatures) = (0, 0);
+    while !table.step.finished {
+        table.advance();
+        let seats = table.step.seat_views.values();
+        for view in seats.chain(table.step.public_view.as_deref()) {
+            for event in &view.events {
+                let RedactedEvent::DamageDealt {
+                    source_handle,
+                    target,
+                    is_combat: false,
+                    ..
+                } = event
+                else {
+                    continue;
+                };
+                // The same delivery moves both of them on.
+                let left = |handle: ObjHandle, place: ZoneKind| {
+                    view.events.iter().any(|event| {
+                        matches!(event, RedactedEvent::ZoneMove { from, from_handle, .. }
+                            if *from_handle == Some(handle) && from.zone == place)
+                    })
+                };
+                assert!(left(*source_handle, ZoneKind::Stack), "{event:?}");
+                match *target {
+                    TargetRef::Player { .. } => to_players += 1,
+                    TargetRef::Object { handle } => {
+                        to_creatures += u32::from(left(handle, ZoneKind::Battlefield));
+                    }
+                }
+            }
+        }
+    }
+    assert!(to_players > 0 && to_players % 3 == 0, "{to_players}");
+    assert!(to_creatures > 0 && to_creatures % 3 == 0, "{to_creatures}");
+}
+
+#[test]
+fn a_card_has_the_oracle_id_of_its_pack() {
+    let bears = "14c8f55d-d177-4c25-a931-ebeb9e6062a0";
+    let deck: Deck = &[(20, "Forest"), (40, "Grizzly Bears")];
+    let mut table = Table::new(engine(pack(), &[deck; 2], 109), 109, PUBLIC);
+    let mut seen = 0;
+    for _ in 0..20 {
+        for (_, card) in hand(&table) {
+            let card = card.expect("an own card");
+            if card.full_name == "Grizzly Bears" {
+                assert_eq!(card.oracle_id.as_deref(), Some(bears));
+                seen += 1;
+            }
+        }
+        table.advance();
+    }
+    assert!(seen > 0);
 }

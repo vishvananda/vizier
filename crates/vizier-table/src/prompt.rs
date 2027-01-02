@@ -8,20 +8,27 @@ use std::collections::BTreeMap;
 use magic_table_proto::{
     ActionCode, ActionOption, AttackTargetOption, AttackTargetRef, AttackerSpec, BlockerSpec,
     CandidateSemantic, CastMethodTag, ChoiceId, DecisionPrompt, DecisionPurpose, InteractionId,
-    ObjHandle, ObjectOption, OrderConvention, OrderItem, PromptSlotKind, PromptSpec, SeatId,
-    SelectionConstraint, TargetOption, TargetRef, TargetSlotSpec, ZoneKind,
+    ModeOption, NumberVarSpec, ObjHandle, ObjectOption, OrderConvention, OrderItem, PromptSlotKind,
+    PromptSpec, SeatId, SelectionConstraint, TargetOption, TargetRef, TargetSlotSpec, ValueDomain,
+    ValueOption, ZoneKind,
 };
-use vizier_core::{DecisionId, ObjectId, PlayerId, StateRevision};
-use vizier_magic::state::DefenderRef;
+use vizier_content_magic::{BasicLandType, TextWordDomain};
+use vizier_core::{CheckedI64, DecisionId, ObjectId, PlayerId, StateRevision};
+use vizier_magic::state::{Color, DefenderRef, TextWordSubstitution};
 use vizier_magic::{
     AbilityActivation, ActionOffer, AttackerDefender, MagicCommand, MagicEngine, MagicView,
-    ManaAbilityActivation, ManaPaymentChoice, ObjectGroupChoiceKind, Target, TargetSelection,
-    VariableSelection, ViewerProjection, VisibleActionKind, VisibleDefender,
-    VisibleManaPaymentDecision, VisibleTarget,
+    ManaAbilityActivation, ManaPaymentChoice, ObjectGroupChoiceKind, OpenDecision, Target,
+    TargetSelection, ViewerProjection, VisibleActionKind, VisibleDefender,
+    VisibleManaPaymentDecision, VisibleModeDecision, VisibleTarget, VisibleTextWordDecision,
+    VisibleVariableDecision,
 };
 
 use crate::cards::card_ref;
+use crate::decision_kind::{DecisionKind, authority};
 use crate::handles::{ViewerStreamState, player_to_seat, seat_to_player};
+
+/// The longest text that [`presentation`] passes on, in bytes.
+const MAX_PROMPT_TEXT: usize = 2_048;
 
 /// An engine decision and the revision it belongs to.
 #[derive(Clone, Copy, Debug)]
@@ -43,6 +50,10 @@ pub(crate) struct ActivePromptMapping {
 #[derive(Clone, Debug)]
 pub(crate) enum MappingKind {
     Discrete(BTreeMap<ChoiceId, MagicCommand>),
+    /// The values of a [`PromptSpec::ChooseValue`].
+    Values(BTreeMap<ChoiceId, MagicCommand>),
+    Modes(VisibleModeDecision),
+    Numbers(VisibleVariableDecision),
     Targets {
         decision: DecisionRef,
         slots: Vec<TargetSlotMapping>,
@@ -96,72 +107,60 @@ pub(crate) fn is_in_flight_announcement(engine: &MagicEngine, actor_seat: SeatId
         return false;
     };
     match open {
-        vizier_magic::OpenDecision::Payment(d) => player_to_seat(d.authority) == actor_seat,
-        vizier_magic::OpenDecision::Targets(d) => player_to_seat(d.authority) == actor_seat,
-        vizier_magic::OpenDecision::Modes(d) => player_to_seat(d.authority) == actor_seat,
-        vizier_magic::OpenDecision::Variables(d) => player_to_seat(d.authority) == actor_seat,
-        vizier_magic::OpenDecision::Value(_)
-        | vizier_magic::OpenDecision::ObjectChoice(_)
-        | vizier_magic::OpenDecision::ObjectGroup(_)
-        | vizier_magic::OpenDecision::TapState(_)
-        | vizier_magic::OpenDecision::BasicLandType(_)
-        | vizier_magic::OpenDecision::TextWord(_)
-        | vizier_magic::OpenDecision::ManaAbility(_)
-        | vizier_magic::OpenDecision::DamageOrder(_)
-        | vizier_magic::OpenDecision::Replacement(_)
-        | vizier_magic::OpenDecision::Proliferate(_)
-        | vizier_magic::OpenDecision::Venture(_)
-        | vizier_magic::OpenDecision::Component(_)
-        | vizier_magic::OpenDecision::DiscardPlacement(_)
-        | vizier_magic::OpenDecision::TriggerOrder(_) => false,
+        OpenDecision::Payment(d) => player_to_seat(d.authority) == actor_seat,
+        OpenDecision::Targets(d) => player_to_seat(d.authority) == actor_seat,
+        OpenDecision::Modes(d) => player_to_seat(d.authority) == actor_seat,
+        OpenDecision::Variables(d) => player_to_seat(d.authority) == actor_seat,
+        OpenDecision::Value(_)
+        | OpenDecision::ObjectChoice(_)
+        | OpenDecision::ObjectGroup(_)
+        | OpenDecision::TapState(_)
+        | OpenDecision::BasicLandType(_)
+        | OpenDecision::TextWord(_)
+        | OpenDecision::ManaAbility(_)
+        | OpenDecision::DamageOrder(_)
+        | OpenDecision::Replacement(_)
+        | OpenDecision::Proliferate(_)
+        | OpenDecision::Venture(_)
+        | OpenDecision::Component(_)
+        | OpenDecision::DiscardPlacement(_)
+        | OpenDecision::TriggerOrder(_) => false,
     }
 }
 
-/// Finds the currently acting seat and constructs its `ActivePromptMapping`.
+/// The prompt of the decision that the engine waits for, or of the seat that
+/// may act. There is none when the game is over, or when the engine waits for
+/// something that no seat can be asked.
 pub(crate) fn build_active_prompt(
     engine: &MagicEngine,
     num_seats: u8,
     viewer_states: &mut [ViewerStreamState],
     decision_seq: &mut u64,
 ) -> Option<ActivePromptMapping> {
-    for seat_idx in 0..num_seats {
-        let pid = seat_to_player(SeatId(seat_idx));
-        let mut proj = ViewerProjection::new(pid, 1);
-        let view = engine.project_with(&mut proj);
-        if view.terminal.is_some() {
-            return None;
-        }
-        if has_open_decision(&view) || !view.actions.is_empty() {
-            let next_seq = decision_seq.saturating_add(1);
-            let vs = &mut viewer_states[usize::from(seat_idx)];
-            if let Some(mapping) = build_prompt_for_view(engine, &view, &proj, vs, next_seq) {
-                *decision_seq = next_seq;
-                return Some(mapping);
+    let next_seq = decision_seq.saturating_add(1);
+    let open = engine.open_decision();
+    let asked = open.as_ref().map(|open| player_to_seat(authority(open)));
+    let mapping = (0..num_seats)
+        .map(SeatId)
+        .filter(|seat| asked.is_none_or(|asked| asked == *seat))
+        .find_map(|seat| {
+            let mut proj = ViewerProjection::new(seat_to_player(seat), 1);
+            let view = engine.project_with(&mut proj);
+            if view.terminal.is_some() {
+                return None;
             }
-        }
-    }
-    None
-}
-
-fn has_open_decision(view: &MagicView) -> bool {
-    view.payment.is_some()
-        || view.decision.is_some()
-        || view.mode.is_some()
-        || view.variable.is_some()
-        || view.object_choice.is_some()
-        || view.object_group.is_some()
-        || view.trigger_order.is_some()
-        || view.value_choice.is_some()
-        || view.tap_state.is_some()
-        || view.basic_land_type.is_some()
-        || view.text_word.is_some()
-        || view.mana_ability.is_some()
-        || view.damage_order.is_some()
-        || view.replacement.is_some()
-        || view.venture.is_some()
-        || view.proliferate.is_some()
-        || view.component.is_some()
-        || view.discard_placement.is_some()
+            let vs = &mut viewer_states[usize::from(seat.0)];
+            match &open {
+                Some(open) => {
+                    let kind = DecisionKind::of(open);
+                    build_decision_prompt(engine, kind, &view, &proj, vs, next_seq)
+                }
+                None if view.actions.is_empty() => None,
+                None => build_action_offers_prompt(engine, &view, &proj, vs, next_seq),
+            }
+        })?;
+    *decision_seq = next_seq;
+    Some(mapping)
 }
 
 fn wire_handle(
@@ -213,55 +212,101 @@ fn card_ref_for_viz_handle(
     None
 }
 
-fn build_prompt_for_view(
+/// The prompt of an open decision, from what its authority sees of it.
+fn build_decision_prompt(
     engine: &MagicEngine,
+    kind: DecisionKind,
     view: &MagicView,
     proj: &ViewerProjection,
     vs: &mut ViewerStreamState,
     decision_seq: u64,
 ) -> Option<ActivePromptMapping> {
-    if let Some(pay) = &view.payment {
-        return Some(build_payment_prompt(pay, decision_seq));
+    match kind {
+        DecisionKind::Payment => {
+            let pay = view.payment.as_ref()?;
+            Some(build_payment_prompt(pay, decision_seq))
+        }
+        DecisionKind::Targets => {
+            let td = view.decision.as_ref()?;
+            Some(build_target_prompt(engine, td, proj, vs, decision_seq))
+        }
+        DecisionKind::ObjectGroup => {
+            let og = view.object_group.as_ref()?;
+            let prompt = build_object_group_prompt(engine, view, og, proj, vs, decision_seq);
+            Some(prompt)
+        }
+        DecisionKind::ObjectChoice => {
+            let oc = view.object_choice.as_ref()?;
+            let prompt = build_object_choice_prompt(engine, view, oc, proj, vs, decision_seq);
+            Some(prompt)
+        }
+        DecisionKind::TriggerOrder => {
+            let to = view.trigger_order.as_ref()?;
+            Some(build_trigger_order_prompt(to, decision_seq))
+        }
+        DecisionKind::Modes => {
+            let md = view.mode.as_ref()?;
+            Some(build_mode_prompt(md, decision_seq))
+        }
+        DecisionKind::Variables => {
+            let vd = view.variable.as_ref()?;
+            Some(build_variable_prompt(vd, decision_seq))
+        }
+        DecisionKind::Value => {
+            let val = view.value_choice.as_ref()?;
+            Some(build_value_prompt(val, decision_seq))
+        }
+        DecisionKind::TextWord => {
+            let tw = view.text_word.as_ref()?;
+            Some(build_text_word_prompt(tw, decision_seq))
+        }
+        DecisionKind::TapState => {
+            let ts = view.tap_state.as_ref()?;
+            build_tap_state_prompt(ts, decision_seq)
+        }
+        DecisionKind::BasicLandType => {
+            let blt = view.basic_land_type.as_ref()?;
+            build_land_type_prompt(blt, decision_seq)
+        }
+        DecisionKind::Replacement => {
+            let rep = view.replacement.as_ref()?;
+            build_replacement_prompt(rep, decision_seq)
+        }
+        DecisionKind::DamageOrder => {
+            let dm = view.damage_order.as_ref()?;
+            build_damage_order_prompt(dm, decision_seq)
+        }
+        DecisionKind::Venture => {
+            let ve = view.venture.as_ref()?;
+            build_venture_prompt(ve, decision_seq)
+        }
+        DecisionKind::Proliferate => {
+            let pr = view.proliferate.as_ref()?;
+            build_proliferate_prompt(pr, decision_seq)
+        }
+        DecisionKind::DiscardPlacement => {
+            let dp = view.discard_placement.as_ref()?;
+            build_discard_placement_prompt(dp, decision_seq)
+        }
+        DecisionKind::ManaAbility => {
+            let ma = view.mana_ability.as_ref()?;
+            build_mana_ability_prompt(ma, proj, decision_seq)
+        }
+        DecisionKind::Component => {
+            let comp = view.component.as_ref()?;
+            build_component_prompt(comp, decision_seq)
+        }
     }
-    if let Some(td) = &view.decision {
-        return Some(build_target_prompt(engine, td, proj, vs, decision_seq));
+}
+
+/// The engine's own words for a decision, for a table that shows them to a
+/// person. Everything that an answer needs is in the prompt itself.
+fn presentation(text: &str) -> BTreeMap<String, serde_json::Value> {
+    if text.is_empty() || text.len() > MAX_PROMPT_TEXT {
+        return BTreeMap::new();
     }
-    if let Some(og) = &view.object_group {
-        return Some(build_object_group_prompt(
-            engine,
-            view,
-            og,
-            proj,
-            vs,
-            decision_seq,
-        ));
-    }
-    if let Some(oc) = &view.object_choice {
-        return Some(build_object_choice_prompt(
-            engine,
-            view,
-            oc,
-            proj,
-            vs,
-            decision_seq,
-        ));
-    }
-    if let Some(to) = &view.trigger_order {
-        return Some(build_trigger_order_prompt(to, decision_seq));
-    }
-    if let Some(md) = &view.mode {
-        return Some(build_mode_prompt(md, decision_seq));
-    }
-    if let Some(vd) = &view.variable {
-        return Some(build_variable_prompt(vd, decision_seq));
-    }
-    if let Some(val) = &view.value_choice {
-        return Some(build_value_prompt(val, decision_seq));
-    }
-    if let Some(other) = build_other_open_prompt(view, proj, decision_seq) {
-        return Some(other);
-    }
-    build_action_offers_prompt(engine, view, proj, vs, decision_seq)
+    let value = serde_json::json!({ "prompt": text });
+    BTreeMap::from([("x_vizier_ui_v1".to_owned(), value)])
 }
 
 fn build_payment_prompt(
@@ -292,7 +337,7 @@ fn build_payment_prompt(
             pip_options: Vec::new(),
             can_confirm_auto: pay.auto_pay_available,
         },
-        extensions: BTreeMap::new(),
+        extensions: presentation(&pay.prompt),
     };
     ActivePromptMapping {
         prompt,
@@ -383,7 +428,7 @@ fn build_target_prompt(
             slots: wire_slots,
             relations: Vec::new(),
         },
-        extensions: BTreeMap::new(),
+        extensions: presentation(&td.prompt),
     };
     ActivePromptMapping {
         prompt,
@@ -397,6 +442,35 @@ fn build_target_prompt(
             },
             slots: slot_mappings,
         },
+    }
+}
+
+/// What the seat selects the objects for. A bot acts on it, so a kind that
+/// the protocol has no name for gets a tag and not the nearest purpose.
+fn object_group_purpose(kind: ObjectGroupChoiceKind) -> DecisionPurpose {
+    match kind {
+        ObjectGroupChoiceKind::OpeningHandBottom => DecisionPurpose::OpeningHandBottom,
+        ObjectGroupChoiceKind::CleanupDiscard => DecisionPurpose::CleanupDiscard,
+        ObjectGroupChoiceKind::LibrarySelection => DecisionPurpose::SearchLibrary,
+        ObjectGroupChoiceKind::SacrificePermanents => DecisionPurpose::Sacrifice,
+        ObjectGroupChoiceKind::CostPayment => other_purpose("cost_payment"),
+        ObjectGroupChoiceKind::MiracleReveal => other_purpose("miracle_reveal"),
+        ObjectGroupChoiceKind::RevealHandCards => other_purpose("reveal_hand_cards"),
+        ObjectGroupChoiceKind::CoordinatedLandSelection => {
+            other_purpose("coordinated_land_selection")
+        }
+        ObjectGroupChoiceKind::PutPermanentFromHand => other_purpose("put_permanent_from_hand"),
+        ObjectGroupChoiceKind::PhaseOutSubset => other_purpose("phase_out_subset"),
+        ObjectGroupChoiceKind::CommanderReturn => other_purpose("commander_return"),
+        ObjectGroupChoiceKind::FaceUpHost => other_purpose("face_up_host"),
+        // One planeswalker, or nothing to let its controller take the damage.
+        ObjectGroupChoiceKind::PlayerOrPlaneswalker => other_purpose("player_or_planeswalker"),
+    }
+}
+
+fn other_purpose(tag: &str) -> DecisionPurpose {
+    DecisionPurpose::Other {
+        tag: tag.to_owned(),
     }
 }
 
@@ -425,21 +499,6 @@ fn build_object_group_prompt(
             role: None,
         });
     }
-    let purpose = match og.kind {
-        ObjectGroupChoiceKind::OpeningHandBottom => DecisionPurpose::OpeningHandBottom,
-        ObjectGroupChoiceKind::CleanupDiscard => DecisionPurpose::CleanupDiscard,
-        ObjectGroupChoiceKind::LibrarySelection => DecisionPurpose::SearchLibrary,
-        ObjectGroupChoiceKind::SacrificePermanents
-        | ObjectGroupChoiceKind::CostPayment
-        | ObjectGroupChoiceKind::MiracleReveal
-        | ObjectGroupChoiceKind::CoordinatedLandSelection
-        | ObjectGroupChoiceKind::PutPermanentFromHand
-        | ObjectGroupChoiceKind::PhaseOutSubset
-        | ObjectGroupChoiceKind::RevealHandCards
-        | ObjectGroupChoiceKind::CommanderReturn
-        | ObjectGroupChoiceKind::FaceUpHost
-        | ObjectGroupChoiceKind::PlayerOrPlaneswalker => DecisionPurpose::Sacrifice,
-    };
     let len = u32::try_from(candidates.len()).unwrap_or(0);
     let min = og.minimum.min(len);
     let max = og.maximum.max(min).min(len);
@@ -453,7 +512,7 @@ fn build_object_group_prompt(
         affected_seat: player_to_seat(og.subject),
         controller_seat: player_to_seat(og.authority),
         slot_kind: PromptSlotKind::Normal,
-        purpose,
+        purpose: object_group_purpose(og.kind),
         source_handle: None,
         source_card: None,
         can_cancel: og.cancelable,
@@ -463,7 +522,7 @@ fn build_object_group_prompt(
             constraint: SelectionConstraint::Count { min, max },
             fail_to_find_allowed: min == 0,
         },
-        extensions: BTreeMap::new(),
+        extensions: presentation(&og.prompt),
     };
     ActivePromptMapping {
         prompt,
@@ -526,7 +585,7 @@ fn build_object_choice_prompt(
         affected_seat: player_to_seat(oc.subject),
         controller_seat: player_to_seat(oc.authority),
         slot_kind: PromptSlotKind::Normal,
-        purpose: DecisionPurpose::Scry,
+        purpose: other_purpose("choose_object"),
         source_handle: None,
         source_card: None,
         can_cancel: oc.cancelable,
@@ -536,7 +595,7 @@ fn build_object_choice_prompt(
             constraint: SelectionConstraint::Count { min, max },
             fail_to_find_allowed: min == 0,
         },
-        extensions: BTreeMap::new(),
+        extensions: presentation(&oc.prompt),
     };
     ActivePromptMapping {
         prompt,
@@ -607,31 +666,20 @@ fn build_trigger_order_prompt(
     }
 }
 
-fn build_mode_prompt(
-    md: &vizier_magic::VisibleModeDecision,
-    decision_seq: u64,
-) -> ActivePromptMapping {
-    let mut options = Vec::new();
-    let mut by_choice = BTreeMap::new();
-    let pick_count = (md.minimum as usize).max(1).min(md.modes.len());
-    let first_modes: Vec<_> = md.modes.iter().copied().take(pick_count).collect();
-    let cid = ChoiceId("m0".to_owned());
-    by_choice.insert(
-        cid.clone(),
-        MagicCommand::ChooseModes {
-            decision_id: md.id,
-            decision_revision: md.revision,
-            modes: first_modes,
-        },
-    );
-    options.push(ActionOption {
-        choice_id: cid,
-        semantic: CandidateSemantic {
-            action: Some(ActionCode::Accept),
-            debug_label: Some("modes_default".to_owned()),
-            ..CandidateSemantic::default()
-        },
-    });
+fn build_mode_prompt(md: &VisibleModeDecision, decision_seq: u64) -> ActivePromptMapping {
+    let weights = md.budget.as_ref().map(|budget| &budget.weights);
+    let modes = (0..)
+        .zip(&md.modes)
+        .map(|(ordinal, mode)| ModeOption {
+            choice_id: mode_choice(ordinal),
+            ordinal,
+            max_picks: if md.allow_repetition { md.maximum } else { 1 },
+            weight: weights.and_then(|weights| weights.get(ordinal as usize).copied()),
+            cost_delta: None,
+            intents: Vec::new(),
+            debug_label: md.labels.get(&mode.0).cloned(),
+        })
+        .collect();
     let cancel_cmd = md.cancelable.then_some(MagicCommand::DecisionCancellation {
         decision_id: md.id,
         decision_revision: md.revision,
@@ -647,52 +695,45 @@ fn build_mode_prompt(
         source_card: None,
         can_cancel: md.cancelable,
         cancel_only: false,
-        spec: PromptSpec::SelectAction { options },
-        extensions: BTreeMap::new(),
+        spec: PromptSpec::SelectModes {
+            modes,
+            min_total: md.minimum,
+            max_total: md.maximum,
+            budget: md.budget.as_ref().map(|budget| budget.total),
+        },
+        extensions: presentation(&md.prompt),
     };
     ActivePromptMapping {
         prompt,
         subject: md.subject,
         authority: md.authority,
         cancel_command: cancel_cmd,
-        kind: MappingKind::Discrete(by_choice),
+        kind: MappingKind::Modes(md.clone()),
     }
 }
 
-fn build_variable_prompt(
-    vd: &vizier_magic::VisibleVariableDecision,
-    decision_seq: u64,
-) -> ActivePromptMapping {
-    let mut options = Vec::new();
-    let mut by_choice = BTreeMap::new();
-    let default_vars: Vec<VariableSelection> = vd
-        .variables
-        .iter()
-        .map(|v| {
-            let val = v.allowed_values.first().copied().unwrap_or(v.minimum);
-            VariableSelection {
-                variable: v.id,
-                value: val,
-            }
+/// The choice ID of the mode at a place in the decision.
+pub(crate) fn mode_choice(ordinal: u32) -> ChoiceId {
+    ChoiceId(format!("m{ordinal}"))
+}
+
+fn build_variable_prompt(vd: &VisibleVariableDecision, decision_seq: u64) -> ActivePromptMapping {
+    let bounded = |value: CheckedI64| {
+        let limit = if value.get() < 0 { i32::MIN } else { i32::MAX };
+        i32::try_from(value.get()).unwrap_or(limit)
+    };
+    let variables = (0..)
+        .zip(&vd.variables)
+        .map(|(var_id, variable)| NumberVarSpec {
+            var_id,
+            role: if var_id == 0 { "x_value" } else { "number" }.to_owned(),
+            min: bounded(variable.minimum),
+            max: bounded(variable.maximum),
+            // A prompt cannot list the legal values of a variable that has
+            // gaps, so it always suggests one of them.
+            suggested: variable.allowed_values.first().copied().map(bounded),
         })
         .collect();
-    let cid = ChoiceId("v0".to_owned());
-    by_choice.insert(
-        cid.clone(),
-        MagicCommand::ChooseVariables {
-            decision_id: vd.id,
-            decision_revision: vd.revision,
-            variables: default_vars,
-        },
-    );
-    options.push(ActionOption {
-        choice_id: cid,
-        semantic: CandidateSemantic {
-            action: Some(ActionCode::Accept),
-            debug_label: Some("var_default".to_owned()),
-            ..CandidateSemantic::default()
-        },
-    });
     let cancel_cmd = vd.cancelable.then_some(MagicCommand::DecisionCancellation {
         decision_id: vd.id,
         decision_revision: vd.revision,
@@ -708,16 +749,86 @@ fn build_variable_prompt(
         source_card: None,
         can_cancel: vd.cancelable,
         cancel_only: false,
-        spec: PromptSpec::SelectAction { options },
-        extensions: BTreeMap::new(),
+        spec: PromptSpec::ChooseNumber { variables },
+        extensions: presentation(&vd.prompt),
     };
     ActivePromptMapping {
         prompt,
         subject: vd.subject,
         authority: vd.authority,
         cancel_command: cancel_cmd,
-        kind: MappingKind::Discrete(by_choice),
+        kind: MappingKind::Numbers(vd.clone()),
     }
+}
+
+/// Every exchange of one word for another that the decision admits. An answer
+/// names both words at once.
+fn build_text_word_prompt(tw: &VisibleTextWordDecision, decision_seq: u64) -> ActivePromptMapping {
+    let colors = pairs(Color::ALL).map(|(from, to)| {
+        let exchange = TextWordSubstitution::Color { from, to };
+        (format!("{from:?} to {to:?}"), exchange)
+    });
+    let lands = pairs(BasicLandType::ALL).map(|(from, to)| {
+        let exchange = TextWordSubstitution::BasicLandType { from, to };
+        (format!("{from:?} to {to:?}"), exchange)
+    });
+    let exchanges = colors
+        .chain(lands)
+        .filter(|(_, exchange)| tw.domain.admits(exchange.domain()));
+    let mut options = Vec::new();
+    let mut by_choice = BTreeMap::new();
+    for (index, (value, substitution)) in exchanges.enumerate() {
+        let choice_id = ChoiceId(format!("w{index}"));
+        by_choice.insert(
+            choice_id.clone(),
+            MagicCommand::ChooseTextWordSubstitution {
+                decision_id: tw.id,
+                decision_revision: tw.revision,
+                substitution,
+            },
+        );
+        options.push(ValueOption {
+            choice_id,
+            value,
+            card: None,
+        });
+    }
+    let prompt = DecisionPrompt {
+        decision_seq,
+        interaction_id: InteractionId(format!("vz-word-d{decision_seq}-id{}", tw.id.0)),
+        affected_seat: player_to_seat(tw.subject),
+        controller_seat: player_to_seat(tw.authority),
+        slot_kind: PromptSlotKind::Normal,
+        purpose: DecisionPurpose::ChooseValue,
+        source_handle: None,
+        source_card: None,
+        can_cancel: false,
+        cancel_only: false,
+        spec: PromptSpec::ChooseValue {
+            domain: match tw.domain {
+                TextWordDomain::BasicLandType => ValueDomain::BasicLandType,
+                TextWordDomain::Color | TextWordDomain::ColorOrBasicLandType => ValueDomain::Color,
+            },
+            options,
+            allow_arbitrary_in_domain: false,
+        },
+        extensions: presentation(&tw.prompt),
+    };
+    ActivePromptMapping {
+        prompt,
+        subject: tw.subject,
+        authority: tw.authority,
+        cancel_command: None,
+        kind: MappingKind::Values(by_choice),
+    }
+}
+
+/// Every ordered pair of two different words.
+fn pairs<T: Copy + PartialEq>(words: [T; 5]) -> impl Iterator<Item = (T, T)> {
+    words.into_iter().flat_map(move |from| {
+        let others = words.into_iter().filter(move |to| *to != from);
+        others.map(move |to| (from, to))
+    })
 }
 
 fn build_value_prompt(
@@ -726,7 +837,7 @@ fn build_value_prompt(
 ) -> ActivePromptMapping {
     let mut options = Vec::new();
     let mut by_choice = BTreeMap::new();
-    for (idx, &cand) in val.candidates.iter().take(16).enumerate() {
+    for (idx, &cand) in val.candidates.iter().enumerate() {
         let cid = ChoiceId(format!("val{idx}"));
         let label = val
             .labels
@@ -773,227 +884,300 @@ fn build_value_prompt(
     }
 }
 
-fn build_other_open_prompt(
-    view: &MagicView,
+/// A choice of one among `pairs` of a label and its command, or nothing when
+/// there are none. `players` are the one the choice is for and the one who
+/// makes it.
+fn discrete_prompt(
+    tag: &str,
+    purpose: DecisionPurpose,
+    players: (PlayerId, PlayerId),
+    pairs: Vec<(String, MagicCommand)>,
+    decision_seq: u64,
+) -> Option<ActivePromptMapping> {
+    let (subject, authority) = players;
+    let mut options = Vec::with_capacity(pairs.len());
+    let mut by_choice = BTreeMap::new();
+    for (idx, (label, cmd)) in pairs.into_iter().enumerate() {
+        let cid = ChoiceId(format!("{tag}{idx}"));
+        by_choice.insert(cid.clone(), cmd);
+        options.push(ActionOption {
+            choice_id: cid,
+            semantic: CandidateSemantic {
+                action: Some(ActionCode::Accept),
+                debug_label: Some(label),
+                ..CandidateSemantic::default()
+            },
+        });
+    }
+    if options.is_empty() {
+        return None;
+    }
+    let prompt = DecisionPrompt {
+        decision_seq,
+        interaction_id: InteractionId(format!("vz-{tag}-d{decision_seq}")),
+        affected_seat: player_to_seat(subject),
+        controller_seat: player_to_seat(authority),
+        slot_kind: PromptSlotKind::Normal,
+        purpose,
+        source_handle: None,
+        source_card: None,
+        can_cancel: false,
+        cancel_only: false,
+        spec: PromptSpec::SelectAction { options },
+        extensions: BTreeMap::new(),
+    };
+    Some(ActivePromptMapping {
+        prompt,
+        subject,
+        authority,
+        cancel_command: None,
+        kind: MappingKind::Discrete(by_choice),
+    })
+}
+
+fn build_tap_state_prompt(
+    ts: &vizier_magic::VisibleTapStateDecision,
+    decision_seq: u64,
+) -> Option<ActivePromptMapping> {
+    let pairs = vec![
+        (
+            "untapped".to_owned(),
+            MagicCommand::ChooseTappedState {
+                decision_id: ts.id,
+                decision_revision: ts.revision,
+                tapped: false,
+            },
+        ),
+        (
+            "tapped".to_owned(),
+            MagicCommand::ChooseTappedState {
+                decision_id: ts.id,
+                decision_revision: ts.revision,
+                tapped: true,
+            },
+        ),
+    ];
+    discrete_prompt(
+        "tap",
+        DecisionPurpose::ChooseValue,
+        (ts.subject, ts.authority),
+        pairs,
+        decision_seq,
+    )
+}
+
+fn build_land_type_prompt(
+    blt: &vizier_magic::VisibleBasicLandTypeDecision,
+    decision_seq: u64,
+) -> Option<ActivePromptMapping> {
+    let pairs = blt
+        .options
+        .iter()
+        .map(|&lt| {
+            (
+                format!("{lt:?}"),
+                MagicCommand::ChooseBasicLandType {
+                    decision_id: blt.id,
+                    decision_revision: blt.revision,
+                    land_type: lt,
+                },
+            )
+        })
+        .collect();
+    discrete_prompt(
+        "blt",
+        DecisionPurpose::ChooseValue,
+        (blt.subject, blt.authority),
+        pairs,
+        decision_seq,
+    )
+}
+
+fn build_replacement_prompt(
+    rep: &vizier_magic::VisibleReplacementDecision,
+    decision_seq: u64,
+) -> Option<ActivePromptMapping> {
+    let pairs = rep
+        .options
+        .iter()
+        .map(|o| {
+            (
+                format!("replacement_{}", o.id),
+                MagicCommand::ChooseReplacement {
+                    decision_id: rep.id,
+                    decision_revision: rep.revision,
+                    option: o.id,
+                },
+            )
+        })
+        .collect();
+    discrete_prompt(
+        "rep",
+        DecisionPurpose::ChooseReplacement,
+        (rep.subject, rep.authority),
+        pairs,
+        decision_seq,
+    )
+}
+
+fn build_damage_order_prompt(
+    dm: &vizier_magic::VisibleDamageOrderDecision,
+    decision_seq: u64,
+) -> Option<ActivePromptMapping> {
+    let pairs = dm
+        .options
+        .iter()
+        .map(|o| {
+            (
+                format!("damage_{}", o.id),
+                MagicCommand::ChooseDamageInterception {
+                    decision_id: dm.id,
+                    decision_revision: dm.revision,
+                    option: o.id,
+                },
+            )
+        })
+        .collect();
+    discrete_prompt(
+        "dmg",
+        DecisionPurpose::ChooseReplacement,
+        (dm.subject, dm.authority),
+        pairs,
+        decision_seq,
+    )
+}
+
+fn build_venture_prompt(
+    ve: &vizier_magic::VisibleVentureDecision,
+    decision_seq: u64,
+) -> Option<ActivePromptMapping> {
+    let pairs = ve
+        .options
+        .iter()
+        .map(|&opt| {
+            (
+                format!("{opt:?}"),
+                MagicCommand::ChooseVenture {
+                    decision_id: ve.id,
+                    decision_revision: ve.revision,
+                    option: opt,
+                },
+            )
+        })
+        .collect();
+    discrete_prompt(
+        "ven",
+        DecisionPurpose::ChooseValue,
+        (ve.subject, ve.authority),
+        pairs,
+        decision_seq,
+    )
+}
+
+fn build_proliferate_prompt(
+    pr: &vizier_magic::VisibleProliferateDecision,
+    decision_seq: u64,
+) -> Option<ActivePromptMapping> {
+    let pairs = vec![(
+        "proliferate_none".to_owned(),
+        MagicCommand::ChooseProliferate {
+            decision_id: pr.id,
+            decision_revision: pr.revision,
+            objects: Vec::new(),
+            players: Vec::new(),
+        },
+    )];
+    discrete_prompt(
+        "prol",
+        DecisionPurpose::Proliferate,
+        (pr.subject, pr.authority),
+        pairs,
+        decision_seq,
+    )
+}
+
+fn build_discard_placement_prompt(
+    dp: &vizier_magic::VisibleDiscardPlacementDecision,
+    decision_seq: u64,
+) -> Option<ActivePromptMapping> {
+    let pairs = vec![(
+        "graveyard".to_owned(),
+        MagicCommand::ChooseDiscardPlacement {
+            decision_id: dp.id,
+            decision_revision: dp.revision,
+            library_top: Vec::new(),
+        },
+    )];
+    discrete_prompt(
+        "dp",
+        other_purpose("discard_placement"),
+        (dp.subject, dp.authority),
+        pairs,
+        decision_seq,
+    )
+}
+
+fn build_mana_ability_prompt(
+    ma: &vizier_magic::VisibleManaAbilityDecision,
     proj: &ViewerProjection,
     decision_seq: u64,
 ) -> Option<ActivePromptMapping> {
-    let make_discrete = |tag: &str,
-                         subject: PlayerId,
-                         authority: PlayerId,
-                         cancel: Option<MagicCommand>,
-                         pairs: Vec<(String, MagicCommand)>|
-     -> ActivePromptMapping {
-        let mut options = Vec::with_capacity(pairs.len());
-        let mut by_choice = BTreeMap::new();
-        for (idx, (label, cmd)) in pairs.into_iter().enumerate() {
-            let cid = ChoiceId(format!("{tag}{idx}"));
-            by_choice.insert(cid.clone(), cmd);
-            options.push(ActionOption {
-                choice_id: cid,
-                semantic: CandidateSemantic {
-                    action: Some(ActionCode::Accept),
-                    debug_label: Some(label),
-                    ..CandidateSemantic::default()
+    let pairs = ma
+        .sources
+        .iter()
+        .filter_map(|s| {
+            let src_oid = proj.resolve(s.source?)?;
+            Some((
+                s.ability.clone(),
+                MagicCommand::ChooseManaAbility {
+                    decision_id: ma.id,
+                    decision_revision: ma.revision,
+                    activation: ManaAbilityActivation {
+                        source: src_oid,
+                        ability_ordinal: s.ability_ordinal,
+                        mana_kind: s.mana_kind,
+                        counters_removed: None,
+                        sacrifice: s.sacrifice.and_then(|vh| proj.resolve(vh)),
+                    },
                 },
-            });
-        }
-        let prompt = DecisionPrompt {
-            decision_seq,
-            interaction_id: InteractionId(format!("vz-{tag}-d{decision_seq}")),
-            affected_seat: player_to_seat(subject),
-            controller_seat: player_to_seat(authority),
-            slot_kind: PromptSlotKind::Normal,
-            purpose: DecisionPurpose::ChooseValue,
-            source_handle: None,
-            source_card: None,
-            can_cancel: cancel.is_some(),
-            cancel_only: false,
-            spec: PromptSpec::SelectAction { options },
-            extensions: BTreeMap::new(),
-        };
-        ActivePromptMapping {
-            prompt,
-            subject,
-            authority,
-            cancel_command: cancel,
-            kind: MappingKind::Discrete(by_choice),
-        }
-    };
+            ))
+        })
+        .collect();
+    discrete_prompt(
+        "ma",
+        other_purpose("mana_ability"),
+        (ma.subject, ma.authority),
+        pairs,
+        decision_seq,
+    )
+}
 
-    if let Some(ts) = &view.tap_state {
-        let pairs = vec![
-            (
-                "untapped".to_owned(),
-                MagicCommand::ChooseTappedState {
-                    decision_id: ts.id,
-                    decision_revision: ts.revision,
-                    tapped: false,
+fn build_component_prompt(
+    comp: &vizier_magic::VisibleComponentDecision,
+    decision_seq: u64,
+) -> Option<ActivePromptMapping> {
+    let pairs = comp
+        .candidates
+        .iter()
+        .filter_map(|c| match c.component {
+            vizier_magic::VisibleComponentId::Host(cid) => Some((
+                format!("component_{}", cid.index()),
+                MagicCommand::ChooseComponent {
+                    decision_id: comp.id,
+                    decision_revision: comp.revision,
+                    component: cid,
                 },
-            ),
-            (
-                "tapped".to_owned(),
-                MagicCommand::ChooseTappedState {
-                    decision_id: ts.id,
-                    decision_revision: ts.revision,
-                    tapped: true,
-                },
-            ),
-        ];
-        return Some(make_discrete("tap", ts.subject, ts.authority, None, pairs));
-    }
-    if let Some(blt) = &view.basic_land_type {
-        let pairs = blt
-            .options
-            .iter()
-            .map(|&lt| {
-                (
-                    format!("{lt:?}"),
-                    MagicCommand::ChooseBasicLandType {
-                        decision_id: blt.id,
-                        decision_revision: blt.revision,
-                        land_type: lt,
-                    },
-                )
-            })
-            .collect();
-        return Some(make_discrete(
-            "blt",
-            blt.subject,
-            blt.authority,
-            None,
-            pairs,
-        ));
-    }
-    if let Some(rep) = &view.replacement {
-        let pairs = rep
-            .options
-            .iter()
-            .map(|o| {
-                (
-                    format!("replacement_{}", o.id),
-                    MagicCommand::ChooseReplacement {
-                        decision_id: rep.id,
-                        decision_revision: rep.revision,
-                        option: o.id,
-                    },
-                )
-            })
-            .collect();
-        return Some(make_discrete(
-            "rep",
-            rep.subject,
-            rep.authority,
-            None,
-            pairs,
-        ));
-    }
-    if let Some(dm) = &view.damage_order {
-        let pairs = dm
-            .options
-            .iter()
-            .map(|o| {
-                (
-                    format!("damage_{}", o.id),
-                    MagicCommand::ChooseDamageInterception {
-                        decision_id: dm.id,
-                        decision_revision: dm.revision,
-                        option: o.id,
-                    },
-                )
-            })
-            .collect();
-        return Some(make_discrete("dmg", dm.subject, dm.authority, None, pairs));
-    }
-    if let Some(ve) = &view.venture {
-        let pairs = ve
-            .options
-            .iter()
-            .map(|&opt| {
-                (
-                    format!("{opt:?}"),
-                    MagicCommand::ChooseVenture {
-                        decision_id: ve.id,
-                        decision_revision: ve.revision,
-                        option: opt,
-                    },
-                )
-            })
-            .collect();
-        return Some(make_discrete("ven", ve.subject, ve.authority, None, pairs));
-    }
-    if let Some(pr) = &view.proliferate {
-        let pairs = vec![(
-            "proliferate_none".to_owned(),
-            MagicCommand::ChooseProliferate {
-                decision_id: pr.id,
-                decision_revision: pr.revision,
-                objects: Vec::new(),
-                players: Vec::new(),
-            },
-        )];
-        return Some(make_discrete("prol", pr.subject, pr.authority, None, pairs));
-    }
-    if let Some(dp) = &view.discard_placement {
-        let pairs = vec![(
-            "graveyard".to_owned(),
-            MagicCommand::ChooseDiscardPlacement {
-                decision_id: dp.id,
-                decision_revision: dp.revision,
-                library_top: Vec::new(),
-            },
-        )];
-        return Some(make_discrete("dp", dp.subject, dp.authority, None, pairs));
-    }
-    if let Some(ma) = &view.mana_ability {
-        let pairs = ma
-            .sources
-            .iter()
-            .filter_map(|s| {
-                let src_oid = proj.resolve(s.source?)?;
-                Some((
-                    s.ability.clone(),
-                    MagicCommand::ChooseManaAbility {
-                        decision_id: ma.id,
-                        decision_revision: ma.revision,
-                        activation: ManaAbilityActivation {
-                            source: src_oid,
-                            ability_ordinal: s.ability_ordinal,
-                            mana_kind: s.mana_kind,
-                            counters_removed: None,
-                            sacrifice: s.sacrifice.and_then(|vh| proj.resolve(vh)),
-                        },
-                    },
-                ))
-            })
-            .collect();
-        return Some(make_discrete("ma", ma.subject, ma.authority, None, pairs));
-    }
-    if let Some(comp) = &view.component {
-        let pairs = comp
-            .candidates
-            .iter()
-            .filter_map(|c| match c.component {
-                vizier_magic::VisibleComponentId::Host(cid) => Some((
-                    format!("component_{}", cid.index()),
-                    MagicCommand::ChooseComponent {
-                        decision_id: comp.id,
-                        decision_revision: comp.revision,
-                        component: cid,
-                    },
-                )),
-                vizier_magic::VisibleComponentId::Recipient(_) => None,
-            })
-            .collect();
-        return Some(make_discrete(
-            "comp",
-            comp.subject,
-            comp.authority,
-            None,
-            pairs,
-        ));
-    }
-    None
+            )),
+            vizier_magic::VisibleComponentId::Recipient(_) => None,
+        })
+        .collect();
+    discrete_prompt(
+        "comp",
+        other_purpose("component"),
+        (comp.subject, comp.authority),
+        pairs,
+        decision_seq,
+    )
 }
 
 fn build_action_offers_prompt(
@@ -1532,3 +1716,7 @@ pub(crate) fn build_attacker_defender(
     };
     Some(AttackerDefender { attacker, defender })
 }
+
+#[cfg(test)]
+#[path = "prompt_tests.rs"]
+mod tests;

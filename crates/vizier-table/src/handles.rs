@@ -158,6 +158,16 @@ impl ViewerStreamState {
         handle
     }
 
+    /// The handle that this viewer already has for an object that was on the
+    /// battlefield or the stack and is gone. What it never saw there stays
+    /// unknown.
+    pub(crate) fn departed(&self, object: ObjectId) -> Option<ObjHandle> {
+        [ZoneKind::Battlefield, ZoneKind::Stack]
+            .into_iter()
+            .find_map(|zone| self.handles.get(&self.key_for(object, zone, SeatId(0))))
+            .copied()
+    }
+
     /// The cursor of a delivery without events.
     pub(crate) fn current_cursor(&self) -> StreamCursor {
         StreamCursor {
@@ -236,3 +246,7 @@ fn handle_at(viewer: Option<SeatId>, ordinal: usize) -> ObjHandle {
     let ordinal = (ordinal as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15);
     ObjHandle::from_raw(splitmix64(HANDLE_SALT ^ (viewer_tag << 48) ^ ordinal).max(1))
 }
+
+#[cfg(test)]
+#[path = "handles_tests.rs"]
+mod tests;
