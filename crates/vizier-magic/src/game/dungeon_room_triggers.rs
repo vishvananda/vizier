@@ -66,16 +66,16 @@ pub(in crate::game) fn room_trigger_events(
     } else {
         Vec::new()
     };
-    events.extend(crate::game::triggers::enqueue_triggers(
-        state,
-        vec![crate::game::triggers::ObservedTrigger {
-            address: query.address(),
-            ability: ability.clone(),
-            source: ObjectReference::Live(visit.source()),
-            controller: *player,
-            caused_by: event.sequence,
-            captured: Vec::new(),
-        }],
-    )?);
+    let mut observed = vec![crate::game::triggers::ObservedTrigger {
+        address: query.address(),
+        ability: ability.clone(),
+        source: ObjectReference::Live(visit.source()),
+        controller: *player,
+        caused_by: event.sequence,
+        captured: Vec::new(),
+    }];
+    // A rule can add a time to a room ability (rule 603.2d).
+    crate::game::trigger_rule::apply_uncaused(query, &mut observed, 0)?;
+    events.extend(crate::game::triggers::enqueue_triggers(state, observed)?);
     Ok(events)
 }

@@ -61,6 +61,9 @@ pub struct TriggerRuleDefinition {
     /// The permanent that has the triggered ability. No filter accepts every
     /// ability, of any source.
     pub abilities: Option<TriggerRuleFilter>,
+    /// The rule speaks of the room abilities of the dungeons that its
+    /// controller owns, and of no other ability.
+    pub own_rooms: bool,
     /// No cause accepts every event.
     pub cause: Option<TriggerCause>,
     pub effect: TriggerRuleEffect,

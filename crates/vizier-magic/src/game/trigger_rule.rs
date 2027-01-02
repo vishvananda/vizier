@@ -13,8 +13,8 @@
 use std::collections::BTreeSet;
 
 use vizier_content_magic::{
-    AbilityDefId, AbilityDefinition, AbilityZone, TriggerCauseEvent, TriggerRuleDefinition,
-    TriggerRuleEffect, TriggerRuleFilter,
+    AbilityDefId, AbilityDefinition, AbilityZone, TriggerCauseEvent, TriggerEventKind,
+    TriggerRuleDefinition, TriggerRuleEffect, TriggerRuleFilter,
 };
 use vizier_core::{ObjectId, PlayerId};
 
@@ -456,6 +456,12 @@ fn covers(
     source: &ObjectReference,
     ability: &AbilityDefinition,
 ) -> bool {
+    if definition.own_rooms {
+        return ability.trigger.as_ref().is_some_and(|trigger| {
+            matches!(trigger.event, TriggerEventKind::DungeonRoomEntered(_))
+        }) && matches!(source, ObjectReference::Live(dungeon)
+            if query.owner(*dungeon) == Some(rule.controller));
+    }
     let Some(filter) = &definition.abilities else {
         return true;
     };

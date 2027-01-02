@@ -30,10 +30,13 @@ pub(super) fn lower(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<N
     else {
         return Err(lowering.refuse(TYPE, ability, NodeCapability::Lowering));
     };
+    let own_rooms = matches!(rule, ir::TriggerRule::TriggersAgain)
+        && abilities.as_ref().is_some_and(own_room_abilities);
     // Both operands lower, so that each refusal has its own place.
     let abilities = lowering.field("abilities", |lowering| {
         abilities
             .as_ref()
+            .filter(|_| !own_rooms)
             .map(|abilities| source_filter(lowering, abilities))
             .transpose()
     });
@@ -61,6 +64,7 @@ pub(super) fn lower(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<N
     };
     let rule = TriggerRuleSpec {
         abilities: abilities?,
+        own_rooms,
         cause: cause?,
         effect,
     };
@@ -80,9 +84,30 @@ pub(super) fn lower(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<N
     }))
 }
 
+/// "Room abilities of dungeons you own". A player controls the room abilities
+/// of the dungeon that the player owns (rule 309.4c).
+fn own_room_abilities(abilities: &ir::ObjectFilter) -> bool {
+    let ir::ObjectFilter::AllOf(parts) = abilities else {
+        return false;
+    };
+    let room = |part: &ir::ObjectFilter| {
+        matches!(
+            part,
+            ir::ObjectFilter::OnStack(ir::StackTrait::DungeonRoom)
+        )
+    };
+    let yours = |part: &ir::ObjectFilter| {
+        matches!(
+            part,
+            ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController))
+        )
+    };
+    parts.len() == 2 && parts.iter().any(room) && parts.iter().any(yours)
+}
+
 /// "A triggered ability of a ...": the permanent that has the ability. The
-/// other forms name spells, emblems, dungeon rooms or one kind of ability,
-/// and no predicate of the engine reads those.
+/// other forms name spells, emblems or one kind of ability, and no predicate
+/// of the engine reads those.
 fn source_filter(
     lowering: &mut Lowering,
     abilities: &ir::ObjectFilter,
@@ -323,5 +348,25 @@ fn describes_every_attacker(attackers: &ir::ObjectFilter) -> bool {
         parts.iter().any(&creature) && parts.iter().all(|part| creature(part) || yours(part))
     } else {
         creature(attackers)
+    }
+}
+
+#[cfg(test)]
+mod room_tests {
+    use super::*;
+
+    /// The rule speaks of the dungeons that the controller owns. Room
+    /// abilities of every dungeon are another rule, which no card prints.
+    #[test]
+    fn only_the_own_room_abilities_are_a_room_rule() {
+        let rooms = || ir::ObjectFilter::OnStack(ir::StackTrait::DungeonRoom);
+        let yours =
+            ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController));
+        assert!(own_room_abilities(&ir::ObjectFilter::AllOf(vec![
+            rooms(),
+            yours
+        ])));
+        assert!(!own_room_abilities(&rooms()));
+        assert!(!own_room_abilities(&ir::ObjectFilter::AllOf(vec![rooms()])));
     }
 }

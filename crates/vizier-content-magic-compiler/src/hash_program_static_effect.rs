@@ -48,6 +48,7 @@ fn hash_trigger_rule(hash: &mut CanonicalHasher, rule: &crate::TriggerRuleSpec) 
     };
     hash.bytes(b"static-trigger-rule-v1");
     hash.tag(match rule.effect {
+        TriggerRuleEffect::AdditionalTime if rule.own_rooms => 3,
         TriggerRuleEffect::AdditionalTime => 1,
         TriggerRuleEffect::DoesNotTrigger => 2,
     });

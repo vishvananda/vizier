@@ -11,9 +11,12 @@ pub(super) fn encode(
     encoder: &mut Encoder,
     rule: &TriggerRuleDefinition,
 ) -> Result<(), ArtifactError> {
-    encoder.u8(match rule.effect {
-        TriggerRuleEffect::AdditionalTime => 1,
-        TriggerRuleEffect::DoesNotTrigger => 2,
+    // No printed rule stops a room ability from triggering.
+    encoder.u8(match (rule.effect, rule.own_rooms) {
+        (TriggerRuleEffect::AdditionalTime, false) => 1,
+        (TriggerRuleEffect::DoesNotTrigger, false) => 2,
+        (TriggerRuleEffect::AdditionalTime, true) => 3,
+        (TriggerRuleEffect::DoesNotTrigger, true) => return Err(ArtifactError::InvalidReference),
     });
     encoder.option(rule.abilities.as_ref(), encode_filter)?;
     encoder.option(rule.cause.as_ref(), |encoder, cause| {
@@ -32,9 +35,10 @@ pub(super) fn encode(
 }
 
 pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<TriggerRuleDefinition, ArtifactError> {
-    let effect = match decoder.u8()? {
-        1 => TriggerRuleEffect::AdditionalTime,
-        2 => TriggerRuleEffect::DoesNotTrigger,
+    let (effect, own_rooms) = match decoder.u8()? {
+        1 => (TriggerRuleEffect::AdditionalTime, false),
+        2 => (TriggerRuleEffect::DoesNotTrigger, false),
+        3 => (TriggerRuleEffect::AdditionalTime, true),
         tag => return Err(unknown("trigger rule effect", tag)),
     };
     let abilities = decoder.option(decode_filter)?;
@@ -57,6 +61,7 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<TriggerRuleDefinition,
     })?;
     Ok(TriggerRuleDefinition {
         abilities,
+        own_rooms,
         cause,
         effect,
     })
