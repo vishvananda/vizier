@@ -5,7 +5,7 @@ use std::path::Path;
 use std::sync::OnceLock;
 
 use magic_table_proto::{
-    DecisionAnswer, DecisionPrompt, ObjHandle, RedactedEvent, SeatId, SeatObservation,
+    DecisionAnswer, DecisionPrompt, ObjHandle, PromptSpec, RedactedEvent, SeatId, SeatObservation,
     StackItemKind,
 };
 use vizier_content_magic::content_parts::{load_pack_cards, supported_playtest_pack};
@@ -281,6 +281,13 @@ impl Table {
                 !self.step.silent_seats.contains(&asked),
                 "seat {asked:?} is asked and not told"
             );
+            if let PromptSpec::PayMana {
+                can_confirm_auto, ..
+            } = prompt.spec
+            {
+                let stuck = prompt.can_cancel && !can_confirm_auto;
+                assert_eq!(prompt.cancel_only, stuck, "{prompt:?}");
+            }
         }
         self.check_stacks();
         for (&seat, view) in &self.step.seat_views {

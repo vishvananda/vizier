@@ -328,7 +328,8 @@ fn build_payment_prompt(
         source_handle: None,
         source_card: None,
         can_cancel: pay.cancelable,
-        cancel_only: false,
+        // Only an automatic payment can be answered so far.
+        cancel_only: pay.cancelable && !pay.auto_pay_available,
         spec: PromptSpec::PayMana {
             cost_remaining: pay.prompt.clone(),
             suggested_plan: None,
