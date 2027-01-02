@@ -370,6 +370,24 @@ pub struct SemanticObjectState<H = SemanticSnapshotHandle> {
 }
 
 impl<H> SemanticObjectState<H> {
+    /// The player from whose hand this object was cast, as its record of this
+    /// kind states it.
+    pub(super) fn recorded_hand(
+        &self,
+        engine: &MagicEngine,
+        kind: crate::state::DesignationKindId,
+        on_stack: bool,
+    ) -> Option<PlayerId> {
+        crate::game::cast_record::recorded_hand(
+            engine.rules_query(),
+            self.designations
+                .iter()
+                .filter(|record| record.kind == kind)
+                .map(|record| &record.value),
+            on_stack,
+        )
+    }
+
     /// The public designation may occur once on a permanent, including its
     /// last-known row. Copies and zone successors have their own records.
     #[must_use]
