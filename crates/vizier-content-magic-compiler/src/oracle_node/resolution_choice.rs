@@ -14,6 +14,8 @@
 //! Work: one test and one block for each printed option.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
+use std::borrow::Cow;
+
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
     ActionKind, BRANCH_OPTIONS, Capability, DecisionKind, IntegerComparison, MAXIMUM_BOUNDED_ITEMS,
@@ -118,6 +120,7 @@ pub(super) fn lower_action(
         };
         programs.push(program);
     }
+    let programs: Vec<&ir::Program> = programs.iter().map(Cow::as_ref).collect();
     if let Some(gap) = unsupported(scope, &programs) {
         return Err(refuse(lowering, gap));
     }
@@ -138,10 +141,21 @@ pub(super) fn lower_action(
 
 /// The instructions of one option. A named action, such as "self" or
 /// "others", states them beside the word that names it; the word itself
-/// changes nothing.
-fn option_program(option: &ir::Operand) -> Option<&ir::Program> {
+/// changes nothing. An option of two clauses, as "you draw two cards and they
+/// lose 2 life", lists one program for each, and they run in printed order.
+fn option_program(option: &ir::Operand) -> Option<Cow<'_, ir::Program>> {
     if let ir::Operand::Program(program) = option {
-        return Some(program);
+        return Some(Cow::Borrowed(program));
+    }
+    if let ir::Operand::List(parts) = option {
+        let mut instructions = Vec::new();
+        for part in parts {
+            let ir::Operand::Program(program) = part else {
+                return None;
+            };
+            instructions.extend(program.instructions.iter().cloned());
+        }
+        return (!parts.is_empty()).then(|| Cow::Owned(ir::Program { instructions }));
     }
     if let ir::Operand::Term {
         family, operands, ..
@@ -150,7 +164,7 @@ fn option_program(option: &ir::Operand) -> Option<&ir::Program> {
         && let [ir::Operand::Text(_), ir::Operand::List(programs)] = operands.as_slice()
         && let [ir::Operand::Program(program)] = programs.as_slice()
     {
-        return Some(program);
+        return Some(Cow::Borrowed(program));
     }
     None
 }
