@@ -15,6 +15,7 @@ pub(super) fn gap(action: &ir::KeywordAction) -> NodeCapability {
         A::OpenAttraction { .. } => "no counted opening of Attractions",
         A::VisitAttractions => "no roll to visit as an instruction",
         A::ClaimPrize => "no prize of an Attraction",
+        A::PhaseIn { .. } => "no action that phases a permanent in",
         A::GetTickets { .. } => "no ticket counters or stickers",
         A::Awaken { .. } => "no awaken action outside the awaken cost",
         A::Planeswalk
@@ -40,7 +41,6 @@ pub(super) fn gap(action: &ir::KeywordAction) -> NodeCapability {
         A::Epic => "epic other than once as the last step of its spell",
         A::Paradigm { .. } => "no paradigm of another object than the resolving spell",
         A::CollectEvidence { .. } => "no evidence collected outside an optional payment",
-        A::PhaseIn { .. } => "no action that phases a permanent in",
         A::Ungoad { .. } => "no removal of goad",
         A::UnlockDoor { .. } => "no instruction that unlocks a door",
         A::LockOrUnlockDoor { .. } => "no action that locks a door",

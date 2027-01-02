@@ -385,6 +385,12 @@ pub(super) fn plan(
         CoreActionEffect::PlotCard { target, player: _ } => {
             plan_plot_card(query, source, target, sink)?;
         }
+        CoreActionEffect::PhaseInCreatures => {
+            // Read before this instruction: what it phases out with the same
+            // act does not return (rule 608.2f).
+            sink.mutations
+                .extend(super::phasing::phase_in_creatures(engine)?);
+        }
         CoreActionEffect::PhaseOutObjects { objects } => {
             plan_phase_out_objects(engine, source, objects, sink)?;
         }

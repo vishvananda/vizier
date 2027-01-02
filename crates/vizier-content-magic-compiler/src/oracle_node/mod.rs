@@ -461,6 +461,8 @@ mod game_loss_tests;
 mod gift;
 mod guess;
 mod held_as_cast;
+#[cfg(test)]
+mod phase_in_tests;
 pub(crate) use held_as_cast::{MECHANIC as HELD_AS_CAST_MECHANIC, spell_body};
 #[cfg(test)]
 mod finished_vote_tests;

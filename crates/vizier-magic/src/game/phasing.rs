@@ -500,6 +500,77 @@ pub(super) fn release_mutations(
     Ok(mutations)
 }
 
+/// Each phased-out creature phases in, with the permanents that phased out
+/// attached to it (rule 702.26). One that an effect keeps phased out until its
+/// source leaves the battlefield stays. One pass over the battlefield and one
+/// over the attachments.
+pub(super) fn phase_in_creatures(engine: &MagicEngine) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let state = &engine.state;
+    let held: BTreeSet<ObjectId> = state
+        .effects()
+        .iter()
+        .filter_map(|(_, effect)| match &effect.kind {
+            EffectKind::Scheduled(scheduled)
+                if effect.game == state.active_game_id()
+                    && scheduled.operation == SOURCE_BOUND_PHASING_OPERATION
+                    && scheduled.event_kind == PHASING_RULE =>
+            {
+                Some(&scheduled.tracked)
+            }
+            EffectKind::Scheduled(_)
+            | EffectKind::Continuous(_)
+            | EffectKind::Replacement(_)
+            | EffectKind::Prevention(_)
+            | EffectKind::Query(_)
+            | EffectKind::DelayedTrigger(_) => None,
+        })
+        .flatten()
+        .filter_map(|reference| match reference {
+            ObjectReference::Live(object) => Some(*object),
+            ObjectReference::LastKnown(_) => None,
+        })
+        .collect();
+    let mut out = BTreeSet::new();
+    let mut returning = Vec::new();
+    let battlefield = engine.location(crate::state::ZoneKind::Battlefield, None);
+    for &id in engine.objects_in(battlefield) {
+        let phased_out = state.objects().get(id).is_some_and(
+            |object| matches!(&object.role, ObjectRole::Permanent(value) if value.phased_out),
+        );
+        if !phased_out || held.contains(&id) {
+            continue;
+        }
+        out.insert(id);
+        if engine.is_current_creature(id) {
+            returning.push(id);
+        }
+    }
+    let mut hosted = std::collections::BTreeMap::<ObjectId, Vec<ObjectId>>::new();
+    for (_, relation) in state.relations().iter() {
+        if relation.kind == RelationKind::Attachment
+            && let (RelationEndpoint::Object(from), RelationEndpoint::Object(to)) =
+                (relation.from, relation.to)
+        {
+            hosted.entry(to).or_default().push(from);
+        }
+    }
+    let mut seen: BTreeSet<_> = returning.iter().copied().collect();
+    let mut cursor = 0;
+    while let Some(host) = returning.get(cursor).copied() {
+        cursor += 1;
+        for attached in hosted.get(&host).into_iter().flatten() {
+            if out.contains(attached) && seen.insert(*attached) {
+                returning.push(*attached);
+            }
+        }
+    }
+    let mut mutations = Vec::new();
+    for id in returning {
+        mutations.extend(phase_in_mutations(state, id, false)?);
+    }
+    Ok(mutations)
+}
+
 pub(super) fn phase_in_mutations(
     state: &crate::state::MagicState,
     id: ObjectId,

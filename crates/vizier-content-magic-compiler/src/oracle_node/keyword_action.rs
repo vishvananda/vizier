@@ -1836,6 +1836,33 @@ fn connive_group(
     Ok(())
 }
 
+/// Rule 702.26. The engine reads the phased-out permanents itself, which no
+/// selection of a program sees.
+fn phase_in_each(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+) -> Lowered<()> {
+    if !matches!(
+        objects,
+        ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            kind: ir::ObjectKind::Permanent,
+            filter: ir::ObjectFilter::CardType(
+                oracle_ir_grammar::model::mtg_types::CardType::Creature
+            ),
+        }
+    ) {
+        return Err(lowering.refuse(
+            "ObjectSet",
+            objects,
+            NodeCapability::Engine("phasing in this set"),
+        ));
+    }
+    apply(scope, ActionKind::PhaseInCreatures, Vec::new(), 1);
+    Ok(())
+}
+
 /// One keyword action on each of a set of objects.
 pub fn lower_keyword_each(
     lowering: &mut Lowering,
@@ -1846,6 +1873,10 @@ pub fn lower_keyword_each(
     action: &ir::ObjectKeywordAction,
 ) -> Lowered<()> {
     match action {
+        ir::ObjectKeywordAction::PhaseIn => {
+            controller_acts(lowering, operation, actor)?;
+            phase_in_each(lowering, scope, objects)
+        }
         ir::ObjectKeywordAction::PhaseOut { until: None } => {
             controller_acts(lowering, operation, actor)?;
             if matches!(

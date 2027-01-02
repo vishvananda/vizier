@@ -781,6 +781,10 @@ fn evaluate_basic_action(
             effects.push(ProgramEffect::CoreAction(CoreActionEffect::EndCombatPhase));
             Ok(())
         }
+        (ActionKind::PhaseInCreatures, []) => {
+            effects.push(ProgramEffect::CoreAction(CoreActionEffect::PhaseInCreatures));
+            Ok(())
+        }
         (ActionKind::EndTheTurn, []) => {
             effects.push(ProgramEffect::CoreAction(CoreActionEffect::EndTheTurn));
             Ok(())
