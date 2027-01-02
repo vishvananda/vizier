@@ -339,7 +339,7 @@ pub(super) fn plan_ability_search(
     chosen: &[ObjectReference],
 ) -> Result<AbilitySearchPlan, EngineFault> {
     let searched;
-    let searcher;
+    let chooser;
     let (source, destination, count) = match action {
         CoreActionEffect::SearchRegion {
             library_owner,
@@ -348,7 +348,7 @@ pub(super) fn plan_ability_search(
             count,
             decision_player,
         } => {
-            searcher = *decision_player;
+            chooser = *decision_player;
             searched = (decision_player == library_owner)
                 .then(|| super::library_search_act::performed(engine, *library_owner))
                 .flatten();
@@ -377,11 +377,11 @@ pub(super) fn plan_ability_search(
             )
         });
     }
-    let searcher = choice.map_or(Some(searcher), |choice| {
+    let chooser = choice.map_or(Some(chooser), |choice| {
         super::trigger_reference::resolution_trigger_player(engine, ability, choice.chooser)
     });
-    let searcher = searcher.ok_or(EngineFault::InvalidResolutionEffect)?;
-    super::library_search_act::restrict(engine, searcher, &mut candidates);
+    let chooser = chooser.ok_or(EngineFault::InvalidResolutionEffect)?;
+    super::library_search_act::restrict(engine, chooser, &mut candidates);
     sort_inspected_candidates(engine, &mut candidates);
     let minimum = choice.map_or(count, |choice| choice.minimum);
     let maximum = choice.map_or(count, |choice| choice.maximum);

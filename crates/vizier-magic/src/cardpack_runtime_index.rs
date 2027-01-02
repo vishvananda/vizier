@@ -1057,7 +1057,7 @@ fn scan_static_restrictions(
                 flags |= HAS_BLOCKER_COUNT_RULES;
             }
             StaticRestriction::DescribedBlock { act, .. }
-            | StaticRestriction::Prohibition { act, .. } => flags |= act_flags(act),
+            | StaticRestriction::Prohibition { act, .. } => flags |= act_flags(*act),
             _ => {}
         }
     }
@@ -1066,7 +1066,7 @@ fn scan_static_restrictions(
 
 /// The switches that a prohibited or required act needs, whether a
 /// restriction or a static operation states it.
-fn act_flags(act: &ProhibitedAct) -> u64 {
+fn act_flags(act: ProhibitedAct) -> u64 {
     let mut flags = 0;
     if matches!(act, ProhibitedAct::MayExert) {
         flags |= HAS_EXERT;
@@ -1112,7 +1112,7 @@ fn restriction_operation_flags(operation: &StaticOperation) -> u64 {
     if let StaticOperation::Prohibited(act) | StaticOperation::RequiredCompanion { act, .. } =
         operation
     {
-        flags |= act_flags(act);
+        flags |= act_flags(*act);
     }
     if matches!(
         operation,
