@@ -188,12 +188,14 @@ fn create(
     let departed = take_watched_object(&mut event);
     let damaged = take_damage_object(&mut event);
     let attacker = take_attacker(&mut event);
+    let blocker = take_block_object(&mut event);
     let dealers = take_dealer_set(&mut event, scope);
     let marked = take_damaged_set(&mut event);
     let named = departed
         .map(|departed| departed.object)
         .or_else(|| damaged.map(|(object, _)| object))
-        .or(attacker);
+        .or(attacker)
+        .or(blocker);
     let damage = matches!(event, ir::EventSpec::Damage(_));
     let many = dealers.is_some() || marked.is_some();
     let one_object = named.is_some() || many;
@@ -223,7 +225,7 @@ fn create(
                 ));
             };
             // A target that the created ability announces is its own.
-            if departed.is_some()
+            if (departed.is_some() || blocker.is_some())
                 && announcement
                     .targets
                     .iter()
@@ -545,6 +547,23 @@ fn take_attacker(event: &mut ir::EventSpec) -> Option<Watched> {
     };
     let object = watched(attackers)?;
     *attackers = ir::ObjectFilter::CardType(CardType::Creature);
+    Some(object)
+}
+
+/// "Whenever that creature blocks" or "becomes blocked": replace the one
+/// permanent that the event names with any creature, and return which it is.
+/// The creation records it, and the observer of blocks hands the watcher only
+/// that permanent (rules 509.3a, 509.3c and 603.7c).
+fn take_block_object(event: &mut ir::EventSpec) -> Option<Watched> {
+    let ir::EventSpec::Object {
+        event: ir::ObjectEvent::Blocks | ir::ObjectEvent::BecomesBlocked,
+        objects,
+    } = event
+    else {
+        return None;
+    };
+    let object = watched(objects)?;
+    *objects = ir::ObjectFilter::CardType(CardType::Creature);
     Some(object)
 }
 
