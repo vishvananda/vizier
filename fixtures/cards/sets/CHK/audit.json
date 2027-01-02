@@ -8,8 +8,8 @@
   },
   "card_count": 291,
   "status_counts": {
-    "parsed": 275,
-    "unsupported": 16
+    "parsed": 277,
+    "unsupported": 14
   },
   "cards": [
     {
@@ -50,26 +50,9 @@
     {
       "name": "Ashen-Skin Zubera",
       "oracle_id": "af9dc302-0345-402f-8e6b-e9706da14bca",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation [engine:event count for targeted discard]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:discard",
-            "proposal:discard",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-            "ProposalKind::Discard",
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Aura of Dominion",
@@ -708,26 +691,9 @@
     {
       "name": "Honden of Night's Reach",
       "oracle_id": "3776d11b-18fb-4451-a8f8-bda4c7c23776",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::countobjects at abilities[{number}].body.instructions[{number}].operation [engine:battlefield count for targeted discard]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:discard",
-            "proposal:discard",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-            "ProposalKind::Discard",
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Honden of Seeing Winds",
@@ -2313,76 +2279,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::countobjects at abilities[{number}].body.instructions[{number}].operation [engine:battlefield count for targeted discard]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:discard",
-        "proposal:discard",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-        "ProposalKind::Discard",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Honden of Night's Reach",
-          "oracle_id": "3776d11b-18fb-4451-a8f8-bda4c7c23776"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Honden of Night's Reach",
-          "oracle_id": "3776d11b-18fb-4451-a8f8-bda4c7c23776"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation [engine:event count for targeted discard]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:discard",
-        "proposal:discard",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-        "ProposalKind::Discard",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Ashen-Skin Zubera",
-          "oracle_id": "af9dc302-0345-402f-8e6b-e9706da14bca"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ashen-Skin Zubera",
-          "oracle_id": "af9dc302-0345-402f-8e6b-e9706da14bca"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.zonechange.objects [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
         "ability:activated"
@@ -2409,7 +2305,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::name at abilities[{number}].body.instructions[{number}].condition.allof[{number}].left.event.allof[{number}] [engine:card name in a predicate of this reader]",
       "semantic_fragments": [
@@ -2437,7 +2333,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.recipients.objects.zone.filter.allof[{number}].controlledby.defendingplayerof [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -2465,7 +2361,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
       "semantic_fragments": [
@@ -2493,7 +2389,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::counter at abilities[{number}].body.instructions[{number}].operation [engine:a chosen or shuffled library position for a countered card]",
       "semantic_fragments": [
@@ -2521,7 +2417,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::redistributelife at abilities[{number}].ability.body.instructions[{number}].operation [engine:no redistribution of life totals]",
       "semantic_fragments": [
@@ -2552,7 +2448,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:shuffle within a sequence]",
       "semantic_fragments": [
@@ -2580,7 +2476,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::blockwhiletapped at abilities[{number}].changes[{number}].rule [engine:block by a tapped creature]",
       "semantic_fragments": [
@@ -2612,7 +2508,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::replaceword at abilities[{number}].changes[{number}] [engine:text change outside a spell or permanent pair]",
       "semantic_fragments": [
@@ -2635,7 +2531,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::outcome at abilities[{number}].body.instructions[{number}].condition [engine:no receipt of an earlier optional move]",
       "semantic_fragments": [
@@ -2658,7 +2554,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::removecounters at abilities[{number}].changes[{number}].grantability.cost.parts[{number}] [engine:every counter of several kinds or of other objects]",
       "semantic_fragments": [
@@ -2681,7 +2577,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosennumber at abilities[{number}].body.instructions[{number}].condition.test.value [engine:number that a player chose]",
       "semantic_fragments": [
@@ -2704,7 +2600,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::paidcountersremoved at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.amount [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -2727,7 +2623,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
       "semantic_fragments": [
@@ -2750,7 +2646,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::library at abilities[{number}].body.instructions[{number}].operation.destination [engine:chosen library order after a library read]",
       "semantic_fragments": [
@@ -2773,7 +2669,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.inset [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -2796,7 +2692,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::union at abilities[{number}].affected.objects [engine:this action on a union of sets]",
       "semantic_fragments": [
@@ -2819,7 +2715,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]",
       "semantic_fragments": [
@@ -2845,7 +2741,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2868,7 +2764,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:each player's permission outside their own turn or exile record]",
       "semantic_fragments": [
@@ -2898,7 +2794,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
       "semantic_fragments": [
@@ -3059,48 +2955,6 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "action:discard"
-      ],
-      "ability_clauses": [
-        "expr::countobjects at abilities[{number}].body.instructions[{number}].operation [engine:battlefield count for targeted discard]",
-        "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation [engine:event count for targeted discard]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-        "ProposalKind::Discard",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
-      "blocked_cards": [
-        {
-          "name": "Ashen-Skin Zubera",
-          "oracle_id": "af9dc302-0345-402f-8e6b-e9706da14bca",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Honden of Night's Reach",
-          "oracle_id": "3776d11b-18fb-4451-a8f8-bda4c7c23776",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ashen-Skin Zubera",
-          "oracle_id": "af9dc302-0345-402f-8e6b-e9706da14bca"
-        },
-        {
-          "name": "Honden of Night's Reach",
-          "oracle_id": "3776d11b-18fb-4451-a8f8-bda4c7c23776"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "proposal:life-change"
       ],
       "ability_clauses": [
@@ -3128,7 +2982,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "proposal:tap-state"
@@ -3159,7 +3013,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:draw"
@@ -3185,7 +3039,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
@@ -3212,7 +3066,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"

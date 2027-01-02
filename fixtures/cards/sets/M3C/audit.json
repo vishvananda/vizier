@@ -2226,15 +2226,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].ability.body.instructions[{number}].body.body [engine:decision within a sequence]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -2589,6 +2580,34 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "condition::playertook at abilities[{number}].ability.body.instructions[{number}].operation.add[{number}].countplayers.matching [engine:no receipt of what one player's visit did here]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Tempt with Mayhem",
+          "oracle_id": "cbf64c58-664f-431f-987e-08ae70d23f2b"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Tempt with Mayhem",
+          "oracle_id": "cbf64c58-664f-431f-987e-08ae70d23f2b"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::tappedformanaof at abilities[{number}].event [engine:mana kind in the mana event]",
       "semantic_fragments": [
         "ability:activated",
@@ -2619,7 +2638,7 @@
       ]
     },
     {
-      "rank": 2,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::amongplayers at abilities[{number}].amount [engine:energy paid or lost this turn]",
       "semantic_fragments": [
@@ -2647,7 +2666,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of this amount]",
       "semantic_fragments": [
@@ -2675,7 +2694,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2703,7 +2722,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.cost.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -2736,7 +2755,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:a spending trigger that also watches abilities or one turn]",
       "semantic_fragments": [
@@ -2764,7 +2783,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:removing all counters from a player]",
       "semantic_fragments": [
@@ -2793,7 +2812,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -2821,7 +2840,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unpayable_cost",
       "normalized_template": "unpayable cost {mana}",
       "semantic_fragments": [
@@ -2851,7 +2870,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::spellcost at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:counted amount of a spell cost change]",
       "semantic_fragments": [
@@ -2869,29 +2888,6 @@
         {
           "name": "Mutated Cultist",
           "oracle_id": "5168be9b-ffca-41c5-a944-92a1a2e30779"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::playertook at abilities[{number}].ability.body.instructions[{number}].operation.add[{number}].countplayers.matching [engine:no receipt of what one player's visit did here]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tempt with Mayhem",
-          "oracle_id": "cbf64c58-664f-431f-987e-08ae70d23f2b"
         }
       ],
       "unlocked_cards": []
@@ -3331,29 +3327,6 @@
     {
       "rank": 30,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].ability.body.instructions[{number}].body.body [engine:decision within a sequence]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tempt with Mayhem",
-          "oracle_id": "cbf64c58-664f-431f-987e-08ae70d23f2b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 31,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
         "ability:activated"
@@ -3401,14 +3374,13 @@
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
         "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:permission for this set of cards]",
         "playerset::intersection at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
-        "program at abilities[{number}].ability.body.instructions[{number}].body.body [engine:decision within a sequence]",
         "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 13,
       "complete_unlock_count": 9,
-      "score": 10321,
+      "score": 10320,
       "blocked_cards": [
         {
           "name": "Barrowgoyf",

@@ -1,0 +1,299 @@
+{
+  "version": 1,
+  "game": "magic",
+  "base_ruleset_hash": "5bb41b44a5dd4bb45cff465746fbf5d38331d903e04e90523237f48a0aa58b60",
+  "cards": [
+    {
+      "oracle_id": "01c08e2c-6169-43bf-8388-32ef37f253c9",
+      "structured_import_hash": "d3226d6cf2f7cd616b5e40bfa74e04d80829510e8ffaa83f15aa9be343ac10e3",
+      "catalog_hash": "5b28571fe33824f5321a06a1beb65aea83d90e4eebd61d3512c541636908378a",
+      "semantic_catalog_hash": "ff315f5704446b01f3f3bfb75ee67fe27c10c4f3c6f27c429c586de1d41db66e",
+      "ruleset_hash": "dcacb03e3411b8e9110e0c22451a9ed6c32e3f318140d6db9686487f9b08692b"
+    },
+    {
+      "oracle_id": "15d9d687-f353-4f30-981c-677485a57367",
+      "structured_import_hash": "003140a4c118617db689f8953ece825f9d140d5ec5be3370f19028493ad486ac",
+      "catalog_hash": "98024c31f0238484017158e9c43703b8b4e55c51b1e093a7f3400c26e40cee77",
+      "semantic_catalog_hash": "2aa229134f43c91133cad33bbef88dd63b530f488157d99c5162ed120f1a1011",
+      "ruleset_hash": "f0ccea33deb8b1adfed50a6e8c912d0b635fc9a178226d1abd51b6dbd716644e"
+    },
+    {
+      "oracle_id": "1e502010-4cea-485b-ac89-abcbc725ba13",
+      "structured_import_hash": "3e633d6f32e28f99df31b06b488dd1eb8f7cd367a77aef714183cef8b6a60218",
+      "catalog_hash": "266391cdab7e4eb5dd7b93e24dc48c53ea344931fe123ebc296dbd0671e187bd",
+      "semantic_catalog_hash": "835cf11c6f273a924928615503118e3704cf7a81ac716b2b316ad5484d097440",
+      "ruleset_hash": "b8301fdcf34bec04b8da93a089ef8cd7bf8d271c9757d460ed70480f56426b40"
+    },
+    {
+      "oracle_id": "a713aff7-149d-4a98-9fc3-c0df37f63929",
+      "structured_import_hash": "5a5e12f6c8819f80ec949503fc4e8c2f45a378facbdc77ee7f47950da7ae75ef",
+      "catalog_hash": "04fdeba426d94143d4cfc7d1da3759ecfb147aff5aaa0edfaa2c0ed7a19e4a47",
+      "semantic_catalog_hash": "1cc52d13918d8b4263cc6372059b818550f033c3de0ad4460c0349720b4e026d",
+      "ruleset_hash": "cf088bf7e4c11b6829d3a7edd343967023b5fe5768b82e8f33cf6af4739011af"
+    },
+    {
+      "oracle_id": "acf4c0ab-be1a-4da0-b209-88825a8fd4f1",
+      "structured_import_hash": "aa33c441d239169bdeaa0a87e151be3bd7f2ff14314ef30a181e72f7e952d739",
+      "catalog_hash": "ecfffe7638ad7ab09717dd8e012c78a33170b3bba8154f48c59bdd1aec388b14",
+      "semantic_catalog_hash": "e611dd5ae8fc9f8d52e08a40353c5c2bf9915243f6a2a47c6ec360d032642a28",
+      "ruleset_hash": "3713dbea516653dbbe62e87b5bfa32ebef18e4238cfda5173e261cbe071838e2"
+    },
+    {
+      "oracle_id": "e83b1178-0e1b-4140-82d9-85284340d7aa",
+      "structured_import_hash": "885d43dc7b1db2f53e6a9b8a9ea5f7cdbb822a7399dd4cd60afbf5fabba3f5a7",
+      "catalog_hash": "bf39ec89b9e172c2f4d424e10542fa701722302c3fc4abb7d09d879063e68ae1",
+      "semantic_catalog_hash": "d319855b3057d5e10601c66aff18f09e70c82f48280ca51f7fbb429e9dfa42c3",
+      "ruleset_hash": "14b7e55afa686605b3e95c7841a901955ddb56b6c11b962d0cb73cddb79e157f"
+    },
+    {
+      "oracle_id": "f8174641-3514-4811-9eb4-f0dc89ad79e1",
+      "structured_import_hash": "56af651c345f6b54d5dd800d549e7723e69a0fb3c34344f7fb5c805376c062d6",
+      "catalog_hash": "88c1363206e1bf5643427dd4736c5b4fe05dab872aacaf3d3647ec305fc058fb",
+      "semantic_catalog_hash": "f0b14d3a2e501f18bd59117893abde4c149cdc6a8f6da2d6a69bbf270fede712",
+      "ruleset_hash": "b1d16eee64fa42bdba45cf88a0a9042a496d5a28d4a2608ef3d686114a271a46"
+    }
+  ],
+  "syntax": {
+    "registrations": [
+      {
+        "id": "mtg.context.variable.definition",
+        "mechanic": "casting.variable-definition",
+        "fixtures": [
+          "fixtures/cards/registered-variable-constraints.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.context.variable.maximum",
+        "mechanic": "casting.variable-maximum",
+        "fixtures": [
+          "fixtures/cards/registered-variable-constraints.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.bestow.mana",
+        "mechanic": "casting.bestow",
+        "fixtures": [
+          "fixtures/cards/registered-frame-costs.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.buyback",
+        "mechanic": "casting.buyback",
+        "fixtures": [
+          "fixtures/cards/registered-frame-costs.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.casting-restriction.canonical",
+        "mechanic": "casting.restriction",
+        "fixtures": [
+          "fixtures/cards/registered-card-restrictions.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.casting-restriction.named",
+        "mechanic": "casting.restriction",
+        "fixtures": [
+          "fixtures/cards/registered-card-restrictions.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.converted_cast.mana",
+        "mechanic": "casting.more_than_meets_the_eye",
+        "fixtures": [
+          "fixtures/cards/foundation-converted-cast.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.deck-permission.commander",
+        "mechanic": "deck.can-be-commander",
+        "fixtures": [
+          "fixtures/cards/registered-commander.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.deck-permission.commander-rule",
+        "mechanic": "deck.commander-rule",
+        "fixtures": [
+          "compliance/cases/foundation/ability-kinds/commander-deck.mtg"
+        ]
+      },
+      {
+        "id": "mtg.frame.deck-permission.copy-limit",
+        "mechanic": "deck.copy-limit",
+        "fixtures": [
+          "compliance/cases/foundation/ability-kinds/copy-limit.mtg"
+        ]
+      },
+      {
+        "id": "mtg.frame.deck-permission.partner",
+        "mechanic": "deck.partner",
+        "fixtures": [
+          "compliance/cases/foundation/partner/search.mtg"
+        ]
+      },
+      {
+        "id": "mtg.frame.deck-permission.unlimited-copies",
+        "mechanic": "deck.unlimited-copies",
+        "fixtures": [
+          "fixtures/cards/registered-deck-copies.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.deck-restriction.ante",
+        "mechanic": "deck.requires-ante",
+        "fixtures": [
+          "fixtures/cards/registered-card-restrictions.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.disturb.mana",
+        "mechanic": "casting.disturb",
+        "fixtures": [
+          "fixtures/cards/registered-splice-sneak-disturb.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.escape.mana-exile",
+        "mechanic": "casting.escape",
+        "fixtures": [
+          "fixtures/cards/registered-frame-costs.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.flashback.mana",
+        "mechanic": "casting.flashback",
+        "fixtures": [
+          "fixtures/cards/registered-frame-costs.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.freerunning",
+        "mechanic": "casting.freerunning",
+        "fixtures": [
+          "fixtures/cards/registered-freerunning.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.gift",
+        "mechanic": "keyword.gift",
+        "fixtures": [
+          "fixtures/cards/supported-playtest.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.graveyard-discard.permission",
+        "mechanic": "casting.graveyard_discard",
+        "fixtures": [
+          "fixtures/cards/registered-frame-costs.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.graveyard-power-cost.mana",
+        "mechanic": "casting.graveyard_power_cost",
+        "fixtures": [
+          "fixtures/cards/registered-frame-costs.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.keyword-flags",
+        "mechanic": "keyword.intrinsic-flags",
+        "fixtures": [
+          "fixtures/cards/registered-keyword-metadata.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.kicker.mana",
+        "mechanic": "casting.kicker",
+        "fixtures": [
+          "fixtures/cards/registered-frame-costs.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.mayhem",
+        "mechanic": "casting.mayhem",
+        "fixtures": [
+          "fixtures/cards/registered-mayhem.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.miracle.mana",
+        "mechanic": "casting.miracle",
+        "fixtures": [
+          "fixtures/cards/registered-miracle-costs.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.mutate.graveyard",
+        "mechanic": "casting.mutate",
+        "fixtures": [
+          "fixtures/cards/registered-frame-costs.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.mutate.mana",
+        "mechanic": "casting.mutate",
+        "fixtures": [
+          "fixtures/cards/registered-frame-costs.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.prowl",
+        "mechanic": "casting.prowl",
+        "fixtures": [
+          "fixtures/cards/registered-prowl.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.sneak.mana",
+        "mechanic": "casting.sneak",
+        "fixtures": [
+          "fixtures/cards/registered-splice-sneak-disturb.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.spectacle",
+        "mechanic": "casting.spectacle",
+        "fixtures": [
+          "fixtures/cards/registered-spectacle.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.splice.mana",
+        "mechanic": "casting.splice",
+        "fixtures": [
+          "fixtures/cards/registered-splice-sneak-disturb.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.keyword.evoke.exile",
+        "mechanic": "casting.evoke",
+        "fixtures": [
+          "fixtures/cards/registered-keyword-procedures.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.keyword.evoke.mana",
+        "mechanic": "casting.evoke",
+        "fixtures": [
+          "fixtures/cards/registered-keyword-procedures.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.keyword.madness.mana",
+        "mechanic": "casting.madness",
+        "fixtures": [
+          "fixtures/cards/registered-keyword-procedures.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.keyword.suspend.mana",
+        "mechanic": "casting.suspend",
+        "fixtures": [
+          "fixtures/cards/registered-keyword-procedures.jsonl"
+        ]
+      }
+    ],
+    "uses": []
+  }
+}

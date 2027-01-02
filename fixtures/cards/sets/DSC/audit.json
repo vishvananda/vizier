@@ -6,12 +6,38 @@
     "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
-  "card_count": 306,
+  "card_count": 346,
   "status_counts": {
-    "parsed": 286,
-    "unsupported": 20
+    "parsed": 315,
+    "unsupported": 31
   },
   "cards": [
+    {
+      "name": "A Premonition of Your Demise",
+      "oracle_id": "3bf0b82f-6333-4083-8e27-e5c191fb3d54",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::anyzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:cards in every zone]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::withreflexive at abilities[{number}].body.instructions[{number}].operation [engine:regeneration trigger with these operands]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
     {
       "name": "Adarkar Wastes",
       "oracle_id": "d5ad26cc-2bdb-46b7-b8bf-dd099d5fa09b",
@@ -259,6 +285,13 @@
       "blockers": []
     },
     {
+      "name": "Behold the Power of Destruction",
+      "oracle_id": "990cea79-6413-46fc-acfb-1a77638253c0",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
       "name": "Binding the Old Gods",
       "oracle_id": "4050e5b3-07c2-461c-9852-a2c081c0198d",
       "status": "parsed",
@@ -432,6 +465,23 @@
       "blockers": []
     },
     {
+      "name": "Chaos Is My Plaything",
+      "oracle_id": "63de6d28-4b75-4f48-aee1-e15c355fb7b2",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
       "name": "Chaos Warp",
       "oracle_id": "07a0cba9-8768-4fd9-a3d5-b0f83b4bf8e8",
       "status": "unsupported",
@@ -447,6 +497,42 @@
           "provisional_route": "B"
         }
       ]
+    },
+    {
+      "name": "Choose Your Champion",
+      "oracle_id": "f860665e-9410-4d68-ad41-c064cf209ad3",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
+          "semantic_fragments": [
+            "ability:activated",
+            "choice:choose"
+          ],
+          "likely_primitives": [
+            "Operation::Choose"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerrule::prohibit at abilities[{number}].body.instructions[{number}].operation.affected [engine:no timed player rule for this set of players]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Choose Your Demise",
+      "oracle_id": "af7aa378-efab-47ed-91ed-c10ea9798d18",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Citanul Hierophants",
@@ -535,6 +621,13 @@
     {
       "name": "Damn",
       "oracle_id": "b01d61cc-9844-4191-86a0-f2db6d42d6e5",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Dark Wings Bring Your Downfall",
+      "oracle_id": "0302df0a-0c8e-4b50-8c31-ae37c82a15d5",
       "status": "parsed",
       "provisional_route": "A",
       "blockers": []
@@ -805,6 +898,13 @@
       "blockers": []
     },
     {
+      "name": "Fear My Authority",
+      "oracle_id": "b52a46d6-2f5e-4e4e-9382-83264cc8e439",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
       "name": "Fear of Sleep Paralysis",
       "oracle_id": "a3a1f149-febe-4ff6-9e34-8b82ef21c2ee",
       "status": "parsed",
@@ -1043,6 +1143,61 @@
       "blockers": []
     },
     {
+      "name": "I Am Duskmourn",
+      "oracle_id": "09570ff4-32d9-4a60-97d7-883726ad7c14",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "I Am Never Alone",
+      "oracle_id": "9c5c163a-2aae-4e1b-835d-120efed8d2da",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::anyzone at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].objects [engine:cards in every zone]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "I Am Untouchable",
+      "oracle_id": "9694dfb6-21db-44a1-93ef-3871c0d51b8a",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "oracle face assembly refused: printedline",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "I Call for Slaughter",
+      "oracle_id": "1b84f43e-88dd-4a9b-ab3d-d707a0f40f3b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "I Will Savor Your Agony",
+      "oracle_id": "354d3f60-15f7-4fea-ac3f-836b1e7d11d4",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
       "name": "Infernal Grasp",
       "oracle_id": "94f0a572-e91c-4b56-a5d1-6cbbeabd210d",
       "status": "parsed",
@@ -1137,6 +1292,13 @@
       ]
     },
     {
+      "name": "Kneel Before My Legions",
+      "oracle_id": "db71864b-3659-462b-9b36-16cdc5114f7b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
       "name": "Leechridden Swamp",
       "oracle_id": "d83c86c1-126d-49e9-9b13-9e55784c49c5",
       "status": "parsed",
@@ -1228,6 +1390,13 @@
       "blockers": []
     },
     {
+      "name": "Mine Is the Only Truth",
+      "oracle_id": "f7d22899-2400-4482-b893-53e652998985",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
       "name": "Mirrormade",
       "oracle_id": "79a71fe5-38ce-4bb5-aea0-c9b9a856d397",
       "status": "parsed",
@@ -1298,6 +1467,91 @@
       "blockers": []
     },
     {
+      "name": "My Champion Stands Supreme",
+      "oracle_id": "79df732b-9414-4a8e-b63d-4cbae8c038bd",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "My Crushing Masterstroke",
+      "oracle_id": "b5a2ada4-6142-4f0b-9dff-265aac440eac",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "rulechange::requirecombat at abilities[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "My Followers Ascend",
+      "oracle_id": "a9215db1-093e-49e4-bb04-9e5c004b4fd7",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "My Laughter Echoes",
+      "oracle_id": "c8653411-318b-41a9-8a74-f8b2ddd77892",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "eventspec::player at abilities[{number}].event [engine:object of this player act at its observer]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::abandonscheme at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "My Tendrils Run Deep",
+      "oracle_id": "62c6eec8-f463-444e-a468-8b89760bcac5",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "My Wealth Will Bury You",
+      "oracle_id": "d48e876f-bf36-4468-8653-6a22911930cb",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "My Will Is Irresistible",
+      "oracle_id": "f6ea0eaf-c631-43fb-b214-e3de3b6995d6",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "My Wings Enfold All",
+      "oracle_id": "70e88a40-a0fb-45e9-980e-70aad1fbf309",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
       "name": "Myriad Landscape",
       "oracle_id": "2549bc57-9ffb-4053-9f10-f2a5f792b845",
       "status": "unsupported",
@@ -1347,6 +1601,13 @@
     {
       "name": "Nightshade Harvester",
       "oracle_id": "875c3db1-2752-48e7-9664-bbb12120c032",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "No Secret Is Hidden from Me",
+      "oracle_id": "1cb62ecf-91af-4663-b93a-3c3bed17ea74",
       "status": "parsed",
       "provisional_route": "A",
       "blockers": []
@@ -1418,6 +1679,23 @@
       ]
     },
     {
+      "name": "Only I Know What Awaits",
+      "oracle_id": "9df204e6-3c69-4e46-bb2a-8d6fbc644056",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "selectionconstraint::oneforeachcardtype at abilities[{number}].body.instructions[{number}].operation.constraints [engine:constraint on a chosen set]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
       "name": "Orzhov Basilica",
       "oracle_id": "aa00ae0b-7c0f-427e-8102-ce0e2a6af5df",
       "status": "parsed",
@@ -1474,6 +1752,23 @@
       "blockers": []
     },
     {
+      "name": "Plots That Span Centuries",
+      "oracle_id": "18614bab-42af-47f8-a7eb-b961e96e661a",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no scheme deck]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
       "name": "Polluted Cistern // Dim Oubliette",
       "oracle_id": "cfcf34ba-b412-447f-b200-d841371c0a1c",
       "status": "parsed",
@@ -1490,6 +1785,13 @@
     {
       "name": "Portent",
       "oracle_id": "e744dbb6-2d56-462a-8d49-d79c73944048",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Power Without Equal",
+      "oracle_id": "f6af8de1-4f92-4d18-a95a-c160d91830bb",
       "status": "parsed",
       "provisional_route": "A",
       "blockers": []
@@ -1556,19 +1858,9 @@
     {
       "name": "Rakdos Charm",
       "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::affected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.recipients.controllerof [engine:each affected object as an operand]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Rakdos Signet",
@@ -1611,6 +1903,23 @@
       "status": "parsed",
       "provisional_route": "A",
       "blockers": []
+    },
+    {
+      "name": "Reality Is Mine to Control",
+      "oracle_id": "88255a71-35a0-43d4-93a2-51d4530a0f2b",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::abandonscheme at abilities[{number}].ability.body.instructions[{number}].operation [engine:payment possibility of this instruction]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
     },
     {
       "name": "Reality Shift",
@@ -1679,6 +1988,20 @@
     {
       "name": "Return to Dust",
       "oracle_id": "3029df1d-d02a-4fed-8ab4-000a2096f823",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Rot Like the Scum You Are",
+      "oracle_id": "8f47c236-46b6-47cb-9ea9-7adfef8fd8ce",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Running Is Useless",
+      "oracle_id": "a1c77622-79eb-4643-a568-7b2b1e9b6397",
       "status": "parsed",
       "provisional_route": "A",
       "blockers": []
@@ -2170,6 +2493,23 @@
       "blockers": []
     },
     {
+      "name": "Time Bends to My Will",
+      "oracle_id": "d899b1a6-8c85-4996-a4c3-13f939afa955",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "duration::extraturn at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration that ends at another point of a turn]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
       "name": "Time Wipe",
       "oracle_id": "36c78a5f-0148-4596-a346-f8e35037b694",
       "status": "parsed",
@@ -2302,6 +2642,13 @@
       "blockers": []
     },
     {
+      "name": "When Will You Learn?",
+      "oracle_id": "7919049b-2e4d-4a00-9754-52eff40575a7",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
       "name": "Whip of Erebos",
       "oracle_id": "53987a39-c18c-4c13-b1ea-fd1b2a369f9e",
       "status": "parsed",
@@ -2391,6 +2738,82 @@
     {
       "name": "Yedora, Grave Gardener",
       "oracle_id": "1fa20b05-cc06-4fb7-ae76-677a29e2185a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "You Are Unworthy of Mercy",
+      "oracle_id": "651cd400-e831-4cc1-926d-1e38c81649ce",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "You Cannot Hide from Me",
+      "oracle_id": "25ae7899-38d7-4ec4-8686-77c9c078b219",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "You Exist Only to Amuse",
+      "oracle_id": "def8c0a9-ccf9-46e6-9027-6c841a0e146a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "You Live Only Because I Will It",
+      "oracle_id": "69f04874-a3ab-4cc9-a685-01168d58ea06",
+      "status": "unsupported",
+      "provisional_route": "A",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::redistributelife at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no redistribution of life totals]",
+          "semantic_fragments": [
+            "ability:activated",
+            "proposal:life-change"
+          ],
+          "likely_primitives": [
+            "ProposalKind::LifeChange"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "You Will Know True Suffering",
+      "oracle_id": "802fb9dc-781c-4401-9d4e-b091adca8904",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Your Mistake Is My Triumph",
+      "oracle_id": "bbfc5f40-5415-42be-bdf1-2409177d4133",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Your Nightmares Are Delicious",
+      "oracle_id": "d7d6f6e0-70c7-4623-bccc-bf0f73e0513d",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Your Own Face Mocks You",
+      "oracle_id": "d13e0d5a-d56e-4e55-8729-8715742e67f3",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Your Plans Mean Nothing",
+      "oracle_id": "c8e9c6f8-81b6-413e-a7ae-a9fed19f4fa5",
       "status": "parsed",
       "provisional_route": "A",
       "blockers": []
@@ -2548,6 +2971,62 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "duration::extraturn at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration that ends at another point of a turn]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Time Bends to My Will",
+          "oracle_id": "d899b1a6-8c85-4996-a4c3-13f939afa955"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Time Bends to My Will",
+          "oracle_id": "d899b1a6-8c85-4996-a4c3-13f939afa955"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Chaos Is My Plaything",
+          "oracle_id": "63de6d28-4b75-4f48-aee1-e15c355fb7b2"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Chaos Is My Plaything",
+          "oracle_id": "63de6d28-4b75-4f48-aee1-e15c355fb7b2"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::sametypeasproduced at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana production of this kind]",
       "semantic_fragments": [
         "ability:activated"
@@ -2574,7 +3053,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].changes[{number}].spells [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2602,7 +3081,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shares at abilities[{number}].body.instructions[{number}].operation.cost [engine:comparison with an object of an announcement or a rule]",
       "semantic_fragments": [
@@ -2630,7 +3109,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].intervening_if.filter [engine:mana cost or mana spent]",
       "semantic_fragments": [
@@ -2658,9 +3137,9 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::affected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.recipients.controllerof [engine:each affected object as an operand]",
+      "normalized_template": "objectset::anyzone at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].objects [engine:cards in every zone]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -2674,19 +3153,47 @@
       "score": 1095,
       "blocked_cards": [
         {
-          "name": "Rakdos Charm",
-          "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea"
+          "name": "I Am Never Alone",
+          "oracle_id": "9c5c163a-2aae-4e1b-835d-120efed8d2da"
         }
       ],
       "unlocked_cards": [
         {
-          "name": "Rakdos Charm",
-          "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea"
+          "name": "I Am Never Alone",
+          "oracle_id": "9c5c163a-2aae-4e1b-835d-120efed8d2da"
         }
       ]
     },
     {
-      "rank": 10,
+      "rank": 12,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::abandonscheme at abilities[{number}].ability.body.instructions[{number}].operation [engine:payment possibility of this instruction]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Reality Is Mine to Control",
+          "oracle_id": "88255a71-35a0-43d4-93a2-51d4530a0f2b"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Reality Is Mine to Control",
+          "oracle_id": "88255a71-35a0-43d4-93a2-51d4530a0f2b"
+        }
+      ]
+    },
+    {
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::fighteach at abilities[{number}].body.instructions[{number}].operation [engine:no fight of many pairs at one time]",
       "semantic_fragments": [
@@ -2714,7 +3221,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -2742,7 +3249,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:this cost part paid as an ability resolves]",
       "semantic_fragments": [
@@ -2770,7 +3277,66 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 16,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::redistributelife at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no redistribution of life totals]",
+      "semantic_fragments": [
+        "ability:activated",
+        "proposal:life-change"
+      ],
+      "likely_primitives": [
+        "ProposalKind::LifeChange"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "You Live Only Because I Will It",
+          "oracle_id": "69f04874-a3ab-4cc9-a685-01168d58ea06"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "You Live Only Because I Will It",
+          "oracle_id": "69f04874-a3ab-4cc9-a685-01168d58ea06"
+        }
+      ]
+    },
+    {
+      "rank": 17,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "oracle face assembly refused: printedline",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "I Am Untouchable",
+          "oracle_id": "9694dfb6-21db-44a1-93ef-3871c0d51b8a"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "I Am Untouchable",
+          "oracle_id": "9694dfb6-21db-44a1-93ef-3871c0d51b8a"
+        }
+      ]
+    },
+    {
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:use limit of a permission other than once each turn]",
       "semantic_fragments": [
@@ -2798,7 +3364,91 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 19,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no scheme deck]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Plots That Span Centuries",
+          "oracle_id": "18614bab-42af-47f8-a7eb-b961e96e661a"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Plots That Span Centuries",
+          "oracle_id": "18614bab-42af-47f8-a7eb-b961e96e661a"
+        }
+      ]
+    },
+    {
+      "rank": 20,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "rulechange::requirecombat at abilities[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "My Crushing Masterstroke",
+          "oracle_id": "b5a2ada4-6142-4f0b-9dff-265aac440eac"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "My Crushing Masterstroke",
+          "oracle_id": "b5a2ada4-6142-4f0b-9dff-265aac440eac"
+        }
+      ]
+    },
+    {
+      "rank": 21,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "selectionconstraint::oneforeachcardtype at abilities[{number}].body.instructions[{number}].operation.constraints [engine:constraint on a chosen set]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Only I Know What Awaits",
+          "oracle_id": "9df204e6-3c69-4e46-bb2a-8d6fbc644056"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Only I Know What Awaits",
+          "oracle_id": "9df204e6-3c69-4e46-bb2a-8d6fbc644056"
+        }
+      ]
+    },
+    {
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::move at abilities[{number}].ability.cost.parts[{number}] [engine:an exile cost of a permanent by more than its types]",
       "semantic_fragments": [
@@ -2826,7 +3476,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].ability.event.events[{number}] [engine:land that a play observation does not name]",
       "semantic_fragments": [
@@ -2849,7 +3499,30 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 24,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "eventspec::player at abilities[{number}].event [engine:object of this player act at its observer]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "My Laughter Echoes",
+          "oracle_id": "c8653411-318b-41a9-8a74-f8b2ddd77892"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachobject at abilities[{number}].body.instructions[{number}] [engine:this payment for one object of a loop]",
       "semantic_fragments": [
@@ -2872,7 +3545,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -2895,7 +3568,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.destination [engine:entry choice by a resolving move]",
       "semantic_fragments": [
@@ -2918,7 +3591,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::controlledby at abilities[{number}].ability.event.object.objects [engine:trigger subscription that tests its subject with a predicate]",
       "semantic_fragments": [
@@ -2941,7 +3614,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].cost.zone.filter.allof[{number}] [engine:record of an earlier object]",
       "semantic_fragments": [
@@ -2964,7 +3637,30 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 30,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::anyzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:cards in every zone]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "A Premonition of Your Demise",
+          "oracle_id": "3bf0b82f-6333-4083-8e27-e5c191fb3d54"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].ability.body.instructions[{number}].operation [engine:no operand for the battlefield permanents of this instruction]",
       "semantic_fragments": [
@@ -2990,7 +3686,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:this action on a filtered set]",
       "semantic_fragments": [
@@ -3013,7 +3709,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3036,7 +3732,56 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 34,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::abandonscheme at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "My Laughter Echoes",
+          "oracle_id": "c8653411-318b-41a9-8a74-f8b2ddd77892"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 35,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Choose Your Champion",
+          "oracle_id": "f860665e-9410-4d68-ad41-c064cf209ad3"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keywordeach at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].body.instructions[{number}].operation.action [engine:turning a set of objects face up]",
       "semantic_fragments": [
@@ -3059,7 +3804,30 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 37,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::withreflexive at abilities[{number}].body.instructions[{number}].operation [engine:regeneration trigger with these operands]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "A Premonition of Your Demise",
+          "oracle_id": "3bf0b82f-6333-4083-8e27-e5c191fb3d54"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -3082,7 +3850,30 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 39,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::prohibit at abilities[{number}].body.instructions[{number}].operation.affected [engine:no timed player rule for this set of players]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Choose Your Champion",
+          "oracle_id": "f860665e-9410-4d68-ad41-c064cf209ad3"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body.instructions[{number}].then [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -3105,7 +3896,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -3138,8 +3929,11 @@
         "condition::compare at abilities[{number}].ability.condition [engine:a static guard cannot read this while layers apply]",
         "condition::objectmatches at abilities[{number}].condition [engine:a static guard cannot read this while layers apply]",
         "cost at abilities[{number}].ability.changes[{number}].grantability [engine:a mana cost that payment reduces]",
+        "duration::extraturn at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration that ends at another point of a turn]",
         "eventspec::player at abilities[{number}].ability.event.events[{number}] [engine:land that a play observation does not name]",
+        "eventspec::player at abilities[{number}].event [engine:object of this player act at its observer]",
         "instruction::foreachobject at abilities[{number}].body.instructions[{number}] [engine:this payment for one object of a loop]",
+        "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}] [engine:steps of one player inside a player loop]",
         "manaproduction::sametypeasproduced at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana production of this kind]",
         "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.destination [engine:entry choice by a resolving move]",
@@ -3147,25 +3941,39 @@
         "objectfilter::inset at abilities[{number}].changes[{number}].spells [engine:comparison with a set of an announcement or a rule]",
         "objectfilter::shares at abilities[{number}].body.instructions[{number}].operation.cost [engine:comparison with an object of an announcement or a rule]",
         "objectfilter::state at abilities[{number}].intervening_if.filter [engine:mana cost or mana spent]",
-        "objectref::affected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.recipients.controllerof [engine:each affected object as an operand]",
         "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].cost.zone.filter.allof[{number}] [engine:record of an earlier object]",
+        "objectset::anyzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:cards in every zone]",
+        "objectset::anyzone at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].objects [engine:cards in every zone]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:this action on a filtered set]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+        "operation::abandonscheme at abilities[{number}].ability.body.instructions[{number}].operation [engine:payment possibility of this instruction]",
+        "operation::abandonscheme at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
         "operation::fighteach at abilities[{number}].body.instructions[{number}].operation [engine:no fight of many pairs at one time]",
         "operation::keywordeach at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].body.instructions[{number}].operation.action [engine:turning a set of objects face up]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:this cost part paid as an ability resolves]",
+        "operation::withreflexive at abilities[{number}].body.instructions[{number}].operation [engine:regeneration trigger with these operands]",
+        "oracle face assembly refused: printedline",
         "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:use limit of a permission other than once each turn]",
+        "playerrule::prohibit at abilities[{number}].body.instructions[{number}].operation.affected [engine:no timed player rule for this set of players]",
         "program at abilities[{number}].ability.body.instructions[{number}].then [engine:decision within a sequence]",
-        "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]"
+        "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no scheme deck]",
+        "rulechange::requirecombat at abilities[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]",
+        "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
+        "selectionconstraint::oneforeachcardtype at abilities[{number}].body.instructions[{number}].operation.constraints [engine:constraint on a chosen set]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 19,
-      "complete_unlock_count": 17,
-      "score": 18924,
+      "blocked_count": 29,
+      "complete_unlock_count": 26,
+      "score": 28936,
       "blocked_cards": [
+        {
+          "name": "A Premonition of Your Demise",
+          "oracle_id": "3bf0b82f-6333-4083-8e27-e5c191fb3d54",
+          "remaining_blocker_count": 0
+        },
         {
           "name": "Aminatou's Augury",
           "oracle_id": "c9160997-0305-47f5-9a2f-77588d167da0",
@@ -3197,9 +4005,19 @@
           "remaining_blocker_count": 0
         },
         {
+          "name": "Chaos Is My Plaything",
+          "oracle_id": "63de6d28-4b75-4f48-aee1-e15c355fb7b2",
+          "remaining_blocker_count": 0
+        },
+        {
           "name": "Chaos Warp",
           "oracle_id": "07a0cba9-8768-4fd9-a3d5-b0f83b4bf8e8",
           "remaining_blocker_count": 0
+        },
+        {
+          "name": "Choose Your Champion",
+          "oracle_id": "f860665e-9410-4d68-ad41-c064cf209ad3",
+          "remaining_blocker_count": 1
         },
         {
           "name": "Deathmist Raptor",
@@ -3217,8 +4035,28 @@
           "remaining_blocker_count": 0
         },
         {
+          "name": "I Am Never Alone",
+          "oracle_id": "9c5c163a-2aae-4e1b-835d-120efed8d2da",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "I Am Untouchable",
+          "oracle_id": "9694dfb6-21db-44a1-93ef-3871c0d51b8a",
+          "remaining_blocker_count": 0
+        },
+        {
           "name": "Kianne, Corrupted Memory",
           "oracle_id": "7fc9e800-da66-4dda-a56d-79daec9e943e",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "My Crushing Masterstroke",
+          "oracle_id": "b5a2ada4-6142-4f0b-9dff-265aac440eac",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "My Laughter Echoes",
+          "oracle_id": "c8653411-318b-41a9-8a74-f8b2ddd77892",
           "remaining_blocker_count": 0
         },
         {
@@ -3232,13 +4070,23 @@
           "remaining_blocker_count": 0
         },
         {
+          "name": "Only I Know What Awaits",
+          "oracle_id": "9df204e6-3c69-4e46-bb2a-8d6fbc644056",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Plots That Span Centuries",
+          "oracle_id": "18614bab-42af-47f8-a7eb-b961e96e661a",
+          "remaining_blocker_count": 0
+        },
+        {
           "name": "Primordial Mist",
           "oracle_id": "afc9e1d3-b012-49e9-8d22-89abbee03c22",
           "remaining_blocker_count": 1
         },
         {
-          "name": "Rakdos Charm",
-          "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea",
+          "name": "Reality Is Mine to Control",
+          "oracle_id": "88255a71-35a0-43d4-93a2-51d4530a0f2b",
           "remaining_blocker_count": 0
         },
         {
@@ -3249,6 +4097,11 @@
         {
           "name": "Spirit-Sister's Call",
           "oracle_id": "83914a83-4de2-4d64-9770-f68a12014167",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Time Bends to My Will",
+          "oracle_id": "d899b1a6-8c85-4996-a4c3-13f939afa955",
           "remaining_blocker_count": 0
         },
         {
@@ -3263,6 +4116,10 @@
         }
       ],
       "unlocked_cards": [
+        {
+          "name": "A Premonition of Your Demise",
+          "oracle_id": "3bf0b82f-6333-4083-8e27-e5c191fb3d54"
+        },
         {
           "name": "Aminatou's Augury",
           "oracle_id": "c9160997-0305-47f5-9a2f-77588d167da0"
@@ -3288,6 +4145,10 @@
           "oracle_id": "e0445c80-fa53-4c3e-881e-940e9fce7f57"
         },
         {
+          "name": "Chaos Is My Plaything",
+          "oracle_id": "63de6d28-4b75-4f48-aee1-e15c355fb7b2"
+        },
+        {
           "name": "Chaos Warp",
           "oracle_id": "07a0cba9-8768-4fd9-a3d5-b0f83b4bf8e8"
         },
@@ -3304,8 +4165,24 @@
           "oracle_id": "d0dd425b-fdba-41b4-b9e6-f5161610bd7e"
         },
         {
+          "name": "I Am Never Alone",
+          "oracle_id": "9c5c163a-2aae-4e1b-835d-120efed8d2da"
+        },
+        {
+          "name": "I Am Untouchable",
+          "oracle_id": "9694dfb6-21db-44a1-93ef-3871c0d51b8a"
+        },
+        {
           "name": "Kianne, Corrupted Memory",
           "oracle_id": "7fc9e800-da66-4dda-a56d-79daec9e943e"
+        },
+        {
+          "name": "My Crushing Masterstroke",
+          "oracle_id": "b5a2ada4-6142-4f0b-9dff-265aac440eac"
+        },
+        {
+          "name": "My Laughter Echoes",
+          "oracle_id": "c8653411-318b-41a9-8a74-f8b2ddd77892"
         },
         {
           "name": "Myriad Landscape",
@@ -3316,12 +4193,24 @@
           "oracle_id": "06bb4272-25d1-46db-8585-15f919267e1e"
         },
         {
-          "name": "Rakdos Charm",
-          "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea"
+          "name": "Only I Know What Awaits",
+          "oracle_id": "9df204e6-3c69-4e46-bb2a-8d6fbc644056"
+        },
+        {
+          "name": "Plots That Span Centuries",
+          "oracle_id": "18614bab-42af-47f8-a7eb-b961e96e661a"
+        },
+        {
+          "name": "Reality Is Mine to Control",
+          "oracle_id": "88255a71-35a0-43d4-93a2-51d4530a0f2b"
         },
         {
           "name": "Spirit-Sister's Call",
           "oracle_id": "83914a83-4de2-4d64-9770-f68a12014167"
+        },
+        {
+          "name": "Time Bends to My Will",
+          "oracle_id": "d899b1a6-8c85-4996-a4c3-13f939afa955"
         },
         {
           "name": "Winter, Cynical Opportunist",
@@ -3335,6 +4224,36 @@
     },
     {
       "rank": 2,
+      "semantic_fragments": [
+        "ability:activated",
+        "proposal:life-change"
+      ],
+      "ability_clauses": [
+        "operation::redistributelife at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no redistribution of life totals]"
+      ],
+      "likely_primitives": [
+        "ProposalKind::LifeChange"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "You Live Only Because I Will It",
+          "oracle_id": "69f04874-a3ab-4cc9-a685-01168d58ea06",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "You Live Only Because I Will It",
+          "oracle_id": "69f04874-a3ab-4cc9-a685-01168d58ea06"
+        }
+      ]
+    },
+    {
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"
@@ -3364,7 +4283,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"
@@ -3389,7 +4308,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 4,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
@@ -3409,6 +4328,31 @@
         {
           "name": "Primordial Mist",
           "oracle_id": "afc9e1d3-b012-49e9-8d22-89abbee03c22",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 6,
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "ability_clauses": [
+        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Choose Your Champion",
+          "oracle_id": "f860665e-9410-4d68-ad41-c064cf209ad3",
           "remaining_blocker_count": 1
         }
       ],

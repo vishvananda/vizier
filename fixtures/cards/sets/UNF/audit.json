@@ -2212,7 +2212,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::paycost at abilities[{number}].body.body.instructions[{number}].operation [engine:a payment that moves these objects]",
+          "ability_clause": "objectref::result at abilities[{number}].body.body.instructions[{number}].operation.cost.union[{number}].one [engine:object of an instruction that records no receipt]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -3327,6 +3327,34 @@
     {
       "rank": 16,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::result at abilities[{number}].body.body.instructions[{number}].operation.cost.union[{number}].one [engine:object of an instruction that records no receipt]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Tunnel of Love",
+          "oracle_id": "e6dd25bd-8017-4691-86ba-466c68d9fd8a"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Tunnel of Love",
+          "oracle_id": "e6dd25bd-8017-4691-86ba-466c68d9fd8a"
+        }
+      ]
+    },
+    {
+      "rank": 17,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addphases at abilities[{number}].body.body.instructions[{number}].operation [engine:effect at the start of an added phase]",
       "semantic_fragments": [
         "ability:activated"
@@ -3353,7 +3381,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger duration]",
       "semantic_fragments": [
@@ -3384,7 +3412,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging text boxes]",
       "semantic_fragments": [
@@ -3412,7 +3440,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no roll to visit as an instruction]",
       "semantic_fragments": [
@@ -3436,34 +3464,6 @@
         {
           "name": "Line Cutter",
           "oracle_id": "a43d9793-b2ee-427c-95ca-285611aa1a4d"
-        }
-      ]
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::paycost at abilities[{number}].body.body.instructions[{number}].operation [engine:a payment that moves these objects]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Tunnel of Love",
-          "oracle_id": "e6dd25bd-8017-4691-86ba-466c68d9fd8a"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Tunnel of Love",
-          "oracle_id": "e6dd25bd-8017-4691-86ba-466c68d9fd8a"
         }
       ]
     },
@@ -5608,6 +5608,7 @@
         "objectref::affected at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.add[{number}].add[{number}].objects.one [engine:each affected object as an operand]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.source [engine:the object of this event at its observer]",
+        "objectref::result at abilities[{number}].body.body.instructions[{number}].operation.cost.union[{number}].one [engine:object of an instruction that records no receipt]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
         "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
@@ -5627,7 +5628,6 @@
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:stored die results]",
         "operation::keywordeach at abilities[{number}].body.body.instructions[{number}].operation [engine:phase out until a stated event]",
         "operation::note at abilities[{number}].ability.body.instructions[{number}].operation [engine:note of more than one paid mana kind]",
-        "operation::paycost at abilities[{number}].body.body.instructions[{number}].operation [engine:a payment that moves these objects]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation.body.cost.instructions[{number}].operation.body.instructions[{number}].operation [engine:a payment that moves these objects]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
         "operation::putsticker at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no sticker sheets]",

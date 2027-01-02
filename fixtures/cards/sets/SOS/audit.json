@@ -8,8 +8,8 @@
   },
   "card_count": 271,
   "status_counts": {
-    "parsed": 263,
-    "unsupported": 8
+    "parsed": 264,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -954,19 +954,9 @@
     {
       "name": "Mana Sculpt",
       "oracle_id": "35e2f82e-7ca3-4a92-9134-b7999eef5337",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::manaspent at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.mana.amount [binding:spell payment of another object]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Masterful Flourish",
@@ -2108,34 +2098,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::manaspent at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.mana.amount [binding:spell payment of another object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Mana Sculpt",
-          "oracle_id": "35e2f82e-7ca3-4a92-9134-b7999eef5337"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Mana Sculpt",
-          "oracle_id": "35e2f82e-7ca3-4a92-9134-b7999eef5337"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:reflexive trigger in a mana ability]",
       "semantic_fragments": [
         "ability:activated"
@@ -2162,7 +2124,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::repeat at abilities[{number}].body.instructions[{number}].operation [engine:a repeat of an instruction by a computed number]",
       "semantic_fragments": [
@@ -2190,7 +2152,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].affected.objects.zone.filter [engine:card name chosen for a filter]",
       "semantic_fragments": [
@@ -2213,7 +2175,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].activate [engine:card name chosen for a filter]",
       "semantic_fragments": [
@@ -2236,7 +2198,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changespell at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
       "semantic_fragments": [
@@ -2259,7 +2221,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
       "semantic_fragments": [
@@ -2285,7 +2247,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:copy prohibition]",
       "semantic_fragments": [
@@ -2318,7 +2280,6 @@
         "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
         "ability::triggered at abilities[{number}] [engine:the mana spent on a triggering spell beside another value of the event]",
         "costpart::move at abilities[{number}] [engine:a cost alternative that no alternative kind states]",
-        "expr::manaspent at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.mana.amount [binding:spell payment of another object]",
         "objectfilter::chosen at abilities[{number}].affected.objects.zone.filter [engine:card name chosen for a filter]",
         "objectfilter::chosen at abilities[{number}].changes[{number}].activate [engine:card name chosen for a filter]",
         "operation::changespell at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
@@ -2328,9 +2289,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 8,
-      "complete_unlock_count": 7,
-      "score": 7810,
+      "blocked_count": 7,
+      "complete_unlock_count": 6,
+      "score": 6709,
       "blocked_cards": [
         {
           "name": "Choreographed Sparks",
@@ -2340,11 +2301,6 @@
         {
           "name": "Lorehold, the Historian",
           "oracle_id": "61a41cf1-60cc-45ba-aa98-493c14e87d9d",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Mana Sculpt",
-          "oracle_id": "35e2f82e-7ca3-4a92-9134-b7999eef5337",
           "remaining_blocker_count": 0
         },
         {
@@ -2381,10 +2337,6 @@
         {
           "name": "Lorehold, the Historian",
           "oracle_id": "61a41cf1-60cc-45ba-aa98-493c14e87d9d"
-        },
-        {
-          "name": "Mana Sculpt",
-          "oracle_id": "35e2f82e-7ca3-4a92-9134-b7999eef5337"
         },
         {
           "name": "Ral Zarek, Guest Lecturer",

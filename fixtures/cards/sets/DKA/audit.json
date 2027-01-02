@@ -8,8 +8,8 @@
   },
   "card_count": 158,
   "status_counts": {
-    "parsed": 150,
-    "unsupported": 8
+    "parsed": 153,
+    "unsupported": 5
   },
   "cards": [
     {
@@ -22,24 +22,9 @@
     {
       "name": "Alpha Brawl",
       "oracle_id": "cfc023e0-9e9d-48ac-bfb5-74bfd5977dee",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::dealdamagefromeach at abilities[{number}].body.instructions[{number}].operation [engine:damage from sources that can have left the battlefield]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Altar of the Lost",
@@ -688,19 +673,9 @@
     {
       "name": "Increasing Vengeance",
       "oracle_id": "a5ca7bd9-0964-405f-adb9-7c27153595e6",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions[{number}].otherwise [engine:decision within a sequence]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Jar of Eyeballs",
@@ -978,19 +953,9 @@
     {
       "name": "Sorin, Lord of Innistrad",
       "oracle_id": "5c780dda-ee76-482a-a610-53c321c4fdec",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::earlier at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.inset [engine:earlier objects that nothing keeps]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Soul Seizer // Ghastly Haunting",
@@ -1307,67 +1272,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::earlier at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.inset [engine:earlier objects that nothing keeps]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Sorin, Lord of Innistrad",
-          "oracle_id": "5c780dda-ee76-482a-a610-53c321c4fdec"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sorin, Lord of Innistrad",
-          "oracle_id": "5c780dda-ee76-482a-a610-53c321c4fdec"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::dealdamagefromeach at abilities[{number}].body.instructions[{number}].operation [engine:damage from sources that can have left the battlefield]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Alpha Brawl",
-          "oracle_id": "cfc023e0-9e9d-48ac-bfb5-74bfd5977dee"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Alpha Brawl",
-          "oracle_id": "cfc023e0-9e9d-48ac-bfb5-74bfd5977dee"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
       "semantic_fragments": [
         "ability:activated"
@@ -1394,35 +1298,7 @@
       ]
     },
     {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body.instructions[{number}].otherwise [engine:decision within a sequence]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Increasing Vengeance",
-          "oracle_id": "a5ca7bd9-0964-405f-adb9-7c27153595e6"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Increasing Vengeance",
-          "oracle_id": "a5ca7bd9-0964-405f-adb9-7c27153595e6"
-        }
-      ]
-    },
-    {
-      "rank": 8,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1445,7 +1321,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].instructions[{number}].operation [engine:optional triggered search for this quality]",
       "semantic_fragments": [
@@ -1477,17 +1353,15 @@
       "ability_clauses": [
         "objectfilter::chosen at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:choice that no single entry choice of the face makes]",
         "objectfilter::shares at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
-        "objectset::earlier at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.inset [engine:earlier objects that nothing keeps]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::search at abilities[{number}].body.instructions[{number}].instructions[{number}].operation [engine:optional triggered search for this quality]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
-        "program at abilities[{number}].body.instructions[{number}].otherwise [engine:decision within a sequence]"
+        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 6,
-      "complete_unlock_count": 6,
-      "score": 6607,
+      "blocked_count": 4,
+      "complete_unlock_count": 4,
+      "score": 4405,
       "blocked_cards": [
         {
           "name": "Counterlash",
@@ -1508,16 +1382,6 @@
           "name": "Havengul Lich",
           "oracle_id": "1fb02bad-0d1f-437f-a269-f51cc19b280f",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Increasing Vengeance",
-          "oracle_id": "a5ca7bd9-0964-405f-adb9-7c27153595e6",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sorin, Lord of Innistrad",
-          "oracle_id": "5c780dda-ee76-482a-a610-53c321c4fdec",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -1536,50 +1400,11 @@
         {
           "name": "Havengul Lich",
           "oracle_id": "1fb02bad-0d1f-437f-a269-f51cc19b280f"
-        },
-        {
-          "name": "Increasing Vengeance",
-          "oracle_id": "a5ca7bd9-0964-405f-adb9-7c27153595e6"
-        },
-        {
-          "name": "Sorin, Lord of Innistrad",
-          "oracle_id": "5c780dda-ee76-482a-a610-53c321c4fdec"
         }
       ]
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "operation::dealdamagefromeach at abilities[{number}].body.instructions[{number}].operation [engine:damage from sources that can have left the battlefield]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Alpha Brawl",
-          "oracle_id": "cfc023e0-9e9d-48ac-bfb5-74bfd5977dee",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Alpha Brawl",
-          "oracle_id": "cfc023e0-9e9d-48ac-bfb5-74bfd5977dee"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"

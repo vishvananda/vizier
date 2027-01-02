@@ -562,7 +562,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2516,34 +2516,6 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Elite Spellbinder",
-          "oracle_id": "8c4d7cbc-9cfc-4f0a-8844-e458ab806056"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Elite Spellbinder",
-          "oracle_id": "8c4d7cbc-9cfc-4f0a-8844-e458ab806056"
-        }
-      ]
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.then.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
       "semantic_fragments": [
         "ability:activated"
@@ -2570,7 +2542,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtokens at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:exiled cards that a creation links to its token]",
       "semantic_fragments": [
@@ -2607,7 +2579,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger creation value]",
       "semantic_fragments": [
@@ -2638,7 +2610,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.body.instructions[{number}].operation [engine:staged reflexive trigger]",
       "semantic_fragments": [
@@ -2662,6 +2634,34 @@
         {
           "name": "Valentin, Dean of the Vein // Lisette, Dean of the Root",
           "oracle_id": "6e1aa07a-5d9b-4daf-8dc4-c1717360855f"
+        }
+      ]
+    },
+    {
+      "rank": 13,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Elite Spellbinder",
+          "oracle_id": "8c4d7cbc-9cfc-4f0a-8844-e458ab806056"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Elite Spellbinder",
+          "oracle_id": "8c4d7cbc-9cfc-4f0a-8844-e458ab806056"
         }
       ]
     },
@@ -3033,11 +3033,11 @@
         "modeselection at abilities[{number}].announcement.modes [engine:a mode choice that can be declined]",
         "movementdestination::library at abilities[{number}].body.instructions[{number}].operation.destination [engine:shuffle of a moved set]",
         "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}] [engine:controller or origin of an entry this turn]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
         "objectset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.then.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:learn after a decision or a branch of its resolution]",
         "operation::playersdo at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:an action of several players beside its operands]",
         "operation::reflexivetrigger at abilities[{number}].body.body.instructions[{number}].operation [engine:staged reflexive trigger]",
+        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
         "playerrule::prohibit at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:card name chosen for a filter]",
         "program at abilities[{number}].body [engine:shuffle within a sequence]",
         "replacementevent::player at abilities[{number}].ability [engine:no replacement from outside the battlefield]"

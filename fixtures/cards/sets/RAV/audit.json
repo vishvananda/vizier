@@ -220,15 +220,6 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:the event's object as an operand of this test]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "operation::attach at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
           "semantic_fragments": [
             "ability:activated"
@@ -2421,6 +2412,34 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::attach at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Breath of Fury",
+          "oracle_id": "fdaa0faf-e7ee-48b3-9330-de0fc3792ad3"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Breath of Fury",
+          "oracle_id": "fdaa0faf-e7ee-48b3-9330-de0fc3792ad3"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice outside the resolution of a stack object]",
       "semantic_fragments": [
         "ability:activated",
@@ -2450,7 +2469,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation [engine:several chosen colors for this effect in this position]",
       "semantic_fragments": [
@@ -2481,7 +2500,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger over the combat history of one creature]",
       "semantic_fragments": [
@@ -2512,7 +2531,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::decides at abilities[{number}].body.instructions[{number}].operation [engine:no other player makes this decision]",
       "semantic_fragments": [
@@ -2540,7 +2559,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].body.instructions[{number}].operation [engine:library search has no single place]",
       "semantic_fragments": [
@@ -2568,7 +2587,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::optionaladditional at abilities[{number}].changes[{number}] [engine:no static offers a spell an optional additional cost]",
       "semantic_fragments": [
@@ -2597,7 +2616,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of different effects over several players]",
       "semantic_fragments": [
@@ -2620,7 +2639,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::couldenchant at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.filter.allof[{number}] [engine:what an aura could enchant]",
       "semantic_fragments": [
@@ -2643,7 +2662,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::couldenchant at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.filter.allof[{number}] [engine:what an aura could enchant]",
       "semantic_fragments": [
@@ -2666,7 +2685,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::iscard at abilities[{number}].event.spells.allof[{number}] [engine:card or copy of a spell]",
       "semantic_fragments": [
@@ -2689,7 +2708,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sameobject at abilities[{number}].ability.body.instructions[{number}].operation.anyof[{number}] [engine:identity of the source in a predicate of this reader]",
       "semantic_fragments": [
@@ -2712,7 +2731,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sameobject at abilities[{number}].ability.body.instructions[{number}].operation.anyof[{number}].allof[{number}].not [engine:identity of the source in a predicate of this reader]",
       "semantic_fragments": [
@@ -2735,7 +2754,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shares at abilities[{number}].ability.body.instructions[{number}].operation.anyof[{number}].allof[{number}] [engine:comparison with an object of an announcement or a rule]",
       "semantic_fragments": [
@@ -2753,29 +2772,6 @@
         {
           "name": "Wojek Apothecary",
           "oracle_id": "23ea480c-99e3-4cbf-8d24-9ea92230f57b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:the event's object as an operand of this test]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Breath of Fury",
-          "oracle_id": "fdaa0faf-e7ee-48b3-9330-de0fc3792ad3"
         }
       ],
       "unlocked_cards": []
@@ -2921,29 +2917,6 @@
     {
       "rank": 24,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::attach at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Breath of Fury",
-          "oracle_id": "fdaa0faf-e7ee-48b3-9330-de0fc3792ad3"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 25,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
         "ability:activated"
@@ -2965,7 +2938,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.actor [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2988,7 +2961,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -3011,7 +2984,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::if at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -3052,7 +3025,6 @@
         "objectfilter::sameobject at abilities[{number}].ability.body.instructions[{number}].operation.anyof[{number}] [engine:identity of the source in a predicate of this reader]",
         "objectfilter::sameobject at abilities[{number}].ability.body.instructions[{number}].operation.anyof[{number}].allof[{number}].not [engine:identity of the source in a predicate of this reader]",
         "objectfilter::shares at abilities[{number}].ability.body.instructions[{number}].operation.anyof[{number}].allof[{number}] [engine:comparison with an object of an announcement or a rule]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:the event's object as an operand of this test]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.one [engine:the object of this event in this frame]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
         "objectset::observed at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:looked-at cards that no register holds here]",
@@ -3069,7 +3041,7 @@
       "provisional_route": "D",
       "blocked_count": 10,
       "complete_unlock_count": 10,
-      "score": 11023,
+      "score": 11022,
       "blocked_cards": [
         {
           "name": "Auratouched Mage",

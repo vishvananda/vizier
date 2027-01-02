@@ -5,8 +5,15 @@
   "collector_numbers": [
     "190"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.damage.entry_excludes_its_own_source",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.RTR.rakdos-charm",
+    "set.RTR.rakdos-charm-artifact",
+    "set.RTR.rakdos-charm-graveyard"
+  ]
 }

@@ -2428,7 +2428,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2610,34 +2610,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Zero, Incorporeal Sensate",
-          "oracle_id": "746e494e-fdc4-415e-8a82-d35e11ebeccb"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Zero, Incorporeal Sensate",
-          "oracle_id": "746e494e-fdc4-415e-8a82-d35e11ebeccb"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:delayed trigger of a step with a stated duration]",
       "semantic_fragments": [
         "ability:activated",
@@ -2667,7 +2639,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:created trigger watched object]",
       "semantic_fragments": [
@@ -2698,7 +2670,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtriggerrule at abilities[{number}].body.instructions[{number}].operation [engine:no temporary change to how often abilities trigger]",
       "semantic_fragments": [
@@ -2729,7 +2701,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle after a search step that is not modeled]",
       "semantic_fragments": [
@@ -2757,7 +2729,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:look at the cards of a permission]",
       "semantic_fragments": [
@@ -2781,6 +2753,34 @@
         {
           "name": "Vulcan Mind-Meld",
           "oracle_id": "a6aa204a-0be9-4a38-b54c-82538adfe7f1"
+        }
+      ]
+    },
+    {
+      "rank": 12,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Zero, Incorporeal Sensate",
+          "oracle_id": "746e494e-fdc4-415e-8a82-d35e11ebeccb"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Zero, Incorporeal Sensate",
+          "oracle_id": "746e494e-fdc4-415e-8a82-d35e11ebeccb"
         }
       ]
     },
@@ -3092,11 +3092,11 @@
         "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:decision inside a player loop]",
         "objectfilter::abilityof at abilities[{number}].event.events[{number}].abilities [engine:test of the source of an observed activation]",
         "objectset::copies at abilities[{number}].ability.body.instructions[{number}].operation.cards [engine:copies of cards outside the offer that casts them]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
         "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle after a search step that is not modeled]",
         "playerref::acting at abilities[{number}].ability.body.instructions[{number}].operation.amount.event.one [engine:record of the player who acted]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:look at the cards of a permission]",
+        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
         "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
         "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:beam up prohibition]"
       ],

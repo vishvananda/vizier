@@ -1129,7 +1129,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].condition.left.countobjects [engine:this action on the cards of a sequence]",
+          "ability_clause": "objectset::take at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].condition.left.countobjects.objects [engine:zone order after an earlier instruction of the program]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2534,7 +2534,7 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].condition.left.countobjects [engine:this action on the cards of a sequence]",
+      "normalized_template": "objectset::take at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].condition.left.countobjects.objects [engine:zone order after an earlier instruction of the program]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3230,8 +3230,8 @@
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation [engine:several color choices in one mana trigger]",
         "movementdestination::library at abilities[{number}].body.instructions[{number}].options[{number}].option.instructions[{number}].operation.destination [engine:chosen library order after a choice by several players]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:one object of a creation that a reference cannot name]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].condition.left.countobjects [engine:this action on the cards of a sequence]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+        "objectset::take at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].condition.left.countobjects.objects [engine:zone order after an earlier instruction of the program]",
         "objectset::unselected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.inset [engine:unchosen objects of this choice]",
         "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
         "operation::attachchosen at abilities[{number}].body.instructions[{number}] [engine:a choice among permanents of several controllers]",

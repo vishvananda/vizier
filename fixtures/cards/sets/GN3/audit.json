@@ -727,28 +727,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "ballot::words at abilities[{number}].ability.body.instructions[{number}].body [engine:no vote in a resolution with targets]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].ability.body.instructions[{number}].then [engine:decision within a sequence]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "voteoption::word at abilities[{number}].ability.body.instructions[{number}].condition [engine:no vote in this program]",
+          "ability_clause": "program at abilities[{number}].ability [engine:a second read of the cast spell beside its copy]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -923,74 +902,30 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ballot::words at abilities[{number}].ability.body.instructions[{number}].body [engine:no vote in a resolution with targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Split Decision",
-          "oracle_id": "5f725d51-e133-488c-9ca9-1c7b0523b5bd"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].ability.body.instructions[{number}].then [engine:decision within a sequence]",
+      "normalized_template": "program at abilities[{number}].ability [engine:a second read of the cast spell beside its copy]",
       "semantic_fragments": [
         "ability:activated"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 1,
-      "complete_unlock_count": 0,
+      "complete_unlock_count": 1,
       "prerequisite_reuse": 1,
       "new_primitives": 1,
       "exceptional_interactions": 0,
-      "score": 95,
+      "score": 1095,
       "blocked_cards": [
         {
           "name": "Split Decision",
           "oracle_id": "5f725d51-e133-488c-9ca9-1c7b0523b5bd"
         }
       ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "voteoption::word at abilities[{number}].ability.body.instructions[{number}].condition [engine:no vote in this program]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
+      "unlocked_cards": [
         {
           "name": "Split Decision",
           "oracle_id": "5f725d51-e133-488c-9ca9-1c7b0523b5bd"
         }
-      ],
-      "unlocked_cards": []
+      ]
     }
   ],
   "semantic_clusters": [
@@ -1000,47 +935,26 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "program at abilities[{number}].ability.body.instructions[{number}].then [engine:decision within a sequence]",
-        "voteoption::word at abilities[{number}].ability.body.instructions[{number}].condition [engine:no vote in this program]"
+        "program at abilities[{number}].ability [engine:a second read of the cast spell beside its copy]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 102,
+      "complete_unlock_count": 1,
+      "score": 1101,
       "blocked_cards": [
         {
           "name": "Split Decision",
           "oracle_id": "5f725d51-e133-488c-9ca9-1c7b0523b5bd",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         }
       ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "ballot::words at abilities[{number}].ability.body.instructions[{number}].body [engine:no vote in a resolution with targets]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
+      "unlocked_cards": [
         {
           "name": "Split Decision",
-          "oracle_id": "5f725d51-e133-488c-9ca9-1c7b0523b5bd",
-          "remaining_blocker_count": 2
+          "oracle_id": "5f725d51-e133-488c-9ca9-1c7b0523b5bd"
         }
-      ],
-      "unlocked_cards": []
+      ]
     }
   ]
 }

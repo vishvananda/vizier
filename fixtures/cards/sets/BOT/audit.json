@@ -223,18 +223,6 @@
             "ProposalKind::Damage"
           ],
           "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::source at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:no operand for this permanent target]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
         }
       ]
     },
@@ -325,6 +313,39 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::damage at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.object [engine:an object of this damage event at its observer]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:damage",
+        "proposal:damage"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::DealDamage",
+        "ProposalKind::Damage"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Slicer, Hired Muscle // Slicer, High-Speed Antagonist",
+          "oracle_id": "fa716557-8e75-4617-8310-ab23a9ca1af1"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Slicer, Hired Muscle // Slicer, High-Speed Antagonist",
+          "oracle_id": "fa716557-8e75-4617-8310-ab23a9ca1af1"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "change::chosenability at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:ability that no choice of this resolution names]",
       "semantic_fragments": [
         "ability:activated"
@@ -346,7 +367,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a counter removal with a least number the payer may exceed]",
       "semantic_fragments": [
@@ -369,7 +390,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:land that a play observation does not name]",
       "semantic_fragments": [
@@ -392,7 +413,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:amount of this event at its observer]",
       "semantic_fragments": [
@@ -415,7 +436,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::paidcountersremoved at abilities[{number}].body.instructions[{number}].operation.amount [engine:number of counters that this payment removed]",
       "semantic_fragments": [
@@ -433,34 +454,6 @@
         {
           "name": "Arcee, Sharpshooter // Arcee, Acrobatic Coupe",
           "oracle_id": "9fba3097-d53f-4ea4-b5d2-8adddaa09524"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::damage at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.object [engine:an object of this damage event at its observer]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Slicer, Hired Muscle // Slicer, High-Speed Antagonist",
-          "oracle_id": "fa716557-8e75-4617-8310-ab23a9ca1af1"
         }
       ],
       "unlocked_cards": []
@@ -536,32 +529,6 @@
     },
     {
       "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:no operand for this permanent target]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Slicer, Hired Muscle // Slicer, High-Speed Antagonist",
-          "oracle_id": "fa716557-8e75-4617-8310-ab23a9ca1af1"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseatrandom at abilities[{number}].body.instructions[{number}].operation [engine:player chosen at random for a later instruction]",
       "semantic_fragments": [
@@ -673,8 +640,8 @@
       ],
       "provisional_route": "A",
       "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "score": 1202,
+      "complete_unlock_count": 2,
+      "score": 2202,
       "blocked_cards": [
         {
           "name": "Megatron, Tyrant // Megatron, Destructive Force",
@@ -684,13 +651,17 @@
         {
           "name": "Slicer, Hired Muscle // Slicer, High-Speed Antagonist",
           "oracle_id": "fa716557-8e75-4617-8310-ab23a9ca1af1",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
         {
           "name": "Megatron, Tyrant // Megatron, Destructive Force",
           "oracle_id": "33e88072-3840-4090-8d0b-7fb38279e150"
+        },
+        {
+          "name": "Slicer, Hired Muscle // Slicer, High-Speed Antagonist",
+          "oracle_id": "fa716557-8e75-4617-8310-ab23a9ca1af1"
         }
       ]
     },
@@ -716,31 +687,6 @@
         {
           "name": "Blitzwing, Cruel Tormentor // Blitzwing, Adaptive Assailant",
           "oracle_id": "9a10668a-df42-40c2-88d1-ad3b2aba5b03",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "objectref::source at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:no operand for this permanent target]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Slicer, Hired Muscle // Slicer, High-Speed Antagonist",
-          "oracle_id": "fa716557-8e75-4617-8310-ab23a9ca1af1",
           "remaining_blocker_count": 1
         }
       ],

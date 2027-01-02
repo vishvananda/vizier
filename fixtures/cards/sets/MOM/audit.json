@@ -1004,7 +1004,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2623,34 +2623,6 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Invasion of Gobakhan // Lightshield Array",
-          "oracle_id": "86c32a56-3272-4738-b0b3-a8aa49a17ce4"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Invasion of Gobakhan // Lightshield Array",
-          "oracle_id": "86c32a56-3272-4738-b0b3-a8aa49a17ce4"
-        }
-      ]
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.amount.add[{number}].countobjects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
         "ability:activated"
@@ -2677,7 +2649,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::repeat at abilities[{number}].ability.body.instructions[{number}].operation [engine:a repeat of an instruction by a computed number]",
       "semantic_fragments": [
@@ -2705,7 +2677,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
       "semantic_fragments": [
@@ -2729,6 +2701,34 @@
         {
           "name": "Urabrask // The Great Work",
           "oracle_id": "4b1da9aa-a30c-44b8-a10e-f9dc3fe70b6f"
+        }
+      ]
+    },
+    {
+      "rank": 12,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Invasion of Gobakhan // Lightshield Array",
+          "oracle_id": "86c32a56-3272-4738-b0b3-a8aa49a17ce4"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Invasion of Gobakhan // Lightshield Array",
+          "oracle_id": "86c32a56-3272-4738-b0b3-a8aa49a17ce4"
         }
       ]
     },
@@ -3191,7 +3191,6 @@
         "objectfilter::protectedby at abilities[{number}].body.instructions[{number}].operation.recipients.objects.zone.filter.allof[{number}] [engine:battle protector]",
         "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectref::query at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.objects.one [engine:new object that a cost payment made]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
         "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.amount.add[{number}].countobjects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
@@ -3201,6 +3200,7 @@
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search outside the game]",
         "playerrule::playpermission at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
+        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
         "program at abilities[{number}].body [engine:value that an earlier choice writes]",
         "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:copy prohibition]"
       ],

@@ -963,6 +963,13 @@
       "ruleset_hash": "9307ac2ae16d2b38e7c8f2b08dbf3c0343da8c27f6acf387805c3ee83bf5cc59"
     },
     {
+      "oracle_id": "8432df19-dbf4-457b-8c0b-1f4b3a0a37d2",
+      "structured_import_hash": "1487828a38a2989b9fa6a05ec5a73640637da6c64e21b49ca26f1435d01a3454",
+      "catalog_hash": "e777fc0a97c1739aa906518d4c7a798446fefc5860980076643aa35cc8bd5b24",
+      "semantic_catalog_hash": "d8d0530520f21f65729e5296eb9e77c2b8c38fdd9849322aac2862737bb06b1f",
+      "ruleset_hash": "d86e883a94c4918ba80860b24e89d91ee9d72ae442a458a690a24929d707fd51"
+    },
+    {
       "oracle_id": "84adce5c-39c7-425e-b163-4a1a3977364b",
       "structured_import_hash": "8bd698f3af78b6677b410bdc7b6b3bd78118edd839cdde5422c856dc394ec3ed",
       "catalog_hash": "d7b86f6b40b8d997d7cc2afc335b2a9ced7bf3930fb297b13f255b2d9276debb",
@@ -2386,6 +2393,27 @@
           "start": 0,
           "end": 20,
           "text": "Mutate {2}{W/B}{W/B}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "8432df19-dbf4-457b-8c0b-1f4b3a0a37d2",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.mutate.mana",
+        "carrier_hash": "e777fc0a97c1739aa906518d4c7a798446fefc5860980076643aa35cc8bd5b24",
+        "location": "cost.mutate",
+        "span": {
+          "start": 0,
+          "end": 13,
+          "text": "Mutate {5}{G}"
         }
       },
       {

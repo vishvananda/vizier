@@ -501,6 +501,13 @@
       "ruleset_hash": "6247a2b7653429e5a9cc238424436b82999ba2c182badbc397c37c59eabd1733"
     },
     {
+      "oracle_id": "43a6de3e-152e-4af1-acec-53405742425c",
+      "structured_import_hash": "86daa2e3fb178860beb582733026f2684c1617dd5ab64daa701a21a1fb78e70b",
+      "catalog_hash": "2ca98736b72fa3203ac6c04a41f3370f5a9ab1e78f582200d033620f0107b8d4",
+      "semantic_catalog_hash": "12f3c9de70b129d4e7d68a8269701d309cb83b2e22238f9f98c0af0092d054b7",
+      "ruleset_hash": "06ba19a8e35d586f0bbdc1fd7967f34ae70a3145caa2706c6b10d1148e5b17ea"
+    },
+    {
       "oracle_id": "43ccc568-2509-49b6-99d7-c56900d1565a",
       "structured_import_hash": "9646c5715449d68dc6cf69a8a4cd00fdca581e64c2a6e0717d52cf4c7fafe53c",
       "catalog_hash": "b9b4694fcc4386194872ce3b4c8dc7bea172a46ded956d83b1fb7a134fdf7098",
@@ -2260,6 +2267,27 @@
           "start": 0,
           "end": 11,
           "text": "Gift a card"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "43a6de3e-152e-4af1-acec-53405742425c",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.flashback.mana",
+        "carrier_hash": "2ca98736b72fa3203ac6c04a41f3370f5a9ab1e78f582200d033620f0107b8d4",
+        "location": "cost.flashback",
+        "span": {
+          "start": 253,
+          "end": 269,
+          "text": "Flashback {3}{U}"
         }
       },
       {
