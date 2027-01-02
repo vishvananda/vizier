@@ -892,10 +892,10 @@ fn changes_to(query: RulesQuery<'_>, spell: ObjectId) -> Result<Vec<&SpellChange
 
 /// Where this spell goes as it resolves instead of its owner's graveyard, and
 /// the source of the record that says so. One pass over the bound records.
-pub(super) fn resolves_instead<'a>(
-    query: RulesQuery<'a>,
+pub(super) fn resolves_instead(
+    query: RulesQuery<'_>,
     spell: ObjectId,
-) -> Result<Option<(ResolveInstead, &'a RulesSource)>, EngineFault> {
+) -> Result<Option<(ResolveInstead, &RulesSource)>, EngineFault> {
     for (_, record) in records(query, BOUND_SPELL_CHANGE) {
         if !matches!(
             record.captured.first(),

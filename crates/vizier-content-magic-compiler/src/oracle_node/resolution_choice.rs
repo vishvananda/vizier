@@ -155,7 +155,7 @@ fn option_program(option: &ir::Operand) -> Option<Cow<'_, ir::Program>> {
             };
             instructions.extend(program.instructions.iter().cloned());
         }
-        return (!parts.is_empty()).then(|| Cow::Owned(ir::Program { instructions }));
+        return (!parts.is_empty()).then_some(Cow::Owned(ir::Program { instructions }));
     }
     if let ir::Operand::Term {
         family, operands, ..

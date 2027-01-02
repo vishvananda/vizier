@@ -286,10 +286,13 @@ fn owned_or_suspended(options: &[ir::Cost]) -> Option<OwnedOrSuspended<'_>> {
     let [first, second] = options else {
         return None;
     };
-    let (permanents, first_counter) =
-        one_counter(first, ir::EventZone::Battlefield, ir::ObjectKind::Permanent)?;
+    let (permanents, first_counter) = one_counter(
+        first,
+        &ir::EventZone::Battlefield,
+        &ir::ObjectKind::Permanent,
+    )?;
     let (suspended, second_counter) =
-        one_counter(second, ir::EventZone::Exile, ir::ObjectKind::Card)?;
+        one_counter(second, &ir::EventZone::Exile, &ir::ObjectKind::Card)?;
     let controlled = matches!(
         permanents,
         F::ControlledBy(PlayerSet::One(P::AbilityController))
@@ -364,11 +367,11 @@ fn owned_or_suspended_removal(
 
 /// The filter and the kind of a cost that takes one counter of a stated kind
 /// from one object of `zone` that the payer chooses.
-fn one_counter(
-    cost: &ir::Cost,
-    zone: ir::EventZone,
-    kind: ir::ObjectKind,
-) -> Option<(&ir::ObjectFilter, &oracle_ir::counter::CounterKind)> {
+fn one_counter<'a>(
+    cost: &'a ir::Cost,
+    zone: &ir::EventZone,
+    kind: &ir::ObjectKind,
+) -> Option<(&'a ir::ObjectFilter, &'a oracle_ir::counter::CounterKind)> {
     let [ir::CostPart::RemoveCounters { removals }] = cost.parts.as_slice() else {
         return None;
     };
@@ -393,7 +396,7 @@ fn one_counter(
     else {
         return None;
     };
-    (*found == zone && *objects == kind).then_some((filter, counter))
+    (found == zone && objects == kind).then_some((filter, counter))
 }
 
 /// Two mana costs that one hybrid symbol states exactly (rule 107.4e): two

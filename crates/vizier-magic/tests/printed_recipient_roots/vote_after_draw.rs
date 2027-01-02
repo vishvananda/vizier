@@ -101,7 +101,7 @@ fn a_vote_after_a_draw_waits_in_both_recipient_roots() {
         let ballot = MagicCommand::ChooseValue {
             decision_id: pending.id,
             decision_revision: pending.expected_revision,
-            value: pending.candidates[0].clone(),
+            value: pending.candidates[0],
         };
         let next = issued(engine, command_id, A, &ballot);
         assert!(
