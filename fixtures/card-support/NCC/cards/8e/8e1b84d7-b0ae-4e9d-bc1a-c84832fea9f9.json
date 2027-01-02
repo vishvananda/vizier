@@ -6,8 +6,15 @@
     "54",
     "154"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.filter_facts.untap_a_permanent_with_another_name",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.NCC.turf-war",
+    "set.NCC.turf-war-back",
+    "set.NCC.turf-war-uncontested"
+  ]
 }

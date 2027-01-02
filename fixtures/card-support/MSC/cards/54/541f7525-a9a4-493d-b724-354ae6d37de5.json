@@ -5,8 +5,17 @@
   "collector_numbers": [
     "621"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_controller_draws_card",
+    "foundation.group_discard.raker"
+  ],
+  "set_cases": [
+    "set.MSC.flying-drone",
+    "set.MSC.flying-drone-combat",
+    "set.MSC.flying-drone-combat-ground",
+    "set.MSC.flying-drone-full",
+    "set.MSC.flying-drone-itself"
+  ]
 }

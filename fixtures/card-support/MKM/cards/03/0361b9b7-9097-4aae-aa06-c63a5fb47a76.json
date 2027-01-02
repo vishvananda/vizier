@@ -5,8 +5,16 @@
   "collector_numbers": [
     "171"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.static_condition.aura_entered_this_turn"
+  ],
+  "set_cases": [
+    "set.MKM.pompous-gadabout",
+    "set.MKM.pompous-gadabout-hexproof",
+    "set.MKM.pompous-gadabout-nameless",
+    "set.MKM.pompous-gadabout-their-turn"
+  ]
 }

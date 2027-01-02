@@ -5,8 +5,19 @@
   "collector_numbers": [
     "152"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.inspected_library_hand_decline",
+    "foundation.library_movement.spell_moves_two_tapped"
+  ],
+  "set_cases": [
+    "set.KLD.dubious-challenge",
+    "set.KLD.dubious-challenge-declined",
+    "set.KLD.dubious-challenge-eleventh",
+    "set.KLD.dubious-challenge-noncreature",
+    "set.KLD.dubious-challenge-none",
+    "set.KLD.dubious-challenge-one",
+    "set.KLD.dubious-challenge-three"
+  ]
 }

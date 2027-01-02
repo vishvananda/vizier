@@ -5,8 +5,17 @@
   "collector_numbers": [
     "82"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.stack_copies.retarget_spell_to_chosen"
+  ],
+  "set_cases": [
+    "set.ODY.divert",
+    "set.ODY.divert-no-other",
+    "set.ODY.divert-no-target",
+    "set.ODY.divert-paid",
+    "set.ODY.divert-same",
+    "set.ODY.divert-target"
+  ]
 }

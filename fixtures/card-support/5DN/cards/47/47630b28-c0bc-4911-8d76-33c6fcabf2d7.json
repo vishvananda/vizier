@@ -5,8 +5,17 @@
   "collector_numbers": [
     "49"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.5DN.endless-whispers",
+    "set.5DN.endless-whispers-before",
+    "set.5DN.endless-whispers-gone",
+    "set.5DN.endless-whispers-theirs",
+    "set.5DN.endless-whispers-you"
+  ]
 }
