@@ -7,7 +7,7 @@ use crate::departed_copy::{
 use crate::knight::{object_in, resolve, root};
 use vizier_magic_wire::state::ZoneKind;
 use vizier_magic_wire::{
-    AbilityActivation, MagicCommand, MagicEngine, MagicOutcome, ManaPaymentChoice,
+    AbilityActivation, MagicCommand, MagicEngine, MagicOutcome, ManaPaymentChoice, SimulationError,
 };
 
 const CARDS: &str = include_str!("esoteric_duplicator.jsonl");
@@ -93,19 +93,22 @@ fn resume(game: &mut MagicEngine, pay: bool) {
 #[test]
 fn paid_self_copy_and_decline_from_each_payment_root() {
     let pending = offer(DUPLICATOR, false);
-    for viewer in [A, B] {
-        let mut game = root(&pending, viewer).expect("pending payment");
-        let mut declined = root(&pending, viewer).expect("pending payment to decline");
-        resume(&mut declined, false);
-        assert_eq!(declined.audit_delayed_trigger_effects().count(), 0);
-        let mut id = 510;
-        advance_to_end(&mut declined, &mut id, A);
-        assert!(tokens(&declined).is_empty());
-        resume(&mut game, true);
-        check_wait(&game, A, |after, token| {
-            check_name(after, token, "Esoteric Duplicator", A);
-        });
-    }
+    // The wait for a price is the payer's information.
+    assert!(matches!(
+        root(&pending, B),
+        Err(SimulationError::IncompleteKnowledge)
+    ));
+    let mut game = root(&pending, A).expect("pending payment");
+    let mut declined = root(&pending, A).expect("pending payment to decline");
+    resume(&mut declined, false);
+    assert_eq!(declined.audit_delayed_trigger_effects().count(), 0);
+    let mut id = 510;
+    advance_to_end(&mut declined, &mut id, A);
+    assert!(tokens(&declined).is_empty());
+    resume(&mut game, true);
+    check_wait(&game, A, |after, token| {
+        check_name(after, token, "Esoteric Duplicator", A);
+    });
 }
 
 #[test]
