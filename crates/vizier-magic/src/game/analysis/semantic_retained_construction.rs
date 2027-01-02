@@ -458,9 +458,9 @@ pub(in crate::game::analysis) fn reconstruct_object_role<H>(
                             .is_some_and(|face| face.escape.is_some()))
                     || (cast_method == Some(crate::game::jump_start::JUMP_START_CAST)
                         && crate::game::jump_start::has(&engine.pack, card.face.face))
-                    || (cast_method
+                    // A printed and a granted mayhem both cast from there.
+                    || cast_method
                         == Some(crate::game::graveyard_discard::GRAVEYARD_DISCARD_CAST)
-                        && crate::game::graveyard_discard::has(&engine.pack, card.face.face))
                     || (cast_method == Some(crate::game::retrace::RETRACE_CAST)
                         && crate::game::retrace::has(&engine.pack, card.face.face)))
             }) {
@@ -478,7 +478,13 @@ pub(in crate::game::analysis) fn reconstruct_object_role<H>(
                 // Rule 702.35a fixes this origin even after the trigger retires.
                 engine.location(crate::state::ZoneKind::Exile, None)
             } else if let Some(actor) =
-                row.recorded_hand(engine, crate::game::cast_record::STATED_CAST_ORIGIN, true)
+                // Stated for the current controller, who can have taken the
+                // spell from its caster.
+                row.recorded_hand(
+                    engine,
+                    crate::game::cast_record::STATED_CAST_ORIGIN,
+                    false,
+                )
             {
                 engine.location(crate::state::ZoneKind::Hand, Some(actor))
             } else {
