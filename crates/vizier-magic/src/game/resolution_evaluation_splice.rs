@@ -2,12 +2,13 @@
 use super::context::Context;
 use crate::game::evaluator::EvaluationContinuationExt as _;
 use crate::game::{
-    EngineFault,
+    EngineFault, MagicEngine,
     query::{AbilityTargetQueries, RulesQuery, TargetObservation},
 };
 use crate::state::{ProgramEvaluation, StackChoices};
 use vizier_content_magic::{AbilityDefId, AbilityDefinition, TargetGroupDefinition};
 use vizier_core::ObjectId;
+use vizier_rules::{Operation, choice_prefix::ChoicePosition};
 
 pub(super) fn selected<'a>(
     query: RulesQuery<'a>,
@@ -207,6 +208,92 @@ pub(super) fn next(
         .checked_add(evaluation.continuation.state.remaining_work)
         .ok_or(EngineFault::ProgramEvaluation)?;
     Ok(Some(next))
+}
+
+/// The program of each spliced text of the spell.
+pub(super) fn programs<'a>(
+    query: RulesQuery<'a>,
+    context: &Context<'_>,
+) -> impl Iterator<Item = (u32, &'a vizier_rules::Program, u64)> {
+    let count = match context {
+        Context::Spell { spell, .. } => spell.choices.splices().len(),
+        Context::Ability(_) | Context::Inherent { .. } => 0,
+    };
+    (0..).take(count).filter_map(move |ordinal| {
+        let program = selected(query, context, ordinal)?.0.primary_program()?;
+        let (program, report) = query.pack.verified_program(program)?;
+        Some((ordinal, program, report.worst_case_work))
+    })
+}
+
+/// The evaluation of the spliced text that waits: the one of the cursor, or,
+/// for a root that a recipient builds, the only spliced text that holds the
+/// instruction while the spell's own text does not. The earlier texts are a
+/// finished prefix of the resolution. The work is linear in the operations of
+/// the texts.
+pub(super) fn waiting(
+    engine: &MagicEngine,
+    context: &Context<'_>,
+    object: ObjectId,
+    waits: &impl Fn(&Operation) -> bool,
+) -> Result<Option<ProgramEvaluation>, EngineFault> {
+    let query = engine.rules_query();
+    if programs(query, context).next().is_none() {
+        return Ok(None);
+    }
+    let retained = engine
+        .in_flight
+        .as_ref()
+        .filter(|cursor| cursor.subject.object_opt() == Some(object))
+        .and_then(|cursor| cursor.evaluation.as_ref());
+    let holds = |program: &vizier_rules::Program| {
+        ChoicePosition::find(&program.operations, waits).is_none_or(|found| !found.is_empty())
+    };
+    let ordinal = if let Some(retained) = retained {
+        retained.splice_ordinal
+    } else {
+        let own = query
+            .pack
+            .verified_program(context.program())
+            .is_some_and(|(program, _)| holds(program))
+            || (1..=super::modal::occurrences(query, context)).any(|ordinal| {
+                super::modal::occurrence_program(query, context, ordinal)
+                    .is_ok_and(|(program, _)| holds(program))
+            });
+        let mut holders = programs(query, context).filter(|(_, program, _)| holds(program));
+        match (own, holders.next(), holders.next()) {
+            (false, Some((ordinal, ..)), None) => Some(ordinal),
+            _ => None,
+        }
+    };
+    let Some(ordinal) = ordinal else {
+        return Ok(None);
+    };
+    let mut evaluation = new(query, context, ordinal)?;
+    // The unused work of the finished texts is a budget, not a rules fact.
+    if let Some(retained) = retained {
+        let mut limit = query
+            .pack
+            .verified_program(context.program())
+            .ok_or(EngineFault::AbilityProgram)?
+            .1
+            .worst_case_work;
+        let modes = (1..=super::modal::occurrences(query, context))
+            .map(|mode| Ok(super::modal::occurrence_program(query, context, mode)?.1));
+        let earlier = programs(query, context)
+            .filter(|(earlier, ..)| *earlier < ordinal)
+            .map(|(.., work)| Ok(work));
+        for work in modes.chain(earlier) {
+            limit = limit
+                .checked_add(work?)
+                .ok_or(EngineFault::ProgramEvaluation)?;
+        }
+        if retained.completed_mode_credit > limit {
+            return Err(EngineFault::InvalidInFlightCursor);
+        }
+        evaluation.completed_mode_credit = retained.completed_mode_credit;
+    }
+    Ok(Some(evaluation))
 }
 
 pub(super) fn resume(

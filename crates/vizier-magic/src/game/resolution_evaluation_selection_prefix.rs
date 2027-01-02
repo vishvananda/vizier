@@ -46,9 +46,14 @@ pub(super) fn rebuild_for(
     }
     let context = super::context::Context::load(engine.rules_query(), object)?;
     let selects = |operation: &Operation| selects_objects(operation);
-    let position =
-        super::modal_prefix::position(engine, &context, object, mode_position, &selects)?;
-    let mut evaluation = super::modal_prefix::rebuild(engine, object, position)?;
+    let mut evaluation =
+        if let Some(spliced) = super::splice::waiting(engine, &context, object, &selects)? {
+            spliced
+        } else {
+            let position =
+                super::modal_prefix::position(engine, &context, object, mode_position, &selects)?;
+            super::modal_prefix::rebuild(engine, object, position)?
+        };
     let (program, _) = engine
         .pack
         .verified_program(evaluation.program)
