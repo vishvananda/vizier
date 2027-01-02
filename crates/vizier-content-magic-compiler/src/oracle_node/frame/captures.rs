@@ -255,7 +255,7 @@ pub(super) fn bind_event_captures(
     }
     check_entry_actor(lowering, ability, trigger, body)?;
     // An attacker's defending player is kept beside the attacker.
-    let keeps_defender = trigger.spec.event == TriggerEventKind::AttackersDeclared
+    let keeps_defender = trigger.spec.event.names_attackers()
         && trigger.captures.as_deref() == Some(&[TriggerCapture::DefendingPlayer]);
     if let Some(observed) = body.observed_permanent
         && !keeps_defender
@@ -1637,7 +1637,7 @@ pub(super) fn trigger_inputs(
     // The defending player that an attack on described defenders keeps must
     // not take the place of "you".
     if body.event_player.is_none()
-        && trigger.spec.event == crate::TriggerEventKind::AttackersDeclared
+        && trigger.spec.event.names_attackers()
         && (trigger.spec.subject == crate::TriggerSubject::Source
             || crate::oracle_node::group_trigger::is_described(&trigger.spec))
         && trigger.captures.as_deref() == Some(&[crate::TriggerCapture::DefendingPlayer])

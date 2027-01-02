@@ -29,7 +29,7 @@ pub(super) fn matches(
     // The observer keeps the described permanent for "it".
     if trigger.described_subject().is_some() {
         // An attack also keeps the defending player of that attacker.
-        let defender = event == TriggerEventKind::AttackersDeclared
+        let defender = event.names_attackers()
             && trigger.captures == [vizier_content_magic::TriggerCapture::DefendingPlayer];
         return trigger.event == event
             && if defender {
@@ -146,6 +146,7 @@ pub(super) fn matches(
             matches!(
                 event,
                 TriggerEventKind::AttackersDeclared
+                    | TriggerEventKind::AttackerUnblocked
                     | TriggerEventKind::BecomesBlocking
                     | TriggerEventKind::BecomesBlocked
             ) && if trigger.captures.is_empty() {

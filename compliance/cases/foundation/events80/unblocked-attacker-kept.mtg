@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.events80.unblocked-attacker-kept";
+case = "The bonus is for the attacker of the event, and not for the source that left";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:events80-unblocked_attacker_kept"];
+covers = ["509.3g", "608.2h", "611.2a"];
+
+state {
+  player C { life = 20; }
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "dadae60e-b91e-435f-85e0-518dfa419530" as $bandit { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa110e05-6759-4eeb-96eb-9b7a8e4a94c3" as $boggart { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "91ebedb5-cb5f-4c58-ad30-6c6b0a106aa0" as $banneret { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = C; zone = hand; }
+  mana A = {};
+  mana B = {};
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $cp { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib3 { owner = B; } }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib0 { owner = C; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib1 { owner = C; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib2 { owner = C; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib3 { owner = C; } }
+}
+
+actions {
+  A attack [$boggart -> B] at B hold;
+  A pass priority; B pass priority; C pass priority;
+  B block [];
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  C cast $shock targeting $bandit hold;
+  C payment auto;
+  C pass priority; A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority; C pass priority;
+}

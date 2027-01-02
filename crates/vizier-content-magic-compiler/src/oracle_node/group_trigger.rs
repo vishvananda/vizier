@@ -54,7 +54,9 @@ pub(super) fn lower(
         // Block triggers are collected before the block state commits.
         if matches!(
             event,
-            TriggerEventKind::BecomesBlocking | TriggerEventKind::BecomesBlocked
+            TriggerEventKind::AttackerUnblocked
+                | TriggerEventKind::BecomesBlocking
+                | TriggerEventKind::BecomesBlocked
         ) && filter.predicate.as_ref().is_some_and(reads_block_state)
         {
             return Err(lowering.refuse(
@@ -100,6 +102,7 @@ pub(super) fn is_described(spec: &TriggerSpec) -> bool {
         (spec.event, spec.subject),
         (
             TriggerEventKind::AttackersDeclared
+                | TriggerEventKind::AttackerUnblocked
                 | TriggerEventKind::BecomesBlocking
                 | TriggerEventKind::BecomesBlocked
                 | TriggerEventKind::PermanentTapped

@@ -341,7 +341,7 @@ fn trigger_event_player(
     } else if whole_declaration(trigger) {
         EventPlayer::CaptureOnRead
     } else if single
-        && spec.event == TriggerEventKind::AttackersDeclared
+        && spec.event.names_attackers()
         && spec.additional_events.is_empty()
         && trigger.captures.as_deref() == Some(&[TriggerCapture::DefendingPlayer])
         && (spec.subject == TriggerSubject::Source

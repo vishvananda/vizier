@@ -684,7 +684,7 @@ pub(crate) fn valid_capture(
     match trigger.captures.as_slice() {
         // The attack keeps the defending player beside the attacker.
         [TriggerCapture::DefendingPlayer]
-            if trigger.event == TriggerEventKind::AttackersDeclared
+            if trigger.event.names_attackers()
                 && (trigger.subject == TriggerSubject::Source
                     || trigger.described_subject().is_some()) =>
         {

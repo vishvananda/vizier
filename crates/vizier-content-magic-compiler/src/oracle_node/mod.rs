@@ -330,6 +330,9 @@ mod event_subject;
 mod event_subject_tests;
 #[cfg(test)]
 mod event_triggers_tests;
+mod event_unblocked;
+#[cfg(test)]
+mod event_unblocked_tests;
 #[cfg(test)]
 mod event_values_tests;
 #[cfg(test)]

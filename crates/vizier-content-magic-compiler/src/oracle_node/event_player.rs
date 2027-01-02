@@ -58,7 +58,7 @@ fn observer_supplies(
         | TriggerEventKind::AbilityActivated => stored,
         // The defending player of the attacker, or for a group the player who
         // attacks, where the event keeps it.
-        TriggerEventKind::AttackersDeclared => {
+        TriggerEventKind::AttackersDeclared | TriggerEventKind::AttackerUnblocked => {
             matches!(
                 captures,
                 [TriggerCapture::DefendingPlayer | TriggerCapture::AttackingPlayer]
@@ -113,7 +113,6 @@ fn observer_supplies(
         | TriggerEventKind::StateTrigger
         | TriggerEventKind::CombatBlock
         | TriggerEventKind::PermanentTapped
-        | TriggerEventKind::AttackerUnblocked
         | TriggerEventKind::BecomesBlocking
         | TriggerEventKind::BecomesBlocked
         | TriggerEventKind::BecomesUntapped
