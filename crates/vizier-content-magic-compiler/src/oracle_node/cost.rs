@@ -889,16 +889,8 @@ pub(super) fn controlled_move(
         return slot(lowering, part, "casting movement controller");
     };
     let predicate = sacrifice_predicate(lowering, filter)?;
-    if exiles && matches!(predicate, TargetSpecPredicate::ObjectMatching { .. }) {
-        // `exile_cost_object_matches` reads this predicate on a card outside
-        // the battlefield only.
-        return Err(lowering.refuse(
-            "CostPart",
-            part,
-            NodeCapability::Engine("an exile cost of a permanent by more than its types"),
-        ));
-    }
-    if compound {
+    let matched_exile = exiles && matches!(predicate, TargetSpecPredicate::ObjectMatching { .. });
+    if compound && !matched_exile {
         return slot(lowering, part, "casting movement controller");
     }
     if let ir::MovementDestination::OwnersHand(arrival) = destination {
@@ -941,11 +933,17 @@ pub(super) fn controlled_move(
         && arrival.states.is_empty()
         && arrival.counters.is_empty()
         && count == 1
-        && let TargetSpecPredicate::PermanentTypes(types) = predicate
     {
-        return Ok(AdditionalCostSpec::Exile(
-            TargetSpecPredicate::SourceControllerPermanentTypes(types),
-        ));
+        // The payment asks the controller of a permanent that a predicate
+        // describes (rule 602.2).
+        if matches!(predicate, TargetSpecPredicate::ObjectMatching { .. }) {
+            return Ok(AdditionalCostSpec::Exile(predicate));
+        }
+        if let TargetSpecPredicate::PermanentTypes(types) = predicate {
+            return Ok(AdditionalCostSpec::Exile(
+                TargetSpecPredicate::SourceControllerPermanentTypes(types),
+            ));
+        }
     }
     slot(lowering, part, "casting movement destination")
 }

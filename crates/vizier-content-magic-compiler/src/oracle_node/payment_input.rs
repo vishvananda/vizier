@@ -175,6 +175,17 @@ impl PaidObject {
                 return Some(Self::ExiledCard(u32::try_from(index).ok()?));
             }
         }
+        // The card of a nontoken permanent that the cost exiled is read in
+        // exile, as a card from a graveyard is.
+        if matches!(
+            additional_costs.as_slice(),
+            [AdditionalCostSpec::Exile(
+                TargetSpecPredicate::ObjectMatching { .. }
+            )]
+        ) && let Some(index) = sole_object_part(cost, exiled_nontoken_permanent)
+        {
+            return Some(Self::ExiledCard(index));
+        }
         // The planner locks this one selected permanent to its pre-move
         // last-known reference. Other object-taking parts would make the
         // ordered input ambiguous, so require the printed cost as well.
@@ -403,6 +414,28 @@ fn takes_no_object(part: &ir::CostPart) -> bool {
 
 /// The component of the part that takes the objects, when every other part
 /// takes none.
+/// "Exile another nontoken creature you control": a token would cease to
+/// exist in exile (rule 111.7), and no card would be there to read.
+fn exiled_nontoken_permanent(part: &ir::CostPart) -> bool {
+    let ir::CostPart::Move {
+        selections,
+        destination: ir::MovementDestination::Exile { .. },
+    } = part
+    else {
+        return false;
+    };
+    let [selection] = selections.as_slice() else {
+        return false;
+    };
+    let Some(ir::ObjectFilter::AllOf(parts)) = selection.objects.battlefield_filter() else {
+        return false;
+    };
+    parts.iter().any(|part| {
+        matches!(part, ir::ObjectFilter::Not(inner)
+            if matches!(inner.as_ref(), ir::ObjectFilter::Token))
+    })
+}
+
 fn sole_object_part(cost: &ir::Cost, takes: impl Fn(&ir::CostPart) -> bool) -> Option<u32> {
     let mut found = None;
     for (index, part) in cost.parts.iter().enumerate() {
@@ -1517,5 +1550,34 @@ mod random_discard_value_tests {
     fn a_card_discarded_at_random_gives_its_mana_value_only() {
         assert!(compiles("mana value"));
         assert!(!compiles("power"));
+    }
+}
+
+#[cfg(test)]
+mod exiled_permanent_read_tests {
+    use crate::oracle_node::CompilePath;
+
+    fn compiles(cost: &str) -> bool {
+        let source: crate::CardSource = serde_json::from_value(serde_json::json!({
+            "oracle_id":"48cf6b88-6bca-49d4-9951-36d98befa588", "name":"Generic Copier",
+            "layout":"normal", "mana_cost":"{1}{U}", "type_line":"Artifact Creature — Robot",
+            "keywords":[], "power":"1", "toughness":"3",
+            "oracle_text":format!("{{1}}{{U}}, {cost}: This creature becomes a copy of the exiled creature, except it has \"Whenever this creature deals combat damage to a player, draw cards equal to its base power.\"")
+        }))
+        .unwrap();
+        let rules = crate::default_ruleset().unwrap();
+        let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+        let (path, card) = compiler.compile_with_path(&source, &rules);
+        path == CompilePath::Node && card.is_ok()
+    }
+
+    /// A token leaves no card in exile, so only a nontoken permanent is read
+    /// there.
+    #[test]
+    fn an_exiled_permanent_is_read_only_if_it_is_a_card() {
+        assert!(compiles(
+            "Exile another nontoken artifact creature you control"
+        ));
+        assert!(!compiles("Exile another artifact creature you control"));
     }
 }
