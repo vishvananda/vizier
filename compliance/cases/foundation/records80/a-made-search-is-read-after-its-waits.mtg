@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.records80.a-made-search-is-read-after-its-waits";
+case = "The search of an accepted effect stays known across the waits for the answer and for the card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:records80-a_made_search_is_read_after_its_waits"];
+covers = ["701.23a", "603.5", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "d8f7d4c8-bc50-4bcf-b930-797dcb3c2a21" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; }
+}
+
+actions {
+  A cast $card;
+  A activate $created_token_1 ability printed 1;
+  checkpoint;
+  A choose for $card choice 0 = true;
+  checkpoint;
+  A choose for $card choice 0 = [$forest];
+}
