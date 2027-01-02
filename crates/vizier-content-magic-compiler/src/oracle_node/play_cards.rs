@@ -477,11 +477,20 @@ fn read(
     // each copy.
     // "The copy" of "the exiled card" is each copy that was made: each may be
     // cast (rules 607.3 and 707.12).
+    // "For each player, you may cast a card that player ...": each card is
+    // its owner's, and the player sets the order with each play (rule 608.2g).
+    let per_owner = matches!(
+        count,
+        ir::Count::PerPlayer {
+            players: ir::PlayerSet::All,
+            each,
+        } if matches!(each.as_ref(), ir::Count::UpTo(ir::Expr::Constant(1)))
+    );
     let every = counts(count, cards)
         || one(count) && copies.as_ref().is_some_and(|copies| copies.each_exiled);
     // A cast that no "may" holds is one that the player must make.
     let mandatory = !optional && (one(count) || copies.is_some() && every);
-    let plays = if every && (optional || mandatory) {
+    let plays = if per_owner || every && (optional || mandatory) {
         MAXIMUM_OFFERED_PLAYS
     } else {
         plays(lowering, count, optional || mandatory)?
@@ -579,6 +588,7 @@ fn read(
     }
     offered_terms.lands = lands && !spell.excludes_lands;
     offered_terms.mandatory = mandatory;
+    offered_terms.one_per_owner |= per_owner;
     offered_terms.copies = copies.as_ref().map_or(0, |copies| copies.times);
     // The offer tests the conditions on the face of a spell only.
     if offered_terms.lands
