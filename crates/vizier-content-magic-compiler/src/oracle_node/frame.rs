@@ -718,7 +718,12 @@ fn ability_frame(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<Node
             condition,
             then,
             otherwise,
-        } => scoped::lower_conditional(lowering, ability, condition, then, otherwise),
+        } => match super::library_access::play_permission::during_own_turn(
+            condition, then, otherwise,
+        ) {
+            Some(timed) => lower_ability(lowering, &timed),
+            None => scoped::lower_conditional(lowering, ability, condition, then, otherwise),
+        },
         ir::Ability::Casting(rule) => casting::lower(lowering, ability, rule),
         ir::Ability::Prototype {
             mana,
