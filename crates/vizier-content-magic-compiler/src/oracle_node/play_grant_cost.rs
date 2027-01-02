@@ -7,6 +7,44 @@
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{GrantCost, GrantCostChange};
 
+/// The cost change that the terms state, and the terms without it: "that
+/// spell costs {2} less to cast" as an effect, or "a spell cast this way costs
+/// {2} more to cast" as its added cost.
+pub(super) fn take(terms: Option<ir::PlayTerms>) -> (Option<ir::PlayTerms>, Option<GrantCost>) {
+    let Some(mut terms) = terms else {
+        return (None, None);
+    };
+    let mut cost = read(&terms.effects);
+    if cost.is_some() {
+        terms.effects.clear();
+    } else if let ir::PlayCost::Additional(added) = &terms.cost
+        && let Some(change) = added_generic(added)
+    {
+        cost = Some(GrantCost {
+            change,
+            opponents_only: false,
+        });
+        terms.cost = ir::PlayCost::Normal;
+    }
+    (Some(terms), cost)
+}
+
+/// An added cost of generic mana alone is an increase of the total cost (rule
+/// 601.2f). The grant holds no other added cost.
+fn added_generic(cost: &ir::Operand) -> Option<GrantCostChange> {
+    let ir::Operand::Cost(cost) = cost else {
+        return None;
+    };
+    let [ir::CostPart::Mana(symbols)] = cost.parts.as_slice() else {
+        return None;
+    };
+    let [ir::ManaSymbol::Generic(amount)] = symbols.as_slice() else {
+        return None;
+    };
+    let amount = u16::try_from(*amount).ok().filter(|amount| *amount > 0)?;
+    Some(GrantCostChange::Increase(amount))
+}
+
 /// The one effect of the permission that changes a cost. `None` is another
 /// effect.
 pub(super) fn read(effects: &[ir::Operand]) -> Option<GrantCost> {
