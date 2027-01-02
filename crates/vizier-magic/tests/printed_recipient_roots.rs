@@ -50,6 +50,8 @@ mod loot;
 mod ninja;
 #[path = "printed_recipient_roots/obosh.rs"]
 mod obosh;
+#[path = "printed_recipient_roots/scroll_rack.rs"]
+mod scroll_rack;
 #[path = "printed_recipient_roots/searched_choice.rs"]
 mod searched_choice;
 #[path = "printed_recipient_roots/shared_type_offer.rs"]
