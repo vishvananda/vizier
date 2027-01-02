@@ -2,7 +2,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::{
     ChoiceBranch, ChoicePosition, StagedAnswer, StagedGap, StagedSelection, entry_positions,
-    entry_start, staged_choice, staged_entry, staged_gap, staged_sequence, waiting_positions,
+    entry_start, public_total, staged_choice, staged_entry, staged_gap, staged_sequence,
+    waiting_positions,
 };
 use crate::{
     ActionKind, DecisionKind, IR_VERSION, Operation, Program, ProgramKind, ProposalKind, QueryKind,
@@ -782,6 +783,37 @@ fn a_record_holds_no_filtered_count_of_a_hidden_zone() {
         maximum: 32,
     });
     assert!(!staged_sequence(&filtered));
+}
+
+/// A total that a filter gives can go in the record only when the player who
+/// decides saw every input. The battlefield is such an input, a hand is not.
+#[test]
+fn a_filtered_total_of_the_battlefield_is_public() {
+    let region = Register::new(5, ValueType::Region);
+    let resolve = |kind| Operation::ResolveRegion {
+        out: region,
+        kind,
+        owner: Some(PLAYER),
+    };
+    let filtered = Operation::SelectMatching {
+        out: COUNT,
+        objects: region,
+        predicate: crate::ObjectPredicate::All(Vec::new()),
+        inputs: Vec::new(),
+        maximum: 32,
+    };
+    for (kind, public) in [
+        (crate::RegionKind::Battlefield, true),
+        (crate::RegionKind::Hand, false),
+    ] {
+        let operations = [resolve(kind), number(COUNT, 0), filtered.clone()];
+        let before = operations
+            .iter()
+            .enumerate()
+            .map(|(at, operation)| (0, at, operation))
+            .collect::<Vec<_>>();
+        assert_eq!(public_total(&before, COUNT), public);
+    }
 }
 
 /// The arrivals of a completed move are in no state that a rebuild reads, so

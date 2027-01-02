@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SLD.shai-hulud-survives-murder";
+case = "The indestructible Wurm stays after a destroy effect";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Shai-Hulud"];
+covers = ["702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = { black: 3 };
+  card oracle "155ee70b-898c-472f-a5e7-71f14da94894" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $murder targeting $card;
+}
