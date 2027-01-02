@@ -223,6 +223,9 @@ pub(crate) use pack::{
 #[path = "content/oracle_pack.rs"]
 pub(crate) mod oracle_pack;
 
+#[path = "content/match_pack.rs"]
+pub(crate) mod match_pack;
+
 fn pack_error(error: &impl std::fmt::Display) -> ComplianceError {
     ComplianceError::invalid(format!("compile local card overlay: {error}"))
 }

@@ -5,8 +5,9 @@ use std::process::ExitCode;
 
 use vizier_compliance::{
     ComplianceErrorKind, ExecutionPath, MAXIMUM_INPUT_BYTES, ability_list_in_oracle_pack,
-    capabilities, check_published_oracle_pack, execute_source_in_oracle_pack,
-    expand_source_in_oracle_pack, run_batch_in_oracle_pack,
+    capabilities, check_published_oracle_pack, execute_source_in_match_pack,
+    execute_source_in_oracle_pack, expand_source_in_oracle_pack, run_batch_in_match_pack,
+    run_batch_in_oracle_pack,
 };
 use vizier_content_magic::content_parts::supported_playtest_pack;
 
@@ -47,6 +48,12 @@ fn run() -> Result<u8, (u8, String)> {
     } else {
         None
     };
+    let match_pack = if let Some(index) = arguments.iter().position(|arg| arg == "--match-pack") {
+        arguments.remove(index);
+        true
+    } else {
+        false
+    };
     let Some(command) = arguments.first().map(String::as_str) else {
         return Err((2, "missing adapter command".to_owned()));
     };
@@ -57,19 +64,28 @@ fn run() -> Result<u8, (u8, String)> {
             "paired boundaries require a native batch command".to_owned(),
         ));
     }
+    if match_pack && !matches!(command, "batch" | "run" | "capabilities") {
+        return Err((2, "--match-pack requires a run or batch command".to_owned()));
+    }
     if command == "capabilities" && arguments.len() == 1 {
         return write_capabilities(&capabilities());
     }
     let pack = oracle_pack.unwrap_or_else(supported_playtest_pack);
-    run_oracle_pack(&arguments, path, paired, &pack)
+    run_oracle_pack(&arguments, path, paired, match_pack, &pack)
 }
 
 fn run_oracle_pack(
     arguments: &[String],
     path: ExecutionPath,
     paired: bool,
+    match_pack: bool,
     pack: &Path,
 ) -> Result<u8, (u8, String)> {
+    let execute = if match_pack {
+        execute_source_in_match_pack
+    } else {
+        execute_source_in_oracle_pack
+    };
     match arguments {
         [command] if command == "check-published-pack" && path == ExecutionPath::Native => {
             check_published_oracle_pack(pack).map_err(|error| map_error(&error))?;
@@ -77,12 +93,15 @@ fn run_oracle_pack(
         }
         [command] if command == "run" => {
             let source = read_stdin().map_err(|error| (4, error))?;
-            write_result(&execute_source_in_oracle_pack(
-                &source, "<stdin>", path, pack,
-            ))
+            write_result(&execute(&source, "<stdin>", path, pack))
         }
         [command] if command == "batch" => {
-            run_batch_in_oracle_pack(
+            let run_batch = if match_pack {
+                run_batch_in_match_pack
+            } else {
+                run_batch_in_oracle_pack
+            };
+            run_batch(
                 &mut io::BufReader::new(io::stdin().lock()),
                 &mut io::BufWriter::new(io::stdout().lock()),
                 path,

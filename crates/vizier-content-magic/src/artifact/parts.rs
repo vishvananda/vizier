@@ -22,7 +22,8 @@ pub use directory::{read_release_directory, release_files, write_release_directo
 pub use loader::{check_release, load_match_content, prove_release, reassemble_release};
 pub use producer::produce_release;
 pub use source::{
-    load_pack, load_pack_cards, load_pack_with_reports, pack_identity, supported_playtest_pack,
+    load_pack, load_pack_cards, load_pack_with_reports, pack_identity, select_pack_cards,
+    supported_playtest_pack,
 };
 
 const MAGIC: &[u8; 8] = b"VZPART02";

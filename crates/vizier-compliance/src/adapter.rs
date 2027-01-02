@@ -9,6 +9,7 @@ use vizier_protocol::vizier::test::compliance::v1 as proto;
 
 #[cfg(test)]
 use crate::CasePackCompiler;
+use crate::content::match_pack::MatchPackCompiler;
 use crate::content::oracle_pack::OraclePackCompiler;
 use crate::{
     COMPLIANCE_LANGUAGE_VERSION, CaseCategory, ComplianceError, ComplianceErrorKind,
@@ -113,6 +114,24 @@ pub fn execute_source_in_oracle_pack(
             &parsed.overlay_hash,
             &names,
         )?;
+        execute_input(parsed, pack, path)
+    })())
+}
+
+/// Execute a case on the pack that a real match of its cards loads, in place
+/// of the whole pack.
+#[must_use]
+pub fn execute_source_in_match_pack(
+    source: &[u8],
+    name: &str,
+    path: ExecutionPath,
+    pack: &Path,
+) -> AdapterResult {
+    adapter_result((|| {
+        let source = bounded_source(source)?;
+        let parsed = parse_input(source, name)?;
+        OraclePackCompiler::new(pack)?;
+        let pack = MatchPackCompiler::new(pack)?.compile(&parsed)?;
         execute_input(parsed, pack, path)
     })())
 }
@@ -412,17 +431,45 @@ pub fn run_batch_in_oracle_pack<R: BufRead, W: Write>(
     paired: bool,
     pack: &Path,
 ) -> Result<(), ComplianceError> {
+    let mut packs = OraclePackCompiler::new(pack)?;
+    serve_cases(reader, writer, path, paired, |parsed| {
+        let names = candidate_names(parsed);
+        packs.compile(&parsed.definitions, &parsed.overlay_hash, &names)
+    })
+}
+
+/// [`run_batch_in_oracle_pack`] with a match pack for each case.
+///
+/// # Errors
+/// Refuses invalid packs, malformed frames, and incompatible boundary options.
+pub fn run_batch_in_match_pack<R: BufRead, W: Write>(
+    reader: &mut R,
+    writer: &mut W,
+    path: ExecutionPath,
+    paired: bool,
+    pack: &Path,
+) -> Result<(), ComplianceError> {
+    OraclePackCompiler::new(pack)?;
+    let mut packs = MatchPackCompiler::new(pack)?;
+    serve_cases(reader, writer, path, paired, |parsed| packs.compile(parsed))
+}
+
+fn serve_cases<R: BufRead, W: Write>(
+    reader: &mut R,
+    writer: &mut W,
+    path: ExecutionPath,
+    paired: bool,
+    mut compile: impl FnMut(&proto::ComplianceInput) -> Result<CardPack, ComplianceError>,
+) -> Result<(), ComplianceError> {
     if paired && path != ExecutionPath::Native {
         return Err(ComplianceError::invalid(
             "paired boundaries require a native batch command",
         ));
     }
-    let mut packs = OraclePackCompiler::new(pack)?;
     let execute = |source: &[u8], path| {
         let source = bounded_source(source)?;
         let parsed = parse_input(source, "<batch>")?;
-        let names = candidate_names(&parsed);
-        let pack = packs.compile(&parsed.definitions, &parsed.overlay_hash, &names)?;
+        let pack = compile(&parsed)?;
         execute_input(parsed, pack, path)
     };
     if paired {
