@@ -1004,11 +1004,9 @@ fn dealing_object(
     {
         return Ok(origin);
     }
+    // "Up to one target creature" is a group of at most one.
     if let ir::ObjectRef::Target { slot, index } = object
-        && !scope
-            .bindings
-            .target(slot.0, *index)
-            .is_some_and(|binding| binding.permanent)
+        && !scope.bindings.holds_permanent_target(slot.0, *index)
     {
         return Err(lowering.refuse(
             "ObjectRef",
