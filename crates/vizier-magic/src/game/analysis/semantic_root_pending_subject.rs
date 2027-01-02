@@ -151,7 +151,13 @@ pub(super) fn restore_subject(
                                 vizier_content_magic::is_discover_procedure(
                                     engine.pack.catalog(),
                                     definition,
-                                ) || definition
+                                ) || (graph.pending_targets.as_ref().is_some_and(|choice| {
+                                    // A spell that waits in one of its modes
+                                    // for the targets of a copy.
+                                    choice.subject == subject
+                                        && choice.purpose == crate::SemanticTargetChoicePurpose::Targets
+                                }) && a_mode_copies(engine, definition))
+                                    || definition
                                     .programs
                                     .resolution
                                     .and_then(|id| engine.pack.catalog().program(id))
@@ -339,4 +345,26 @@ pub(super) fn restore_cast_form(
     }
     cursor.refresh_hash();
     Ok(())
+}
+
+/// Whether a mode of the definition copies an object on the stack.
+fn a_mode_copies(
+    engine: &MagicEngine,
+    definition: &vizier_content_magic::AbilityDefinition,
+) -> bool {
+    definition.mode_choice.as_ref().is_some_and(|choice| {
+        choice.modes.iter().any(|mode| {
+            engine
+                .pack
+                .catalog()
+                .program(mode.program)
+                .is_some_and(|program| {
+                    program
+                        .required_capabilities
+                        .contains(&vizier_rules::Capability::CoreAction(
+                            vizier_rules::ActionKind::CopyStackObject,
+                        ))
+                })
+        })
+    })
 }

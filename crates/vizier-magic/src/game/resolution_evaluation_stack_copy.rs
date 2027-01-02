@@ -109,14 +109,13 @@ pub(in crate::game) fn proves_own_copies(
     object: ObjectId,
     above: &[ObjectId],
 ) -> bool {
-    let Some(ability) = engine.rules_query().resolution_ability(object) else {
-        return false;
-    };
-    let copies = engine
-        .pack
-        .catalog()
-        .program(ability.program)
-        .is_some_and(sequenced);
+    // A spell has no ability. It copies in one of its modes.
+    let copies = copies_in_a_mode(engine, object)
+        || engine
+            .rules_query()
+            .resolution_ability(object)
+            .and_then(|ability| engine.pack.catalog().program(ability.program))
+            .is_some_and(sequenced);
     copies
         && above.iter().all(|copy| {
             engine
@@ -131,6 +130,24 @@ pub(in crate::game) fn proves_own_copies(
                     | ObjectRole::InherentAbility(_)
                     | ObjectRole::Emblem { .. } => false,
                 })
+        })
+}
+
+/// Whether a chosen mode of the resolving object copies an object on the
+/// stack and another chosen mode does something else (rule 700.2d).
+fn copies_in_a_mode(engine: &MagicEngine, object: ObjectId) -> bool {
+    let query = engine.rules_query();
+    let Ok(context) = super::context::Context::load(query, object) else {
+        return false;
+    };
+    let modes = super::modal::occurrences(query, &context);
+    modes > 1
+        && (1..=modes).any(|ordinal| {
+            super::modal::occurrence_program(query, &context, ordinal).is_ok_and(|(program, _)| {
+                program
+                    .required_capabilities
+                    .contains(&Capability::CoreAction(ActionKind::CopyStackObject))
+            })
         })
 }
 

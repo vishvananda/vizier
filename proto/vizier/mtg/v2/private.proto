@@ -1109,6 +1109,7 @@ message EvaluationRequest {
     EvaluationMiracleReveal miracle_reveal = 26;
     EvaluationStackCopy stack_copy = 125;
     EvaluationCounterChoice counter_choice = 153;
+    EvaluationRetarget retarget = 206;
   }
 }
 
@@ -1293,6 +1294,15 @@ message EvaluationStackCopy {
   bool may_choose_new_targets = 5;
   optional uint32 exceptions = 6;
   bool permanent_exceptions = 7;
+}
+
+message EvaluationRetarget {
+  vizier.core.v1.PlayerId controller = 1;
+  vizier.mtg.v2.ObjectReference target = 2;
+  optional vizier.core.v1.PlayerId chooser = 3;
+  // RetargetRule::operand. An unknown bit is refused.
+  sint64 rule = 4;
+  optional vizier.mtg.v2.ObjectReference named = 5;
 }
 
 message EvaluationClashCard {

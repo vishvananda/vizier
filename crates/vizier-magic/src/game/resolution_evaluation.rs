@@ -70,6 +70,8 @@ mod recruit;
 pub(in crate::game) mod region_card_move;
 #[path = "resolution_evaluation_requirements.rs"]
 mod requirements;
+#[path = "resolution_evaluation_retarget.rs"]
+pub(in crate::game) mod retarget;
 #[path = "resolution_evaluation_selected_exile.rs"]
 mod selected_exile;
 #[path = "resolution_evaluation_selection_prefix.rs"]
@@ -1227,6 +1229,9 @@ pub(super) fn validate(engine: &MagicEngine, cursor: &InFlightAction) -> Result<
         }
         Some(crate::state::EvaluationRequest::StackCopy(request)) => {
             stack_copy::validate(engine, cursor, request)?;
+        }
+        Some(crate::state::EvaluationRequest::Retarget(request)) => {
+            retarget::validate(engine, cursor, request)?;
         }
         Some(crate::state::EvaluationRequest::AttackingCopies(request)) => {
             attacking_copy::validate(engine, cursor, request)?;
