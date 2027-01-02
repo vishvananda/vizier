@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.CSP.karplusan-minotaur-two-flips";
+case = "Two age counters take two flips, and the won flip and the lost flip each deal one damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 2;
+tags = ["set:CSP", "Karplusan Minotaur"];
+covers = ["702.24a", "705.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "b3122a15-c7ab-40f1-9632-f5fbc4484c59" as $mino { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"age": 1}; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1;
+  }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $mino choice 0 = true;
+  A choose for $mino choice 0 = true;
+  A choose for $mino choice 0 = true;
+  A choose for $mino choice 0 = ordered [1, 2];
+  B choose for $mino choice 0 = A;
+  A choose for $mino choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}
