@@ -926,6 +926,9 @@ pub struct Scope {
     /// The results that exiled an announced permanent or spell.
     pub(super) moved_permanents: std::collections::BTreeSet<u32>,
     pub(super) moved_targets: BTreeMap<u32, super::object_condition::Moved>,
+    /// The answer to the offer of each move that its player can decline. The
+    /// target of a declined move keeps its facts, but nothing moved "this way".
+    pub(super) declinable_moves: BTreeMap<u32, Register>,
     pub(super) spell_payment: Option<Register>,
     /// Kicker payments for this source are captured when it enters.
     pub(super) times_kicked: Option<Register>,

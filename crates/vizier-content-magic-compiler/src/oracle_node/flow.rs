@@ -2056,7 +2056,13 @@ pub(super) fn offered(
     };
     let offer = |lowering: &mut Lowering, scope: &mut Scope| {
         let accepted = accepted_payment::ask(scope, player);
+        let moved: Vec<u32> = scope.moved_targets.keys().copied().collect();
         let operations = branch(lowering, scope, "body", body)?;
+        for result in scope.moved_targets.keys() {
+            if !moved.contains(result) {
+                scope.declinable_moves.insert(*result, accepted);
+            }
+        }
         scope
             .emitter
             .push(conditional(accepted, false, operations, Vec::new()));

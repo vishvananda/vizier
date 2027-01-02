@@ -56,9 +56,10 @@ pub(super) fn lower(
     {
         ("AnyOf", parts, true)
     } else {
-        return flow::lower_condition(lowering, scope, condition).map(|value| Tests::Flat {
-            tests: vec![(value, false)],
-            any: false,
+        return flow::lower_condition(lowering, scope, condition).map(|value| {
+            let mut tests = vec![(value, false)];
+            tests.extend(declinable(scope, condition).map(|accepted| (accepted, false)));
+            Tests::Flat { tests, any: false }
         });
     };
     if parts.is_empty() || parts.len() > 8 {
@@ -74,6 +75,19 @@ pub(super) fn lower(
             flow::lower_condition(lowering, scope, part).map(|value| (value, inverted))
         })
         .map(|tests| Tests::Flat { tests, any })
+}
+
+/// "Exiled this way" of an offered move also needs that the offer was taken
+/// (rule 608.2d).
+fn declinable(scope: &Scope, condition: &ir::Condition) -> Option<Register> {
+    let ir::Condition::ObjectMatches {
+        object: ir::ObjectRef::Result { result, .. },
+        ..
+    } = condition
+    else {
+        return None;
+    };
+    scope.declinable_moves.get(&result.0).copied()
 }
 
 /// A bounded conjunction and one alternative, limited to initial spell
