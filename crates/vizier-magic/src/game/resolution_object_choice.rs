@@ -99,7 +99,11 @@ pub(super) fn choice(
         })
         .collect()
     } else {
-        candidates(engine.rules_query(), source_player, &ability.source, choice)?
+        let mut found = candidates(engine.rules_query(), source_player, &ability.source, choice)?;
+        if choice.predicate_zone() == Some(AbilityZone::Library) {
+            super::library_search_act::restrict(engine.rules_query(), chooser, &mut found);
+        }
+        found
     };
     let candidates = if super::champion::is_entry(program) {
         candidates

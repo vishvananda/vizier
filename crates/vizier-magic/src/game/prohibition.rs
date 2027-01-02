@@ -42,6 +42,8 @@ pub(super) enum PlayerAct {
     MadeToDiscard,
     /// Paying life for a cost of this kind.
     PayLife(CostUse),
+    /// Searching a library.
+    SearchLibraries,
 }
 
 /// What a cost that a player pays is a cost of.
@@ -114,6 +116,9 @@ fn forbidden(restriction: &StaticRestriction, act: PlayerAct) -> Option<Prohibit
         .then_some(players),
         ProhibitedAct::PayLifeForNonManaAbility(players) => {
             (act == PlayerAct::PayLife(CostUse::Ability)).then_some(players)
+        }
+        ProhibitedAct::SearchLibraries(players) => {
+            (act == PlayerAct::SearchLibraries).then_some(players)
         }
         ProhibitedAct::BlockAffected
         | ProhibitedAct::Block
@@ -704,6 +709,7 @@ fn cast_forbidden(
         | ProhibitedAct::GetCounters(_)
         | ProhibitedAct::GetPoisonCounters(_)
         | ProhibitedAct::Draw(_)
+        | ProhibitedAct::SearchLibraries(_)
         | ProhibitedAct::MadeToSacrifice(_)
         | ProhibitedAct::MadeToDiscard(_)
         | ProhibitedAct::HaveKeyword(_)
@@ -726,7 +732,8 @@ const fn shared_by_a_team(act: PlayerAct) -> bool {
         | PlayerAct::Draw
         | PlayerAct::MadeToSacrifice
         | PlayerAct::MadeToDiscard
-        | PlayerAct::PayLife(_) => false,
+        | PlayerAct::PayLife(_)
+        | PlayerAct::SearchLibraries => false,
     }
 }
 

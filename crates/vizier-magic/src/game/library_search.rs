@@ -178,6 +178,7 @@ fn choice(
                 })
         })
         .collect::<Vec<_>>();
+    super::library_search_act::restrict(engine, plan.decision_player, &mut candidates);
     sort_inspected_candidates(engine, &mut candidates);
     Some((plan, candidates))
 }
@@ -222,6 +223,7 @@ fn ability_choice(
             )
         });
     }
+    super::library_search_act::restrict(engine, plan.decision_player, &mut candidates);
     sort_inspected_candidates(engine, &mut candidates);
     Some((plan, candidates))
 }
@@ -337,6 +339,7 @@ pub(super) fn plan_ability_search(
     chosen: &[ObjectReference],
 ) -> Result<AbilitySearchPlan, EngineFault> {
     let searched;
+    let searcher;
     let (source, destination, count) = match action {
         CoreActionEffect::SearchRegion {
             library_owner,
@@ -345,8 +348,10 @@ pub(super) fn plan_ability_search(
             count,
             decision_player,
         } => {
+            searcher = *decision_player;
             searched = (decision_player == library_owner)
-                .then(|| super::library_search_act::event(engine.address().game, *library_owner));
+                .then(|| super::library_search_act::performed(engine, *library_owner))
+                .flatten();
             if *source != engine.location(ZoneKind::Library, Some(*library_owner)) {
                 return Err(EngineFault::InvalidResolutionEffect);
             }
@@ -372,6 +377,11 @@ pub(super) fn plan_ability_search(
             )
         });
     }
+    let searcher = choice.map_or(Some(searcher), |choice| {
+        super::trigger_reference::resolution_trigger_player(engine, ability, choice.chooser)
+    });
+    let searcher = searcher.ok_or(EngineFault::InvalidResolutionEffect)?;
+    super::library_search_act::restrict(engine, searcher, &mut candidates);
     sort_inspected_candidates(engine, &mut candidates);
     let minimum = choice.map_or(count, |choice| choice.minimum);
     let maximum = choice.map_or(count, |choice| choice.maximum);
@@ -696,8 +706,8 @@ fn finish(
         }
     }
     if plan.decision_player == plan.shuffle_player {
-        after.push(super::library_search_act::performed(
-            engine,
+        after.extend(super::library_search_act::performed(
+            engine.rules_query(),
             plan.shuffle_player,
         ));
     }

@@ -2083,6 +2083,7 @@ fn verify_prohibition<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
         | crate::ProhibitedAct::GetCounters(_)
         | crate::ProhibitedAct::GetPoisonCounters(_)
         | crate::ProhibitedAct::Draw(_)
+        | crate::ProhibitedAct::SearchLibraries(_)
         | crate::ProhibitedAct::MadeToSacrifice(_)
         | crate::ProhibitedAct::MadeToDiscard(_)
         | crate::ProhibitedAct::PayLifeForSpell(_)

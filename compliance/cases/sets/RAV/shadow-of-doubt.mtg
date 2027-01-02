@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.RAV.shadow-of-doubt";
+case = "A tutor of the same turn finds no card after Shadow of Doubt resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Shadow of Doubt"];
+covers = ["701.23a", "101.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = { blue: 2 };
+  card oracle "b4b724bb-4c1c-4002-8eb8-bc8dd3f88e62" as $shadow { owner = B; zone = hand; }
+  card oracle "82004860-e589-4e38-8d61-8c0210e4ea39" as $tutor { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $wanted; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw;
+  }
+}
+
+actions {
+  A pass priority;
+  B cast $shadow;
+  A cast $tutor;
+}

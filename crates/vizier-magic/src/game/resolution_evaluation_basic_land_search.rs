@@ -92,6 +92,8 @@ pub(super) fn choice(
     } else {
         Vec::new()
     };
+    let query = engine.rules_query();
+    crate::game::library_search_act::restrict(query, request.player, &mut candidates);
     candidates.sort_unstable();
     ObjectGroupChoiceSpec {
         source: Some(object),
@@ -128,8 +130,8 @@ pub(super) fn step(
     let mut searched = Vec::new();
     let decision = if choice.candidates.is_empty() {
         evaluation.requests.pop_front();
-        searched.push(crate::game::library_search_act::performed(
-            view,
+        searched.extend(crate::game::library_search_act::performed(
+            view.rules_query(),
             request.player,
         ));
         None
@@ -183,10 +185,10 @@ pub(super) fn apply_answer(
         .into_iter()
         .flatten()
         .collect::<Vec<_>>();
-    let searched = crate::game::library_search_act::performed(engine, request.player);
+    let searched = crate::game::library_search_act::performed(engine.rules_query(), request.player);
     evaluation.requests.pop_front();
     Ok(BoundaryPlan {
-        after: vec![searched],
+        after: searched.into_iter().collect(),
         zone_change_batches: (!requests.is_empty())
             .then_some(requests)
             .into_iter()
