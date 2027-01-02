@@ -2344,6 +2344,9 @@ fn inspect(
             players::lower_player(lowering, scope, player)
         })?
     };
+    if own && !random_card && super::movement::face_down::look_at_exiled(scope, objects) {
+        return Ok(());
+    }
     if !random_card && let Some(result) = super::card_sets::look(lowering, scope, viewer, objects) {
         return result;
     }

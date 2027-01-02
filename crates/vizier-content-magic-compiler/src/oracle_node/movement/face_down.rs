@@ -136,6 +136,24 @@ fn looked(scope: &Scope) -> bool {
     .any(|kind| scope.emitter.requires(Capability::CoreAction(kind)))
 }
 
+/// "Look at the exiled cards" after the controller exiled cards of their own
+/// hand face down: the move lets them look while the cards stay there (rule
+/// 406.3a), and they saw each card as they chose it.
+pub(in super::super) fn look_at_exiled(scope: &mut Scope, objects: &ir::ObjectSet) -> bool {
+    let ir::ObjectSet::Transition {
+        result,
+        phase: ir::ObjectPhase::After,
+    } = objects
+    else {
+        return false;
+    };
+    let Some(moved) = scope.face_down_moves.get(&result.0).copied() else {
+        return false;
+    };
+    let controller = scope.controller();
+    moved.from_own_hand && scope.emitter.set_exile_viewer(moved.arrivals, controller)
+}
+
 /// The cards that one move of this program exiled face down.
 #[derive(Debug, Clone, Copy)]
 pub(in super::super) struct FaceDownMove {
@@ -144,6 +162,8 @@ pub(in super::super) struct FaceDownMove {
     pub seen: bool,
     /// The move took at most one card, so "the exiled card" names it.
     pub one: bool,
+    /// The controller chose the cards among those of their own hand.
+    pub from_own_hand: bool,
 }
 
 /// Exile `objects` face down at once.
@@ -169,6 +189,14 @@ pub(super) fn exile(
     };
     let region = resolve_region(scope, RegionKind::Exile, None);
     let controller = scope.controller();
+    let from_own_hand = set.is_some_and(|set| {
+        scope.selections.iter().any(|(choice, (register, _))| {
+            *register == set
+                && scope.own_pile_choices.contains(choice)
+                && scope.selection_origins.get(choice)
+                    == Some(&super::super::return_after::Origin::Hand)
+        })
+    });
     // A player who looked in this resolution keeps what they know. A search
     // stores no knowledge of its cards, so the move names the searcher.
     let searched = set.is_some_and(|set| super::super::card_sets::found_by_controller(scope, set));
@@ -199,6 +227,7 @@ pub(super) fn exile(
                 arrivals,
                 seen,
                 one,
+                from_own_hand,
             },
         );
         // A later or a delayed instruction moves the same new objects
