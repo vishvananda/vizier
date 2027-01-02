@@ -83,3 +83,12 @@ fn a_created_token_can_deal_the_named_amount() {
          total, rounded up. It deals X damage to you.",
     );
 }
+
+#[test]
+fn a_cast_spell_can_gain_rebound() {
+    admitted(
+        "Legendary Creature — Human Monk",
+        "Whenever you cast an instant or sorcery spell from your hand, if this creature attacked \
+         this turn, that spell gains rebound.",
+    );
+}

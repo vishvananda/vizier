@@ -54,6 +54,10 @@ pub(super) fn replacement_move<'a>(
             || matches!(
                 super::standing_spells::rebound_rule(query, spell.controller, Some(object)),
                 Ok(Some(_))
+            )
+            || matches!(
+                super::spell_change::bound_rebound(query, object),
+                Ok(Some(_))
             ))
     {
         return Some(
@@ -100,6 +104,10 @@ pub(super) fn exile_events(
                 .find(|ability| is_ability(pack, ability));
             let ability = if let Some(printed) = printed {
                 printed.id
+            } else if let Some(bound) =
+                super::spell_change::bound_rebound(query, transition.last_known.object.id)?
+            {
+                bound
             } else if let Some(linked) =
                 super::standing_spells::rebound_rule(query, spell.controller, None)?
             {

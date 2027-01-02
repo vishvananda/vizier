@@ -79,7 +79,7 @@ pub(super) fn verify(
             .iter()
             .any(|change| matches!(change, SpellChange::CantBeCounteredBySpells { .. }))
             && (!timed || next.is_some_and(|rule| rule.origin.is_some())))
-        || (next.is_none() && changes.iter().any(SpellChange::applies_as_cast))
+        || (next.is_none() && changes.iter().any(SpellChange::needs_a_later_cast))
         || (changes.len() > 1 && changes.iter().any(SpellChange::grants_trigger))
         || (next.is_some()
             && changes
