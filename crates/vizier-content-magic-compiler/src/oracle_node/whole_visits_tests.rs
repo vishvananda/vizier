@@ -7,27 +7,36 @@ use vizier_rules::{
     ProposalKind, QueryKind, Register, SelectorKind,
 };
 
-fn compile(type_line: &str, text: &str) -> Result<Program, String> {
+pub(super) fn compile(type_line: &str, text: &str) -> Result<Program, String> {
+    programs(type_line, text).map(|mut programs| programs.pop().expect("an ability"))
+}
+
+/// The program of each ability, with an ability before those that it creates.
+pub(super) fn programs(type_line: &str, text: &str) -> Result<Vec<Program>, String> {
     let source = probe_source(type_line, text);
     let compiler = crate::OracleGrammarCompiler::shared().unwrap();
     let rules = crate::default_ruleset().unwrap();
     let (path, card) = compiler.compile_with_path(&source, &rules);
     assert_eq!(path, CompilePath::Node, "{text}");
     let card = card.map_err(|_| format!("{:?}", compiler.audit_nodes(&source)))?;
-    let program = card.abilities.last().expect("an ability").program.clone();
+    let programs = card
+        .abilities
+        .iter()
+        .map(|ability| ability.program.clone())
+        .collect();
     let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
     let catalog = crate::build_catalog(vec![card], &linked).unwrap();
     vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
-    Ok(program)
+    Ok(programs)
 }
 
-fn refused(type_line: &str, text: &str, gap: &str) {
+pub(super) fn refused(type_line: &str, text: &str, gap: &str) {
     let error = compile(type_line, text).expect_err(text);
     assert!(error.contains(gap), "{text}: {error}");
 }
 
 /// Every operation of the block, in order.
-fn all(operations: &[Operation]) -> Vec<&Operation> {
+pub(super) fn all(operations: &[Operation]) -> Vec<&Operation> {
     operations
         .iter()
         .flat_map(|operation| {
@@ -40,7 +49,7 @@ fn all(operations: &[Operation]) -> Vec<&Operation> {
         .collect()
 }
 
-fn applies(operations: &[Operation], wanted: ActionKind) -> usize {
+pub(super) fn applies(operations: &[Operation], wanted: ActionKind) -> usize {
     all(operations)
         .into_iter()
         .filter(
@@ -65,7 +74,7 @@ fn moves(operations: &[Operation]) -> usize {
 }
 
 /// The loops of the root block.
-fn loops(program: &Program) -> Vec<(Register, &[Operation])> {
+pub(super) fn loops(program: &Program) -> Vec<(Register, &[Operation])> {
     program
         .operations
         .iter()
