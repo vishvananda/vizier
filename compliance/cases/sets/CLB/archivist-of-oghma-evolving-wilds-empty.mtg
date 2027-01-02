@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CLB.archivist-of-oghma-evolving-wilds-empty";
+case = "A search by Evolving Wilds that can find nothing still triggers the Archivist";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Archivist of Oghma"];
+covers = ["603.2", "701.23a", "701.23b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "08b13e1f-27ca-40a8-b5ed-88ac933d24bf" as $oghma { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75445d3-1303-4bb5-89ad-26ea93fecd48" as $wilds { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top;
+  }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other;
+  }
+}
+
+actions {
+  A pass priority;
+  B activate $wilds ability printed 1;
+  A pass priority;
+  B pass priority;
+}

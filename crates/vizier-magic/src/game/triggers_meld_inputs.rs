@@ -47,8 +47,13 @@ pub(in crate::game) mod object_choice {
             let Some(definition) = self.pack.catalog().ability(ability.definition).cloned() else {
                 return faulted(EngineFault::AbilityDefinition);
             };
+            let searched = crate::game::resolution_object_choice::searched(self, &ability);
             if let Some(outcome) = crate::game::resolution_evaluation::begin_after_object_choice(
-                self, meta, object, &choices,
+                self,
+                meta,
+                object,
+                &choices,
+                searched.clone(),
             ) {
                 return outcome;
             }
@@ -64,7 +69,7 @@ pub(in crate::game) mod object_choice {
                     choices,
                     optional_destruction_choice: OptionalDestructionChoice::NoDecision,
                     source_plan: crate::game::payment::ManaSourcePaymentPlan::default(),
-                    payment_change: Vec::new(),
+                    payment_change: searched.into_iter().collect(),
                     progress_change: None,
                     zone_change_requests: Vec::new(),
                     payment_zone_changes: Vec::new(),

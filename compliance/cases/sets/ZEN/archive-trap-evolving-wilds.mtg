@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ZEN.archive-trap-evolving-wilds";
+case = "After an opponent searched with Evolving Wilds, Archive Trap is cast without mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Archive Trap"];
+covers = ["118.9", "601.2b", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "d412b175-2365-4b2c-a8f5-3e4e9d06280d" as $trap { owner = A; zone = hand; }
+  card oracle "a75445d3-1303-4bb5-89ad-26ea93fecd48" as $wilds { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1;
+  }
+}
+
+actions {
+  A pass priority;
+  B activate $wilds ability printed 1;
+  B choose for $wilds choice 0 = $land;
+  A cast $trap choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+}

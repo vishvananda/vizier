@@ -489,6 +489,7 @@ pub(in crate::game) fn begin_after_object_choice(
     meta: MagicCommandMeta,
     object: ObjectId,
     choices: &crate::state::StackChoices,
+    searched: Option<crate::state::MagicEventKind>,
 ) -> Option<MagicOutcome> {
     let ability = engine
         .rules_query()
@@ -515,6 +516,7 @@ pub(in crate::game) fn begin_after_object_choice(
         Err(error) => return Some(faulted(error)),
     };
     let mut prefix = crate::game::command::BoundaryPlan::default();
+    prefix.after.extend(searched);
     if ability.choices != *choices {
         prefix
             .before

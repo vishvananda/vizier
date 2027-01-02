@@ -217,6 +217,35 @@ pub(super) fn current_object_choice(
     choice(engine, &ability, definition)
 }
 
+/// The search that the answer to this choice ends: the chooser looked at the
+/// whole of their own library, also when no card is found (rules 701.23a and
+/// 701.23b). A program with its own search records it there.
+pub(super) fn searched(
+    engine: &MagicEngine,
+    ability: &StackAbilityState,
+) -> Option<crate::state::MagicEventKind> {
+    let definition = engine.pack.catalog().ability(ability.definition)?;
+    let choice = definition.resolution_object_choice.as_deref()?;
+    if choice.predicate_zone()? != AbilityZone::Library {
+        return None;
+    }
+    let program = engine
+        .pack
+        .catalog()
+        .program(definition.programs.resolution?)?;
+    if super::program_action::contains(&program.operations, vizier_rules::ActionKind::SearchRegion)
+        || vizier_content_magic::inspected_library_hand::decode(program).is_some()
+    {
+        return None;
+    }
+    let query = engine.rules_query();
+    let owner = resolution_trigger_player(query, ability, choice.source_player)?;
+    let chooser = resolution_trigger_player(query, ability, choice.chooser)?;
+    (owner == chooser && query.player_is_playing(chooser))
+        .then(|| super::library_search_act::performed(query, chooser))
+        .flatten()
+}
+
 pub(super) fn finish(
     engine: &mut MagicEngine,
     meta: MagicCommandMeta,
