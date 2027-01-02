@@ -511,7 +511,10 @@ pub fn lower_keyword(
         ir::KeywordAction::LockOrUnlockDoor { object } => {
             super::door_choice::lock_or_unlock(lowering, scope, operation, actor, object)
         }
-        ir::KeywordAction::EndTheTurn => end_the_turn(scope),
+        ir::KeywordAction::EndTheTurn => {
+            end_the_turn(scope);
+            Ok(())
+        }
         ir::KeywordAction::RemoveFromCombat { object } => {
             controller_acts(lowering, operation, actor)?;
             remove_from_combat(lowering, scope, object)
@@ -626,11 +629,7 @@ pub fn lower_keyword(
         }
         // Rule 725.1 and 725.3: the monarch is a designation of one player,
         // taken from the player who has it.
-        ir::KeywordAction::BecomeMonarch => {
-            let player = single_actor(lowering, scope, actor)?;
-            apply(scope, ActionKind::BecomeMonarch, vec![player], 1);
-            Ok(())
-        }
+        ir::KeywordAction::BecomeMonarch => become_monarch(lowering, scope, actor),
         // Rule 726.1 and 726.3: the initiative is a designation of one
         // player. The action takes the designation (tag 1) for the player.
         ir::KeywordAction::TakeInitiative => {
@@ -2699,12 +2698,22 @@ fn gain_energy(
     Ok(())
 }
 
+fn become_monarch(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    actor: &ir::PlayerSet,
+) -> Lowered<()> {
+    let player = single_actor(lowering, scope, actor)?;
+    apply(scope, ActionKind::BecomeMonarch, vec![player], 1);
+    Ok(())
+}
+
 /// Rule 724.1. The engine drops the abilities that triggered before the
 /// process, also those that an earlier instruction of this resolution caused.
 /// The process exiles the resolving spell. A whole program says so to the
 /// exit of the spell; a branch moves the spell itself, so that another branch
 /// leaves it to its normal exit.
-fn end_the_turn(scope: &mut Scope) -> Lowered<()> {
+fn end_the_turn(scope: &mut Scope) {
     if scope.resolution == super::bindings::Resolution::Spell
         && scope.extent == super::bindings::Extent::Branch
     {
@@ -2718,7 +2727,6 @@ fn end_the_turn(scope: &mut Scope) -> Lowered<()> {
         apply(scope, ActionKind::MoveResolvingSpell, vec![exile], 1);
     }
     apply(scope, ActionKind::EndTheTurn, Vec::new(), 1);
-    Ok(())
 }
 
 fn lose_game(lowering: &mut Lowering, scope: &mut Scope, actor: &ir::PlayerSet) -> Lowered<()> {

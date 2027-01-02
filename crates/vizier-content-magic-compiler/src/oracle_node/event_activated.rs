@@ -13,7 +13,7 @@ pub(super) fn lower(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<N
     // permanent as the observer (rule 113.6k).
     let counted = matches!(event, ir::EventSpec::Activated { abilities, .. }
         if named_kind(abilities).is_some());
-    if !lowering.battlefield_only() && !(counted && lowering.graveyard_only()) {
+    if !(lowering.battlefield_only() || counted && lowering.graveyard_only()) {
         return Err(lowering.refuse(
             "EventSpec",
             event,
