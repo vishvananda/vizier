@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.AVR.terrifying-presence";
+case = "Only the chosen creature deals combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Terrifying Presence"];
+covers = ["615.1", "510.2"];
+
+state {
+  mana A = { green: 1, colorless: 1 };
+  card oracle "ca8f6e19-6ef3-4d77-8312-867767ffeda6" as $presence { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $kept { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $presence targeting $kept hold;
+  A pass priority;
+  B pass priority;
+  A attack [$kept, $other] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $kept];
+}

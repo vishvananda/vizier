@@ -281,11 +281,12 @@ fn chosen_source_damage_effect<O, T, I, E, V, C>(
         return true;
     }
     // Described sources or recipients can keep one value that their
-    // predicate reads: its register, then the chosen color or the player.
+    // predicate reads: its register, then the chosen color, the player or
+    // the excepted object.
     if let [
         created @ ..,
         TypedValue::Integer(_),
-        TypedValue::Color(_) | TypedValue::Player(_),
+        TypedValue::Color(_) | TypedValue::Player(_) | TypedValue::Object(_),
     ] = captured
         && (matches!(created.get(4), Some(TypedValue::Integer(_)))
             || matches!(created.get(5), Some(TypedValue::Integer(_))))
