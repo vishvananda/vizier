@@ -271,10 +271,11 @@ fn that_card_of_a_scan_is_one_object() {
     }
 }
 
-/// New targets commit with the draws and life changes beside them. A tap is
-/// not among those effects (rules 115.7 and 608.2c).
+/// New targets commit with the draws and life changes beside them. The other
+/// instructions before or after them run in their order (rules 115.7 and
+/// 608.2c).
 #[test]
-fn new_targets_beside_effects_that_ask_nothing() {
+fn new_targets_within_a_sequence() {
     for text in [
         "Change the target of target spell with a single target. You lose life equal to that \
          spell's mana value.",
@@ -284,11 +285,11 @@ fn new_targets_beside_effects_that_ask_nothing() {
     }
     for text in [
         "Change the target of target spell with a single target. Untap target creature.",
-        // The card is drawn before the new target is chosen.
         "Draw a card. Change the target of target spell with a single target.",
+        "Change the target of target spell with a single target unless that spell's controller \
+         pays {2}.",
     ] {
-        let found = compile("Instant", text).expect_err(text);
-        assert!(found.contains("new targets within a sequence"), "{found}");
+        compile("Instant", text).unwrap_or_else(|error| panic!("{text}: {error}"));
     }
 }
 
@@ -680,4 +681,20 @@ fn a_reveal_that_no_cost_offers_stays_refused() {
     let text = "You gain 2 life. If you revealed a Dragon card or controlled a Dragon as you \
                 cast this spell, you gain 4 life.";
     assert!(compile("Sorcery", text).is_err());
+}
+
+/// A copy of one target spell has its own action, which cannot follow new
+/// targets. The action that copies an object can.
+#[test]
+fn a_spell_copy_after_new_targets_copies_the_object() {
+    let applies = |text: &str, wanted: vizier_rules::ActionKind| {
+        let card = compile("Instant", text).unwrap_or_else(|error| panic!("{text}: {error}"));
+        format!("{card:?}").contains(&format!("{wanted:?}"))
+    };
+    let text = "You may choose new targets for target instant or sorcery spell. Then copy that \
+                spell. You may choose new targets for the copy.";
+    assert!(applies(text, vizier_rules::ActionKind::CopyStackObject));
+    assert!(!applies(text, vizier_rules::ActionKind::CopyTargetSpell));
+    let alone = "Copy target instant or sorcery spell. You may choose new targets for the copy.";
+    assert!(applies(alone, vizier_rules::ActionKind::CopyTargetSpell));
 }

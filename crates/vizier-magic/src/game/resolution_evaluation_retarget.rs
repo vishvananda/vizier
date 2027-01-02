@@ -6,6 +6,7 @@
 use std::collections::VecDeque;
 
 use vizier_core::{ObjectId, PlayerId};
+use vizier_rules::{ActionKind, Capability, Program};
 
 use super::Step;
 use crate::game::command::{faulted, rejected};
@@ -16,6 +17,19 @@ use crate::game::{
     CommandRejection, EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome, TargetSelection,
 };
 use crate::state::{CauseRef, EvaluationRequest, ProgramEvaluation, RetargetInstruction};
+
+/// Whether new targets are one instruction of a sequence that a rebuild can
+/// pause at: something else happens before or after them, such as a payment or
+/// a change of control. The whole-list owner keeps the other programs (rules
+/// 115.7 and 608.2c).
+pub(in crate::game) fn sequenced(program: &Program) -> bool {
+    // Every resolution asks this, so a program without a change stops here.
+    program
+        .required_capabilities
+        .contains(&Capability::CoreAction(ActionKind::RetargetStackObject))
+        && !vizier_rules::inspect_invocations(program).actions_are_isolated
+        && vizier_rules::choice_prefix::staged_gap(program).is_none()
+}
 
 pub(super) fn evaluated_request(
     effects: &[ProgramEffect],

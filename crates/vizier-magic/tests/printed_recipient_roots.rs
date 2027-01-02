@@ -1168,6 +1168,8 @@ mod mana_ability_x;
 mod observed_actors;
 #[path = "printed_recipient_roots/paid_search.rs"]
 mod paid_search;
+#[path = "printed_recipient_roots/sequenced_retarget.rs"]
+mod sequenced_retarget;
 #[path = "printed_recipient_roots/tap_state_beside_draw.rs"]
 mod tap_state_beside_draw;
 #[path = "printed_recipient_roots/visits_of_a_loop.rs"]

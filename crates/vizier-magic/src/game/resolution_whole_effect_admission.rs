@@ -131,11 +131,14 @@ pub(super) fn supports_invocation(
                 ActionKind::AttachTargetToTarget,
             ))
         && vizier_content_magic::optional_equipment_attachment::decode(program).is_some();
+    let sequenced_retarget = super::super::retarget::sequenced(program);
     let mut owners = invocations
         .actions
         .iter()
         .filter(|action| !(cursor_attachment && action.kind == ActionKind::AttachSourceToTarget))
         .filter(|action| !(chosen_equipment && action.kind == ActionKind::AttachTargetToTarget))
+        // The cursor owns new targets inside a sequence.
+        .filter(|action| !(sequenced_retarget && action.kind == ActionKind::RetargetStackObject))
         .filter_map(owner)
         .peekable();
     if owners.peek().is_none() {
