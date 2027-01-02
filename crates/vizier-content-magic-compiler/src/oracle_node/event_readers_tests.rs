@@ -1,0 +1,64 @@
+//! Which values of its event a trigger can read together, and the near misses
+//! that stay refused.
+use super::CompilePath;
+use crate::{TriggerCapture, TriggerEventKind};
+use vizier_content_magic::{EventRole, event_parameter};
+
+fn compile(type_line: &str, text: &str) -> Result<crate::CompiledCard, String> {
+    let source = super::tests::probe_source(type_line, text);
+    let rules = crate::default_ruleset().unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let (path, result) = compiler.compile_with_path(&source, &rules);
+    if path == CompilePath::Node {
+        result.map_err(|error| format!("{error:?}"))
+    } else {
+        Err(format!("{path:?}: {result:?}"))
+    }
+}
+
+/// The card and its catalog, which the validation takes.
+fn catalogued(
+    type_line: &str,
+    text: &str,
+) -> (crate::CompiledCard, vizier_content_magic::DefinitionCatalog) {
+    let card = compile(type_line, text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    let rules = crate::default_ruleset().unwrap();
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card.clone()], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+    (card, catalog)
+}
+
+fn admitted(type_line: &str, text: &str) -> crate::CompiledCard {
+    catalogued(type_line, text).0
+}
+
+fn refused(text: &str, gap: &str) {
+    let error = compile("Enchantment", text).expect_err(text);
+    assert!(error.contains(gap), "{text}: {error}");
+}
+
+fn triggers(card: &crate::CompiledCard) -> Vec<&crate::TriggerSpec> {
+    card.abilities
+        .iter()
+        .filter_map(|ability| ability.spec.trigger.as_ref())
+        .collect()
+}
+
+/// Rule 702.165a: the creature gets every ability, and one with two events is
+/// one definition for each of them.
+#[test]
+fn backup_can_give_a_trigger_with_two_events() {
+    let card = admitted(
+        "Creature",
+        "Backup 1\nTrample\nWhenever this creature deals combat damage to a player or battle, \
+         draw a card.",
+    );
+    let watches = triggers(&card)
+        .into_iter()
+        .filter(|trigger| trigger.event != TriggerEventKind::ZoneChange)
+        .count();
+    assert_eq!(watches, 2);
+}
+
+/// Rule 603.4: "that player" in the condition is the damaged player.

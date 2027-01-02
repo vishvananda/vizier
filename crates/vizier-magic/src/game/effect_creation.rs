@@ -670,14 +670,15 @@ fn simple_continuous_mutation(
                     return Ok(None);
                 }
             }
-            engine.grant_ability_effect(
+            let granting = engine.grant_ability_effect(
                 effect_id,
                 context,
                 target,
                 granted,
                 only_if_no_rampage && !independent,
                 independent,
-            )
+            )?;
+            ability::with_other_events(engine, granted, granting)
         }
         _ => Err(EngineFault::Characteristics),
     }
