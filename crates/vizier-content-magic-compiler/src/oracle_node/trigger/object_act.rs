@@ -206,7 +206,7 @@ fn is_source(filter: &ir::ObjectFilter) -> bool {
     matches!(filter, ir::ObjectFilter::SameObject(ir::ObjectRef::Source))
 }
 
-pub(super) fn described(
+pub(in crate::oracle_node) fn described(
     lowering: &mut Lowering,
     objects: &ir::ObjectFilter,
 ) -> Lowered<TargetSpecPredicate> {

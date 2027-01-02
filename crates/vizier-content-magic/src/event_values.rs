@@ -549,6 +549,13 @@ fn listed_event_values(
                     || action == crate::PlayerAction::Clash && subject == TriggerSubject::Any)
             {
                 AMOUNT
+            } else if captures.is_empty()
+                && action == crate::PlayerAction::TurnFaceUp
+                && described
+                && subject == TriggerSubject::Any
+            {
+                // The observer keeps the permanent after the player who acted.
+                OBJECT
             } else {
                 NONE
             }

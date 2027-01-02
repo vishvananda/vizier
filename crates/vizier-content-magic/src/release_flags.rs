@@ -710,6 +710,11 @@ impl ReleaseFlags {
                 if matches!(event, TriggerEventKind::ObjectAct(_)) {
                     self.player_actions |= OBJECT_ACTS;
                 }
+                // The record of this act names who turned the permanent up.
+                self.set(
+                    PLAYER_ACTS,
+                    *event == TriggerEventKind::PlayerAction(PlayerAction::TurnFaceUp),
+                );
                 if let TriggerEventKind::PlayerAction(action) = event
                     && action.has_release_flag()
                 {

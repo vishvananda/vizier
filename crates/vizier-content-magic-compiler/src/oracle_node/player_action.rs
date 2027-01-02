@@ -121,6 +121,8 @@ pub(super) fn lower(
         ir::PlayerEvent::RollsPlanarDie => PlayerAction::RollPlanarDie,
         ir::PlayerEvent::RollsPlanarBlank => PlayerAction::RollPlanarBlank,
         ir::PlayerEvent::GivesGift => PlayerAction::GiveGift,
+        // Rule 708: the event object is the permanent.
+        ir::PlayerEvent::TurnsFaceUp => PlayerAction::TurnFaceUp,
         // Rule 701.57: the event amount is the number of the discover.
         ir::PlayerEvent::Discovers => PlayerAction::Discover,
         // Rule 701.54a: the event object is the chosen creature.
@@ -173,7 +175,6 @@ pub(super) fn lower(
         | ir::PlayerEvent::Forages
         | ir::PlayerEvent::Foretells
         | ir::PlayerEvent::PaysLife
-        | ir::PlayerEvent::TurnsFaceUp
         | ir::PlayerEvent::SacrificesForEmerge
         | ir::PlayerEvent::MillsCard
         | ir::PlayerEvent::Mills
@@ -309,6 +310,24 @@ fn action_object(
         // A Ring-bearer is a creature.
         (PlayerAction::ChooseRingBearer, Some(ir::ObjectFilter::CardType(CardType::Creature))) => {
             Some(None)
+        }
+        // The observer keeps each permanent that the filter describes.
+        (PlayerAction::TurnFaceUp, objects) => {
+            let objects = objects.unwrap_or(&ir::ObjectFilter::Any);
+            let reads = filter::Reads {
+                source: true,
+                ..filter::Reads::default()
+            };
+            let filter = filter::lower_reading(lowering, &mut Scope::default(), reads, objects)?;
+            Some(Some(super::group_trigger::permanents(
+                lowering, objects, filter,
+            )?))
+        }
+        // "A Blood token": a test of the new token.
+        (PlayerAction::CreateToken, Some(tokens))
+            if !matches!(tokens, ir::ObjectFilter::Token) =>
+        {
+            Some(Some(super::trigger::object_act::described(lowering, tokens)?))
         }
         (PlayerAction::CreateToken, Some(ir::ObjectFilter::Token)) |
 (PlayerAction::RingTempts | PlayerAction::ChooseRingBearer |

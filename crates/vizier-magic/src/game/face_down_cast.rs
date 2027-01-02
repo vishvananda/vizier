@@ -649,7 +649,7 @@ pub(super) fn record_replacement_actor(
         && cast.zone == vizier_rules::CastZone::Hand
         && let Some(player) = cast.owner
     {
-        super::core_action_face_up::record_actor(query, player, mutations);
+        super::core_action_face_up::record_actor(query, player, object, mutations);
     }
 }
 

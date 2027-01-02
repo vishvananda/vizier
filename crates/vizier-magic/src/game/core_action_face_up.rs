@@ -57,9 +57,10 @@ pub(super) fn as_turned_face_up(
     mutations: &mut Vec<crate::state::MagicEventKind>,
 ) -> Result<(), EngineFault> {
     // The face transition alone cannot identify who performed the action.
-    // Only a successful action reaches this point. Keep the actor, without
-    // linking a public history fact to the card or its hidden face.
-    record_actor(engine.rules_query(), player, mutations);
+    // Only a successful action reaches this point. The observers of the act
+    // read the permanent; the public history keeps the actor alone, without a
+    // link to the card or its hidden face.
+    record_actor(engine.rules_query(), player, object, mutations);
     let Some(card) = engine
         .state
         .objects()
@@ -131,6 +132,7 @@ pub(super) fn as_turned_face_up(
 pub(super) fn record_actor(
     query: super::query::RulesQuery<'_>,
     player: vizier_core::PlayerId,
+    object: vizier_core::ObjectId,
     mutations: &mut Vec<crate::state::MagicEventKind>,
 ) {
     if query.pack.tracks_player_acts() {
@@ -139,7 +141,7 @@ pub(super) fn record_actor(
             player,
             action: crate::state::PerformedKeywordAction::TurnPermanentFaceUp,
             amount: 0,
-            object: None,
+            object: Some(object),
             other: None,
         });
     }

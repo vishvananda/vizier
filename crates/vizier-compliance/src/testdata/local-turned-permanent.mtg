@@ -1,0 +1,44 @@
+compliance = 3;
+id = "foundation.events80.act-on-another-permanent";
+case = "An observer of an act never takes its source or the actor's own permanent in place of the one that the act names";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation"];
+covers = ["603.2", "708.8"];
+
+definitions {
+  card @own { name = "Generic Counter Keeper"; types = [enchantment]; colors = []; oracle_text = "Whenever you turn a permanent face up, put a charge counter on this enchantment."; }
+  card @named { name = "Generic Growth"; types = [enchantment]; colors = []; oracle_text = "Whenever you turn a permanent face up, put a +1/+1 counter on it."; }
+  card @actor { name = "Generic Witness"; types = [enchantment]; colors = []; oracle_text = "Whenever a player turns a permanent face up, that player gains 3 life."; }
+  card @land { name = "Generic Land Watcher"; types = [enchantment]; colors = []; oracle_text = "Whenever you turn a land face up, you gain 5 life."; }
+  card @goat { name = "Generic Goat"; types = [creature]; colors = [red]; power = 3; toughness = 1; mana_cost = [generic 5]; oracle_text = "Morph {5}"; }
+  card @open { name = "Generic Opening"; types = [instant]; colors = [red]; mana_cost = [generic 2]; oracle_text = "Turn target face-down creature an opponent controls face up."; }
+  card @filler { name = "Generic Filler"; types = [creature]; colors = [green]; power = 2; toughness = 2; mana_cost = [generic 2]; oracle_text = ""; }
+}
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B, A]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card @own as $own { owner = A; controller = A; zone = battlefield; }
+  card @named as $named { owner = A; controller = A; zone = battlefield; }
+  card @land as $land { owner = A; controller = A; zone = battlefield; }
+  card @actor as $actor { owner = B; controller = B; zone = battlefield; }
+  card @goat as $goat { owner = B; zone = hand; }
+  card @open as $open { owner = A; zone = hand; }
+  mana A = { red: 2 };
+  mana B = { colorless: 3 };
+  zone A.library bottom_to_top { card @filler as $alib0 { owner = A; } card @filler as $alib1 { owner = A; } card @filler as $alib2 { owner = A; } }
+  zone B.library bottom_to_top { card @filler as $blib0 { owner = B; } card @filler as $blib1 { owner = B; } card @filler as $blib2 { owner = B; } }
+}
+
+actions {
+  B activate $goat ability printed 1;
+  B pass priority;
+  A cast $open targeting $goat hold;
+  A pass priority; B pass priority;
+  A choose for $own choice 0 = ordered [1, 2];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

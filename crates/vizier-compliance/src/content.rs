@@ -1437,6 +1437,10 @@ mod schedule_tests;
 mod tests;
 
 #[cfg(test)]
+#[path = "content_turned_permanent_tests.rs"]
+mod turned_permanent_tests;
+
+#[cfg(test)]
 #[path = "content_variant_layout_tests.rs"]
 mod variant_layout_tests;
 
