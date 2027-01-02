@@ -99,8 +99,13 @@ pub(super) fn select_cards(
         .closure(&roots)
         .map_err(|_| PartsError::ClosureMismatch)?;
     let needed = closure.rows().union(&shared).copied().collect();
+    let mut catalog = rows::select(&pack.catalog, &needed)?;
+    // The match holds a part of the faces, so it takes the release table.
+    catalog.card_name_shapes = Some(crate::card_name_shapes::CardNameShapes::of_whole(
+        &pack.catalog,
+    ));
     admit_match(
-        rows::select(&pack.catalog, &needed)?,
+        catalog,
         &shared,
         pack.ruleset.clone(),
         roots,
@@ -339,6 +344,8 @@ fn reassemble_pack(
     }
     let local = seen.len() != core.catalog.cards.len();
     let coverage = super::super::coverage::decode(&release.evidence, local)?;
+    // The whole catalog holds every face, so it needs no table of names.
+    core.catalog.card_name_shapes = None;
     let pack = LoadedCardPack {
         catalog: core.catalog,
         ruleset: core.ruleset,

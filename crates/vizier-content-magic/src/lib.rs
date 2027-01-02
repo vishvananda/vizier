@@ -122,6 +122,7 @@ pub use emblem::{
 };
 mod card_name_filter;
 mod card_name_hash;
+mod card_name_shapes;
 mod card_self_reference;
 pub use card_self_reference::short_card_name;
 mod card_shape;

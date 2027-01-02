@@ -53,8 +53,12 @@ fn emit(pack: &LoadedCardPack, whole: Option<Hash256>) -> Result<ProducedRelease
     }
     let planner = DefinitionClosurePlanner::new(&pack.catalog);
     let shared = shared_rows(&pack.catalog)?;
+    let mut shared_catalog = rows::select(&pack.catalog, &shared)?;
+    shared_catalog.card_name_shapes = Some(crate::card_name_shapes::CardNameShapes::of_whole(
+        &pack.catalog,
+    ));
     let core = Core {
-        catalog: rows::select(&pack.catalog, &shared)?,
+        catalog: shared_catalog,
         ruleset: pack.ruleset.clone(),
         manifest: pack.manifest.clone(),
         bounds: rows::bounds(&pack.catalog),

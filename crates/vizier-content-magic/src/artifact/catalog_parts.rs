@@ -152,6 +152,7 @@ pub(in crate::artifact) fn select(
         hash_cache: crate::catalog_hash_cache::CatalogHashCache::default(),
         indexes: std::sync::Arc::default(),
         by_card_name_hash: catalog.by_card_name_hash.clone(),
+        card_name_shapes: catalog.card_name_shapes.clone(),
         meld_pairs: BTreeMap::new(),
         specialize_families: BTreeMap::new(),
         dungeons: BTreeMap::new(),
