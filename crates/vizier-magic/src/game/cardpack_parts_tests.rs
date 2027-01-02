@@ -909,3 +909,16 @@ fn a_card_alone_switches_on_the_declaration_rules_that_it_states() {
     );
     assert!(gift.has_forced_blocking());
 }
+
+/// A card that cloaks has the ward of its own mechanic. A match pack with no
+/// disguise card must still give the face-down permanent its characteristics
+/// (rule 701.58a).
+#[test]
+fn a_card_that_cloaks_alone_can_put_a_card_face_down() {
+    // The release names both ward mechanics.
+    let cloaks = match_pack(&BTreeSet::from([named("Vannifar, Evolved Enigma")]));
+    assert!(
+        super::command::characteristic_rules(&cloaks)
+            .supports_face_down(super::cloak::CLOAK_FACE_DOWN)
+    );
+}
