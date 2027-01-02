@@ -27,8 +27,8 @@ required-features = ["native"]
 
 [dependencies]
 clap = { version = "4", features = ["derive"], optional = true }
-magic-table-proto = { git = "https://github.com/vishvananda/magic-table", rev = "4306c90deaef5797dc48f6a80cf52c4b3575dc0c" }
-magic-table-transport = { git = "https://github.com/vishvananda/magic-table", rev = "4306c90deaef5797dc48f6a80cf52c4b3575dc0c", optional = true }
+magic-table-proto = { git = "https://github.com/vishvananda/magic-table", rev = "9fe0a02557fa95e1275b4569c05c43aea0267602" }
+magic-table-transport = { git = "https://github.com/vishvananda/magic-table", rev = "9fe0a02557fa95e1275b4569c05c43aea0267602", optional = true }
 miniz_oxide = "0.9"
 serde = { workspace = true }
 serde_json = { workspace = true }
