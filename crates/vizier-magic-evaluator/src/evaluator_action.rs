@@ -2072,12 +2072,17 @@ fn program_captures(
     captures
         .iter()
         // A set that the resolution named for its schedule belongs to that
-        // schedule. A later instruction creates its effect without it.
+        // schedule, and the cards that an instruction chose or passed over
+        // belong to it (rule 608.2c). A later instruction creates its effect
+        // without them.
         .filter(|(tag, value)| {
             **tag != vizier_rules::SCHEDULED_TURN_PLAYER_CAPTURE
                 && (!matches!(
                     **tag,
-                    vizier_rules::SCHEDULED_SET_CAPTURE | vizier_rules::CREATED_OBJECTS_CAPTURE
+                    vizier_rules::SCHEDULED_SET_CAPTURE
+                        | vizier_rules::CREATED_OBJECTS_CAPTURE
+                        | vizier_rules::SELECTED_OBJECTS_CAPTURE
+                        | vizier_rules::UNSELECTED_OBJECTS_CAPTURE
                 ) || value.value_type() != ValueType::ObjectSet)
         })
         .map(|(tag, value)| {
