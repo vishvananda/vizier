@@ -29,7 +29,6 @@ fn a_stopped_search_asks_nothing_in_either_root() {
     if let MagicOutcome::SuspendedPayment(payment) = outcome {
         let command_id = game.pending_command_id().unwrap();
         issued_payment(&mut game, &payment, command_id);
-        id = command_id.0 + 1;
     }
     check(&game, "the tutor on the stack");
     for viewer in [A, B] {
