@@ -541,6 +541,9 @@ fn offered(
     if let Some(payment) = payment {
         scope.participation.players(payment, accepted);
     }
+    if let Some(last) = steps.last().and_then(|step| step.instructions().pop()) {
+        scope.participation.shuffled(last, binding, set);
+    }
     for step in steps {
         // The players who accept are the players who do each step.
         for instruction in step.instructions() {

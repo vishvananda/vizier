@@ -429,9 +429,6 @@ pub fn lower_program(
     {
         return lower_program(lowering, scope, &arrival);
     }
-    if let Some(flat) = super::participation::shuffled_record(program) {
-        return lower_program(lowering, scope, &flat);
-    }
     if let Some(flat) = super::optional_exile::offered_move(program) {
         return lower_program(lowering, scope, &flat);
     }

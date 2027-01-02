@@ -1,8 +1,11 @@
 //! The one card that an instruction returns from exile is "it" for the
 //! instructions and the delayed triggers that follow (rules 400.7j, 603.7c
 //! and 608.2c).
+use super::context::Lowering;
 use super::context::NodeCapability;
+use super::frame;
 use super::tests::audit;
+use oracle_ir_grammar::model::ir;
 
 fn lowers(text: &str) {
     let audits = audit("Sorcery", text);
@@ -116,4 +119,68 @@ fn the_card_where_a_reveal_ended_is_cast_after_its_exile() {
         audits.iter().all(|audit| audit.lowered.is_some()),
         "{spell}"
     );
+}
+
+/// A spell of these instructions. The grammar reads "who does" only before a
+/// draw, so the other consumers are written as IR.
+fn lowers_program(instructions: &[serde_json::Value]) -> bool {
+    let spell: ir::Ability = serde_json::from_value(serde_json::json!({"kind":"Spell","args":{
+        "announcement":{"targets":[]}, "body":{"instructions":instructions}
+    }}))
+    .expect("spell");
+    frame::lower_ability(&mut Lowering::default(), &spell).is_ok()
+}
+
+/// "Each player may shuffle their hand and graveyard into their library."
+fn offer() -> serde_json::Value {
+    let visited = serde_json::json!({"kind":"Bound","args":0});
+    let zone = |zone: &str| {
+        serde_json::json!({"kind":"Zone","args":{"scope":{"Players":{
+            "players":{"kind":"One","args":visited}, "zone":zone}},
+            "kind":"Card","filter":{"kind":"Any"}}})
+    };
+    serde_json::json!({"kind":"ForEachPlayer","args":{
+        "players":{"kind":"All"}, "binding":0, "in_chosen_direction":false,
+        "body":{"instructions":[{"kind":"Optional","args":{"decider":visited, "body":{"instructions":[
+            {"kind":"Effect","args":{"result":4294967295_u32,"operation":{"kind":"Move","args":{
+                "objects":{"kind":"Union","args":[zone("Hand"), zone("Graveyard")]},
+                "qualifiers":[],
+                "destination":{"Library":{"position":"Top","order":"DestinationDefault",
+                    "arrival":{"counters":[],"states":[]}}}}}}},
+            {"kind":"Effect","args":{"result":4294967294_u32,"operation":{"kind":"Shuffle","args":{
+                "players":{"kind":"One","args":visited}}}}}
+        ]}}}]}
+    }})
+}
+
+/// "Each player who shuffled this way loses 2 life."
+fn those_who_shuffled_lose_life() -> serde_json::Value {
+    serde_json::json!({"kind":"Effect","args":{"result":4294967293_u32,"operation":{
+        "kind":"LoseLife","args":{"amount":{"kind":"Constant","args":2},
+        "players":{"kind":"Matching","args":{"binding":1,"condition":{"kind":"PlayerState",
+            "args":{"player":{"kind":"Bound","args":1},"state":"ShuffledThisWay"}}}}}}}})
+}
+
+#[test]
+fn who_shuffled_is_read_wherever_it_stands_after_the_offer() {
+    // Rule 608.2c: the players who accepted the offer are those who shuffled.
+    let gain = serde_json::json!({"kind":"Effect","args":{"result":4294967292_u32,"operation":{
+        "kind":"GainLife","args":{"amount":{"kind":"Constant","args":1},
+        "players":{"kind":"One","args":{"kind":"AbilityController"}}}}}});
+    assert!(lowers_program(&[offer(), those_who_shuffled_lose_life()]));
+    assert!(lowers_program(&[
+        offer(),
+        gain,
+        those_who_shuffled_lose_life()
+    ]));
+}
+
+#[test]
+fn who_shuffled_needs_one_offer_before_it() {
+    assert!(!lowers_program(&[those_who_shuffled_lose_life()]));
+    assert!(!lowers_program(&[
+        offer(),
+        offer(),
+        those_who_shuffled_lose_life()
+    ]));
 }
