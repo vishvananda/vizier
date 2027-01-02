@@ -1,6 +1,7 @@
 use super::CompilePath;
 use super::tests::probe_source;
-use vizier_rules::CaptureKind;
+use crate::AbilityZone;
+use vizier_rules::{ActionKind, CaptureKind, DurationKind, Operation};
 
 /// The card of these sentences, with a catalog that the engine admits.
 fn catalog(line: &str, text: &str) -> vizier_content_magic::DefinitionCatalog {
@@ -60,4 +61,78 @@ fn a_creature_that_a_payment_put_onto_the_battlefield_attacking_is_kept() {
             ),
         );
     }
+}
+
+#[test]
+fn the_next_combat_this_turn_is_a_watcher_that_ends_with_the_turn() {
+    let catalog = catalog(
+        "Enchantment — Saga",
+        "I — This Saga deals 4 damage to target creature an opponent controls. At the beginning of the next combat this turn, gain control of that creature until end of turn. Untap it. It gains haste until end of turn.",
+    );
+    let arms = |program: &vizier_rules::Program| {
+        program.operations.iter().any(|operation| {
+            matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: ActionKind::CreateDelayedTriggeredAbility,
+                    ..
+                }
+            )
+        })
+    };
+    let creator = catalog
+        .programs
+        .iter()
+        .find(|program| arms(program))
+        .unwrap();
+    assert!(creator.operations.iter().any(|operation| matches!(
+        operation,
+        Operation::ConstDuration {
+            value: DurationKind::UntilEndOfTurn,
+            ..
+        }
+    )));
+}
+
+#[test]
+fn the_clause_of_one_watched_death_is_tested() {
+    for (line, text) in [
+        (
+            "Instant",
+            "When target creature dies this turn, if it had a +1/+1 counter on it, draw a card.",
+        ),
+        (
+            "Creature — Insect",
+            "Whenever this creature attacks, put an egg counter on another target creature without an egg counter on it. When that creature dies, if it has an egg counter on it, draw a card and create a 1/1 black Insect creature token with flying.",
+        ),
+    ] {
+        let catalog = catalog(line, text);
+        // The clause is a word about the one creature that departs. Nothing
+        // else describes it, because the creation records it.
+        let watcher = catalog
+            .abilities
+            .iter()
+            .find_map(|ability| {
+                ability
+                    .trigger
+                    .as_ref()
+                    .filter(|trigger| trigger.from_zone == Some(AbilityZone::Battlefield))
+            })
+            .unwrap();
+        let described = watcher.object_filter.as_ref().unwrap();
+        assert!(
+            format!("{described:?}").contains("Counter"),
+            "{text}: {described:?}"
+        );
+    }
+    let catalog = catalog(
+        "Instant",
+        "When target creature dies this turn, draw a card.",
+    );
+    assert!(catalog.abilities.iter().all(|ability| {
+        ability
+            .trigger
+            .as_ref()
+            .is_none_or(|trigger| trigger.object_filter.is_none())
+    }));
 }

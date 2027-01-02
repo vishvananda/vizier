@@ -34,7 +34,7 @@ use super::watched_player::{self, WatchedPlayer};
 use crate::oracle_node::bindings::{Resolution, Scope};
 use crate::oracle_node::context::{Lowered, Lowering, NodeCapability, Refused, same_ir};
 use crate::oracle_node::frame::{self, NodeAbility, NodeTriggered};
-use crate::oracle_node::{damage_results, group, group_trigger, objects, performed};
+use crate::oracle_node::{damage_results, flow, group, group_trigger, objects, performed};
 use crate::{
     TriggerCapture, TriggerControllerScope, TriggerEventKind, TriggerObservationCondition,
     TriggerSubject,
@@ -89,7 +89,7 @@ pub(in crate::oracle_node) fn waiting(
         event,
         start: ir::DelayedStart::Immediately,
         expires,
-        intervening_if: None,
+        intervening_if,
         body,
     } = operation
     else {
@@ -99,14 +99,6 @@ pub(in crate::oracle_node) fn waiting(
             "delayed trigger that waits for an event",
         ));
     };
-    // A step with a stated duration is a schedule, which no watcher states.
-    if expires.is_some() && matches!(event.as_ref(), ir::EventSpec::Turn { .. }) {
-        return Err(refuse(
-            lowering,
-            operation,
-            "delayed trigger of a step with a stated duration",
-        ));
-    }
     let until = match expires {
         None => DurationKind::Permanent,
         Some(duration) => match duration_kind(duration) {
@@ -128,7 +120,7 @@ pub(in crate::oracle_node) fn waiting(
     let creation = Creation {
         event,
         player,
-        intervening_if: None,
+        intervening_if: intervening_if.clone(),
         until,
         announcement: ir::Announcement {
             targets: Vec::new(),
@@ -180,7 +172,7 @@ fn create(
     let Creation {
         mut event,
         player,
-        intervening_if,
+        mut intervening_if,
         until,
         announcement,
         mut body,
@@ -243,10 +235,12 @@ fn create(
                     .iter()
                     .all(|declared| declared.slot.0 != slot)
             {
-                body.walk_mut(&mut AsEventSubject { slot, index });
+                let mut subject = AsEventSubject { slot, index };
+                body.walk_mut(&mut subject);
+                if let Some(clause) = &mut intervening_if {
+                    clause.walk_mut(&mut subject);
+                }
             }
-            // The matching damage watcher retains its dealer as an event
-            // operand, not as a target of this newly created ability.
             if matches!(
                 damaged,
                 Some((Watched::Target(_, _), DamageRecorded::Dealer))
@@ -255,24 +249,7 @@ fn create(
                 .iter()
                 .all(|declared| declared.slot.0 != slot)
             {
-                let mut uses = UsesTarget {
-                    slot,
-                    index,
-                    found: false,
-                };
-                body.walk(&mut uses);
-                if uses.found {
-                    let mut nested = NestedTrigger(false);
-                    body.walk(&mut nested);
-                    if nested.0 {
-                        return Err(refuse(
-                            lowering,
-                            operation,
-                            "created damage body with nested trigger bindings",
-                        ));
-                    }
-                    body.walk_mut(&mut AsDamageDealer { slot, index });
-                }
+                name_dealer(lowering, operation, &mut body, (slot, index))?;
             }
             Some(target)
         }
@@ -297,6 +274,13 @@ fn create(
         player.bind(&mut body);
     }
 
+    // A clause about the object that departs joins the words about it. The
+    // stand-in of the event must then add no word of its own.
+    let described = departed.is_some_and(|departed| departed.alone)
+        && intervening_if.as_ref().is_some_and(describes_event_object);
+    if described {
+        describe_by_clause(&mut event);
+    }
     let printed = ir::Ability::Triggered {
         event,
         intervening_if,
@@ -327,7 +311,11 @@ fn create(
     };
     check_watcher(lowering, operation, &watcher)?;
     // The engine tests the clause after it used up a watcher that fires once.
-    if once && (watcher.condition.is_some() || watcher.trigger.spec.intervening_condition.is_some())
+    // One object leaves the battlefield only once, so no later event of its
+    // watcher is lost (rules 400.7 and 603.4).
+    if once
+        && departed.is_none()
+        && (watcher.condition.is_some() || watcher.trigger.spec.intervening_condition.is_some())
     {
         return Err(refuse(
             lowering,
@@ -362,7 +350,14 @@ fn create(
         named_objects,
         unchanged,
     )?;
-    if departed.is_some_and(|departed| departed.alone) {
+    if described && watcher.trigger.spec.object_filter.is_none() {
+        return Err(refuse(
+            lowering,
+            operation,
+            "created trigger event condition",
+        ));
+    }
+    if !described && departed.is_some_and(|departed| departed.alone) {
         // The record names the object, whatever it is when it leaves.
         watcher.trigger.spec.object_filter = None;
     }
@@ -425,6 +420,37 @@ fn create(
         }),
     };
     register(scope, subject, until, payload);
+    Ok(())
+}
+
+/// Read the watched dealer in the body as the dealer of the event. The
+/// matching damage watcher retains it as an event operand, not as a target of
+/// this newly created ability.
+fn name_dealer(
+    lowering: &mut Lowering,
+    operation: &ir::Operation,
+    body: &mut ir::Program,
+    (slot, index): (u16, u16),
+) -> Lowered<()> {
+    let mut uses = UsesTarget {
+        slot,
+        index,
+        found: false,
+    };
+    body.walk(&mut uses);
+    if !uses.found {
+        return Ok(());
+    }
+    let mut nested = NestedTrigger(false);
+    body.walk(&mut nested);
+    if nested.0 {
+        return Err(refuse(
+            lowering,
+            operation,
+            "created damage body with nested trigger bindings",
+        ));
+    }
+    body.walk_mut(&mut AsDamageDealer { slot, index });
     Ok(())
 }
 
@@ -616,6 +642,27 @@ fn take_watched_object(event: &mut ir::EventSpec) -> Option<Departed> {
         object,
         alone: false,
     })
+}
+
+/// Whether a clause says something about the object of the event, as in "if
+/// it had a counter on it". The observer reads it as a word about the object
+/// that departs (rule 603.10a).
+fn describes_event_object(clause: &ir::Condition) -> bool {
+    matches!(
+        flow::polarity(clause).0,
+        ir::Condition::ObjectMatches {
+            object: ir::ObjectRef::EventSubject,
+            ..
+        }
+    )
+}
+
+/// The departure of any permanent. The creation records which one.
+fn describe_by_clause(event: &mut ir::EventSpec) {
+    if let ir::EventSpec::ZoneChange { objects, .. } | ir::EventSpec::Object { objects, .. } = event
+    {
+        *objects = ir::ObjectFilter::Any;
+    }
 }
 
 /// Replace the one creature whose attack an event names with any creature,
