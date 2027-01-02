@@ -322,6 +322,16 @@ impl MagicEngine {
                         .contains(crate::state::KnowledgeMask::POSITION)
             });
         }
+        // A search still shows its player the card that it found while the
+        // offer to cast that card waits (rule 701.23a). No other player sees
+        // it.
+        if region.kind == ZoneKind::Library {
+            for card in offered_cards_inspection(self, viewer) {
+                if region.loose_objects.contains(&card) && !visible.contains(&card) {
+                    visible.push(card);
+                }
+            }
+        }
         if region.kind == ZoneKind::Library
             && let Some(player) = owner
             && self.decision_authority(player) == Some(viewer)
@@ -1254,6 +1264,27 @@ const fn project_color(value: Color) -> vizier_content_magic::ManaColor {
         Color::Red => vizier_content_magic::ManaColor::Red,
         Color::Green => vizier_content_magic::ManaColor::Green,
     }
+}
+
+/// The cards of an offer to cast that waits, for the player who got it.
+/// A card that a search found is still in its library then.
+pub(in crate::game) fn offered_cards_inspection(
+    engine: &MagicEngine,
+    viewer: PlayerId,
+) -> Vec<ObjectId> {
+    let query = engine.rules_query();
+    if engine
+        .in_flight
+        .as_ref()
+        .is_none_or(|in_flight| in_flight.address != query.address())
+    {
+        return Vec::new();
+    }
+    crate::game::resolution_evaluation::draw_cast::instruction(engine)
+        .filter(|request| {
+            request.offer.is_some() && engine.decision_authority(request.player) == Some(viewer)
+        })
+        .map_or_else(Vec::new, |request| request.drawn.clone())
 }
 
 fn region_policy_objects<'a>(
