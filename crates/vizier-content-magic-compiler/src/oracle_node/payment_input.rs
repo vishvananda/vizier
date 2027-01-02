@@ -895,6 +895,25 @@ pub(super) fn random_discard(
     )
 }
 
+/// The one card that the cost discarded at random, as the set of public
+/// results of the payment. Its mana value is the same in each zone, and a
+/// card that left for a hidden zone has none (rules 202.3 and 701.9c), so
+/// no other characteristic is read here.
+pub(super) fn random_discard_card(scope: &mut Scope, object: &ir::ObjectRef) -> Option<Register> {
+    let PaidObject::RandomDiscard(index) = scope.payment_input? else {
+        return None;
+    };
+    let input = cost_object_input(object)?;
+    if !matches!(input.payment, ir::PaymentRef::Activation) || input.component != [index] {
+        return None;
+    }
+    Some(
+        *scope
+            .paid_object
+            .get_or_insert_with(|| scope.emitter.parameter(ValueType::ObjectSet)),
+    )
+}
+
 /// Count a single performed payment by its actual characteristics. A
 /// sacrifice tests the departed permanent. A discard tests the card.
 /// Never substitute the targets or the source for this cost component.
@@ -1473,5 +1492,30 @@ mod returned_activation_tests {
                 .parameters,
             [source, paid]
         );
+    }
+}
+
+#[cfg(test)]
+mod random_discard_value_tests {
+    use crate::oracle_node::CompilePath;
+
+    fn compiles(read: &str) -> bool {
+        let source: crate::CardSource = serde_json::from_value(serde_json::json!({
+            "oracle_id":"71a176ce-cbe7-4cec-a2ca-58abf59ad964", "name":"Pyromancy",
+            "layout":"normal", "mana_cost":"{2}{R}{R}", "type_line":"Enchantment", "keywords":[],
+            "oracle_text":format!("{{3}}, Discard a card at random: This enchantment deals damage to any target equal to the {read} of the discarded card.")
+        }))
+        .unwrap();
+        let rules = crate::default_ruleset().unwrap();
+        let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+        let (path, card) = compiler.compile_with_path(&source, &rules);
+        path == CompilePath::Node && card.is_ok()
+    }
+
+    /// Only the mana value is the same in each zone that the card can go to.
+    #[test]
+    fn a_card_discarded_at_random_gives_its_mana_value_only() {
+        assert!(compiles("mana value"));
+        assert!(!compiles("power"));
     }
 }
