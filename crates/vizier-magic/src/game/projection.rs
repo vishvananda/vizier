@@ -97,7 +97,9 @@ pub(in crate::game) use text_provenance::rules_text_provenance;
 mod trigger_order;
 #[path = "projection_zones.rs"]
 mod zones;
-pub(in crate::game) use zones::{library_position_visible_by_policy, offered_cards_inspection, project_substitution};
+pub(in crate::game) use zones::{
+    library_position_visible_by_policy, offered_cards_inspection, project_substitution,
+};
 
 #[path = "projection_knowledge.rs"]
 mod knowledge;
