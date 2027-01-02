@@ -10,6 +10,13 @@
 //!
 //! None of them does input or output, or reads a clock. The `native` feature,
 //! on by default, adds the message loops and the two binaries.
+//!
+//! # Handles during mulligans
+//!
+//! All players declare their mulligans before anyone takes one (rule 103.5),
+//! so a hand keeps its handles until it is shuffled away. The conformance tool
+//! of magic-table looks for new handles right after the declaration and
+//! reports the old ones as reused.
 
 mod answer;
 pub mod bot;

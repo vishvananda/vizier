@@ -24,10 +24,10 @@ use crate::cards::VizierCardIndex;
 use crate::handles::{MAX_SEATS, seat_to_player, splitmix64};
 use crate::session::{TableCommand, TableError, TableOptions, TableRejection, TableSession};
 
-/// Advances the splitmix64 stream at `state` and returns its next value.
 /// How many batches of its journal a game keeps at least.
 const KEPT_BATCHES: usize = 32;
 
+/// Advances the splitmix64 stream at `state` and returns its next value.
 const fn next_random(state: &mut u64) -> u64 {
     let value = splitmix64(*state);
     *state = state.wrapping_add(0x9e37_79b9_7f4a_7c15);
