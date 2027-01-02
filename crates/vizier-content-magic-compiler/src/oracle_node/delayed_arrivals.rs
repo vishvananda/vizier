@@ -18,8 +18,8 @@ use oracle_ir_grammar::model::ir;
 use oracle_ir_grammar::model::visit::{Visitor, Walk};
 use vizier_rules::{
     Capability, CaptureKind, CaptureSpec, MAXIMUM_BOUNDED_ITEMS, Operation, ProgramKind,
-    RegionKind, Register, SCHEDULED_SET_CAPTURE, SCHEDULED_TURN_PLAYER_CAPTURE,
-    ScheduleBoundaryKind, ScheduleStep, SelectorKind, ValueType,
+    RegionKind, Register, SCHEDULED_SET_CAPTURE, ScheduleBoundaryKind, ScheduleStep, SelectorKind,
+    ValueType,
 };
 
 use super::super::bindings::{Extent, Resolution, Scope, TargetGroup};
@@ -276,29 +276,7 @@ fn schedule(
         value: set,
     });
     if let Some(player) = turn_player(operation) {
-        if !scope
-            .emitter
-            .capture_available(SCHEDULED_TURN_PLAYER_CAPTURE)
-        {
-            return Err(invalid(lowering, "second delayed turn player"));
-        }
-        let player = super::super::players::lower_player(lowering, scope, player)?;
-        // Preserve a target even when the target is the controller. A bare
-        // controller parameter belongs to the resolving program alone.
-        let target = scope.emitter.register(ValueType::Target);
-        scope.emitter.push(Operation::AsTarget {
-            out: target,
-            input: player,
-        });
-        scope.emitter.capture(CaptureSpec {
-            tag: SCHEDULED_TURN_PLAYER_CAPTURE,
-            kind: CaptureKind::ChosenValue,
-            value_type: ValueType::Target,
-        });
-        scope.emitter.push(Operation::Capture {
-            capture_tag: SCHEDULED_TURN_PLAYER_CAPTURE,
-            value: target,
-        });
+        super::general::turn_player::capture(lowering, scope, operation, player)?;
     }
     let condition = super::super::delayed_presence::attach(
         lowering,

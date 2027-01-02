@@ -202,6 +202,17 @@ impl ScheduleBoundaryKind {
         }
     }
 
+    /// The next such step of the player that the creator captured for its
+    /// schedule, as in "their next upkeep". The registration keeps the player
+    /// beside the values of the payload.
+    #[must_use]
+    pub const fn captured_player(step: ScheduleStep) -> Self {
+        Self {
+            step,
+            player: Some(DurationPlayer::PermittedPlayer),
+        }
+    }
+
     /// Stable encodings, independent of Rust layout. Tag 3 has always meant
     /// the effect controller's next draw step, not the next draw of any player.
     #[must_use]
@@ -224,14 +235,14 @@ impl ScheduleBoundaryKind {
             (ScheduleStep::ThisTurnMainPhase, None) => 53,
             (ScheduleStep::ThisTurnMainPhase, Some(DurationPlayer::EffectController)) => 54,
             (ScheduleStep::CapturedPlayerNextTurnEnd, None) => 55,
-            // Only a permission names its permitted player, and a granted turn
-            // names no player. No schedule has this tag, so every decoder
-            // refuses it.
+            (ScheduleStep::Upkeep, Some(DurationPlayer::PermittedPlayer)) => 60,
+            (ScheduleStep::End, Some(DurationPlayer::PermittedPlayer)) => 61,
+            // No printed schedule waits for another step of one captured
+            // player, and a granted turn names no player. No schedule has this
+            // tag, so every decoder refuses it.
             (
-                ScheduleStep::Upkeep
-                | ScheduleStep::EndOfCombat
+                ScheduleStep::EndOfCombat
                 | ScheduleStep::ThisTurnEndOfCombat
-                | ScheduleStep::End
                 | ScheduleStep::Draw
                 | ScheduleStep::Cleanup
                 | ScheduleStep::ThatTurnEnd
@@ -268,6 +279,8 @@ impl ScheduleBoundaryKind {
             53 => Self::any(ScheduleStep::ThisTurnMainPhase),
             54 => Self::controller(ScheduleStep::ThisTurnMainPhase),
             55 => Self::any(ScheduleStep::CapturedPlayerNextTurnEnd),
+            60 => Self::captured_player(ScheduleStep::Upkeep),
+            61 => Self::captured_player(ScheduleStep::End),
             _ => return None,
         })
     }
@@ -290,6 +303,21 @@ pub(crate) mod cleanup_tests {
         );
         assert_eq!(ScheduleBoundaryKind::from_tag(14), None);
     }
+}
+
+#[test]
+fn the_step_of_a_captured_player_has_its_own_tag() {
+    for (step, tag) in [(ScheduleStep::Upkeep, 60), (ScheduleStep::End, 61)] {
+        let boundary = ScheduleBoundaryKind::captured_player(step);
+        assert_eq!(boundary.tag(), tag);
+        assert_eq!(ScheduleBoundaryKind::from_tag(tag), Some(boundary));
+        assert_ne!(boundary, ScheduleBoundaryKind::any(step));
+        assert_ne!(boundary, ScheduleBoundaryKind::controller(step));
+    }
+    for step in [ScheduleStep::Draw, ScheduleStep::Cleanup] {
+        assert_eq!(ScheduleBoundaryKind::captured_player(step).tag(), 0);
+    }
+    assert_eq!(ScheduleBoundaryKind::from_tag(62), None);
 }
 
 #[test]
