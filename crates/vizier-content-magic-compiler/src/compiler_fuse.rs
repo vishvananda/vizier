@@ -72,6 +72,15 @@ pub(crate) fn augment(card: &mut CompiledCard) -> Result<(), Box<crate::CardCove
     choice.minimum = 2;
     choice.maximum = 2;
     spell.duration.clone_from(&left.spec.duration);
+    // Each body keeps the tokens that it creates, as its mode. A body without
+    // a node form names them in its effects.
+    if !left.tokens.is_empty() || !right.tokens.is_empty() {
+        choice.extension.tokens = [left, right]
+            .into_iter()
+            .map(|half| half.tokens.clone())
+            .collect();
+    }
+    fused.tokens.extend(right.tokens.iter().cloned());
     fused.ast = ast;
     fused.spec = crate::AbilitySpec::from_ast(&fused.ast);
     fused.modes = vizier_content_text::mode::lower_modes(&[left, right], |half| {
