@@ -698,29 +698,16 @@ fn rebuild(
         .ok_or(StagedGap::DiscardRecord)?
         .to_vec();
     kept_captures.extend(each::gathered_records(&before, &remaining, retained));
+    // A capture that nothing reads later stays out of the record: it can name
+    // cards that the player who rebuilds the pause cannot see.
+    let loaded = each::loaded_later(program, &before, &remaining, retained);
+    for tag in loaded {
+        if !kept_captures.contains(&tag) {
+            kept_captures.push(tag);
+        }
+    }
     if retained {
         dice_captures(program, &before, &mut kept_captures);
-    }
-    // A total holds what the completed instructions did. One that nothing
-    // reads later stays out of the record: it can name cards that the player
-    // who rebuilds the pause cannot see.
-    kept_captures.extend(
-        program
-            .captures
-            .iter()
-            .map(|capture| capture.tag)
-            .filter(|tag| crate::performed_total_capture(*tag))
-            .filter(|tag| {
-                retained
-                    || remaining.iter().any(|operation| {
-                        within(operation, &|operation| {
-                            matches!(operation, Operation::LoadCapture { capture_tag, .. }
-                                if capture_tag == tag)
-                        })
-                    })
-            }),
-    );
-    if retained {
         for (_, _, operation) in &before {
             arrival_captures(operation, &program.captures, &mut kept_captures);
         }
