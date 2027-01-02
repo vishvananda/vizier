@@ -164,6 +164,8 @@ fn both_recipients_resume_the_death_trigger_and_can_spend_exactly_once() {
             submit(&mut local, &mut id, B, MagicCommand::PlayLand { object }),
             MagicOutcome::Rejected(_)
         ));
+        // The refused command keeps its identity.
+        id += 1;
         enter_main(&mut local, &mut id, A);
         spend(&mut grant_root(&local, viewer), true);
     }

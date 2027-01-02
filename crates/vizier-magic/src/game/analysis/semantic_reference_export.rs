@@ -394,19 +394,18 @@ fn export_pause(
 }
 
 /// The turn, the players and the rows of effects, relations and combat.
+type TableRows = (
+    crate::SemanticTurnState,
+    Vec<crate::SemanticPlayerState>,
+    Vec<crate::SemanticEffectState>,
+    Vec<crate::SemanticRelation>,
+    Option<crate::SemanticCombatState>,
+);
+
 fn export_table_rows(
     closure: &mut Closure<'_>,
     namespaces: &mut Namespaces,
-) -> Result<
-    (
-        crate::SemanticTurnState,
-        Vec<crate::SemanticPlayerState>,
-        Vec<crate::SemanticEffectState>,
-        Vec<crate::SemanticRelation>,
-        Option<crate::SemanticCombatState>,
-    ),
-    SimulationError,
-> {
+) -> Result<TableRows, SimulationError> {
     let turn = export_stage(turn::export(closure, &mut namespaces.history), "turn")?;
     let players = export_stage(
         players::export(closure, &mut namespaces.history, &mut namespaces.events),
@@ -425,21 +424,20 @@ fn export_table_rows(
 }
 
 /// The payment, modes, variables and targets of a pending announcement.
+type Announcements = (
+    Option<crate::SemanticPendingPayment>,
+    Option<crate::SemanticPendingModes>,
+    Option<crate::SemanticPendingVariables>,
+    Option<crate::SemanticPendingTargets>,
+);
+
 fn export_announcements(
     engine: &MagicEngine,
     context: &Context,
     closure: &mut Closure<'_>,
     namespaces: &mut Namespaces,
     stack: &[SemanticStackReferences],
-) -> Result<
-    (
-        Option<crate::SemanticPendingPayment>,
-        Option<crate::SemanticPendingModes>,
-        Option<crate::SemanticPendingVariables>,
-        Option<crate::SemanticPendingTargets>,
-    ),
-    SimulationError,
-> {
+) -> Result<Announcements, SimulationError> {
     // Pending selections can introduce retained references. Export them before
     // draining the closure, not after snapshots have been finalized.
     let pending_payment = pending_payment::export(engine, context, closure)?;
@@ -450,11 +448,37 @@ fn export_announcements(
         && let crate::SemanticPendingSubject::ResolutionAbility(handle) = targets.subject
         && targets.purpose == crate::SemanticTargetChoicePurpose::Targets
         && !engine.active_flow().pending_triggers.is_empty()
-        && stack
-            .iter()
-            .any(|entry| entry.object == handle && entry.references.triggered.is_some())
+        && let Some(entry) = stack.iter().find(|entry| entry.object == handle)
+        && let Some(first) = &entry.references.triggered
+        && engine
+            .pack
+            .catalog()
+            .ability(first.definition)
+            .is_some_and(|ability| {
+                super::pending_contract::admits_ordered_suffix(
+                    ability,
+                    first.controller,
+                    targets.decision_player,
+                    engine.decision_authority(targets.decision_player),
+                    context.view.viewer,
+                )
+            })
     {
-        targets.ordered_triggers = trigger_order_choice::ordered(closure, &mut namespaces.history)?;
+        let rows = trigger_order_choice::ordered(
+            closure,
+            &mut namespaces.history,
+            targets.decision_player,
+        )?;
+        // Occurrences of another ability or source are not part of the graph.
+        if rows.iter().all(|row| {
+            super::pending_contract::same_occurrence(
+                row,
+                entry.references.source.as_ref(),
+                first.definition,
+            )
+        }) {
+            targets.ordered_triggers = rows;
+        }
     }
     Ok((
         pending_payment,

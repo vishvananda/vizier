@@ -477,13 +477,12 @@ fn add_companion(
     // Self-grants name exactly one companion. Multi-event triggers
     // and delayed programs require additional catalog ordinals.
     let granted_while = match condition {
-        Guard::Condition(EffectCondition::SourceControllerMaxSpeed) => true,
+        // A settled designation is read on the recipient of the grant.
+        // A zone guard still has to agree with the grant's active zones.
+        Guard::Condition(EffectCondition::SourceControllerMaxSpeed) | Guard::SourceState(_) => true,
         // "• Khans — ..." is an ability that the permanent has while
         // that word is chosen (rule 607.2d).
         Guard::Condition(_) => matches!(printed, ir::Condition::ChosenWord(_)),
-        // A settled designation is read on the recipient of the grant.
-        // A zone guard still has to agree with the grant's active zones.
-        Guard::SourceState(_) => true,
         Guard::All(guards) => {
             guards
                 .iter()
@@ -1606,7 +1605,8 @@ fn source_state(lowering: &mut Lowering, filter: &ir::ObjectFilter) -> Lowered<O
         return Ok(Some(Guard::SourceOnBattlefield));
     }
     if let ir::ObjectFilter::State(state @ ir::ObjectState::Harnessed) = filter {
-        let fact = super::filter_state::lower(lowering, filter, *state, Default::default())?;
+        let fact =
+            super::filter_state::lower(lowering, filter, *state, super::filter::Reads::default())?;
         return Ok(Some(Guard::SourceState(fact)));
     }
     if matches!(filter, ir::ObjectFilter::State(ir::ObjectState::Equipped)) {

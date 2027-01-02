@@ -247,3 +247,47 @@ fn newer_conformity_overwrites_an_earlier_type_grant_and_base_pt() {
     assert_creature(&engine, theirs, (3, 3), "Dog", false);
     driver.checkpoint(&engine);
 }
+
+/// The animation continues after its source leaves (rule 611.3a).
+#[test]
+fn a_global_artifact_animation_continues_after_its_source_leaves() {
+    const SONG: &str = "00000000-0000-4000-8000-000000008621";
+    const RING: &str = "00000000-0000-4000-8000-000000008622";
+    const BREAK: &str = "00000000-0000-4000-8000-000000008623";
+    let song = serde_json::json!({"oracle_id":SONG,"name":"Titania's Song","layout":"normal","mana_cost":"{3}{G}","type_line":"Enchantment","oracle_text":"Each noncreature artifact loses all abilities and becomes an artifact creature with power and toughness each equal to its mana value. If this enchantment leaves the battlefield, this effect continues until end of turn."});
+    let ring = serde_json::json!({"oracle_id":RING,"name":"Sol Ring","layout":"normal","mana_cost":"{1}","type_line":"Artifact","oracle_text":"{T}: Add {C}{C}.","produced_mana":["C"]});
+    let end = serde_json::json!({"oracle_id":BREAK,"name":"Break Probe","layout":"normal","mana_cost":"{0}","type_line":"Instant","oracle_text":"Destroy target enchantment."});
+    let pack = super::test_support::oracle_fixture_pack(&format!("{song}\n{ring}\n{end}"));
+    let card = |name, zone| PuzzleCard {
+        definition: pack.id_for_name(name).unwrap(),
+        owner: A,
+        zone,
+        tapped: false,
+        plus_one_counters: 0,
+        attached_to: None,
+    };
+    let cards = vec![
+        card("Titania's Song", ZoneKind::Battlefield),
+        card("Sol Ring", ZoneKind::Battlefield),
+        card("Break Probe", ZoneKind::Hand),
+    ];
+    let mut engine = MagicEngine::new_puzzle(
+        MatchId([60; 16]),
+        [60; 32],
+        pack,
+        &PuzzleSetup {
+            life: [20, 20],
+            cards,
+        },
+    )
+    .unwrap();
+    let mut driver = Driver::new();
+    driver.enter_main(&mut engine);
+    let song = object_in(&engine, None, ZoneKind::Battlefield, SONG);
+    let ring = object_in(&engine, None, ZoneKind::Battlefield, RING);
+    let probe = object_in(&engine, Some(A), ZoneKind::Hand, BREAK);
+    driver.cast_target(&mut engine, A, probe, Target::Object(song));
+    driver.pass_window(&mut engine);
+    let c = engine.current_characteristics(ring).unwrap();
+    assert_eq!((c.power.unwrap().get(), c.toughness.unwrap().get()), (1, 1));
+}

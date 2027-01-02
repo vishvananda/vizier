@@ -77,11 +77,12 @@ pub(super) fn start(
             root(&game, viewer).expect("stack recipient");
         }
         let outcome = pass(&mut game, &mut id);
-        if let MagicOutcome::SuspendedValueChoice(ref question) = outcome {
+        // The start of the resolution is committed with the first question.
+        assert!(matches!(outcome, MagicOutcome::Committed(_)), "{outcome:?}");
+        if let Some(question) = game.pending_value_decision() {
             assert_eq!(question.player, A);
             return game;
         }
-        assert!(matches!(outcome, MagicOutcome::Committed(_)), "{outcome:?}");
     }
     panic!("no public choice on the stack")
 }

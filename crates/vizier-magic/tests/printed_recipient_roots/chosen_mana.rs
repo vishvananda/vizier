@@ -197,11 +197,11 @@ pub(crate) fn exercise(
     }
     tap_mana(&mut game, &mut id, A, MOUNTAIN, cost);
     let object = object_in(&game, Some(A), ZoneKind::Hand, artifact);
-    let cast = issued(&mut game, &mut id, A, &MagicCommand::CastSpell { object });
-    if matches!(&cast, MagicOutcome::SuspendedPayment(_)) {
+    let issued_cast = issued(&mut game, &mut id, A, &MagicCommand::CastSpell { object });
+    if matches!(&issued_cast, MagicOutcome::SuspendedPayment(_)) {
         pay(&mut game, &mut id);
     } else {
-        committed(&cast);
+        committed(&issued_cast);
     }
     committed(&pass(&mut game, &mut id));
     assert!(matches!(

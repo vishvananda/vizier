@@ -150,6 +150,11 @@ fn granted_at(
     effects: &[layer_order::ApplicableEffectPart<'_>],
     base: &super::super::MatchingStaticContribution<'_>,
 ) -> Result<Option<Timestamp>, CharacteristicError> {
+    // An effect that outlasts its source (rule 611.3a) keeps the time that
+    // it has. A source that left has no later effects to read.
+    if application.state.objects().get(base.source).is_none() {
+        return Ok(None);
+    }
     let of_source;
     let effects = if base.source == application.object {
         effects

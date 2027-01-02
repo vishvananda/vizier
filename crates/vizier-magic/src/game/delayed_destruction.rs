@@ -451,7 +451,8 @@ mod tests {
     use super::*;
     use crate::game::test_support::{BEARS, setup_battlefield_with_pack, supported_playtest_pack};
     use crate::state::{
-        BlockOrigin, BlockerAssignment, CombatId, CombatStage, MagicEventKind, TargetRef,
+        AttackOrigin, AttackerAssignment, BlockOrigin, BlockStatus, BlockerAssignment, CombatId,
+        CombatStage, DefenderRef, MagicEventKind, PhaseKind, StepKind, TargetRef,
     };
     use vizier_core::{MatchId, PlayerId};
     use vizier_rules::DurationKind;
@@ -497,6 +498,20 @@ mod tests {
         };
         engine.state.effects_mut().insert_with(|_| *effect).unwrap();
         crate::game::test_support::assert_recipient_roots(&engine);
+        // The planner stages the combat state, so it must be a real one: a
+        // declare blockers step with the source attacking.
+        let game = engine.state.active_game_id();
+        let flow = engine.active_flow_id();
+        let turn = &mut engine
+            .state
+            .instances
+            .get_mut(game)
+            .and_then(|game| game.flows.get_mut(flow))
+            .expect("active flow")
+            .turn;
+        turn.phase = PhaseKind::Combat;
+        turn.step = Some(StepKind::DeclareBlockers);
+        let declared = vizier_core::EventSeq(engine.state.next_event.0 - 1);
         let caused_by = engine.state.next_event;
         let mut combat = CombatState {
             id: CombatId(1),
@@ -507,7 +522,21 @@ mod tests {
             declared_defenders: std::collections::BTreeSet::new(),
             had_attackers: true,
             stage: CombatStage::BlockersDeclared,
-            attackers: Vec::new(),
+            attackers: vec![AttackerAssignment {
+                attacker: source,
+                controller: PlayerId(1),
+                origin: AttackOrigin::Declared,
+                declared_defender: DefenderRef::Player(PlayerId(2)),
+                current_defender: Some(DefenderRef::Player(PlayerId(2))),
+                defending_player: PlayerId(2),
+                declared_at: declared,
+                block_status: BlockStatus::BecameBlocked { event: declared },
+                band: None,
+                blockers_seen: blockers
+                    .iter()
+                    .map(|blocker| ObjectReference::Live(*blocker))
+                    .collect(),
+            }],
             blockers: blockers
                 .iter()
                 .map(|blocker| BlockerAssignment {

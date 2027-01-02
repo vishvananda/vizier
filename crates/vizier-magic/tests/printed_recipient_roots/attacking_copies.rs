@@ -157,10 +157,12 @@ pub(crate) fn unblocked(game: &mut MagicEngine, id: &mut u64) {
                 .players()
                 .into_iter()
                 .find(|player| {
-                    game.project_for_evaluation(*player)
-                        .actions
-                        .iter()
-                        .any(|offer| offer.kind == VisibleActionKind::DeclareBlockers)
+                    game.project_with(&mut vizier_magic_wire::ViewerProjection::for_player_view(
+                        *player, 9,
+                    ))
+                    .actions
+                    .iter()
+                    .any(|offer| offer.kind == VisibleActionKind::DeclareBlockers)
                 })
                 .expect("next defender");
             let command = MagicCommand::DeclareBlockers { blocks: vec![] };

@@ -332,7 +332,9 @@ fn observe_into(
             // The creator can acquire a first-event rule later in this turn.
             // Record the act from creation, never from a zone change, an
             // authored permanent or a later controller of the token.
-            if pack.runtime_index.has_first_token_rules()
+            // The release answers this, not the cards of one match: a match
+            // pack writes the same history as the whole pack.
+            if pack.has_count_rules()
                 && matches!(
                     object
                         .representation

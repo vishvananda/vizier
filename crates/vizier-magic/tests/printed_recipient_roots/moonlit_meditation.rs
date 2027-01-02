@@ -122,6 +122,8 @@ fn populate_retains_the_chosen_token_before_replacing_its_copy() {
     const DEFENSES: &str = "04046ae4-5c51-434b-930c-f3b1d348bf4b";
     let mut game = crate::first_token::with_spell(SOURCE, AURA, None, Some(DEFENSES));
     let mut id = 100;
+    // The one blue source stays untapped for the Aura.
+    crate::knight::tap_mana(&mut game, &mut id, A, crate::first_token::PLAINS, 2);
     assert!(matches!(
         create(&mut game, &mut id, A),
         MagicOutcome::Committed(_)
@@ -199,7 +201,7 @@ fn populate_retains_the_chosen_token_before_replacing_its_copy() {
                             .current_characteristics(id)
                             .unwrap()
                             .power
-                            .map(|p| p.get())
+                            .map(vizier_core::CheckedI64::get)
                     })
                     .collect::<Vec<_>>();
                 powers.sort();
@@ -252,7 +254,7 @@ fn copying_a_creature_makes_a_clue_creation_match_the_creature_rule() {
                         .current_characteristics(id)
                         .unwrap()
                         .power
-                        .map(|p| p.get())
+                        .map(vizier_core::CheckedI64::get)
                 })
                 .collect::<Vec<_>>();
             assert_eq!(powers, [selected.map(|_| 4)]);

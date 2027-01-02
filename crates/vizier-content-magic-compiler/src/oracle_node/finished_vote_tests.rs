@@ -48,8 +48,10 @@ fn voted_as_requires_its_own_voter_and_a_completed_vote() {
         .unwrap()
     };
     let accepts = |active: bool, voter| {
-        let mut scope = Scope::default();
-        scope.voter_sets = active.then_some([None; 2]);
+        let mut scope = Scope {
+            voter_sets: active.then_some([None; 2]),
+            ..Scope::default()
+        };
         super::players::visited_players(&mut Lowering::default(), &mut scope, &set(voter)).is_ok()
     };
     assert!(!accepts(false, 0));

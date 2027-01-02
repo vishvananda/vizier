@@ -409,11 +409,26 @@ pub(super) fn reveal_face_down(
     owner_leaves: impl Fn(PlayerId) -> bool,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     use crate::state::{CardSubstrate, RuleTag};
-    let owners = [ZoneKind::Battlefield, ZoneKind::Stack, ZoneKind::Exile]
+    // A match can keep one exile region for all players or one for each.
+    let exile = match query.optional_location(ZoneKind::Exile, None) {
+        Some(shared) => vec![shared],
+        None => query
+            .participating_players()
+            .into_iter()
+            .filter_map(|player| query.optional_location(ZoneKind::Exile, Some(player)))
+            .collect(),
+    };
+    let owners = [ZoneKind::Battlefield, ZoneKind::Stack]
         .into_iter()
-        .flat_map(|zone| {
+        .map(|zone| (zone, query.location(zone, None)))
+        .chain(
+            exile
+                .into_iter()
+                .map(|location| (ZoneKind::Exile, location)),
+        )
+        .flat_map(|(zone, location)| {
             query
-                .rules_objects_in(query.location(zone, None))
+                .rules_objects_in(location)
                 .map(move |object| (zone, object))
         })
         .filter_map(|(zone, object)| {

@@ -131,14 +131,20 @@ mod tests {
 
     #[test]
     fn directional_neighbors_skip_absent_seats_and_teammates() {
-        let [a, b, c, d, e] = [11, 9, 13, 2, 1].map(PlayerId);
-        let ring = [a, b, c, d, e];
-        let opponents = |p| p == a || p == e;
-        assert_eq!(nearest(&ring, b, SeatDirection::Left, opponents), Some(e));
-        assert_eq!(nearest(&ring, b, SeatDirection::Right, opponents), Some(a));
+        let ring = [11, 9, 13, 2, 1].map(PlayerId);
+        let [right, player, .., left] = ring;
+        let opponents = |p| p == right || p == left;
+        assert_eq!(
+            nearest(&ring, player, SeatDirection::Left, opponents),
+            Some(left)
+        );
+        assert_eq!(
+            nearest(&ring, player, SeatDirection::Right, opponents),
+            Some(right)
+        );
         for direction in [SeatDirection::Left, SeatDirection::Right] {
-            assert_eq!(nearest(&ring, b, direction, |p| p == e), Some(e));
-            assert_eq!(nearest(&ring, b, direction, |_| false), None);
+            assert_eq!(nearest(&ring, player, direction, |p| p == left), Some(left));
+            assert_eq!(nearest(&ring, player, direction, |_| false), None);
         }
     }
 }

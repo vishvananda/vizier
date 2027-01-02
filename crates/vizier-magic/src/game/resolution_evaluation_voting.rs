@@ -179,7 +179,7 @@ pub(in crate::game) fn current_choice(
     object: ObjectId,
 ) -> Option<(PlayerId, ObjectGroupChoiceSpec)> {
     let cursor = engine.in_flight.as_ref()?;
-    if cursor.subject.object() != object {
+    if cursor.subject.object_opt() != Some(object) {
         return None;
     }
     group(engine, object, request(cursor.evaluation.as_ref()?).ok()?)

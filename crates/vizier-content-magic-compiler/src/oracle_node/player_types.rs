@@ -68,6 +68,7 @@ fn can_gather(lowering: &Lowering, scope: &Scope, terms: &ir::ChoiceTerms) -> bo
         && scope.unread_choice.is_none()
 }
 
+#[derive(Clone, Copy)]
 enum Domain {
     CreatureType,
     Color,

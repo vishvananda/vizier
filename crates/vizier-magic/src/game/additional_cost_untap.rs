@@ -39,7 +39,7 @@ fn eligible(
         .ability_for_subject(subject)
         .and_then(|ability| ability.activation.as_ref())
         .is_some_and(|cost| cost.source_symbol_tap_state().is_some());
-    (!source_pays_symbol || subject.object() != object)
+    (!source_pays_symbol || subject.object_opt() != Some(object))
         && !engine.selected_mana_activation_disposes(object)
         && engine.controlled_cost_object_matches(player, subject, predicate, object)
         && super::super::forbidden_change::can_untap(engine.rules_query(), object)

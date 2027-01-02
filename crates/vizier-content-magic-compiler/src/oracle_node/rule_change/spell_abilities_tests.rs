@@ -231,7 +231,7 @@ fn counted_grant_refuses_other_shapes_and_candidate_reads() {
     );
 }
 
-fn first_cast(spells: Value) -> Value {
+fn first_cast(spells: &Value) -> Value {
     json!({"Objects": {"kind": "Zone", "args": {
         "scope": {"Shared": "Stack"}, "kind": "Spell",
         "filter": {"kind": "NthCast", "args": {
@@ -251,7 +251,7 @@ fn first_cast_origin_is_relative_to_the_candidate_caster() {
             "kind": "One", "args": {"kind": "CasterOf", "args": {"kind": "Candidate"}}
         }}}
     }}});
-    let mut subject = first_cast(excluded);
+    let mut subject = first_cast(&excluded);
     let program = lower_subjects(subject.clone(), &grant("Demonstrate"))
         .unwrap()
         .unwrap();
@@ -280,7 +280,7 @@ fn first_cast_origin_is_relative_to_the_candidate_caster() {
 
 #[test]
 fn first_paid_cast_constrains_the_word_and_the_granted_ability() {
-    let subject = first_cast(json!({"kind": "ManaSpentFrom", "args":
+    let subject = first_cast(&json!({"kind": "ManaSpentFrom", "args":
         {"kind": "Subtype", "args": "Treasure"}}));
     let mut program = lower_subjects(subject.clone(), &grant("Cascade"))
         .unwrap()

@@ -8,7 +8,7 @@
     "vizier_magic::game::projection::useful_action_tests::mana_abilities_alone_do_not_make_a_priority_window_useful"
   ],
   "schema_version": 1,
-  "selected_test_count": 12179,
+  "selected_test_count": 12182,
   "selected_tests": [
     "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_feature_context_is_refused",
     "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_theory_is_refused",
@@ -3864,6 +3864,7 @@
     "vizier_content_magic_compiler::oracle_node::cost::top_color_tests::ordered_filtered_cost_lowers_through_casting_components",
     "vizier_content_magic_compiler::oracle_node::cost::top_color_tests::ordered_filtered_cost_rejects_a_different_payment",
     "vizier_content_magic_compiler::oracle_node::cost_branches_tests::a_bargained_target_belongs_to_the_bargained_form_alone",
+    "vizier_content_magic_compiler::oracle_node::cost_branches_tests::a_controller_of_a_spell_or_a_permanent_applies_to_both",
     "vizier_content_magic_compiler::oracle_node::cost_branches_tests::a_cost_rule_counts_the_casts_that_its_filter_names",
     "vizier_content_magic_compiler::oracle_node::cost_branches_tests::a_kicked_contribution_belongs_to_the_kicked_form",
     "vizier_content_magic_compiler::oracle_node::cost_branches_tests::a_kicked_delayed_trigger_has_no_form_of_its_own",
@@ -8813,6 +8814,7 @@
     "vizier_magic::game::analysis::semantic_references::root_audit_tests::variables::pending_activation_variables_build_an_independent_recipient_root",
     "vizier_magic::game::analysis::semantic_references::root_audit_tests::variables::pending_cast_variables_build_an_independent_recipient_root",
     "vizier_magic::game::analysis::semantic_references::root_audit_tests::variables::variable_mana_ability_keeps_its_activation_in_the_recipient_root",
+    "vizier_magic::game::analysis::semantic_references::trigger_order_choice::tests::only_the_ordered_triggers_of_the_chooser_stay_behind_a_target_choice",
     "vizier_magic::game::analysis::semantic_references::value_choice::hidden_hand_tests::hidden_hand_slots_skip_spell_copies_and_refuse_their_identity",
     "vizier_magic::game::analysis::semantic_representation::morph_tests::face_down_profiles_keep_physical_assignments_out_of_recipient_facts",
     "vizier_magic::game::analysis::semantic_representation::morph_tests::morph_public_profile_limits_assignments_without_identifying_the_hidden_card",
@@ -9316,6 +9318,7 @@
     "vizier_magic::game::conformity_eligibility_tests::conformity_does_not_affect_an_unenchanted_players_vehicle",
     "vizier_magic::game::conformity_eligibility_tests::conformity_tracks_an_already_crewed_vehicle_until_cleanup",
     "vizier_magic::game::conformity_eligibility_tests::conformity_tracks_creature_type_added_after_the_aura_and_removed_at_cleanup",
+    "vizier_magic::game::conformity_layer_tests::a_global_artifact_animation_continues_after_its_source_leaves",
     "vizier_magic::game::conformity_layer_tests::conformity_applies_both_layers_only_to_nonlegendary_creatures_of_enchanted_player_regardless_of_name",
     "vizier_magic::game::conformity_layer_tests::conformity_applies_when_control_moves_a_creature_to_the_enchanted_player",
     "vizier_magic::game::conformity_layer_tests::conformity_tracks_control_change_after_both_auras_resolve",
@@ -12190,7 +12193,7 @@
     "vizier_search::tests::step_mcts_accepts_game_owned_positions_and_distinct_action_types",
     "vizier_search::tests::widening_with_a_stable_action_prefix_matches_full_enumeration"
   ],
-  "selected_tests_sha256": "e56d78d0c7ec94ef6e02fbc554788570eeca74bc32c2530350b7aca2175b2723",
+  "selected_tests_sha256": "1fc733bad46a567c5704c3d1acf033294f4fd2708b96c7ac5574fcd64a81d660",
   "separate_lanes": {
     "bot": [
       "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_feature_context_is_refused",

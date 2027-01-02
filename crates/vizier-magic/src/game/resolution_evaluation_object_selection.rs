@@ -352,6 +352,67 @@ fn found_set_owner(
     (found_and_there && !shown_to_the_player).then_some(player)
 }
 
+/// The cards that the chooser looked at for the current choice. A card that
+/// does not match the description is in no candidate list, but the chooser
+/// still sees it (rule 701.16a).
+pub(in crate::game) fn looked_at_window(
+    engine: &MagicEngine,
+    viewer: vizier_core::PlayerId,
+) -> Option<(vizier_core::PlayerId, Vec<ObjectId>)> {
+    let cursor = engine.in_flight.as_ref()?;
+    if engine.decision_authority(cursor.decision_player) != Some(viewer) {
+        return None;
+    }
+    let (owner, candidates) = current_library_choice(engine, cursor.subject.object_opt()?)?;
+    let evaluation = cursor.evaluation.as_ref()?;
+    let program = engine.pack.catalog().program(evaluation.program)?;
+    let library = engine.location(crate::state::ZoneKind::Library, Some(owner));
+    let mut window = Vec::new();
+    for operation in &program.operations {
+        let vizier_rules::Operation::ApplyAction {
+            kind: vizier_rules::ActionKind::InspectLibraryTop,
+            inputs,
+            ..
+        } = operation
+        else {
+            continue;
+        };
+        let value = |index: usize| {
+            let register = inputs.get(index)?;
+            evaluation
+                .continuation
+                .registers
+                .values
+                .get(usize::from(register.index))?
+                .as_ref()
+        };
+        if !matches!(value(0), Some(EvaluationValue::Player(player)) if *player == cursor.decision_player)
+        {
+            continue;
+        }
+        let Some(EvaluationValue::ObjectSet(cards)) = value(2) else {
+            continue;
+        };
+        window.extend(cards.iter().filter_map(|reference| match reference {
+            ObjectReference::Live(card) => Some(*card),
+            ObjectReference::LastKnown(_) => None,
+        }));
+    }
+    // Only a choice among the looked-at cards is a choice after a look. A
+    // search that found no card has no candidate and no such window.
+    if window.is_empty() || !candidates.iter().all(|card| window.contains(card)) {
+        return None;
+    }
+    window.retain(|card| {
+        engine
+            .state
+            .objects()
+            .get(*card)
+            .is_some_and(|card| card.location == library)
+    });
+    Some((owner, window))
+}
+
 /// The library cards that the searcher chose earlier in this resolution and
 /// that still wait in that library, besides the current candidates. The
 /// searcher knows them, so the view still shows them. A program whose

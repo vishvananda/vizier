@@ -154,9 +154,9 @@ pub(in crate::game) fn valid(
                 (spend_color, permission),
                 (None, []) | (Some(_), [TypedValue::Color(_)])
             )
-            || !catalog
+            || catalog
                 .ability(*id)
-                .is_some_and(|ability| ability.kind == AbilityKind::Activated)
+                .is_none_or(|ability| ability.kind != AbilityKind::Activated)
         {
             return false;
         }

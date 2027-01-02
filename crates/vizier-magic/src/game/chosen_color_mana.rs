@@ -15,7 +15,7 @@ pub(super) fn matching(
 ) -> Option<u32> {
     let source = query.reference_object(source)?;
     let mut mask = 0;
-    for designation in source.designations.iter() {
+    for designation in &source.designations {
         if designation.kind == CHOSEN_COLOR_DESIGNATION
             && designation.source == crate::state::RulesSource::Rule(PAIR_RULE)
         {

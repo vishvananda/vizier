@@ -287,10 +287,10 @@ fn damage_watcher_near_misses_still_refuse() {
     let compiler = crate::OracleGrammarCompiler::shared().unwrap();
     let rules = crate::default_ruleset().unwrap();
     for (type_line, text) in [
-        // The body reads the dealer, and a damage watch stores no object.
+        // A body of the watch creates no further trigger.
         (
             "Creature",
-            "{T}: Whenever target creature deals damage this turn, return it to its owner's hand.",
+            "{T}: Whenever target creature deals damage this turn, destroy that creature at end of combat.",
         ),
         // The watcher would exist after damage that it must not see.
         (

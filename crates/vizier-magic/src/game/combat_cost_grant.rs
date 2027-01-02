@@ -116,9 +116,13 @@ fn matching(
     let Ok(current) = query.current_characteristics_shared(object) else {
         return offers;
     };
-    let Some(spell) =
-        cost_spell_filter::announced(query, object, face, &current, &Default::default())
-    else {
+    let Some(spell) = cost_spell_filter::announced(
+        query,
+        object,
+        face,
+        &current,
+        &std::collections::BTreeMap::default(),
+    ) else {
         return offers;
     };
     for rule in live.iter() {
@@ -162,7 +166,7 @@ pub(super) fn has_freerunning(
     let caster = engine
         .in_flight
         .as_ref()
-        .filter(|cursor| cursor.subject.object() == object)
+        .filter(|cursor| cursor.subject.object_opt() == Some(object))
         .map(|cursor| cursor.meta.player)
         .or_else(|| engine.priority_holder());
     caster.is_some_and(|player| {

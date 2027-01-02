@@ -129,6 +129,7 @@ fn a_library_top_filter_is_a_permission_over_the_shared_predicate() {
     for text in [
         "You may cast instant and sorcery spells from the top of your library.",
         "You may play lands and cast spells from the top of your library.",
+        "As this enchantment enters, choose a creature type.\nYou may cast creature spells of the chosen type from the top of your library.",
     ] {
         let catalog = catalog("Enchantment", text);
         assert!(
@@ -141,10 +142,10 @@ fn a_library_top_filter_is_a_permission_over_the_shared_predicate() {
             "{text}"
         );
     }
-    // A chosen creature type is not a fact of the played card alone.
+    // No permission reads a chosen color.
     assert!(refused(
         "Enchantment",
-        "As this enchantment enters, choose a creature type.\nYou may cast creature spells of the chosen type from the top of your library.",
+        "As this enchantment enters, choose a color.\nYou may cast creature spells of the chosen color from the top of your library.",
     ));
 }
 

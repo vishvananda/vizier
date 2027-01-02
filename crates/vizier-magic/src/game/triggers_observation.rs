@@ -1229,7 +1229,12 @@ pub(super) fn spell_cast_matches(
         return Ok(false);
     }
     let observation_matches = match trigger.observation_condition.as_ref() {
-        None | Some(vizier_content_magic::TriggerObservationCondition::OnlyOnceEachTurn) => true,
+        None
+        | Some(
+            vizier_content_magic::TriggerObservationCondition::OnlyOnceEachTurn
+            // The graveyard is read only after the caster and spell filters below.
+            | vizier_content_magic::TriggerObservationCondition::SpellNameInCasterGraveyard,
+        ) => true,
         Some(vizier_content_magic::TriggerObservationCondition::CausedByOpponent) => {
             caused_by_opponent(query, source_controller)
         }
@@ -1277,7 +1282,6 @@ pub(super) fn spell_cast_matches(
             .is_some_and(|value| value >= i64::from(*minimum))
         }
         // Read the graveyard only after the caster and spell filters below.
-        Some(vizier_content_magic::TriggerObservationCondition::SpellNameInCasterGraveyard) => true,
         Some(vizier_content_magic::TriggerObservationCondition::SpellCardProperty(property)) => {
             crate::game::evaluator::RuntimeQueries::object_has_card_property(
                 &query,
