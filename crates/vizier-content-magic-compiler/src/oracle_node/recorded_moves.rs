@@ -304,6 +304,31 @@ pub(super) fn counted(
     )
 }
 
+/// "The cards put into a graveyard this way", which names no instruction:
+/// the arrivals in a graveyard of the one instruction of the program that can
+/// move something before this one (rules 400.7 and 608.2c). `None` is another
+/// set, or a program with no such instruction or several of them.
+pub(super) fn put_into_graveyard(scope: &mut Scope, objects: &ir::ObjectSet) -> Option<Register> {
+    if !matches!(
+        objects,
+        ir::ObjectSet::Earlier {
+            what: ir::EarlierObjects::PutInGraveyard,
+            by: None,
+        }
+    ) || scope.event_members.is_some()
+        || !scope.batch_moves.is_empty()
+    {
+        return None;
+    }
+    let mut movers = scope.movers.iter();
+    let arrived = match (movers.next().copied(), movers.next()) {
+        (Some(result), None) if scope.unnumbered.is_empty() => arrivals(scope, result, None)?,
+        (None, _) => performed::unnumbered_arrivals(scope)?,
+        (Some(_), _) => return None,
+    };
+    Some(within(scope, arrived, RegionKind::Graveyard))
+}
+
 /// The objects that the instruction of `result` recorded, where no choice of
 /// the program holds them: what a move put into its new zones, or what a tap
 /// or an untap named (rule 608.2c).

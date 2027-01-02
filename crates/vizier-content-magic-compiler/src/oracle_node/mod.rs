@@ -354,6 +354,7 @@ mod flow;
 mod forage;
 #[cfg(test)]
 mod object_filters_tests;
+mod optional_exile;
 mod performed;
 mod recover_life;
 mod resolves_instead;

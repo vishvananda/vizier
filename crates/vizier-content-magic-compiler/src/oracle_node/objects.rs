@@ -1064,6 +1064,54 @@ pub(super) fn rider_target(
     may_name(lowering, slot.0).then(|| name_rider_target(lowering, scope, slot.0))
 }
 
+/// The cards that an earlier instruction holds where they are now: found by a
+/// search, put into a graveyard "this way", or on top of a library.
+fn held_cards(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+) -> Option<Lowered<Objects>> {
+    // "Those cards", the cards that a search of this program found and that
+    // no instruction moved yet: they are still in the library (rule 701.23a).
+    if let ir::ObjectSet::InZone {
+        objects: inner,
+        zone: ir::EventZone::Library,
+    } = objects
+        && super::search::found_in_library(scope, inner)
+    {
+        return Some(lower_objects(lowering, scope, inner));
+    }
+    if let Some(arrived) = super::recorded_moves::put_into_graveyard(scope, objects) {
+        return Some(Ok(Objects::Set(arrived, MAXIMUM_BOUNDED_ITEMS)));
+    }
+    if let Some(top) = super::take::lower(lowering, scope, objects) {
+        return Some(top);
+    }
+    // "If a land card is revealed this way": the top cards that match.
+    let ir::ObjectSet::Matching {
+        objects: pool,
+        filter: predicate,
+    } = objects
+    else {
+        return None;
+    };
+    super::take::segment(pool)?;
+    let (cards, bound) =
+        match lowering.field("objects", |lowering| lower_objects(lowering, scope, pool)) {
+            Ok(Objects::Set(cards, bound)) => (cards, bound),
+            Ok(Objects::One(_)) => return None,
+            Err(error) => return Some(Err(error)),
+        };
+    Some(
+        lowering
+            .field("filter", |lowering| {
+                filter::lower_filter(lowering, scope, predicate)
+            })
+            .and_then(|test| select_matching(lowering, scope, cards, bound, test))
+            .map(|set| Objects::Set(set, bound)),
+    )
+}
+
 /// One object, the objects of a zone that satisfy a filter, or the legal
 /// targets of a group.
 pub fn lower_objects(
@@ -1173,8 +1221,8 @@ pub fn lower_objects(
     {
         return in_named_zone(lowering, scope, inner, zone);
     }
-    if let Some(top) = super::take::lower(lowering, scope, objects) {
-        return top;
+    if let Some(found) = held_cards(lowering, scope, objects) {
+        return found;
     }
     if let ir::ObjectSet::Matching {
         objects: pool,

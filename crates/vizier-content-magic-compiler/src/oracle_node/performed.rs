@@ -286,6 +286,44 @@ pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation, ma
     record(scope, result, effects, total, one, creates);
 }
 
+/// Note an instruction that states no result and can change the zone of an
+/// object. A note changes nothing.
+pub(super) fn note_unnumbered(scope: &mut Scope, operation: &ir::Operation, mark: Mark) {
+    if !moves(operation) {
+        return;
+    }
+    let mut effects = Vec::new();
+    if let Some(emitted) = scope.emitter.emitted_since(mark) {
+        for emitted in emitted {
+            changes(emitted, &mut effects);
+        }
+    }
+    for earlier in scope.performed.values().chain(&scope.unnumbered) {
+        let earlier = current_effects(scope, earlier);
+        effects.retain(|effect| !earlier.contains(effect));
+    }
+    scope.unnumbered.push(Instruction {
+        effects,
+        total: MOVED,
+        one: false,
+        creates: false,
+    });
+}
+
+/// The objects that the only instruction with no result put into their new
+/// zones.
+pub(super) fn unnumbered_arrivals(scope: &mut Scope) -> Option<Register> {
+    let [instruction] = scope.unnumbered.as_slice() else {
+        return None;
+    };
+    let instruction = instruction.clone();
+    added(
+        scope,
+        &instruction,
+        vizier_rules::PERFORMED_ARRIVALS_CAPTURE,
+    )
+}
+
 /// Note the discard of a whole hand that a payment made. A later "that many"
 /// counts its cards by the result of the payment.
 pub(super) fn note_paid_discard(scope: &mut Scope, result: u32, mark: Mark) {

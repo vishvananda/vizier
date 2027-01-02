@@ -251,6 +251,7 @@ pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation, ma
         scope.hidden_moves.insert(choice.0, card);
     }
     if result == u32::MAX {
+        super::performed::note_unnumbered(scope, operation, mark);
         return;
     }
     super::performed::note(scope, result, operation, mark);

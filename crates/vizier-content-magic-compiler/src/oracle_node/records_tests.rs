@@ -188,3 +188,18 @@ fn damage_that_a_player_was_dealt_is_a_fact_of_that_player() {
         );
     }
 }
+
+#[test]
+fn an_instruction_with_no_result_gives_its_arrivals_to_this_way() {
+    // The one instruction that moves something is a destroy or a sacrifice,
+    // and the text names what it put into a graveyard (rule 608.2c).
+    for text in [
+        "{4}: Destroy up to three target creatures and/or other planeswalkers. Return each card put into a graveyard this way to the battlefield under your control.",
+        "{4}: Each player sacrifices all creatures they control. Then each player returns all creature cards from their graveyard that weren't put there this way to the battlefield.",
+    ] {
+        compiled("Artifact", text).expect(text);
+    }
+    // Two such instructions leave "this way" without one record.
+    let two = "{4}: Destroy all artifacts. Destroy up to three target creatures and/or other planeswalkers. Return each card put into a graveyard this way to the battlefield under your control.";
+    assert!(compiled("Artifact", two).is_none());
+}

@@ -1,5 +1,6 @@
 //! "Exchange control of this creature and up to one target creature. If you
-//! don't or can't make an exchange, sacrifice this creature." The exchange is
+//! don't or can't make an exchange, sacrifice this creature." And "exchange
+//! control of this creature and target creature. If you do, ...". The exchange is
 //! a part of a mandatory payment, and it is made only as a whole (rules
 //! 118.3 and 701.12b).
 #![forbid(clippy::wildcard_enum_match_arm)]
@@ -45,27 +46,40 @@ pub(super) fn lower(
     pair: &Payment<'_>,
 ) -> Option<Lowered<()>> {
     let slot = exchanged_slot(pair)?;
-    let targets = scope
+    let both = if let Some(group) = scope
         .bindings
         .group(slot)
-        .filter(|group| group.permanent && group.maximum == 1)?
-        .objects;
-    let source = scope.source_object()?;
-    let own = scope.emitter.register(ValueType::ObjectSet);
-    scope.emitter.require(Capability::CandidateSelection);
-    scope.emitter.push(Operation::Select {
-        out: own,
-        selector: SelectorKind::ObjectsFromPair,
-        inputs: vec![source, source],
-        maximum: 1,
-    });
-    let both = scope.emitter.register(ValueType::ObjectSet);
-    scope.emitter.push(Operation::Select {
-        out: both,
-        selector: SelectorKind::ObjectSetUnion,
-        inputs: vec![own, targets],
-        maximum: 2,
-    });
+        .filter(|group| group.permanent && group.maximum == 1)
+    {
+        let targets = group.objects;
+        let source = scope.source_object()?;
+        let own = scope.emitter.register(ValueType::ObjectSet);
+        scope.emitter.require(Capability::CandidateSelection);
+        scope.emitter.push(Operation::Select {
+            out: own,
+            selector: SelectorKind::ObjectsFromPair,
+            inputs: vec![source, source],
+            maximum: 1,
+        });
+        let both = scope.emitter.register(ValueType::ObjectSet);
+        scope.emitter.push(Operation::Select {
+            out: both,
+            selector: SelectorKind::ObjectSetUnion,
+            inputs: vec![own, targets],
+            maximum: 2,
+        });
+        both
+    } else {
+        // One announced permanent, which the exchange needs.
+        super::game_action::exchanged_pair(
+            scope,
+            &ir::ObjectRef::Source,
+            &ir::ObjectRef::Target {
+                slot: ir::TargetSlot(slot),
+                index: 0,
+            },
+        )?
+    };
     let possible = scope.emitter.register(ValueType::Bool);
     scope.emitter.require(Capability::StateQuery);
     scope.emitter.push(Operation::Query {

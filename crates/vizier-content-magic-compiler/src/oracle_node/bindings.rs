@@ -1075,6 +1075,9 @@ pub struct Scope {
     pub(super) performed: BTreeMap<u32, super::performed::Instruction>,
     /// The effect instructions that can change the zone of an object.
     pub(super) movers: BTreeSet<u32>,
+    /// The movers that state no result. "The cards put into a graveyard this
+    /// way" names the only one without a number.
+    pub(super) unnumbered: Vec<super::performed::Instruction>,
     /// Those whose record does not say which of the moved objects "those
     /// cards" names.
     pub(super) unnamed: BTreeSet<u32>,
