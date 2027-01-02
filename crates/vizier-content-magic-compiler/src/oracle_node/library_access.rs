@@ -15,7 +15,7 @@ pub(super) use play_permission::predicate as permission_predicate;
 
 use vizier_rules::StandingSpan;
 
-use super::context::{Lowered, Lowering, NodeCapability};
+use super::context::{AbilityOrigin, Lowered, Lowering, NodeCapability};
 use super::{objects, vocabulary};
 use crate::{PermanentType, compiler_effects::constant_restriction_program};
 
@@ -704,7 +704,11 @@ fn change(
             NodeCapability::Slot("graveyard discard scope"),
         ));
     }
-    if let Some(program) = graveyard_permission::lower(rule) {
+    // No reader of land permissions asks an emblem, so its rule is a play
+    // permission, which the emblem's player reads.
+    if lowering.origin != AbilityOrigin::Emblem
+        && let Some(program) = graveyard_permission::lower(rule)
+    {
         return Ok(Access::Other(program));
     }
     if let ir::PlayerRule::PlayPermission {
