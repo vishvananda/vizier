@@ -1740,6 +1740,64 @@ fn hidden_agenda(ability: &ir::Ability) -> bool {
     )
 }
 
+/// "When this land enters, choose a land card name." The choice of the enters
+/// trigger is the record that the linked static abilities read (rules 607.2d
+/// and 603.6a). They match nothing until the trigger resolves.
+pub(super) fn name_chosen_on_entering(abilities: &[ir::Ability]) -> Option<EntryChoice> {
+    let mut choices = abilities.iter().filter_map(entering_name_choice);
+    match (choices.next(), choices.next()) {
+        (Some(restriction), None) => {
+            Some(EntryChoice::Single(EntryValueKind::CardName(restriction)))
+        }
+        (None, _) | (Some(_), Some(_)) => None,
+    }
+}
+
+/// The names that the enters trigger of the source chooses from, when the
+/// choice is all that it does.
+pub(super) fn entering_name_choice(ability: &ir::Ability) -> Option<crate::NameRestriction> {
+    let mut ability = ability;
+    while let ir::Ability::WithPresentation { ability: inner, .. } = ability {
+        ability = inner;
+    }
+    let ir::Ability::Triggered {
+        announcement,
+        event:
+            ir::EventSpec::ZoneChange {
+                objects: ir::ObjectFilter::SameObject(ir::ObjectRef::Source),
+                from: None,
+                to: ir::EventZone::Battlefield,
+            },
+        intervening_if: None,
+        body,
+        ..
+    } = ability
+    else {
+        return None;
+    };
+    let [
+        ir::Instruction::Effect {
+            operation:
+                ir::Operation::ChooseValue {
+                    choosers: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+                    kind: ir::ValueKind::CardName,
+                    terms,
+                },
+            ..
+        },
+    ] = body.instructions.as_slice()
+    else {
+        return None;
+    };
+    let public = !terms.secret && !terms.unchosen && !terms.random && terms.except.is_empty();
+    let [cards] = terms.options.as_slice() else {
+        return None;
+    };
+    (public && announcement.targets.is_empty() && announcement.modes.is_none())
+        .then(|| super::name_choice::restriction(cards))
+        .flatten()
+}
+
 /// A linked ability can read a unique choice made by this permanent's
 /// own entry replacement (rule 607.2d). Other kinds of choices, including
 /// choices made during resolution, never bind this selector.

@@ -1157,7 +1157,8 @@ pub(crate) fn lower_printed<'a>(
             *declaration,
         ));
     }
-    lowering.entry_value = replacement::entry_value(&card.abilities);
+    lowering.entry_value = replacement::entry_value(&card.abilities)
+        .or_else(|| replacement::name_chosen_on_entering(&card.abilities));
     if lowering.entry_value.is_none() {
         let binding = chosen::LastPlayer::binding(ordinal, &card.abilities);
         if binding == chosen::LastPlayer::Writer

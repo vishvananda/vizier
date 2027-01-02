@@ -511,3 +511,19 @@ fn a_player_takes_protection_from_the_chosen_color() {
         "You gain protection from the chosen color until end of turn."
     ));
 }
+
+/// "When this land enters, choose a land card name" is the record that the
+/// linked static abilities read (rules 607.2d and 603.6a). A name choice of
+/// another trigger stays refused.
+#[test]
+fn an_enters_trigger_records_the_name_that_it_chooses() {
+    let lowers = |text: &str| {
+        super::tests::audit("Land", text)
+            .iter()
+            .all(|row| row.refusals.is_empty())
+    };
+    assert!(lowers("When this land enters, choose a land card name."));
+    assert!(!lowers(
+        "When this land leaves the battlefield, choose a land card name."
+    ));
+}
