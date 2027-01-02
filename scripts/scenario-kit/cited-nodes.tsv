@@ -914,3 +914,7 @@ foundation.combat.ninjutsu_multicolor_cost	keyword:Ninjutsu	yes	Ninjutsu returns
 foundation.combat.ninjutsu_multicolor_missing_black	keyword:Ninjutsu	weak	Ignoring ninjutsu also leaves the Ninja without a legal activation.
 foundation.player_loops2.pact_declined	action:LoseGame	yes	The declined payment makes player A lose; without the action the game would go on.
 foundation.prowl.underpayment	keyword:Prowl	weak	Without prowl the chosen cost mode would not exist, so the cast is illegal too.
+foundation.flow53.every_last_vestige_takes_mana_value_up_to_x	event:SetsSchemeInMotion	yes	The target, the payment and the move exist only because the scheme was set in motion.
+foundation.moves53.face_makes_two_scarecrows_with_no_target	event:SetsSchemeInMotion	yes	The two tokens come only from the ability that triggers on the event.
+foundation.planes34.opponent_chooses_the_word_self	event:SetsSchemeInMotion	yes	Without the event no player would choose and player B would keep 20 life.
+foundation.planes34.scheme_trigger_chooses_targets	event:SetsSchemeInMotion	yes	Without the event the Bear would stay on the battlefield.

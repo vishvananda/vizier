@@ -6,8 +6,16 @@
     "94",
     "337"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.LCI.bringer-of-the-last-gift",
+    "set.LCI.bringer-of-the-last-gift-flying",
+    "set.LCI.bringer-of-the-last-gift-flying-legal",
+    "set.LCI.bringer-of-the-last-gift-not-cast"
+  ]
 }

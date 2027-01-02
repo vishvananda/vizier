@@ -7,8 +7,20 @@
     "329",
     "404"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.energy_paid",
+    "foundation.keyword_actions.exchange_both"
+  ],
+  "set_cases": [
+    "set.MH3.volatile-stormdrake",
+    "set.MH3.volatile-stormdrake-ability",
+    "set.MH3.volatile-stormdrake-ability-legal",
+    "set.MH3.volatile-stormdrake-declined",
+    "set.MH3.volatile-stormdrake-flying",
+    "set.MH3.volatile-stormdrake-flying-legal",
+    "set.MH3.volatile-stormdrake-no-exchange",
+    "set.MH3.volatile-stormdrake-too-large"
+  ]
 }

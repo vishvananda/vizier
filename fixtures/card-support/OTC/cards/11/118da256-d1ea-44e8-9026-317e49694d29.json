@@ -6,8 +6,18 @@
     "14",
     "50"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.play_cards.mana_value_bound_two_attackers",
+    "foundation.timed_sets.next_sorcery_flash_casts_in_upkeep"
+  ],
+  "set_cases": [
+    "set.OTC.forger-s-foundry",
+    "set.OTC.forger-s-foundry-creature",
+    "set.OTC.forger-s-foundry-decline",
+    "set.OTC.forger-s-foundry-mana-value-four",
+    "set.OTC.forger-s-foundry-recast",
+    "set.OTC.forger-s-foundry-sorcery"
+  ]
 }

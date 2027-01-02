@@ -5,8 +5,15 @@
   "collector_numbers": [
     "56"
   ],
-  "import_status": "pending",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled-entry-counters.overlapping-subtype-entry",
+    "foundation.uniform-counter-placement.other-controlled-at-resolution"
+  ],
+  "set_cases": [
+    "set.MOC.littjara",
+    "set.MOC.littjara-chaos",
+    "set.MOC.littjara-chaos-token"
+  ]
 }

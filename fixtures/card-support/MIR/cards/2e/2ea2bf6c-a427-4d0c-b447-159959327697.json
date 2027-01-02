@@ -5,8 +5,18 @@
   "collector_numbers": [
     "89"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.exile_links.phase_out_chosen_set"
+  ],
+  "set_cases": [
+    "set.MIR.sapphire-charm",
+    "set.MIR.sapphire-charm-flying",
+    "set.MIR.sapphire-charm-flying-attack",
+    "set.MIR.sapphire-charm-later",
+    "set.MIR.sapphire-charm-phase",
+    "set.MIR.sapphire-charm-phase-own"
+  ]
 }

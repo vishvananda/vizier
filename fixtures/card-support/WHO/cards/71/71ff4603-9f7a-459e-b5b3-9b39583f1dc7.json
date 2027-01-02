@@ -6,8 +6,16 @@
     "69",
     "674"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.WHO.genesis-of-the-daleks",
+    "set.WHO.genesis-of-the-daleks-menace",
+    "set.WHO.genesis-of-the-daleks-others",
+    "set.WHO.genesis-of-the-daleks-tokens"
+  ]
 }

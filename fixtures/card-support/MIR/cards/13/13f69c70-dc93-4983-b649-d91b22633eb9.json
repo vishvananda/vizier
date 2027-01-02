@@ -5,8 +5,19 @@
   "collector_numbers": [
     "70"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.created.tapped_trigger_once_each_turn",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.MIR.jolt",
+    "set.MIR.jolt-artifact",
+    "set.MIR.jolt-creature",
+    "set.MIR.jolt-enchantment",
+    "set.MIR.jolt-land",
+    "set.MIR.jolt-neither",
+    "set.MIR.jolt-this-turn"
+  ]
 }

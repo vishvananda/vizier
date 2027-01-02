@@ -5,8 +5,19 @@
   "collector_numbers": [
     "106"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.counter_removed",
+    "foundation.payments.reveal_a_merfolk_card"
+  ],
+  "set_cases": [
+    "set.FUT.rift-elemental",
+    "set.FUT.rift-elemental-borrowed",
+    "set.FUT.rift-elemental-given-away",
+    "set.FUT.rift-elemental-last-counter",
+    "set.FUT.rift-elemental-no-time-counter",
+    "set.FUT.rift-elemental-own-suspended",
+    "set.FUT.rift-elemental-their-suspended"
+  ]
 }

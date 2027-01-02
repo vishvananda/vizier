@@ -5,8 +5,16 @@
   "collector_numbers": [
     "586"
   ],
-  "import_status": "pending",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat_hit_amount.pair",
+    "foundation.replacement_bodies.coin_outcome_untaps_source"
+  ],
+  "set_cases": [
+    "set.WHO.kerblam-warehouse",
+    "set.WHO.kerblam-warehouse-chaos",
+    "set.WHO.kerblam-warehouse-chaos-lost",
+    "set.WHO.kerblam-warehouse-chaos-theirs"
+  ]
 }

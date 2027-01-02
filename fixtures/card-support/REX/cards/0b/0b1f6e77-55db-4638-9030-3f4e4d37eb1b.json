@@ -6,8 +6,18 @@
     "19",
     "44"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.second_effect.stolen_creature"
+  ],
+  "set_cases": [
+    "set.REX.swooping-pteranodon",
+    "set.REX.swooping-pteranodon-another",
+    "set.REX.swooping-pteranodon-flying-gained",
+    "set.REX.swooping-pteranodon-not-a-flying-dinosaur",
+    "set.REX.swooping-pteranodon-opponents-dinosaur",
+    "set.REX.swooping-pteranodon-unblocked"
+  ]
 }

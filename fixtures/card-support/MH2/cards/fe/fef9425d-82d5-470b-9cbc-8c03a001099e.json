@@ -6,8 +6,15 @@
     "68",
     "448"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.source_count_after_placement.blink",
+    "foundation.timed_sets.next_sorcery_flash_casts_in_upkeep"
+  ],
+  "set_cases": [
+    "set.MH2.suspend",
+    "set.MH2.suspend-exiled",
+    "set.MH2.suspend-printed"
+  ]
 }

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "62"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.targeted-spell-copy.twincast-opponents-spell"
+  ],
+  "set_cases": [
+    "set.WAR.narset-s-reversal",
+    "set.WAR.narset-s-reversal-creature",
+    "set.WAR.narset-s-reversal-instant",
+    "set.WAR.narset-s-reversal-sorcery"
+  ]
 }

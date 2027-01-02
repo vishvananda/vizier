@@ -6,8 +6,17 @@
     "15",
     "326"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_opponent_optional_draw",
+    "foundation.filter_readers.attackers_group_one_event"
+  ],
+  "set_cases": [
+    "set.MKC.trouble-in-pairs",
+    "set.MKC.trouble-in-pairs-attack",
+    "set.MKC.trouble-in-pairs-extra-turn",
+    "set.MKC.trouble-in-pairs-one-attacker",
+    "set.MKC.trouble-in-pairs-second-draw"
+  ]
 }

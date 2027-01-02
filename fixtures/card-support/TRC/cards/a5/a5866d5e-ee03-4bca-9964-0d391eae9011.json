@@ -6,8 +6,15 @@
     "61",
     "275"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.resolution_sacrifice.blood_token_paid"
+  ],
+  "set_cases": [
+    "set.TRC.the-promise-of-kahless",
+    "set.TRC.the-promise-of-kahless-decline",
+    "set.TRC.the-promise-of-kahless-no-warrior"
+  ]
 }

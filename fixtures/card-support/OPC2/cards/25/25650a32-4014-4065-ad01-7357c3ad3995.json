@@ -6,7 +6,15 @@
     "9"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.perms53.flash_turn_creature"
+  ],
+  "set_cases": [
+    "set.OPC2.akoum",
+    "set.OPC2.akoum-chaos",
+    "set.OPC2.akoum-creature",
+    "set.OPC2.akoum-enchanted"
+  ]
 }
