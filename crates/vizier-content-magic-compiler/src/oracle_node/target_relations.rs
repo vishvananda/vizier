@@ -417,6 +417,11 @@ pub(super) fn wrap(
             stated,
             Stated::Relation(TargetRelation::OtherThanTargets { .. })
         );
+        if matches!(stated, Stated::Relation(TargetRelation::DifferentOwners))
+            && of_opponents(&target.filter)
+        {
+            scope.bindings.one_per_opponent_groups.insert(target.slot.0);
+        }
         if maximum <= 1 && !another && !matches!(stated, Stated::Total(..)) {
             continue;
         }
@@ -451,6 +456,19 @@ pub(super) fn wrap(
         };
     }
     Ok(predicate)
+}
+
+/// Whether each object that passes the filter is owned by an opponent of the
+/// controller.
+fn of_opponents(filter: &ir::ObjectFilter) -> bool {
+    if let ir::ObjectFilter::AllOf(parts) = filter {
+        parts.iter().any(of_opponents)
+    } else {
+        matches!(
+            filter,
+            ir::ObjectFilter::OwnedBy(ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController))
+        )
+    }
 }
 
 fn total_limit(

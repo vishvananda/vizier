@@ -1790,6 +1790,10 @@ pub(super) fn lower_instruction(
                 super::each_player_choice::lower_passed(lowering, scope, rest)
             {
                 lowered
+            } else if let Some(lowered) =
+                super::assimilate::of_each_opponent(lowering, scope, instruction)
+            {
+                lowered.map(|()| 1)
             } else {
                 for_each_player(lowering, scope, instruction).map(|()| 1)
             }

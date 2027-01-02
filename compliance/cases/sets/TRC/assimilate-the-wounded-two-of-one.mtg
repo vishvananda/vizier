@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.TRC.assimilate-the-wounded-two-of-one";
+case = "Two targets cannot be cards of one opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Assimilate the Wounded"];
+covers = ["115.1", "601.2c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A {}
+  player B {}
+  player C {}
+  mana A = { white: 2, black: 1, colorless: 4 };
+  mana B = {};
+  mana C = {};
+  card oracle "34515b16-c9a4-4f98-8c77-416a7a523407" as $wrath { owner = A; zone = hand; }
+  card oracle "2147101f-d24a-45bb-a141-b69ef7841f53" as $assim { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = C; controller = C; zone = battlefield; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $old { owner = B; zone = graveyard; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $mine { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $second { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $wrath;
+  A cast $assim choosing { target_group 1 = [$bear, $second]; };
+}

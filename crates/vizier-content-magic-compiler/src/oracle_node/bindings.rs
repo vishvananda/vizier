@@ -1632,6 +1632,9 @@ pub struct Bindings {
     pub(super) optional_groups: BTreeSet<u16>,
     /// Target slots whose objects must share one controller.
     pub(super) shared_controller_groups: BTreeSet<u16>,
+    /// Target slots of at most one object for each opponent: each object is
+    /// of an opponent and no two have one owner.
+    pub(super) one_per_opponent_groups: BTreeSet<u16>,
     /// The first slot of the announcement that this frame lowers. A frame
     /// inside another one numbers its slots after those of the outer one.
     pub(super) slot_base: u16,
