@@ -99,7 +99,10 @@ fn read_where_held(rule: &StaticRestriction) -> bool {
     }
     matches!(
         rule,
-        StaticRestriction::CantAttack
+        // The trigger rules are read from the current abilities, once for
+        // each instance.
+        StaticRestriction::TriggerRule
+            | StaticRestriction::CantAttack
             | StaticRestriction::CantBlock
             | StaticRestriction::CantBeBlocked
             | StaticRestriction::CantBeBlockedByMoreThanOne

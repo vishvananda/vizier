@@ -12,6 +12,7 @@ use crate::{
 pub(super) fn hash(hash: &mut CanonicalHasher, rule: &TriggerRuleDefinition) {
     hash.bytes(b"ability-trigger-rule-v1");
     hash.tag(match rule.effect {
+        TriggerRuleEffect::AdditionalTime if rule.own_rooms => 3,
         TriggerRuleEffect::AdditionalTime => 1,
         TriggerRuleEffect::DoesNotTrigger => 2,
     });

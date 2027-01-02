@@ -25,6 +25,8 @@ pub struct TriggerCauseSpec {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TriggerRuleSpec {
     pub abilities: Option<TriggerRuleFilterSpec>,
+    /// Only the room abilities of the dungeons that the controller owns.
+    pub own_rooms: bool,
     pub cause: Option<TriggerCauseSpec>,
     pub effect: TriggerRuleEffect,
 }
@@ -108,6 +110,7 @@ impl TriggerRuleSpec {
         };
         Ok(TriggerRuleDefinition {
             abilities: self.abilities.as_ref().map(&filter).transpose()?,
+            own_rooms: self.own_rooms,
             cause: self
                 .cause
                 .as_ref()
