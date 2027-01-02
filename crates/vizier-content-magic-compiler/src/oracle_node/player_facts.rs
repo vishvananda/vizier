@@ -11,7 +11,7 @@ use vizier_rules::{
 };
 
 use super::bindings::{Resolution, Scope};
-use super::context::{Lowered, Lowering, NodeCapability};
+use super::context::{Lowered, Lowering, NodeCapability, same_ir};
 use super::players;
 
 /// Whether the player has a state this module owns. `None` leaves the state
@@ -780,7 +780,7 @@ fn last_turn_attack(
         return None;
     };
     // The record is the attacker's own last turn.
-    if format!("{whose:?}") != format!("{player:?}") {
+    if !same_ir(whose, player) {
         return None;
     }
     let attacker = lowering.field("player", |lowering| {

@@ -7,7 +7,7 @@ use oracle_ir_grammar::model::ir;
 use vizier_rules::{Operation, Register, SelectorKind, ValueType};
 
 use super::bindings::{Scope, TargetGroup};
-use super::context::{Lowered, Lowering, NodeCapability};
+use super::context::{Lowered, Lowering, NodeCapability, same_ir};
 use super::targets::legal_targets;
 
 #[derive(Debug)]
@@ -115,7 +115,7 @@ pub(super) fn counted_total(count: &ir::Count, total: &ir::Expr) -> bool {
         && divided_bounds(count, total).is_none()
         && (matches!(count, ir::Count::AnyNumber)
             || matches!(count, ir::Count::UpTo(maximum)
-                if format!("{maximum:?}") == format!("{total:?}")))
+                if same_ir(maximum, total)))
 }
 
 /// Each chosen target must receive at least one. The number available

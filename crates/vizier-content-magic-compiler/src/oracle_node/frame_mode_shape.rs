@@ -1,6 +1,7 @@
 //! Typed announcement bounds and choices for modal spells and triggers.
 use super::{Frame, Lowered, Lowering, NodeCapability, ir};
 use crate::oracle_node::condition_frame;
+use crate::oracle_node::context::same_ir;
 /// The bounds, the history and the rules of a mode choice the controller
 /// announces. A choice by another player or at random, a cost per
 /// mode or targets distinct across modes is refused with the engine gap.
@@ -350,7 +351,7 @@ fn conditional_count(frame: Frame, selection: &ir::ModeSelection) -> Option<Cond
         then,
         otherwise,
     } = &selection.count.minimum
-        && format!("{least:?}") == format!("{condition:?}")
+        && same_ir(least, condition)
     {
         (bound(otherwise)?, bound(then)?)
     } else {
