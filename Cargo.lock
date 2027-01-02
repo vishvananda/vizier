@@ -619,19 +619,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "magic-table-botkit"
-version = "0.1.0"
-source = "git+https://github.com/vishvananda/magic-table?rev=4306c90deaef5797dc48f6a80cf52c4b3575dc0c#4306c90deaef5797dc48f6a80cf52c4b3575dc0c"
-dependencies = [
- "magic-table-proto",
- "magic-table-transport",
- "serde",
- "serde_json",
- "thiserror",
- "tokio",
-]
-
-[[package]]
 name = "magic-table-proto"
 version = "0.1.0"
 source = "git+https://github.com/vishvananda/magic-table?rev=4306c90deaef5797dc48f6a80cf52c4b3575dc0c#4306c90deaef5797dc48f6a80cf52c4b3575dc0c"
@@ -1648,7 +1635,6 @@ name = "vizier-table"
 version = "0.1.0"
 dependencies = [
  "clap",
- "magic-table-botkit",
  "magic-table-proto",
  "magic-table-transport",
  "miniz_oxide",

@@ -13,7 +13,7 @@ workspace = true
 default = ["native"]
 # The transports, the packs on disk and the two binaries. Without it the
 # library also builds for wasm32-unknown-unknown.
-native = ["dep:clap", "dep:magic-table-botkit", "dep:magic-table-transport", "dep:tokio"]
+native = ["dep:clap", "dep:magic-table-transport", "dep:tokio"]
 
 [[bin]]
 name = "vizier-table-host"
@@ -27,7 +27,6 @@ required-features = ["native"]
 
 [dependencies]
 clap = { version = "4", features = ["derive"], optional = true }
-magic-table-botkit = { git = "https://github.com/vishvananda/magic-table", rev = "4306c90deaef5797dc48f6a80cf52c4b3575dc0c", optional = true }
 magic-table-proto = { git = "https://github.com/vishvananda/magic-table", rev = "4306c90deaef5797dc48f6a80cf52c4b3575dc0c" }
 magic-table-transport = { git = "https://github.com/vishvananda/magic-table", rev = "4306c90deaef5797dc48f6a80cf52c4b3575dc0c", optional = true }
 miniz_oxide = "0.9"
