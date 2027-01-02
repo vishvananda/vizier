@@ -407,6 +407,8 @@ fn restore_sequenced_targets(
         .skip_while(|held| **held != object)
         .nth(1)
         .is_some();
+    // Another wait keeps the evaluation that its cursor came with.
+    let came_with = cursor.evaluation.clone();
     let mut rebuilds = [stack_copy::rebuild, retarget::rebuild];
     if copied {
         rebuilds.reverse();
@@ -424,6 +426,6 @@ fn restore_sequenced_targets(
             return;
         }
     }
-    cursor.evaluation = None;
+    cursor.evaluation = came_with;
     cursor.refresh_hash();
 }
