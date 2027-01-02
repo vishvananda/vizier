@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BLC.rain-of-riches-two-treasures";
+case = "Exactly two Treasure tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:BLC"];
+covers = ["111.10a", "603.6a"];
+
+state {
+  card oracle "ef1e2d3d-e977-4729-9430-eba6242e5dfe" as $rain { owner = A; zone = A.hand; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $blade { owner = A; zone = A.hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $hit { owner = A; zone = A.library; }
+  mana A = { red: 5 };
+}
+
+actions {
+  A cast $rain;
+}
