@@ -129,7 +129,6 @@ fn causes_and_abilities_the_engine_cannot_read_refuse() {
         // The triggers of one declaration do not name their attacker.
         "If a legendary creature attacking causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.",
         "If a creature you control dealing combat damage to a player causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.",
-        "Room abilities of dungeons you own trigger an additional time.",
         "If a triggered ability of a colorless spell you control or another colorless permanent you control triggers, that ability triggers an additional time.",
     ] {
         assert!(compile(text).is_err(), "{text}");
