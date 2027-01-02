@@ -9,23 +9,31 @@ description = "magic-table/v1 host and guest bot adapters for Vizier"
 [lints]
 workspace = true
 
+[features]
+default = ["native"]
+# The transports, the packs on disk and the two binaries. Without it the
+# library also builds for wasm32-unknown-unknown.
+native = ["dep:clap", "dep:magic-table-botkit", "dep:magic-table-transport", "dep:tokio"]
+
 [[bin]]
 name = "vizier-table-host"
 path = "src/bin/vizier-table-host.rs"
+required-features = ["native"]
 
 [[bin]]
 name = "vizier-table-bot"
 path = "src/bin/vizier-table-bot.rs"
+required-features = ["native"]
 
 [dependencies]
-clap = { version = "4", features = ["derive"] }
-magic-table-botkit = { git = "https://github.com/vishvananda/magic-table", rev = "4306c90deaef5797dc48f6a80cf52c4b3575dc0c" }
-magic-table-catalog = { git = "https://github.com/vishvananda/magic-table", rev = "4306c90deaef5797dc48f6a80cf52c4b3575dc0c" }
+clap = { version = "4", features = ["derive"], optional = true }
+magic-table-botkit = { git = "https://github.com/vishvananda/magic-table", rev = "4306c90deaef5797dc48f6a80cf52c4b3575dc0c", optional = true }
 magic-table-proto = { git = "https://github.com/vishvananda/magic-table", rev = "4306c90deaef5797dc48f6a80cf52c4b3575dc0c" }
-magic-table-transport = { git = "https://github.com/vishvananda/magic-table", rev = "4306c90deaef5797dc48f6a80cf52c4b3575dc0c" }
+magic-table-transport = { git = "https://github.com/vishvananda/magic-table", rev = "4306c90deaef5797dc48f6a80cf52c4b3575dc0c", optional = true }
+miniz_oxide = "0.9"
 serde = { workspace = true }
 serde_json = { workspace = true }
-tokio = { version = "1", features = ["rt-multi-thread"] }
+tokio = { version = "1", features = ["rt-multi-thread"], optional = true }
 vizier-content-magic = { workspace = true }
 vizier-core = { workspace = true }
 vizier-engine = { workspace = true }

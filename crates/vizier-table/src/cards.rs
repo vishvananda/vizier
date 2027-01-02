@@ -1,20 +1,81 @@
 #![forbid(unsafe_code)]
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-//! Normalized card-name index over Vizier's [`CardPack`].
+//! Card names on the wire, and lookup of wire cards in a [`CardPack`].
 //!
-//! Supports exact Oracle-ID lookup, exact canonical name lookup, ASCII
-//! diacritic-folded case-insensitive lookup (e.g. `Lorien Revealed` ->
-//! `Lórien Revealed`, `Troll of Khazad-dum` -> `Troll of Khazad-dûm`), and
-//! front-face fallback for multi-face cards (e.g. `The Modern Age` ->
-//! `The Modern Age // Vector Glider`, `Sagu Wildling` ->
-//! `Sagu Wildling // Roost Seek`).
+//! [`card_ref`] and [`token_ref`] name what the engine holds from the pack's
+//! own rows, so a pack with the cards of one match is enough.
+//!
+//! [`VizierCardIndex`] resolves the cards of a deck list. It accepts an
+//! Oracle ID, an exact name, a name without diacritics (`Lorien Revealed`),
+//! and the front face of a card with several (`The Modern Age`).
 
 use std::collections::BTreeMap;
 
-use magic_table_proto::CardRef;
+use magic_table_proto::{CardLayout, CardRef};
+use vizier_content_magic::{Layout, TokenDefId};
 use vizier_core::CardDefId;
 use vizier_magic::CardPack;
+
+/// The wire name of a card definition: its Oracle ID, full name and front face.
+#[must_use]
+pub fn card_ref(pack: &CardPack, definition: CardDefId) -> CardRef {
+    let Some(name) = pack.name_for_definition(definition) else {
+        return CardRef::normal("Unknown Card", None);
+    };
+    let card = pack.get(definition);
+    CardRef {
+        oracle_id: card.map(|card| card.oracle_id.clone()),
+        full_name: name.to_owned(),
+        face_name: name
+            .split_once(" // ")
+            .map_or(name, |(front, _)| front)
+            .to_owned(),
+        face_index: 0,
+        layout: card.map_or(CardLayout::Normal, |card| map_layout(card.layout)),
+    }
+}
+
+/// The wire name of a token. A token is no card, so it has no Oracle ID.
+#[must_use]
+pub fn token_ref(pack: &CardPack, definition: TokenDefId) -> CardRef {
+    let name = pack
+        .catalog()
+        .tokens
+        .get(definition.index() as usize)
+        .and_then(|token| pack.catalog().registries.card_names.get(token.name))
+        .map_or("Token", |entry| entry.external_id.as_str());
+    CardRef::normal(name, None)
+}
+
+const fn map_layout(layout: Layout) -> CardLayout {
+    match layout {
+        Layout::Normal
+        | Layout::ArtSeries
+        | Layout::Augment
+        | Layout::Case
+        | Layout::Class
+        | Layout::DoubleFacedToken
+        | Layout::Emblem
+        | Layout::FrontCard
+        | Layout::Host
+        | Layout::Leveler
+        | Layout::Mutate
+        | Layout::Planar
+        | Layout::Prototype
+        | Layout::Saga
+        | Layout::Scheme
+        | Layout::Vanguard => CardLayout::Normal,
+        Layout::Split => CardLayout::Split,
+        Layout::Flip => CardLayout::Flip,
+        Layout::Transform => CardLayout::TransformingDfc,
+        Layout::ModalDfc => CardLayout::ModalDfc,
+        Layout::Adventure => CardLayout::Adventure,
+        Layout::Meld => CardLayout::Meld,
+        Layout::Prepare => CardLayout::Prepare,
+        Layout::Token => CardLayout::Token,
+    }
+}
 
 /// Folds common Latin diacritics, smart quotes/dashes, and whitespace to an
 /// ASCII lowercase comparison key.
@@ -31,7 +92,9 @@ pub fn normalize_card_name(raw: &str) -> String {
             'Ð' | 'ð' | 'Ď' | 'ď' | 'Đ' | 'đ' => "d",
             'È' | 'É' | 'Ê' | 'Ë' | 'è' | 'é' | 'ê' | 'ë' | 'Ē' | 'ē' | 'Ĕ' | 'ĕ' | 'Ė' | 'ė'
             | 'Ę' | 'ę' | 'Ě' | 'ě' => "e",
-            'Ì' | 'Í' | 'Î' | 'Ï' | 'ì' | 'í' | 'î' | 'ï' | 'Ī' | 'ī' | 'Į' | 'į' => "i",
+            'Ì' | 'Í' | 'Î' | 'Ï' | 'ì' | 'í' | 'î' | 'ï' | 'Ī' | 'ī' | 'Į' | 'į' => {
+                "i"
+            }
             'Ł' | 'ł' => "l",
             'Ñ' | 'ñ' | 'Ń' | 'ń' | 'Ň' | 'ň' => "n",
             'Ò' | 'Ó' | 'Ô' | 'Õ' | 'Ö' | 'Ø' | 'ò' | 'ó' | 'ô' | 'õ' | 'ö' | 'ø' | 'Ō' | 'ō'
@@ -93,7 +156,7 @@ impl VizierCardIndex {
     pub fn from_pack(pack: &CardPack) -> Self {
         let mut by_norm_full = BTreeMap::new();
         let mut by_norm_front = BTreeMap::new();
-        for card in pack.catalog().cards.iter() {
+        for card in &pack.catalog().cards {
             let Some(canonical) = pack.name_for_definition(card.id) else {
                 continue;
             };

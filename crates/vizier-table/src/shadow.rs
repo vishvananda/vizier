@@ -30,16 +30,16 @@ use vizier_magic::state::{
     CardSubstrate, DefenderRef, ObjectReference, ObjectState, RegionPlacement, Representation,
 };
 use vizier_magic::{
-    AnalysisHandle, AttackerDefender, CardPack, CommandOrigin, EditorAttachmentTarget,
-    EditorSetupStart, EditorTurnBoundary, EditorZone, HypotheticalPosition, MagicCommand,
-    MagicCommandMeta, MagicEngine, MagicOutcome, PinnedMatchDecks, PositionEdit, PositionSetup,
-    SimulationAction, SimulationActionKind, SimulationDecision, SimulationTarget,
+    AnalysisHandle, AttackerDefender, CardPack, CardPackError, CommandOrigin,
+    EditorAttachmentTarget, EditorSetupStart, EditorTurnBoundary, EditorZone, HypotheticalPosition,
+    MagicCommand, MagicCommandMeta, MagicEngine, MagicOutcome, PinnedMatchDecks, PositionEdit,
+    PositionSetup, SimulationAction, SimulationActionKind, SimulationDecision, SimulationTarget,
 };
 
 use crate::cards::VizierCardIndex;
 use crate::events::zone_for_location;
 use crate::handles::{player_to_seat, seat_to_player};
-use crate::host::{VizierHostInitError, load_default_pack};
+use crate::native::load_default_pack;
 
 /// Search algorithm mode for [`VizierShadowSearch`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -113,8 +113,8 @@ impl VizierShadowSearch {
     /// Loads the pinned Vizier playtest card pack once and initializes search state.
     ///
     /// # Errors
-    /// Returns [`VizierHostInitError`] if the Vizier card pack cannot be loaded.
-    pub fn new(opts: VizierSearchOptions) -> Result<Self, VizierHostInitError> {
+    /// Returns why the Vizier card pack cannot be loaded.
+    pub fn new(opts: VizierSearchOptions) -> Result<Self, CardPackError> {
         let pack = load_default_pack()?;
         let card_index = VizierCardIndex::from_pack(&pack);
         let evaluator = MaterialEvaluator::new(pack.clone());
@@ -1330,7 +1330,7 @@ mod tests {
 
     #[test]
     fn redacted_hydration_runs_belief_mcts_without_hidden_leakage() {
-        let mut host = VizierTableHost::new().expect("vizier host should initialize");
+        let mut host = VizierTableHost::with_pack(load_default_pack().expect("playtest pack"));
         let deck = test_deck();
         let mut msg = host.handle(RunnerToHostMessage::NewGame {
             game_id: "shadow-test".to_owned(),

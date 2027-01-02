@@ -1,12 +1,10 @@
 #![forbid(unsafe_code)]
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-//! Exhaustive prompt construction and wire-answer decoding for Vizier's
-//! 18 open-decision types and 15 action-offer kinds.
+//! Builds the wire prompt for each kind of open decision and action offer.
 
 use std::collections::BTreeMap;
 
-use magic_table_catalog::CardCatalog;
 use magic_table_proto::{
     ActionCode, ActionOption, AttackTargetOption, AttackTargetRef, AttackerSpec, BlockerSpec,
     CandidateSemantic, CastMethodTag, ChoiceId, DecisionPrompt, DecisionPurpose, InteractionId,
@@ -16,17 +14,25 @@ use magic_table_proto::{
 use vizier_core::{DecisionId, ObjectId, PlayerId, StateRevision};
 use vizier_magic::state::DefenderRef;
 use vizier_magic::{
-    AbilityActivation, ActionOffer, AttackerDefender, CardPack, MagicCommand, MagicEngine,
-    MagicView, ManaAbilityActivation, ManaPaymentChoice, ObjectGroupChoiceKind, Target,
-    TargetSelection, VariableSelection, ViewerProjection, VisibleActionKind, VisibleDefender,
+    AbilityActivation, ActionOffer, AttackerDefender, MagicCommand, MagicEngine, MagicView,
+    ManaAbilityActivation, ManaPaymentChoice, ObjectGroupChoiceKind, Target, TargetSelection,
+    VariableSelection, ViewerProjection, VisibleActionKind, VisibleDefender,
     VisibleManaPaymentDecision, VisibleTarget,
 };
 
-use crate::events::card_ref_for_def;
+use crate::cards::card_ref;
 use crate::handles::{ViewerStreamState, player_to_seat, seat_to_player};
 
+/// An engine decision and the revision it belongs to.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct DecisionRef {
+    pub id: DecisionId,
+    pub revision: StateRevision,
+}
+
+/// The open prompt with the commands behind its choices.
 #[derive(Clone, Debug)]
-pub struct ActivePromptMapping {
+pub(crate) struct ActivePromptMapping {
     pub prompt: DecisionPrompt,
     pub subject: PlayerId,
     pub authority: PlayerId,
@@ -35,24 +41,21 @@ pub struct ActivePromptMapping {
 }
 
 #[derive(Clone, Debug)]
-pub enum MappingKind {
+pub(crate) enum MappingKind {
     Discrete(BTreeMap<ChoiceId, MagicCommand>),
     Targets {
-        decision_id: DecisionId,
-        revision: StateRevision,
+        decision: DecisionRef,
         slots: Vec<TargetSlotMapping>,
     },
     Objects {
-        decision_id: DecisionId,
-        revision: StateRevision,
+        decision: DecisionRef,
         by_choice: BTreeMap<ChoiceId, ObjectId>,
         min: usize,
         max: usize,
         mode: ObjectSelectionMode,
     },
     PayMana {
-        decision_id: DecisionId,
-        revision: StateRevision,
+        decision: DecisionRef,
         auto_pay_available: bool,
     },
     Attackers {
@@ -63,21 +66,19 @@ pub enum MappingKind {
         handle_to_obj: BTreeMap<ObjHandle, ObjectId>,
     },
     TriggerOrder {
-        decision_id: DecisionId,
-        revision: StateRevision,
+        decision: DecisionRef,
         by_choice: BTreeMap<ChoiceId, u32>,
     },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ObjectSelectionMode {
+pub(crate) enum ObjectSelectionMode {
     Group,
     SingleChoice { sentinel: Option<ObjectId> },
-    DiscardPlacement,
 }
 
 #[derive(Clone, Debug)]
-pub struct TargetSlotMapping {
+pub(crate) struct TargetSlotMapping {
     pub group_id: u32,
     pub division_total: Option<i64>,
     pub by_choice: BTreeMap<ChoiceId, Target>,
@@ -87,8 +88,7 @@ pub struct TargetSlotMapping {
 
 /// Returns true iff `engine` currently has a suspendable in-flight CR 601.2
 /// announcement or decision owned by `actor_seat`.
-#[must_use]
-pub fn is_in_flight_announcement(engine: &MagicEngine, actor_seat: SeatId) -> bool {
+pub(crate) fn is_in_flight_announcement(engine: &MagicEngine, actor_seat: SeatId) -> bool {
     if engine.pending_command_id().is_none() {
         return false;
     }
@@ -118,10 +118,8 @@ pub fn is_in_flight_announcement(engine: &MagicEngine, actor_seat: SeatId) -> bo
 }
 
 /// Finds the currently acting seat and constructs its `ActivePromptMapping`.
-pub fn build_active_prompt(
+pub(crate) fn build_active_prompt(
     engine: &MagicEngine,
-    pack: &CardPack,
-    catalog: &CardCatalog,
     num_seats: u8,
     viewer_states: &mut [ViewerStreamState],
     decision_seq: &mut u64,
@@ -136,9 +134,7 @@ pub fn build_active_prompt(
         if has_open_decision(&view) || !view.actions.is_empty() {
             let next_seq = decision_seq.saturating_add(1);
             let vs = &mut viewer_states[usize::from(seat_idx)];
-            if let Some(mapping) =
-                build_prompt_for_view(engine, &view, &proj, pack, catalog, vs, next_seq)
-            {
+            if let Some(mapping) = build_prompt_for_view(engine, &view, &proj, vs, next_seq) {
                 *decision_seq = next_seq;
                 return Some(mapping);
             }
@@ -190,20 +186,19 @@ fn object_zone_owner(engine: &MagicEngine, oid: ObjectId) -> (ZoneKind, SeatId) 
 }
 
 fn card_ref_for_viz_handle(
+    engine: &MagicEngine,
     view: &MagicView,
     viz_handle: u64,
-    pack: &CardPack,
-    catalog: &CardCatalog,
 ) -> Option<magic_table_proto::CardRef> {
     for p in &view.players {
         if let Some(c) = p.hand.iter().find(|c| c.handle == viz_handle) {
-            return Some(card_ref_for_def(pack, catalog, c.definition));
+            return Some(card_ref(engine.card_pack(), c.definition));
         }
     }
     if let Some(perm) = view.battlefield.iter().find(|b| b.handle == viz_handle) {
         return match perm.definition {
             vizier_magic::VisiblePermanentDefinition::Card(def) => {
-                Some(card_ref_for_def(pack, catalog, def))
+                Some(card_ref(engine.card_pack(), def))
             }
             vizier_magic::VisiblePermanentDefinition::Token(_)
             | vizier_magic::VisiblePermanentDefinition::FaceDown => None,
@@ -213,7 +208,7 @@ fn card_ref_for_viz_handle(
         return st
             .definition
             .or(st.source_definition)
-            .map(|def| card_ref_for_def(pack, catalog, def));
+            .map(|def| card_ref(engine.card_pack(), def));
     }
     None
 }
@@ -222,8 +217,6 @@ fn build_prompt_for_view(
     engine: &MagicEngine,
     view: &MagicView,
     proj: &ViewerProjection,
-    pack: &CardPack,
-    catalog: &CardCatalog,
     vs: &mut ViewerStreamState,
     decision_seq: u64,
 ) -> Option<ActivePromptMapping> {
@@ -239,8 +232,6 @@ fn build_prompt_for_view(
             view,
             og,
             proj,
-            pack,
-            catalog,
             vs,
             decision_seq,
         ));
@@ -251,8 +242,6 @@ fn build_prompt_for_view(
             view,
             oc,
             proj,
-            pack,
-            catalog,
             vs,
             decision_seq,
         ));
@@ -272,7 +261,7 @@ fn build_prompt_for_view(
     if let Some(other) = build_other_open_prompt(view, proj, decision_seq) {
         return Some(other);
     }
-    build_action_offers_prompt(engine, view, proj, pack, catalog, vs, decision_seq)
+    build_action_offers_prompt(engine, view, proj, vs, decision_seq)
 }
 
 fn build_payment_prompt(
@@ -311,8 +300,10 @@ fn build_payment_prompt(
         authority: pay.authority,
         cancel_command: cancel_cmd,
         kind: MappingKind::PayMana {
-            decision_id: pay.id,
-            revision: pay.revision,
+            decision: DecisionRef {
+                id: pay.id,
+                revision: pay.revision,
+            },
             auto_pay_available: pay.auto_pay_available,
         },
     }
@@ -400,24 +391,20 @@ fn build_target_prompt(
         authority: td.authority,
         cancel_command: cancel_cmd,
         kind: MappingKind::Targets {
-            decision_id: td.id,
-            revision: td.revision,
+            decision: DecisionRef {
+                id: td.id,
+                revision: td.revision,
+            },
             slots: slot_mappings,
         },
     }
 }
 
-#[expect(
-    clippy::too_many_arguments,
-    reason = "translates Vizier object-group decision with catalog and handle projection"
-)]
 fn build_object_group_prompt(
     engine: &MagicEngine,
     view: &MagicView,
     og: &vizier_magic::VisibleObjectGroupDecision,
     proj: &ViewerProjection,
-    pack: &CardPack,
-    catalog: &CardCatalog,
     vs: &mut ViewerStreamState,
     decision_seq: u64,
 ) -> ActivePromptMapping {
@@ -434,7 +421,7 @@ fn build_object_group_prompt(
             choice_id: cid,
             handle: Some(h),
             zone: z,
-            card: card_ref_for_viz_handle(view, vh, pack, catalog),
+            card: card_ref_for_viz_handle(engine, view, vh),
             role: None,
         });
     }
@@ -484,8 +471,10 @@ fn build_object_group_prompt(
         authority: og.authority,
         cancel_command: cancel_cmd,
         kind: MappingKind::Objects {
-            decision_id: og.id,
-            revision: og.revision,
+            decision: DecisionRef {
+                id: og.id,
+                revision: og.revision,
+            },
             by_choice,
             min: min as usize,
             max: max as usize,
@@ -494,17 +483,11 @@ fn build_object_group_prompt(
     }
 }
 
-#[expect(
-    clippy::too_many_arguments,
-    reason = "translates Vizier object-choice decision including scry sentinel"
-)]
 fn build_object_choice_prompt(
     engine: &MagicEngine,
     view: &MagicView,
     oc: &vizier_magic::VisibleObjectChoiceDecision,
     proj: &ViewerProjection,
-    pack: &CardPack,
-    catalog: &CardCatalog,
     vs: &mut ViewerStreamState,
     decision_seq: u64,
 ) -> ActivePromptMapping {
@@ -527,7 +510,7 @@ fn build_object_choice_prompt(
             choice_id: cid,
             handle: Some(h),
             zone: z,
-            card: card_ref_for_viz_handle(view, vh, pack, catalog),
+            card: card_ref_for_viz_handle(engine, view, vh),
             role: None,
         });
     }
@@ -561,8 +544,10 @@ fn build_object_choice_prompt(
         authority: oc.authority,
         cancel_command: cancel_cmd,
         kind: MappingKind::Objects {
-            decision_id: oc.id,
-            revision: oc.revision,
+            decision: DecisionRef {
+                id: oc.id,
+                revision: oc.revision,
+            },
             by_choice,
             min: min as usize,
             max: max as usize,
@@ -613,8 +598,10 @@ fn build_trigger_order_prompt(
         authority: to.authority,
         cancel_command: None,
         kind: MappingKind::TriggerOrder {
-            decision_id: to.id,
-            revision: to.revision,
+            decision: DecisionRef {
+                id: to.id,
+                revision: to.revision,
+            },
             by_choice,
         },
     }
@@ -1013,8 +1000,6 @@ fn build_action_offers_prompt(
     engine: &MagicEngine,
     view: &MagicView,
     proj: &ViewerProjection,
-    pack: &CardPack,
-    catalog: &CardCatalog,
     vs: &mut ViewerStreamState,
     decision_seq: u64,
 ) -> Option<ActivePromptMapping> {
@@ -1077,8 +1062,7 @@ fn build_action_offers_prompt(
     let mut options = Vec::new();
     let mut by_choice = BTreeMap::new();
     for (idx, offer) in view.actions.iter().enumerate() {
-        let Some((cmd, semantic)) = map_action_offer(engine, view, offer, proj, pack, catalog, vs)
-        else {
+        let Some((cmd, semantic)) = map_action_offer(engine, view, offer, proj, vs) else {
             continue;
         };
         let cid = ChoiceId(format!("a{idx}"));
@@ -1128,8 +1112,6 @@ fn map_action_offer(
     view: &MagicView,
     offer: &ActionOffer,
     proj: &ViewerProjection,
-    pack: &CardPack,
-    catalog: &CardCatalog,
     vs: &mut ViewerStreamState,
 ) -> Option<(MagicCommand, CandidateSemantic)> {
     let sh_and_oid = offer
@@ -1138,7 +1120,7 @@ fn map_action_offer(
     let sh = sh_and_oid.map(|(_, h)| h);
     let cr = offer
         .source
-        .and_then(|vh| card_ref_for_viz_handle(view, vh, pack, catalog));
+        .and_then(|vh| card_ref_for_viz_handle(engine, view, vh));
 
     match offer.kind {
         VisibleActionKind::PlayFirst => Some((
@@ -1511,8 +1493,10 @@ fn build_combat_damage_prompt(
 }
 
 /// Converts a `TargetSlotMapping` pick list into a Vizier `TargetSelection`.
-#[must_use]
-pub fn build_target_selection(slot: &TargetSlotMapping, targets: Vec<Target>) -> TargetSelection {
+pub(crate) fn build_target_selection(
+    slot: &TargetSlotMapping,
+    targets: Vec<Target>,
+) -> TargetSelection {
     let divisions = match slot.division_total {
         Some(total) if !targets.is_empty() => {
             let n = i64::try_from(targets.len()).unwrap_or(1);
@@ -1530,8 +1514,7 @@ pub fn build_target_selection(slot: &TargetSlotMapping, targets: Vec<Target>) ->
 }
 
 /// Builds an `AttackerDefender` binding from an `AttackTargetRef`.
-#[must_use]
-pub fn build_attacker_defender(
+pub(crate) fn build_attacker_defender(
     attacker: ObjectId,
     target: AttackTargetRef,
     handle_to_obj: &BTreeMap<ObjHandle, ObjectId>,

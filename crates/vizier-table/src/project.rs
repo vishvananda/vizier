@@ -6,7 +6,6 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use magic_table_catalog::CardCatalog;
 use magic_table_proto::{
     AttackTargetRef, CastMethodTag, CharacteristicsView, DayNightState, InFlightAnnouncement,
     KeywordInstance, LkiObjectView, LossReasonTag, ManaPoolView, ObjHandle, PermanentView,
@@ -17,13 +16,13 @@ use vizier_content_magic::ManaColor;
 use vizier_core::{ObjectId, PlayerId};
 use vizier_magic::state::{PhaseKind as VPhase, StepKind as VStep};
 use vizier_magic::{
-    CardPack, MagicEngine, MagicView, ViewerProjection, VisibleDefender, VisiblePermanent,
-    VisiblePermanentDefinition, VisiblePermanentDetail, VisibleStackObjectKind, VisibleTarget,
+    MagicEngine, MagicView, ViewerProjection, VisibleCard, VisibleDefender, VisibleMagicPlayer,
+    VisiblePermanent, VisiblePermanentDefinition, VisibleStackObject, VisibleStackObjectKind,
+    VisibleTarget,
 };
 
-use crate::events::{
-    card_ref_for_def, card_ref_for_name, map_end_reason_loss, map_phase_step, map_zone_kind,
-};
+use crate::cards::{card_ref, token_ref};
+use crate::events::{map_end_reason_loss, map_phase_step, map_zone_kind};
 use crate::handles::{ObjKey, ViewerStreamState, player_to_seat, seat_to_player};
 
 const fn color_symbol(color: ManaColor) -> Option<&'static str> {
@@ -37,133 +36,56 @@ const fn color_symbol(color: ManaColor) -> Option<&'static str> {
     }
 }
 
-/// Projects a Vizier `MagicEngine` for `viewer_state.viewer()` (`Some(seat)` or `None` for public).
-#[must_use]
-pub fn project_observation(
+/// One view of the engine together with the names this viewer's wire has for
+/// what the view shows.
+struct Scene<'a> {
+    engine: &'a MagicEngine,
+    view: MagicView,
+    projection: ViewerProjection,
+    viewer: Option<SeatId>,
+    handles: BTreeMap<u64, ObjHandle>,
+    attacking: BTreeMap<ObjHandle, AttackTargetRef>,
+    blocking: BTreeMap<ObjHandle, Vec<ObjHandle>>,
+}
+
+/// What `viewer_state` may see of the engine: a seat, or the public when the
+/// stream has no seat.
+pub(crate) fn project_observation(
     engine: &MagicEngine,
-    pack: &CardPack,
-    catalog: &CardCatalog,
-    starting_life: i32,
     viewer_state: &mut ViewerStreamState,
     in_flight: Option<InFlightAnnouncement>,
 ) -> SeatObservation {
     let viewer = viewer_state.viewer();
-    let proj_pid = viewer.map_or(PlayerId(1), seat_to_player);
-    let mut viz_proj = ViewerProjection::new(proj_pid, 1);
-    let view = engine.project_with(&mut viz_proj);
-
-    let in_pregame = is_pregame(&view);
-    let (phase, step) = map_phase_step(view.turn.phase, view.turn.step, in_pregame);
-    let turn = if in_pregame {
-        0
-    } else {
-        u32::try_from(view.turn.ordinal).unwrap_or(0)
-    };
-    let active_seat = if in_pregame {
-        SeatId(0)
-    } else {
-        view.turn.active_player.map_or(SeatId(0), player_to_seat)
-    };
-    let priority_seat = if in_pregame {
-        None
-    } else {
-        view.priority.holder.map(player_to_seat)
-    };
-
-    // Map Vizier projection handles -> our viewer-scoped sequential ObjHandles in deterministic order.
-    let mut viz_to_wire: BTreeMap<u64, ObjHandle> = BTreeMap::new();
-    let mut obj_to_wire: BTreeMap<ObjectId, ObjHandle> = BTreeMap::new();
-
-    for perm in &view.battlefield {
-        if let Some(oid) = viz_proj.resolve(perm.handle) {
-            let h = mint_obj(
-                viewer_state,
-                oid,
-                ZoneKind::Battlefield,
-                player_to_seat(perm.owner),
-            );
-            viz_to_wire.insert(perm.handle, h);
-            obj_to_wire.insert(oid, h);
-        }
-    }
-    for item in view.stack.iter().rev() {
-        if let Some(oid) = viz_proj.resolve(item.handle) {
-            let h = mint_obj(
-                viewer_state,
-                oid,
-                ZoneKind::Stack,
-                player_to_seat(item.owner),
-            );
-            viz_to_wire.insert(item.handle, h);
-            obj_to_wire.insert(oid, h);
-        }
-    }
-    for p in &view.players {
-        let pseat = player_to_seat(p.id);
-        if viewer == Some(pseat) {
-            for card in &p.hand {
-                if let Some(oid) = viz_proj.resolve(card.handle) {
-                    let h = mint_obj(viewer_state, oid, ZoneKind::Hand, pseat);
-                    viz_to_wire.insert(card.handle, h);
-                    obj_to_wire.insert(oid, h);
-                }
-            }
-        }
-    }
-    let shared = viewer
-        .is_none()
-        .then(|| cards_every_player_sees(engine, &view, &viz_proj));
-    for zone in &view.zones {
-        let z = map_zone_kind(zone.kind);
-        if matches!(z, ZoneKind::Graveyard | ZoneKind::Exile | ZoneKind::Command) {
-            for card in &zone.cards {
-                if let Some(oid) = viz_proj.resolve(card.handle)
-                    && shared.as_ref().is_none_or(|seen| seen.contains(&oid))
-                {
-                    let h = mint_obj(viewer_state, oid, z, player_to_seat(card.owner));
-                    viz_to_wire.insert(card.handle, h);
-                    obj_to_wire.insert(oid, h);
-                }
-            }
-        }
-    }
-
-    let details_by_viz: BTreeMap<u64, &VisiblePermanentDetail> = view
-        .permanent_details
-        .iter()
-        .map(|d| (d.handle, d))
-        .collect();
-
-    let (attacking_map, blocking_map) = build_combat_maps(&view, &viz_to_wire);
-    let players = build_players(
+    let mut projection = ViewerProjection::new(viewer.map_or(PlayerId(1), seat_to_player), 1);
+    let view = engine.project_with(&mut projection);
+    let handles = mint_handles(engine, &view, &projection, viewer_state);
+    let (attacking, blocking) = build_combat_maps(&view, &handles);
+    let scene = Scene {
         engine,
-        &view,
-        &viz_proj,
-        &viz_to_wire,
-        &details_by_viz,
-        &attacking_map,
-        &blocking_map,
-        pack,
-        catalog,
-        starting_life,
+        view,
+        projection,
         viewer,
-    );
+        handles,
+        attacking,
+        blocking,
+    };
 
-    let (stack, lki_objects) = build_stack(
-        engine,
-        &view,
-        &viz_proj,
-        &viz_to_wire,
-        viewer_state,
-        pack,
-        catalog,
-    );
-
+    let in_pregame = is_pregame(&scene.view);
+    let turn = &scene.view.turn;
+    let (phase, step) = map_phase_step(turn.phase, turn.step, in_pregame);
+    let active_seat = turn.active_player.map_or(SeatId(0), player_to_seat);
+    let priority_seat = scene.view.priority.holder.map(player_to_seat);
+    let players = scene.players();
+    let (stack, lki_objects) = scene.stack(viewer_state);
     SeatObservation {
         viewer,
-        turn,
-        active_seat,
-        priority_seat,
+        turn: if in_pregame {
+            0
+        } else {
+            u32::try_from(turn.ordinal).unwrap_or(0)
+        },
+        active_seat: if in_pregame { SeatId(0) } else { active_seat },
+        priority_seat: if in_pregame { None } else { priority_seat },
         phase,
         step,
         passed_priority_seats: Vec::new(),
@@ -176,6 +98,60 @@ pub fn project_observation(
         global_effects: Vec::new(),
         extensions: BTreeMap::new(),
     }
+}
+
+/// Names every visible object in a fixed order, so the same engine and stream
+/// always give the same handles.
+fn mint_handles(
+    engine: &MagicEngine,
+    view: &MagicView,
+    projection: &ViewerProjection,
+    viewer_state: &mut ViewerStreamState,
+) -> BTreeMap<u64, ObjHandle> {
+    let viewer = viewer_state.viewer();
+    let mut handles = BTreeMap::new();
+    let mut mint = |handle: u64, zone: ZoneKind, owner: PlayerId| {
+        if let Some(object) = projection.resolve(handle) {
+            let key = viewer_state.key_for(object, zone, player_to_seat(owner));
+            handles.insert(handle, viewer_state.handle_for(key));
+        }
+    };
+    for permanent in &view.battlefield {
+        mint(permanent.handle, ZoneKind::Battlefield, permanent.owner);
+    }
+    for item in view.stack.iter().rev() {
+        mint(item.handle, ZoneKind::Stack, item.owner);
+    }
+    for player in &view.players {
+        if viewer == Some(player_to_seat(player.id)) {
+            for card in &player.hand {
+                mint(card.handle, ZoneKind::Hand, player.id);
+            }
+        }
+    }
+    let shared = viewer
+        .is_none()
+        .then(|| cards_every_player_sees(engine, view, projection));
+    for zone in &view.zones {
+        let kind = map_zone_kind(zone.kind);
+        if !matches!(
+            kind,
+            ZoneKind::Graveyard | ZoneKind::Exile | ZoneKind::Command
+        ) {
+            continue;
+        }
+        for card in &zone.cards {
+            let public = shared.as_ref().is_none_or(|seen| {
+                projection
+                    .resolve(card.handle)
+                    .is_some_and(|object| seen.contains(&object))
+            });
+            if public {
+                mint(card.handle, kind, card.owner);
+            }
+        }
+    }
+    handles
 }
 
 /// The opening procedure runs inside the untap step of turn one, before any
@@ -215,19 +191,9 @@ fn visible_zone_cards(view: &MagicView, projection: &ViewerProjection) -> BTreeS
         .collect()
 }
 
-fn mint_obj(
-    viewer_state: &mut ViewerStreamState,
-    oid: ObjectId,
-    zone: ZoneKind,
-    owner: SeatId,
-) -> ObjHandle {
-    let key = viewer_state.key_for(oid, zone, owner);
-    viewer_state.handle_for(key)
-}
-
 fn build_combat_maps(
     view: &MagicView,
-    viz_to_wire: &BTreeMap<u64, ObjHandle>,
+    handles: &BTreeMap<u64, ObjHandle>,
 ) -> (
     BTreeMap<ObjHandle, AttackTargetRef>,
     BTreeMap<ObjHandle, Vec<ObjHandle>>,
@@ -236,7 +202,7 @@ fn build_combat_maps(
     let mut blocking: BTreeMap<ObjHandle, Vec<ObjHandle>> = BTreeMap::new();
     if let Some(combat) = &view.combat {
         for atk in &combat.attackers {
-            let Some(&ah) = viz_to_wire.get(&atk.attacker) else {
+            let Some(&ah) = handles.get(&atk.attacker) else {
                 continue;
             };
             let target = match atk.attack_defender {
@@ -244,7 +210,7 @@ fn build_combat_maps(
                     seat: player_to_seat(p),
                 },
                 Some(VisibleDefender::Planeswalker(pw)) => {
-                    if let Some(&pwh) = viz_to_wire.get(&pw) {
+                    if let Some(&pwh) = handles.get(&pw) {
                         AttackTargetRef::Planeswalker { handle: pwh }
                     } else {
                         AttackTargetRef::Player {
@@ -253,7 +219,7 @@ fn build_combat_maps(
                     }
                 }
                 Some(VisibleDefender::Battle(battle)) => {
-                    if let Some(&bh) = viz_to_wire.get(&battle) {
+                    if let Some(&bh) = handles.get(&battle) {
                         AttackTargetRef::Battle { handle: bh }
                     } else {
                         AttackTargetRef::Player {
@@ -268,13 +234,13 @@ fn build_combat_maps(
             attacking.insert(ah, target);
         }
         for blk in &combat.blockers {
-            let Some(&bh) = viz_to_wire.get(&blk.blocker) else {
+            let Some(&bh) = handles.get(&blk.blocker) else {
                 continue;
             };
             let atks: Vec<ObjHandle> = blk
                 .attackers
                 .iter()
-                .filter_map(|a| viz_to_wire.get(a).copied())
+                .filter_map(|a| handles.get(a).copied())
                 .collect();
             if !atks.is_empty() {
                 blocking.insert(bh, atks);
@@ -284,119 +250,71 @@ fn build_combat_maps(
     (attacking, blocking)
 }
 
-#[expect(
-    clippy::too_many_arguments,
-    reason = "gathers projected maps for player view construction"
-)]
-fn build_players(
-    engine: &MagicEngine,
-    view: &MagicView,
-    viz_proj: &ViewerProjection,
-    viz_to_wire: &BTreeMap<u64, ObjHandle>,
-    details_by_viz: &BTreeMap<u64, &VisiblePermanentDetail>,
-    attacking_map: &BTreeMap<ObjHandle, AttackTargetRef>,
-    blocking_map: &BTreeMap<ObjHandle, Vec<ObjHandle>>,
-    pack: &CardPack,
-    catalog: &CardCatalog,
-    starting_life: i32,
-    viewer: Option<SeatId>,
-) -> Vec<PlayerView> {
-    let mut out = Vec::with_capacity(view.players.len());
-    for p in &view.players {
-        let seat = player_to_seat(p.id);
-        let status = player_status(engine, p.id);
-        let controlled_by = engine
-            .decision_authority_for(p.id)
-            .map_or(seat, player_to_seat);
-        let mana_pool = ManaPoolView {
-            white: u32::try_from(p.mana.white.max(0)).unwrap_or(0),
-            blue: u32::try_from(p.mana.blue.max(0)).unwrap_or(0),
-            black: u32::try_from(p.mana.black.max(0)).unwrap_or(0),
-            red: u32::try_from(p.mana.red.max(0)).unwrap_or(0),
-            green: u32::try_from(p.mana.green.max(0)).unwrap_or(0),
-            colorless: u32::try_from(p.mana.colorless.max(0)).unwrap_or(0),
-            restricted_units: Vec::new(),
-        };
+impl Scene<'_> {
+    fn players(&self) -> Vec<PlayerView> {
+        self.view
+            .players
+            .iter()
+            .map(|player| self.player(player))
+            .collect()
+    }
 
-        let hand = if viewer == Some(seat) {
-            let mut cards = Vec::with_capacity(p.hand.len());
-            for c in &p.hand {
-                if let Some(&h) = viz_to_wire.get(&c.handle) {
-                    cards.push(ZoneObjectView {
-                        handle: h,
-                        owner: player_to_seat(c.owner),
-                        card: Some(card_ref_for_def(pack, catalog, c.definition)),
-                        face_down: false,
-                        counters: BTreeMap::new(),
-                        play_permissions: Vec::new(),
-                        commander_cast_count: None,
-                    });
-                }
-            }
-            Some(cards)
-        } else {
-            None
-        };
-
-        let mut battlefield = Vec::new();
-        for perm in &view.battlefield {
-            if perm.controller != p.id {
-                continue;
-            }
-            let Some(&h) = viz_to_wire.get(&perm.handle) else {
-                continue;
-            };
-            battlefield.push(build_permanent(
-                engine,
-                perm,
-                h,
-                viz_proj.resolve(perm.handle),
-                details_by_viz.get(&perm.handle).copied(),
-                viz_to_wire,
-                attacking_map,
-                blocking_map,
-                pack,
-                catalog,
-                viewer,
-            ));
-        }
-
-        let graveyard =
-            collect_zone_cards(view, ZoneKind::Graveyard, p.id, viz_to_wire, pack, catalog);
-        let exile = collect_zone_cards(view, ZoneKind::Exile, p.id, viz_to_wire, pack, catalog);
-        let command = collect_zone_cards(view, ZoneKind::Command, p.id, viz_to_wire, pack, catalog);
-
-        let lands_played = engine
+    fn player(&self, player: &VisibleMagicPlayer) -> PlayerView {
+        let seat = player_to_seat(player.id);
+        let amount = |value: i64| u32::try_from(value.max(0)).unwrap_or(0);
+        let state = self
+            .engine
             .state()
             .active_instance()
             .players
-            .get(&p.id)
-            .map_or(0, |ps| {
-                u32::try_from(ps.turn_usage.lands_played.get().max(0)).unwrap_or(0)
-            });
-
-        out.push(PlayerView {
+            .get(&player.id);
+        PlayerView {
             seat,
-            status,
-            controlled_by,
-            life: i32::try_from(p.life).unwrap_or(0),
-            starting_life,
+            status: player_status(self.engine, player.id),
+            controlled_by: self
+                .engine
+                .decision_authority_for(player.id)
+                .map_or(seat, player_to_seat),
+            life: i32::try_from(player.life).unwrap_or(0),
+            starting_life: state.map_or(0, |state| {
+                i32::try_from(state.starting_life.get()).unwrap_or(0)
+            }),
             counters: BTreeMap::new(),
             designations: Vec::new(),
-            mana_pool,
-            hand_count: p.hand_size,
-            library_count: p.library_size,
+            mana_pool: ManaPoolView {
+                white: amount(player.mana.white),
+                blue: amount(player.mana.blue),
+                black: amount(player.mana.black),
+                red: amount(player.mana.red),
+                green: amount(player.mana.green),
+                colorless: amount(player.mana.colorless),
+                restricted_units: Vec::new(),
+            },
+            hand_count: player.hand_size,
+            library_count: player.library_size,
             sideboard_count: 0,
-            hand,
+            hand: (self.viewer == Some(seat)).then(|| {
+                player
+                    .hand
+                    .iter()
+                    .filter_map(|card| self.zone_card(card))
+                    .collect()
+            }),
             known_hand_cards: Vec::new(),
             known_library: Vec::new(),
-            battlefield,
-            graveyard,
-            exile,
-            command,
+            battlefield: self
+                .view
+                .battlefield
+                .iter()
+                .filter(|permanent| permanent.controller == player.id)
+                .filter_map(|permanent| self.permanent(permanent))
+                .collect(),
+            graveyard: self.zone_cards(ZoneKind::Graveyard, player.id),
+            exile: self.zone_cards(ZoneKind::Exile, player.id),
+            command: self.zone_cards(ZoneKind::Command, player.id),
             commander_damage_taken: BTreeMap::new(),
             turn_history: TurnHistoryFacts {
-                lands_played,
+                lands_played: state.map_or(0, |state| amount(state.turn_usage.lands_played.get())),
                 land_play_limit: 1,
                 cards_drawn: 0,
                 spells_cast: 0,
@@ -411,9 +329,271 @@ fn build_players(
                 descended: false,
                 committed_crime: false,
             },
-        });
+        }
     }
-    out
+
+    fn zone_card(&self, card: &VisibleCard) -> Option<ZoneObjectView> {
+        Some(ZoneObjectView {
+            handle: *self.handles.get(&card.handle)?,
+            owner: player_to_seat(card.owner),
+            card: Some(card_ref(self.engine.card_pack(), card.definition)),
+            face_down: false,
+            counters: BTreeMap::new(),
+            play_permissions: Vec::new(),
+            commander_cast_count: None,
+        })
+    }
+
+    fn zone_cards(&self, kind: ZoneKind, player: PlayerId) -> Vec<ZoneObjectView> {
+        self.view
+            .zones
+            .iter()
+            .filter(|zone| {
+                map_zone_kind(zone.kind) == kind && zone.owner.is_none_or(|owner| owner == player)
+            })
+            .flat_map(|zone| &zone.cards)
+            .filter(|card| card.owner == player)
+            .filter_map(|card| self.zone_card(card))
+            .collect()
+    }
+
+    fn permanent(&self, permanent: &VisiblePermanent) -> Option<PermanentView> {
+        let handle = *self.handles.get(&permanent.handle)?;
+        let controller = player_to_seat(permanent.controller);
+        let sees_face = !permanent.face_down || self.viewer == Some(controller);
+        let pack = self.engine.card_pack();
+        let card = match permanent.definition {
+            VisiblePermanentDefinition::Card(definition) if sees_face => {
+                Some(card_ref(pack, definition))
+            }
+            VisiblePermanentDefinition::Token(definition) if sees_face => {
+                Some(token_ref(pack, definition))
+            }
+            VisiblePermanentDefinition::Card(_)
+            | VisiblePermanentDefinition::Token(_)
+            | VisiblePermanentDefinition::FaceDown => None,
+        };
+        let detail = self
+            .view
+            .permanent_details
+            .iter()
+            .find(|detail| detail.handle == permanent.handle);
+        let counters = detail
+            .into_iter()
+            .flat_map(|detail| &detail.counters)
+            .filter_map(|counter| {
+                let amount = u32::try_from(counter.amount).ok().filter(|&n| n > 0)?;
+                Some((format!("counter_{}", counter.kind), amount))
+            })
+            .collect();
+        Some(PermanentView {
+            handle,
+            owner: player_to_seat(permanent.owner),
+            controller,
+            controlled_since_turn: 0,
+            card,
+            copiable_card: None,
+            derived: self.characteristics(permanent),
+            counters,
+            modifiers_summary: Vec::new(),
+            attached_to: None,
+            paired_with: None,
+            linked_objects: Vec::new(),
+            chosen_values: Vec::new(),
+            attacking: self.attacking.get(&handle).copied(),
+            became_blocked: false,
+            blocked_by: Vec::new(),
+            blocking: self.blocking.get(&handle).cloned().unwrap_or_default(),
+            dealt_first_strike_damage: false,
+            band_id: None,
+            tapped: permanent.tapped,
+            summoning_sick: detail.is_some_and(|detail| detail.summoning_sick),
+            face_down: permanent.face_down,
+            is_token: matches!(permanent.definition, VisiblePermanentDefinition::Token(_)),
+            is_copy: false,
+            phased_out: detail.is_some_and(|detail| detail.phased_out),
+            transformed: false,
+            flipped: false,
+            damage_marked: u32::try_from(permanent.damage.max(0)).unwrap_or(0),
+            deathtouch_damage_marked: false,
+        })
+    }
+
+    fn characteristics(&self, permanent: &VisiblePermanent) -> CharacteristicsView {
+        let small = |value: i64| i32::try_from(value).unwrap_or(0);
+        let mut out = CharacteristicsView {
+            colors: permanent
+                .colors
+                .iter()
+                .filter_map(|&color| color_symbol(color).map(str::to_owned))
+                .collect(),
+            power: permanent.power.map(small),
+            toughness: permanent.toughness.map(small),
+            ..CharacteristicsView::default()
+        };
+        let Some(current) = self
+            .projection
+            .resolve(permanent.handle)
+            .and_then(|object| self.engine.current_characteristics(object).ok())
+        else {
+            return out;
+        };
+        let names = &self.engine.card_pack().catalog().registries;
+        let line = &current.type_line;
+        out.supertypes
+            .extend(line.supertypes.as_slice().iter().filter_map(|&kind| {
+                names
+                    .supertypes
+                    .get(kind)
+                    .map(|entry| entry.external_id.clone())
+            }));
+        out.types
+            .extend(line.card_types.as_slice().iter().filter_map(|&kind| {
+                names
+                    .card_types
+                    .get(kind)
+                    .map(|entry| entry.external_id.clone())
+            }));
+        out.subtypes
+            .extend(line.subtypes.as_slice().iter().filter_map(|&kind| {
+                names
+                    .subtypes
+                    .get(kind)
+                    .map(|entry| entry.external_id.clone())
+            }));
+        out.keywords
+            .extend(current.keywords.as_slice().iter().filter_map(|&keyword| {
+                let entry = names.keywords.get(keyword)?;
+                Some(KeywordInstance::Simple {
+                    name: entry.external_id.to_ascii_lowercase().replace(' ', "_"),
+                })
+            }));
+        out.loyalty = current.loyalty.map(|value| small(value.get()));
+        out.defense = current.defense.map(|value| small(value.get()));
+        out
+    }
+
+    /// The stack from the top down, and the departed sources it still names.
+    fn stack(
+        &self,
+        viewer_state: &mut ViewerStreamState,
+    ) -> (Vec<StackItemView>, Vec<LkiObjectView>) {
+        let mut stack = Vec::with_capacity(self.view.stack.len());
+        let mut departed = Vec::new();
+        for (index, item) in self.view.stack.iter().rev().enumerate() {
+            let Some(&handle) = self.handles.get(&item.handle) else {
+                continue;
+            };
+            let kind = stack_item_kind(item.object_kind);
+            let source_handle =
+                item.source
+                    .filter(|_| kind != StackItemKind::Spell)
+                    .map(|source| {
+                        self.handles.get(&source).copied().unwrap_or_else(|| {
+                            let view = self.departed_source(item, source, viewer_state);
+                            let handle = view.handle;
+                            departed.push(view);
+                            handle
+                        })
+                    });
+            stack.push(self.stack_item(index, item, handle, kind, source_handle));
+        }
+        (stack, departed)
+    }
+
+    fn departed_source(
+        &self,
+        item: &VisibleStackObject,
+        source: u64,
+        viewer_state: &mut ViewerStreamState,
+    ) -> LkiObjectView {
+        let object = self
+            .projection
+            .resolve(source)
+            .unwrap_or_else(|| ObjectId::from_parts(u32::try_from(source).unwrap_or(0), 0));
+        LkiObjectView {
+            handle: viewer_state.handle_for(ObjKey::departed(object)),
+            last_zone: ZoneKind::Battlefield,
+            owner: player_to_seat(item.owner),
+            controller: player_to_seat(item.controller),
+            card: item
+                .source_definition
+                .map(|definition| card_ref(self.engine.card_pack(), definition)),
+            derived: CharacteristicsView::default(),
+            counters: BTreeMap::new(),
+        }
+    }
+
+    fn stack_item(
+        &self,
+        index: usize,
+        item: &VisibleStackObject,
+        handle: ObjHandle,
+        kind: StackItemKind,
+        source_handle: Option<ObjHandle>,
+    ) -> StackItemView {
+        let controller = player_to_seat(item.controller);
+        let sees_card = !item.face_down || self.viewer == Some(controller);
+        let below = self.view.stack.len().saturating_sub(1 + index);
+        StackItemView {
+            handle,
+            position_from_top: u32::try_from(index).unwrap_or(0),
+            position_from_bottom: u32::try_from(below).unwrap_or(0),
+            kind,
+            controller,
+            owner: player_to_seat(item.owner),
+            card: item
+                .definition
+                .or(item.source_definition)
+                .filter(|_| sees_card)
+                .map(|definition| card_ref(self.engine.card_pack(), definition)),
+            source_handle,
+            ability_ordinal: None,
+            ability_text: None,
+            cast_method: (kind == StackItemKind::Spell).then_some(CastMethodTag::Normal),
+            modes_chosen: Vec::new(),
+            x_value: item
+                .variables
+                .first()
+                .map(|variable| u32::try_from(variable.value.get().max(0)).unwrap_or(0)),
+            targets: item
+                .targets
+                .iter()
+                .enumerate()
+                .filter_map(|(slot, &target)| {
+                    Some(TargetBinding {
+                        slot_id: u16::try_from(slot).unwrap_or(0),
+                        target: self.target(target)?,
+                    })
+                })
+                .collect(),
+            divisions: Vec::new(),
+            paid_choices: Vec::new(),
+        }
+    }
+
+    fn target(&self, target: VisibleTarget) -> Option<TargetRef> {
+        match target {
+            VisibleTarget::Player(player) => Some(TargetRef::Player {
+                seat: player_to_seat(player),
+            }),
+            VisibleTarget::Handle(handle) => Some(TargetRef::Object {
+                handle: *self.handles.get(&handle)?,
+            }),
+            VisibleTarget::Team(_) => None,
+        }
+    }
+}
+
+const fn stack_item_kind(kind: Option<VisibleStackObjectKind>) -> StackItemKind {
+    match kind {
+        Some(VisibleStackObjectKind::Spell) | None => StackItemKind::Spell,
+        Some(VisibleStackObjectKind::ActivatedAbility) => StackItemKind::ActivatedAbility,
+        Some(
+            VisibleStackObjectKind::TriggeredAbility
+            | VisibleStackObjectKind::ReflexiveTriggeredAbility,
+        ) => StackItemKind::TriggeredAbility,
+    }
 }
 
 fn player_status(engine: &MagicEngine, player: PlayerId) -> PlayerStatus {
@@ -430,316 +610,4 @@ fn player_status(engine: &MagicEngine, player: PlayerId) -> PlayerStatus {
             reason: LossReasonTag::Conceded,
         },
     }
-}
-
-fn collect_zone_cards(
-    view: &MagicView,
-    target_zone: ZoneKind,
-    player: PlayerId,
-    viz_to_wire: &BTreeMap<u64, ObjHandle>,
-    pack: &CardPack,
-    catalog: &CardCatalog,
-) -> Vec<ZoneObjectView> {
-    let mut out = Vec::new();
-    for z in &view.zones {
-        if map_zone_kind(z.kind) != target_zone {
-            continue;
-        }
-        if let Some(owner) = z.owner
-            && owner != player
-        {
-            continue;
-        }
-        for c in &z.cards {
-            if c.owner != player {
-                continue;
-            }
-            if let Some(&h) = viz_to_wire.get(&c.handle) {
-                out.push(ZoneObjectView {
-                    handle: h,
-                    owner: player_to_seat(c.owner),
-                    card: Some(card_ref_for_def(pack, catalog, c.definition)),
-                    face_down: false,
-                    counters: BTreeMap::new(),
-                    play_permissions: Vec::new(),
-                    commander_cast_count: None,
-                });
-            }
-        }
-    }
-    out
-}
-
-#[expect(
-    clippy::too_many_arguments,
-    reason = "maps all projected permanent fields into wire PermanentView"
-)]
-fn build_permanent(
-    engine: &MagicEngine,
-    perm: &VisiblePermanent,
-    handle: ObjHandle,
-    oid: Option<ObjectId>,
-    detail: Option<&VisiblePermanentDetail>,
-    viz_to_wire: &BTreeMap<u64, ObjHandle>,
-    attacking_map: &BTreeMap<ObjHandle, AttackTargetRef>,
-    blocking_map: &BTreeMap<ObjHandle, Vec<ObjHandle>>,
-    pack: &CardPack,
-    catalog: &CardCatalog,
-    viewer: Option<SeatId>,
-) -> PermanentView {
-    let controller = player_to_seat(perm.controller);
-    let owner = player_to_seat(perm.owner);
-    let is_token = matches!(perm.definition, VisiblePermanentDefinition::Token(_));
-    let sees_face = !perm.face_down || viewer == Some(controller);
-    let card = if sees_face {
-        match perm.definition {
-            VisiblePermanentDefinition::Card(def) => Some(card_ref_for_def(pack, catalog, def)),
-            VisiblePermanentDefinition::Token(tdef) => {
-                let name = pack
-                    .catalog()
-                    .tokens
-                    .get(tdef.index() as usize)
-                    .and_then(|t| pack.catalog().registries.card_names.get(t.name))
-                    .map_or("Token", |e| e.external_id.as_str());
-                Some(card_ref_for_name(catalog, name))
-            }
-            VisiblePermanentDefinition::FaceDown => None,
-        }
-    } else {
-        None
-    };
-
-    let mut counters = BTreeMap::new();
-    let mut summoning_sick = false;
-    let mut phased_out = false;
-    if let Some(d) = detail {
-        summoning_sick = d.summoning_sick;
-        phased_out = d.phased_out;
-        for c in &d.counters {
-            let n = u32::try_from(c.amount.max(0)).unwrap_or(0);
-            if n > 0 {
-                counters.insert(format!("counter_{}", c.kind), n);
-            }
-        }
-    }
-    let _ = viz_to_wire;
-
-    let derived = build_characteristics(engine, oid, perm, pack);
-
-    PermanentView {
-        handle,
-        owner,
-        controller,
-        controlled_since_turn: 0,
-        card,
-        copiable_card: None,
-        derived,
-        counters,
-        modifiers_summary: Vec::new(),
-        attached_to: None,
-        paired_with: None,
-        linked_objects: Vec::new(),
-        chosen_values: Vec::new(),
-        attacking: attacking_map.get(&handle).copied(),
-        became_blocked: false,
-        blocked_by: Vec::new(),
-        blocking: blocking_map.get(&handle).cloned().unwrap_or_default(),
-        dealt_first_strike_damage: false,
-        band_id: None,
-        tapped: perm.tapped,
-        summoning_sick,
-        face_down: perm.face_down,
-        is_token,
-        is_copy: false,
-        phased_out,
-        transformed: false,
-        flipped: false,
-        damage_marked: u32::try_from(perm.damage.max(0)).unwrap_or(0),
-        deathtouch_damage_marked: false,
-    }
-}
-
-fn build_characteristics(
-    engine: &MagicEngine,
-    oid: Option<ObjectId>,
-    perm: &VisiblePermanent,
-    pack: &CardPack,
-) -> CharacteristicsView {
-    let mut supertypes = Vec::new();
-    let mut types = Vec::new();
-    let mut subtypes = Vec::new();
-    let mut keywords = Vec::new();
-    let mut loyalty = None;
-    let mut defense = None;
-
-    if let Some(id) = oid
-        && let Ok(ch) = engine.current_characteristics(id)
-    {
-        let reg = &pack.catalog().registries;
-        for &st in ch.type_line.supertypes.as_slice() {
-            if let Some(e) = reg.supertypes.get(st) {
-                supertypes.push(e.external_id.clone());
-            }
-        }
-        for &ct in ch.type_line.card_types.as_slice() {
-            if let Some(e) = reg.card_types.get(ct) {
-                types.push(e.external_id.clone());
-            }
-        }
-        for &sub in ch.type_line.subtypes.as_slice() {
-            if let Some(e) = reg.subtypes.get(sub) {
-                subtypes.push(e.external_id.clone());
-            }
-        }
-        for &kw in ch.keywords.as_slice() {
-            if let Some(e) = reg.keywords.get(kw) {
-                keywords.push(KeywordInstance::Simple {
-                    name: e.external_id.to_ascii_lowercase().replace(' ', "_"),
-                });
-            }
-        }
-        loyalty = ch.loyalty.map(|v| i32::try_from(v.get()).unwrap_or(0));
-        defense = ch.defense.map(|v| i32::try_from(v.get()).unwrap_or(0));
-    }
-
-    let colors = perm
-        .colors
-        .iter()
-        .filter_map(|&c| color_symbol(c).map(str::to_owned))
-        .collect();
-
-    CharacteristicsView {
-        supertypes,
-        types,
-        subtypes,
-        colors,
-        mana_cost: None,
-        mana_value: 0,
-        power: perm.power.map(|v| i32::try_from(v).unwrap_or(0)),
-        toughness: perm.toughness.map(|v| i32::try_from(v).unwrap_or(0)),
-        loyalty,
-        defense,
-        keywords,
-    }
-}
-
-fn build_stack(
-    engine: &MagicEngine,
-    view: &MagicView,
-    viz_proj: &ViewerProjection,
-    viz_to_wire: &BTreeMap<u64, ObjHandle>,
-    viewer_state: &mut ViewerStreamState,
-    pack: &CardPack,
-    catalog: &CardCatalog,
-) -> (Vec<StackItemView>, Vec<LkiObjectView>) {
-    let viewer = viewer_state.viewer();
-    let mut stack = Vec::with_capacity(view.stack.len());
-    let mut lki_objects = Vec::new();
-    let stack_len = view.stack.len();
-
-    for (idx, item) in view.stack.iter().rev().enumerate() {
-        let Some(&handle) = viz_to_wire.get(&item.handle) else {
-            continue;
-        };
-        let kind = match item.object_kind {
-            Some(VisibleStackObjectKind::Spell) | None => StackItemKind::Spell,
-            Some(VisibleStackObjectKind::ActivatedAbility) => StackItemKind::ActivatedAbility,
-            Some(
-                VisibleStackObjectKind::TriggeredAbility
-                | VisibleStackObjectKind::ReflexiveTriggeredAbility,
-            ) => StackItemKind::TriggeredAbility,
-        };
-        let controller = player_to_seat(item.controller);
-        let owner = player_to_seat(item.owner);
-        let sees_card = !item.face_down || viewer == Some(controller);
-        let card = if sees_card {
-            item.definition
-                .or(item.source_definition)
-                .map(|def| card_ref_for_def(pack, catalog, def))
-        } else {
-            None
-        };
-
-        let mut source_handle = if kind == StackItemKind::Spell {
-            None
-        } else {
-            item.source.and_then(|sh| viz_to_wire.get(&sh).copied())
-        };
-        if kind != StackItemKind::Spell
-            && source_handle.is_none()
-            && let Some(src_viz) = item.source
-        {
-            let src_oid = viz_proj
-                .resolve(src_viz)
-                .unwrap_or_else(|| ObjectId::from_parts(u32::try_from(src_viz).unwrap_or(0), 0));
-            let lki_h = viewer_state.handle_for(ObjKey {
-                slot: src_oid.slot,
-                generation: src_oid.generation,
-                zone_group: 99,
-                shuffle_epoch: 0,
-            });
-            source_handle = Some(lki_h);
-            lki_objects.push(LkiObjectView {
-                handle: lki_h,
-                last_zone: ZoneKind::Battlefield,
-                owner,
-                controller,
-                card: item
-                    .source_definition
-                    .map(|def| card_ref_for_def(pack, catalog, def)),
-                derived: CharacteristicsView::default(),
-                counters: BTreeMap::new(),
-            });
-        }
-
-        let targets: Vec<TargetBinding> = item
-            .targets
-            .iter()
-            .enumerate()
-            .filter_map(|(tidx, &vt)| {
-                let tref = match vt {
-                    VisibleTarget::Player(p) => TargetRef::Player {
-                        seat: player_to_seat(p),
-                    },
-                    VisibleTarget::Handle(vh) => TargetRef::Object {
-                        handle: *viz_to_wire.get(&vh)?,
-                    },
-                    VisibleTarget::Team(_) => return None,
-                };
-                Some(TargetBinding {
-                    slot_id: u16::try_from(tidx).unwrap_or(0),
-                    target: tref,
-                })
-            })
-            .collect();
-
-        let _ = engine;
-        stack.push(StackItemView {
-            handle,
-            position_from_top: u32::try_from(idx).unwrap_or(0),
-            position_from_bottom: u32::try_from(stack_len.saturating_sub(1 + idx)).unwrap_or(0),
-            kind,
-            controller,
-            owner,
-            card,
-            source_handle,
-            ability_ordinal: None,
-            ability_text: None,
-            cast_method: if kind == StackItemKind::Spell {
-                Some(CastMethodTag::Normal)
-            } else {
-                None
-            },
-            modes_chosen: Vec::new(),
-            x_value: item
-                .variables
-                .first()
-                .map(|v| u32::try_from(v.value.get().max(0)).unwrap_or(0)),
-            targets,
-            divisions: Vec::new(),
-            paid_choices: Vec::new(),
-        });
-    }
-
-    (stack, lki_objects)
 }

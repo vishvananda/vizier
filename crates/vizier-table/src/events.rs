@@ -4,25 +4,23 @@
 //! Exhaustive translation of Vizier `CommittedBatch` events into per-viewer
 //! `magic_table_proto::RedactedEvent`s.
 
-use magic_table_catalog::CardCatalog;
 use magic_table_proto::{
-    CardLayout, CardRef, LossReasonTag, MoveReasonTag, PhaseKind, RedactedEvent, SeatId, StepKind,
-    TargetRef, ZoneKind, ZonePositionRef,
+    CardRef, LossReasonTag, MoveReasonTag, PhaseKind, RedactedEvent, SeatId, StepKind, TargetRef,
+    ZoneKind, ZonePositionRef,
 };
-use vizier_content_magic::Layout;
 use vizier_core::ObjectId;
 use vizier_engine::region::{ObjectLocation, RegionScope};
+use vizier_magic::MagicEngine;
 use vizier_magic::state::{
     CardSubstrate, CommittedBatch, DamageRecipient, EndReason, MagicEventKind, PhaseKind as VPhase,
     PlayerParticipation, Representation, StepKind as VStep, VisibilityScope, ZoneKind as VZone,
     ZoneMoveReason,
 };
-use vizier_magic::{CardPack, MagicEngine};
 
+use crate::cards::{card_ref, token_ref};
 use crate::handles::{ViewerStreamState, player_to_seat, seat_to_player};
 
-#[must_use]
-pub const fn map_phase_step(
+pub(crate) const fn map_phase_step(
     phase: VPhase,
     step: Option<VStep>,
     in_pregame: bool,
@@ -60,8 +58,7 @@ pub const fn map_phase_step(
     (p, s)
 }
 
-#[must_use]
-pub const fn map_zone_kind(kind: VZone) -> ZoneKind {
+pub(crate) const fn map_zone_kind(kind: VZone) -> ZoneKind {
     match kind {
         VZone::Library => ZoneKind::Library,
         VZone::Hand => ZoneKind::Hand,
@@ -73,38 +70,7 @@ pub const fn map_zone_kind(kind: VZone) -> ZoneKind {
     }
 }
 
-#[must_use]
-pub const fn map_layout(layout: Layout) -> CardLayout {
-    match layout {
-        Layout::Normal
-        | Layout::ArtSeries
-        | Layout::Augment
-        | Layout::Case
-        | Layout::Class
-        | Layout::DoubleFacedToken
-        | Layout::Emblem
-        | Layout::FrontCard
-        | Layout::Host
-        | Layout::Leveler
-        | Layout::Mutate
-        | Layout::Planar
-        | Layout::Prototype
-        | Layout::Saga
-        | Layout::Scheme
-        | Layout::Vanguard => CardLayout::Normal,
-        Layout::Split => CardLayout::Split,
-        Layout::Flip => CardLayout::Flip,
-        Layout::Transform => CardLayout::TransformingDfc,
-        Layout::ModalDfc => CardLayout::ModalDfc,
-        Layout::Adventure => CardLayout::Adventure,
-        Layout::Meld => CardLayout::Meld,
-        Layout::Prepare => CardLayout::Prepare,
-        Layout::Token => CardLayout::Token,
-    }
-}
-
-#[must_use]
-pub const fn map_end_reason_loss(reason: EndReason) -> LossReasonTag {
+pub(crate) const fn map_end_reason_loss(reason: EndReason) -> LossReasonTag {
     match reason {
         EndReason::LifeTotal => LossReasonTag::LifeZero,
         EndReason::EmptyLibrary => LossReasonTag::EmptyLibraryDraw,
@@ -113,39 +79,10 @@ pub const fn map_end_reason_loss(reason: EndReason) -> LossReasonTag {
     }
 }
 
-#[must_use]
-pub fn card_ref_for_def(
-    pack: &CardPack,
-    catalog: &CardCatalog,
-    def: vizier_core::CardDefId,
-) -> CardRef {
-    let Some(name) = pack.name_for_definition(def) else {
-        return CardRef::normal("Unknown Card", None);
-    };
-    if let Some(resolved) = catalog.resolve_card_ref(name) {
-        return resolved;
-    }
-    let (oracle_id, layout) = pack.get(def).map_or((None, CardLayout::Normal), |c| {
-        (Some(c.oracle_id.clone()), map_layout(c.layout))
-    });
-    CardRef {
-        oracle_id,
-        full_name: name.to_owned(),
-        face_name: name.to_owned(),
-        face_index: 0,
-        layout,
-    }
-}
-
-#[must_use]
-pub fn card_ref_for_name(catalog: &CardCatalog, name: &str) -> CardRef {
-    catalog
-        .resolve_card_ref(name)
-        .unwrap_or_else(|| CardRef::normal(name.to_owned(), None))
-}
-
-#[must_use]
-pub fn zone_for_location(engine: &MagicEngine, loc: ObjectLocation) -> (ZoneKind, Option<SeatId>) {
+pub(crate) fn zone_for_location(
+    engine: &MagicEngine,
+    loc: ObjectLocation,
+) -> (ZoneKind, Option<SeatId>) {
     let inst = engine.state().active_instance();
     let Some(region) = inst.regions.get(loc.region) else {
         return (ZoneKind::Exile, None);
@@ -203,8 +140,6 @@ fn emit_zone_transitions(
     batch: &vizier_magic::state::ZoneChangeBatch,
     is_draw: bool,
     engine: &MagicEngine,
-    pack: &CardPack,
-    catalog: &CardCatalog,
     viewer_state: &mut ViewerStreamState,
     out: &mut Vec<RedactedEvent>,
 ) {
@@ -230,7 +165,7 @@ fn emit_zone_transitions(
             // A face that is down at both visible ends stays unnamed, even to
             // its owner: the observation names it for a viewer who may look.
             let card = if from_face || to_face {
-                card_ref_from_representation(&succ.object.representation, pack, catalog)
+                card_ref_from_representation(engine, &succ.object.representation)
             } else {
                 None
             };
@@ -266,41 +201,24 @@ fn is_face_down(representation: &Representation) -> bool {
         .is_some_and(|card| card.face.face_down.is_some())
 }
 
-fn card_ref_from_representation(
-    rep: &Representation,
-    pack: &CardPack,
-    catalog: &CardCatalog,
-) -> Option<CardRef> {
+fn card_ref_from_representation(engine: &MagicEngine, rep: &Representation) -> Option<CardRef> {
+    let pack = engine.card_pack();
     match rep {
         Representation::CardLike(card_like) => match &card_like.substrate {
             CardSubstrate::Components { definition, .. }
-            | CardSubstrate::Virtual { definition, .. } => {
-                Some(card_ref_for_def(pack, catalog, *definition))
-            }
-            CardSubstrate::Token { definition, .. } => {
-                let name = pack
-                    .catalog()
-                    .tokens
-                    .get(definition.index() as usize)
-                    .and_then(|t| pack.catalog().registries.card_names.get(t.name))
-                    .map_or("Token", |e| e.external_id.as_str());
-                Some(card_ref_for_name(catalog, name))
-            }
+            | CardSubstrate::Virtual { definition, .. } => Some(card_ref(pack, *definition)),
+            CardSubstrate::Token { definition, .. } => Some(token_ref(pack, *definition)),
             CardSubstrate::Opaque { .. } => None,
         },
-        Representation::Emblem { definition, .. } => {
-            Some(card_ref_for_def(pack, catalog, *definition))
-        }
+        Representation::Emblem { definition, .. } => Some(card_ref(pack, *definition)),
         Representation::Ability { .. } | Representation::InherentAbility(_) => None,
     }
 }
 
 /// Projects committed Vizier batches into per-viewer redacted events.
-pub fn project_batches(
+pub(crate) fn project_batches(
     engine: &MagicEngine,
     batches: &[CommittedBatch],
-    pack: &CardPack,
-    catalog: &CardCatalog,
     viewer_state: &mut ViewerStreamState,
 ) -> Vec<RedactedEvent> {
     let mut out = Vec::new();
@@ -311,7 +229,7 @@ pub fn project_batches(
             if !viewer_in_scope(viewer, &ev.visibility) {
                 continue;
             }
-            project_one_event(engine, &ev.kind, pack, catalog, viewer_state, &mut out);
+            project_one_event(engine, &ev.kind, viewer_state, &mut out);
         }
     }
     out
@@ -320,8 +238,6 @@ pub fn project_batches(
 fn project_one_event(
     engine: &MagicEngine,
     kind: &MagicEventKind,
-    pack: &CardPack,
-    catalog: &CardCatalog,
     viewer_state: &mut ViewerStreamState,
     out: &mut Vec<RedactedEvent>,
 ) {
@@ -340,10 +256,10 @@ fn project_one_event(
             }
         }
         MagicEventKind::CardsDrawn { cards, .. } => {
-            emit_zone_transitions(cards, true, engine, pack, catalog, viewer_state, out);
+            emit_zone_transitions(cards, true, engine, viewer_state, out);
         }
         MagicEventKind::ZoneChanged(zcb) => {
-            emit_zone_transitions(zcb, false, engine, pack, catalog, viewer_state, out);
+            emit_zone_transitions(zcb, false, engine, viewer_state, out);
         }
         MagicEventKind::LifeChanged {
             player,
