@@ -1,6 +1,7 @@
 use super::damage_toxic::counter_events;
 use super::test_support::{
-    BEARS, CARDS, declare_attack, resolve_unblocked_combat, setup_two_creatures,
+    BEARS, CARDS, FOREST, declare_attack, resolve_unblocked_combat, setup_two_creatures,
+    supported_source,
 };
 use crate::state::{
     DamageEvent, DamageRecipient, DamageSourceAssignment, MagicEventKind, ObjectReference,
@@ -111,6 +112,39 @@ pub(super) fn combat_adds_poison_without_a_trigger_and_replays() {
     assert_eq!(
         super::MagicEngine::production_replay(initial, engine.batches()).unwrap(),
         engine.state
+    );
+}
+
+/// A pack with no toxic card still applies a counter doubler to the poison
+/// counters of infect damage (rules 120.3b and 702.90b).
+#[test]
+fn a_pack_without_toxic_doubles_infect_poison() {
+    const ELF: &str = "9d95d173-5c7f-4e0c-bcdc-9b90fcd7339b";
+    const VORINCLEX: &str = "5a3fdf5a-bff8-4896-b288-3f43f9a72d9b";
+    let rows = supported_source()
+        .lines()
+        .filter(|line| {
+            [ELF, VORINCLEX, FOREST]
+                .iter()
+                .any(|id| line.contains(&format!("\"oracle_id\":\"{id}\"")))
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    let pack = super::test_support::oracle_fixture_pack(&rows);
+    assert!(!pack.has_toxic());
+    let (mut engine, _, mut driver, creatures, _) =
+        super::test_support::setup_battlefield_with_pack(
+            MatchId(*b"infect-doubled-1"),
+            pack,
+            &[ELF, VORINCLEX],
+            &[],
+        );
+    declare_attack(&mut engine, &mut driver, creatures[0]);
+    resolve_unblocked_combat(&mut engine, &mut driver);
+    let defender = engine.player(PlayerId(2)).expect("defender");
+    assert_eq!(
+        defender.counters[&super::counter_kind::POISON_COUNTER].get(),
+        2
     );
 }
 
