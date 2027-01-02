@@ -1,0 +1,39 @@
+compliance = 5;
+id = "foundation.records80.only-the-new-token-leaves";
+case = "The token of the attack is exiled at end of combat, and tokens that an earlier spell made stay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:records80-only_the_new_token_leaves"];
+covers = ["508.4", "603.7", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "2deae472-3cfe-4d7b-b9cf-a045f07a002e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $alarm;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $bear;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  checkpoint;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

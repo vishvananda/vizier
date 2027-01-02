@@ -28,6 +28,15 @@ pub(super) fn register(
             || super::super::performed::created(scope, receipt.0))
     {
         Held::Created(receipt.0)
+    } else if let ir::ObjectSet::One(ir::ObjectRef::Result {
+        result,
+        phase: ir::ObjectPhase::After,
+        index: 0,
+    }) = objects
+        // "Exile the token": all that the creation of one token made.
+        && scope.creations.contains_key(&result.0)
+    {
+        Held::Created(result.0)
     } else if let ir::ObjectSet::Affected(result) = objects {
         // "Those creatures": the set that an earlier instruction took as it
         // was applied (rules 608.2c and 611.2c).

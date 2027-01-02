@@ -53,3 +53,14 @@ fn a_card_exiled_with_counters_is_named_by_later_instructions() {
         "{creature}"
     );
 }
+
+#[test]
+fn the_token_of_a_copy_made_in_a_branch_leaves_at_a_later_step() {
+    // Rule 603.7c: the delayed trigger holds the object that its creation
+    // made, and "the token" names no other one.
+    let copy = "Whenever this creature attacks, you may exile target creature card with lesser \
+                power from your graveyard. If you do, create a token that's a copy of that card \
+                and that's tapped and attacking. Exile the token at end of combat.";
+    let audits = audit("Creature \u{2014} Hydra", copy);
+    assert!(audits.iter().all(|audit| audit.lowered.is_some()), "{copy}");
+}
