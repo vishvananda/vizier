@@ -239,19 +239,22 @@ def runtime_authoring_edge_failures(graph: dict[str, Any]) -> list[str]:
     return failures
 
 
-def main() -> int:
-    policy = load_json(POLICY)
-    allowed_licenses = set(policy["allowed_license_identifiers"])
-    allowed_sources = set(policy["allowed_registry_sources"])
-    exceptions = policy.get("license_exceptions", {})
-    graph = metadata()
-    workspace = set(graph["workspace_members"])
-    failures: list[str] = adapter_runtime_dependencies()
-    failures.extend(runtime_authoring_edge_failures(graph))
-    failures.extend(kernel_game_dependency_failures(graph))
-    failures.extend(kernel_identifier_failures(ROOT))
-    failures.extend(text_phrase_failures(ROOT))
+# A Git source names its commit twice: the revision the manifest asks for and the one that Cargo locked.
+PINNED_GIT_SOURCE = re.compile(r"git\+https://[^?#]+\?rev=(?P<commit>[0-9a-f]{40})#(?P=commit)")
 
+
+def package_failures(graph: dict[str, Any], policy: dict[str, Any]) -> list[str]:
+    """Every package comes from a source and under a license that the policy names. A Git source is allowed
+    only as the whole locked string, so another commit fails until the policy names it."""
+    allowed_licenses = set(policy["allowed_license_identifiers"])
+    git_sources = policy.get("allowed_git_sources", [])
+    allowed_sources = {*policy["allowed_registry_sources"], *git_sources}
+    exceptions = policy.get("license_exceptions", {})
+    workspace = set(graph["workspace_members"])
+    failures = [
+        f"allowed Git source {source!r} is not pinned to a full commit"
+        for source in git_sources if PINNED_GIT_SOURCE.fullmatch(source) is None
+    ]
     for package in graph["packages"]:
         identity = f"{package['name']}@{package['version']}"
         source = package.get("source")
@@ -270,6 +273,19 @@ def main() -> int:
             failures.append(
                 f"{identity}: disallowed license identifiers {sorted(disallowed)}"
             )
+    return failures
+
+
+def main() -> int:
+    policy = load_json(POLICY)
+    graph = metadata()
+    failures: list[str] = adapter_runtime_dependencies()
+    failures.extend(runtime_authoring_edge_failures(graph))
+    failures.extend(kernel_game_dependency_failures(graph))
+    failures.extend(kernel_identifier_failures(ROOT))
+    failures.extend(text_phrase_failures(ROOT))
+
+    failures.extend(package_failures(graph, policy))
 
     lock = tomllib.loads(LOCKFILE.read_text(encoding="utf-8"))
     for package in lock.get("package", []):
