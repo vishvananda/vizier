@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MOR.stinkdrinker-bandit";
+case = "Each unblocked Rogue gets +2/+1, and no other creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Stinkdrinker Bandit"];
+covers = ["509.3g", "603.2c", "611.2a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "dadae60e-b91e-435f-85e0-518dfa419530" as $bandit { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa110e05-6759-4eeb-96eb-9b7a8e4a94c3" as $boggart { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "91ebedb5-cb5f-4c58-ad30-6c6b0a106aa0" as $banneret { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib3 { owner = B; } }
+}
+
+actions {
+  A attack [$bandit -> B, $boggart -> B, $banneret -> B, $bear -> B] at B hold;
+  A pass priority; B pass priority;
+  B block [$giant -> $banneret];
+  A choose for $bandit choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

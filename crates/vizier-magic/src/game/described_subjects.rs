@@ -301,7 +301,13 @@ impl<'a> Watcher<'a> {
                 || (DefenderRef::Player(default_defender), default_defender),
                 |assignment| {
                     (
-                        assignment.declared_defender.clone(),
+                        // A creature can attack another player than the one
+                        // of its declaration (rule 506.4c).
+                        assignment
+                            .current_defender
+                            .as_ref()
+                            .unwrap_or(&assignment.declared_defender)
+                            .clone(),
                         assignment.defending_player,
                     )
                 },
@@ -412,6 +418,61 @@ impl<'a> Watcher<'a> {
             });
         }
     }
+}
+
+/// The attackers that one declaration of blockers leaves unblocked (rule
+/// 509.3g), for the permanents that describe the attackers they watch. The
+/// attacker itself and the objects attached to it have their own observers.
+/// The work is linear in the permanents, and for each watcher in the
+/// unblocked attackers.
+pub(super) fn observe_unblocked(
+    engine: &MagicEngine,
+    combat: &CombatState,
+    caused_by: EventSeq,
+    output: &mut Vec<ObservedTrigger>,
+) -> Result<(), EngineFault> {
+    let unblocked = combat
+        .attackers
+        .iter()
+        .filter(|attacker| attacker.block_status == BlockStatus::Unblocked)
+        .collect::<Vec<_>>();
+    let Some(first) = unblocked.first() else {
+        return Ok(());
+    };
+    let attackers = unblocked
+        .iter()
+        .map(|attacker| attacker.attacker)
+        .collect::<Vec<_>>();
+    let declaration = (
+        attackers.as_slice(),
+        first.defending_player,
+        combat.attackers.as_slice(),
+    );
+    let query = engine.rules_query();
+    let face_up = super::triggers::step_sources::face_up_cards(query);
+    let battlefield = engine.location(ZoneKind::Battlefield, None);
+    for source in query
+        .battlefield_ability_sources(battlefield)
+        .iter()
+        .copied()
+        .chain(face_up)
+    {
+        let phased = query.object(source).is_some_and(|object| {
+            matches!(&object.role, ObjectRole::Permanent(permanent) if permanent.phased_out)
+        });
+        let Some(controller) = engine.controller(source).filter(|_| !phased) else {
+            continue;
+        };
+        for ability in super::combat_partition_unblocked_triggers::definitions(engine, source)? {
+            if let Some(group) = Watcher::of_group(query, source, controller, ability) {
+                group.observe_attack_groups(declaration, caused_by, output)?;
+            } else {
+                let each = Watcher::of(query, source, controller, ability);
+                observe_attack(each, declaration, caused_by, output);
+            }
+        }
+    }
+    Ok(())
 }
 
 /// The filter of a trigger that observes one or more described permanents.

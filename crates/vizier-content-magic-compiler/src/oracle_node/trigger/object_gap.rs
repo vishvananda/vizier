@@ -30,14 +30,12 @@ pub(super) fn object_event_gap(event: ir::ObjectEvent) -> &'static str {
         | ir::ObjectEvent::AttacksAlone
         | ir::ObjectEvent::Blocks
         | ir::ObjectEvent::BecomesBlocked
+        | ir::ObjectEvent::AttacksAndIsNotBlocked
         | ir::ObjectEvent::BecomesTapped
         | ir::ObjectEvent::BecomesUntapped
         | ir::ObjectEvent::TurnsFaceUp
         | ir::ObjectEvent::Transforms
         | ir::ObjectEvent::Plotted => "this object event for an observer outside the battlefield",
-        ir::ObjectEvent::AttacksAndIsNotBlocked => {
-            "described permanent at the unblocked attacker observer"
-        }
         ir::ObjectEvent::BecomesMonstrous => "described permanent at the monstrosity observer",
         ir::ObjectEvent::Mutates => "mutate",
         ir::ObjectEvent::Specializes => "specialize",
@@ -79,9 +77,6 @@ pub(super) fn unobserved_event(event: &ir::EventSpec) -> &'static str {
         ir::EventSpec::ZoneChangeFromElsewhere { .. } => {
             "zone change observer with excluded origin zones"
         }
-        ir::EventSpec::AttackUnblocked { .. } => {
-            "unblocked observer that tests the defender or a group"
-        }
         ir::EventSpec::AllAttack(..) => "declaration in which every matching creature attacks",
         ir::EventSpec::OntoStack(..) => "observer of everything that is put onto the stack",
         ir::EventSpec::Resolves(..) => "resolution event observer",
@@ -105,6 +100,7 @@ pub(super) fn unobserved_event(event: &ir::EventSpec) -> &'static str {
         ir::EventSpec::OptionalCostUnpaid { .. } => "closed payment opportunity event",
         // Another owner lowers or refuses each of these.
         ir::EventSpec::Activated { .. }
+        | ir::EventSpec::AttackUnblocked { .. }
         | ir::EventSpec::Discard { .. }
         | ir::EventSpec::ZoneChange { .. }
         | ir::EventSpec::Object { .. }

@@ -643,7 +643,7 @@ impl Visitor for OtherPlayer {
 /// printed subject of the attack, and the attacked player for the controller's
 /// own attacks on players. Elsewhere it has two readings, so the trigger keeps
 /// no player.
-fn defender_groups(
+pub(super) fn defender_groups(
     lowering: &mut Lowering,
     attackers: &ir::ObjectFilter,
     by: Option<&ir::PlayerSet>,
@@ -926,7 +926,7 @@ pub(super) fn attached_player_attack(event: &ir::EventSpec) -> Option<AttachedPl
 }
 
 /// A declaration must have a matching attacker even without a printed count.
-fn minimum_attackers(count: Option<&(ir::Comparison, ir::Expr)>) -> Option<i64> {
+pub(super) fn minimum_attackers(count: Option<&(ir::Comparison, ir::Expr)>) -> Option<i64> {
     match count {
         None => Some(1),
         Some((ir::Comparison::GreaterOrEqual, ir::Expr::Constant(n))) => Some(*n),

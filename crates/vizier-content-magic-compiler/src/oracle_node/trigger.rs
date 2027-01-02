@@ -1161,6 +1161,11 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
             targets: Some(targets),
             count: None,
         } => spell::spell_that_targets(lowering, players, spells, targets),
+        ir::EventSpec::AttackUnblocked {
+            attackers,
+            defenders,
+            count,
+        } => super::event_unblocked::lower(lowering, event, attackers, defenders, count.as_ref()),
         ir::EventSpec::AllAttack(attackers) => {
             super::event_condition::all_attack(lowering, event, attackers)
         }
@@ -1170,7 +1175,6 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
         ir::EventSpec::Primitive { .. }
         | ir::EventSpec::FirstEachGame(..)
         | ir::EventSpec::ZoneChangeFromElsewhere { .. }
-        | ir::EventSpec::AttackUnblocked { .. }
         | ir::EventSpec::OntoStack(..)
         | ir::EventSpec::Resolves(..)
         | ir::EventSpec::CausesTrigger { .. }
@@ -1980,6 +1984,12 @@ fn other_object_event(
             TriggerEventKind::BecomesBlocking,
             TriggerSubject::Any,
         ),
+        ir::ObjectEvent::AttacksAndIsNotBlocked => super::group_trigger::lower(
+            lowering,
+            objects,
+            TriggerEventKind::AttackerUnblocked,
+            TriggerSubject::Any,
+        ),
         ir::ObjectEvent::BecomesBlocked => super::group_trigger::lower(
             lowering,
             objects,
@@ -2019,8 +2029,7 @@ fn other_object_event(
             TriggerSubject::Any,
         ),
         // No collector of these events tests the filter.
-        ir::ObjectEvent::AttacksAndIsNotBlocked
-        | ir::ObjectEvent::BecomesMonstrous
+        ir::ObjectEvent::BecomesMonstrous
         | ir::ObjectEvent::Specializes
         | ir::ObjectEvent::TappedForMana
         | ir::ObjectEvent::LeavesGraveyard
