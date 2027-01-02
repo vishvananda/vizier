@@ -183,6 +183,6 @@ fn a_later_instruction_reads_the_host_of_a_destroyed_target() {
          Node Probe deals 2 damage to that creature.",
     );
     let rules = crate::default_ruleset().unwrap();
-    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
-    assert!(compiler.compile_with_path(&source, &rules).1.is_err());
+    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+    assert!(grammar.compile_with_path(&source, &rules).1.is_err());
 }
