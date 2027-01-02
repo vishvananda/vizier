@@ -1,0 +1,134 @@
+//! Loops whose visits are whole.
+use super::CompilePath;
+use super::tests::probe_source;
+use vizier_rules::{ActionKind, Operation, Program, ProposalKind, Register, SelectorKind};
+
+fn compile(type_line: &str, text: &str) -> Result<Program, String> {
+    let source = probe_source(type_line, text);
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let (path, card) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(path, CompilePath::Node, "{text}");
+    let card = card.map_err(|_| format!("{:?}", compiler.audit_nodes(&source)))?;
+    let program = card.abilities.last().expect("an ability").program.clone();
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+    Ok(program)
+}
+
+fn refused(type_line: &str, text: &str, gap: &str) {
+    let error = compile(type_line, text).expect_err(text);
+    assert!(error.contains(gap), "{text}: {error}");
+}
+
+/// Every operation of the block, in order.
+fn all(operations: &[Operation]) -> Vec<&Operation> {
+    operations
+        .iter()
+        .flat_map(|operation| {
+            std::iter::once(operation).chain(
+                vizier_rules::register_flow::blocks(operation)
+                    .into_iter()
+                    .flat_map(all),
+            )
+        })
+        .collect()
+}
+
+fn applies(operations: &[Operation], wanted: ActionKind) -> usize {
+    all(operations)
+        .into_iter()
+        .filter(
+            |operation| matches!(operation, Operation::ApplyAction { kind, .. } if *kind == wanted),
+        )
+        .count()
+}
+
+fn moves(operations: &[Operation]) -> usize {
+    all(operations)
+        .into_iter()
+        .filter(|operation| {
+            matches!(
+                operation,
+                Operation::ProposeEvent {
+                    kind: ProposalKind::ZoneMove,
+                    ..
+                }
+            )
+        })
+        .count()
+}
+
+/// The loops of the root block.
+fn loops(program: &Program) -> Vec<(Register, &[Operation])> {
+    program
+        .operations
+        .iter()
+        .filter_map(|operation| {
+            if let Operation::ForEach {
+                collection,
+                operations,
+                ..
+            } = operation
+            {
+                Some((*collection, operations.as_slice()))
+            } else {
+                None
+            }
+        })
+        .collect()
+}
+
+/// A stated first player is the order of the visits. Each visit moves its card
+/// before the next one asks.
+#[test]
+fn a_stated_first_player_orders_whole_visits() {
+    let program = compile(
+        "Sorcery",
+        "Starting with you, each player may put a permanent card from their hand onto the battlefield.",
+    )
+    .unwrap();
+    let [(order, visit)] = loops(&program)[..] else {
+        panic!("one loop: {program:?}");
+    };
+    assert!(program.operations.iter().any(|operation| matches!(
+        operation,
+        Operation::Select { out, selector: SelectorKind::PlayersInTurnOrderFrom, inputs, .. }
+            if *out == order && inputs[..] == [program.parameters[0]]
+    )));
+    assert_eq!(applies(visit, ActionKind::ObjectSelection), 1);
+    assert_eq!(moves(visit), 1);
+    assert_eq!(moves(&program.operations), 1);
+}
+
+/// The found cards part ways inside the visit, and the player shuffles there.
+#[test]
+fn a_search_whose_cards_part_ways_is_one_visit() {
+    let program = compile(
+        "Sorcery",
+        "Each opponent may search their library for up to three basic land cards. They each put one \
+         of those cards onto the battlefield tapped under your control and the rest onto the \
+         battlefield tapped under their control. Then each player who searched their library this \
+         way shuffles.",
+    )
+    .unwrap();
+    let [(_, visit)] = loops(&program)[..] else {
+        panic!("one loop: {program:?}");
+    };
+    assert_eq!(applies(visit, ActionKind::BindLibrarySelection), 1);
+    assert_eq!(applies(visit, ActionKind::ObjectSelection), 1);
+    assert_eq!(applies(visit, ActionKind::ShuffleLibrary), 1);
+    assert_eq!(moves(visit), 2);
+}
+
+#[test]
+fn a_chosen_direction_stays_refused() {
+    refused(
+        "Sorcery",
+        "Choose left or right. Starting with you and proceeding in the chosen direction, each \
+         player chooses a creature controlled by the next player in that direction. Each player \
+         gains control of the creature they chose.",
+        "player loop in a chosen order or direction",
+    );
+}

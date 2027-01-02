@@ -20,6 +20,7 @@ use super::bindings::{Extent, Resolution, Scope};
 use super::body::lower_program;
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::hands::Transfer;
+use super::ordered_visits::{Start, Visits};
 use super::{operation, players, receipt};
 
 /// What one player's part does, and which registers hold that player's own
@@ -68,6 +69,9 @@ pub(super) fn lower(
     }
     // Each player in turn pays any amount of life.
     if let Some(lowered) = super::paid_amount::in_turn(lowering, scope, instruction) {
+        return lowered;
+    }
+    if let Some(lowered) = stated_order(lowering, scope, instruction) {
         return lowered;
     }
     let ir::Instruction::ForEachPlayer {
@@ -127,10 +131,15 @@ pub(super) fn lower(
     {
         return lowered;
     }
-    // A villainous choice is one whole visit for each player.
-    if let Some(lowered) =
-        super::villainous_loop::lower(lowering, scope, instruction, domain, binding.0, body)
-    {
+    // Each visit ends before the next one starts.
+    let visits = Visits {
+        instruction,
+        domain,
+        binding: binding.0,
+        start: None,
+        body,
+    };
+    if let Some(lowered) = super::ordered_visits::lower(lowering, scope, &visits) {
         return lowered;
     }
     // Each player answers, and then those who accepted act.
@@ -194,17 +203,6 @@ pub(super) fn lower(
     {
         return lowered;
     }
-    // Each player in turn may do one thing that ends before the next one.
-    if let Some(lowered) = super::pass_loop::lower(lowering, scope, domain, binding.0, body) {
-        return lowered;
-    }
-    // The visits of this body can not be one action, so each ends before the
-    // next one starts.
-    if let Some(lowered) =
-        super::ordered_visits::lower(lowering, scope, instruction, domain, binding.0, body)
-    {
-        return lowered;
-    }
     let [ir::Instruction::Effect { operation, .. }] = body.instructions.as_slice() else {
         // The engine cannot wait for an answer inside a loop.
         let gap = if super::joint_step::holds_decision(body) {
@@ -264,6 +262,39 @@ pub(super) fn lower(
         scope.loop_player = None;
         lowered
     })
+}
+
+/// A loop whose text states who is first, with whole visits in that order.
+/// `None` is another loop, or one that starts with another player.
+fn stated_order(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    instruction: &ir::Instruction,
+) -> Option<Lowered<()>> {
+    let (ir::Instruction::ForEachPlayer {
+        players: domain,
+        binding,
+        starting_with: Some(first),
+        in_chosen_direction: false,
+        body,
+    }
+    | ir::Instruction::ForEachPlayerInTurnOrder {
+        players: domain,
+        binding,
+        starting_with: Some(first),
+        body,
+    }) = instruction
+    else {
+        return None;
+    };
+    let visits = Visits {
+        instruction,
+        domain,
+        binding: binding.0,
+        start: Some(Start::of(first)?),
+        body,
+    };
+    super::ordered_visits::lower(lowering, scope, &visits)
 }
 
 /// The player loops of a permission for exiled cards: the exile whose cards a

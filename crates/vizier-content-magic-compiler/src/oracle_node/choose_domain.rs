@@ -816,6 +816,7 @@ fn seen(
         | ir::ObjectSet::Blighted(_) => Ok(()),
         ir::ObjectSet::Selected(result) | ir::ObjectSet::Recorded(result) => {
             if chooser.controller
+                || scope.visitor_sees(chooser.named, result.0)
                 || scope.chosen_results.contains(&result.0)
                 || card_sets::shown(scope, result.0)
             {

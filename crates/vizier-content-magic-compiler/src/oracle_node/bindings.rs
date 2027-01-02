@@ -860,6 +860,12 @@ pub struct Scope {
     pub(super) active_chosen_color_count: Option<Register>,
     /// Only the enclosed loop body can read this player's register.
     pub loop_player: Option<(u32, Register)>,
+    /// The open loop runs one whole visit after another, so a choice of the
+    /// visited player can wait inside the visit.
+    pub(super) whole_visit: bool,
+    /// The results of the looks and the searches of the visited player in
+    /// such a visit. No other player sees their cards.
+    pub(super) visitor_saw: BTreeSet<u32>,
     /// The visited player binding and the order proof made before entering
     /// an ordered reveal-walk and move. Neither escapes the visit.
     pub(super) ordered_reveal_walk: Option<(u32, bool)>,
@@ -1442,6 +1448,17 @@ impl Scope {
             && self.payment.is_none()
             && !self.bindings.announces()
             && self.emitter.program_is_empty()
+    }
+
+    /// Whether the player is the one of the open loop.
+    pub(super) fn visits(&self, player: &ir::PlayerRef) -> bool {
+        matches!((player, self.loop_player), (ir::PlayerRef::Bound(named), Some((open, _))) if named.0 == open)
+    }
+
+    /// Whether the player is the visited one and saw the cards of `result` in
+    /// this visit.
+    pub(super) fn visitor_sees(&self, player: &ir::PlayerRef, result: u32) -> bool {
+        self.whole_visit && self.visits(player) && self.visitor_saw.contains(&result)
     }
 
     /// The ability's controller.
