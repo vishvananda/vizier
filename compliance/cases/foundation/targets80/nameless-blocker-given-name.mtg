@@ -1,0 +1,45 @@
+compliance = 5;
+id = "foundation.targets80.nameless_blocker_given_name";
+case = "An effect that names a face-down creature lets it block as a creature with a name";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order"];
+covers = ["509.1b", "708.2a", "612.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { colorless: 3 };
+  card oracle "0361b9b7-9097-4aae-aa06-c63a5fb47a76" as $gadabout { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "37c3cd4d-8e9a-46d4-a9c2-55f70a321eb6" as $sirens { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; controlled_since = before_current_turn; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+  card oracle "a5f5e71e-83a7-468d-829a-6392b764c76e" as $witness { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+}
+
+actions {
+  B activate $sirens ability printed 2;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $island ability printed 1;
+  A cast $witness targeting $sirens;
+  A pass priority;
+  B pass priority;
+  A attack [$gadabout] at B hold;
+  A pass priority;
+  B block [$sirens -> $gadabout];
+  A pass priority;
+  B pass priority;
+}

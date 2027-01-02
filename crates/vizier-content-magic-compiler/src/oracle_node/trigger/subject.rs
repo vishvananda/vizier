@@ -254,6 +254,7 @@ fn state_gap(fact: ObjectStateFact) -> &'static str {
         | ObjectStateFact::Escaped
         | ObjectStateFact::RingBearer
         | ObjectStateFact::OneTarget
+        | ObjectStateFact::Nameless
         | ObjectStateFact::HasAdventure => "last known state",
     }
 }

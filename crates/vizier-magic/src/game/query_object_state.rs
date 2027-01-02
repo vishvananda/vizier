@@ -53,6 +53,9 @@ pub(super) fn holds(
             .then_some(false);
     };
     match fact {
+        ObjectStateFact::Nameless => query
+            .object_card_names(reference)
+            .map(|names| names == [None, None]),
         ObjectStateFact::Commander
         | ObjectStateFact::OnBattlefield
         | ObjectStateFact::FaceDown

@@ -128,6 +128,9 @@ pub enum ObjectStateFact {
     DiscardedThisTurn,
     /// This object was dealt positive noncombat damage this turn (rule 120).
     WasDealtNoncombatDamageThisTurn,
+    /// The object has no name: it lost its name, or it is face down and no
+    /// effect gives it one (rule 708.2a).
+    Nameless,
 }
 
 impl ObjectStateFact {
@@ -190,6 +193,7 @@ impl ObjectStateFact {
             Self::MilledThisTurn => 74,
             Self::OnBattlefield => 75,
             Self::DiscardedThisTurn => 164,
+            Self::Nameless => 169,
         }
     }
 
@@ -252,6 +256,7 @@ impl ObjectStateFact {
             74 => Some(Self::MilledThisTurn),
             164 => Some(Self::DiscardedThisTurn),
             75 => Some(Self::OnBattlefield),
+            169 => Some(Self::Nameless),
             _ => None,
         }
     }
@@ -316,7 +321,8 @@ impl ObjectStateFact {
             | Self::HasAdventure
             | Self::Goaded
             | Self::LandCouldProduceColorless
-            | Self::NoAbilities => false,
+            | Self::NoAbilities
+            | Self::Nameless => false,
         }
     }
 
@@ -368,7 +374,8 @@ impl ObjectStateFact {
             | Self::Foretold
             | Self::EnteredThisTurn
             | Self::Enchanted
-            | Self::Equipped => true,
+            | Self::Equipped
+            | Self::Nameless => true,
             Self::Blocked
             | Self::Unblocked
             | Self::Suspended
@@ -409,7 +416,8 @@ impl ObjectStateFact {
             | Self::AlternativeCostPaid
             | Self::KickedWithFirst
             | Self::KickedWithSecond
-            | Self::HasAdventure => true,
+            | Self::HasAdventure
+            | Self::Nameless => true,
             Self::Foretold
             | Self::Enchanted
             | Self::Equipped
@@ -508,7 +516,8 @@ impl ObjectStateFact {
             | Self::RingBearer
             | Self::Goaded
             | Self::LandCouldProduceColorless
-            | Self::NoAbilities => false,
+            | Self::NoAbilities
+            | Self::Nameless => false,
         }
     }
 }

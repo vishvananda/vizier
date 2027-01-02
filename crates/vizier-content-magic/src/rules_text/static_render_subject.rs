@@ -299,6 +299,7 @@ fn state_adjective(
         | ObjectStateFact::PowerDiffersFromBase
         | ObjectStateFact::LandCouldProduceColorless
         | ObjectStateFact::NoAbilities
+        | ObjectStateFact::Nameless
         | ObjectStateFact::Suspended
         | ObjectStateFact::EnteredThisTurn
         | ObjectStateFact::AttackedThisTurn
