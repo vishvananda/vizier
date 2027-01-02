@@ -1170,6 +1170,8 @@ mod held_by_creator;
 mod hidden_commander;
 #[path = "printed_recipient_roots/hidden_strings.rs"]
 mod hidden_strings;
+#[path = "printed_recipient_roots/kept_values.rs"]
+mod kept_values;
 #[path = "printed_recipient_roots/library_search_ban.rs"]
 mod library_search_ban;
 #[path = "printed_recipient_roots/mana_ability_x.rs"]
