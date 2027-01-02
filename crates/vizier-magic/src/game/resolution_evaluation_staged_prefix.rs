@@ -186,7 +186,6 @@ fn record(
         .kept
         .iter()
         .map(|kept| RecordedValue::from_evaluation(register(kept.index)?));
-    // A record of no discard can be absent from the captures.
     let captures = staged.kept_captures.iter().map(|tag| {
         let value = evaluation.continuation.state.captures.get(tag);
         // A locked object that left unseen is absent, as is a capture that
@@ -196,14 +195,13 @@ fn record(
         {
             return Some(RecordedValue::Absent);
         }
-        // A total with nothing in it says nothing, so it can also be absent.
-        // So can a total whose objects all left unseen.
+        // So can one whose objects all left unseen.
         let empty = |value: &EvaluationValue| {
             is_empty_record(value)
                 || matches!(value, EvaluationValue::ObjectSet(objects)
                     if objects.iter().all(|object| left_unseen(engine, object)))
         };
-        if vizier_rules::performed_total_capture(*tag) && value.is_some_and(empty) {
+        if tells_what_happened(*tag) && value.is_some_and(empty) {
             return Some(RecordedValue::Absent);
         }
         value.map_or(Some(RecordedValue::Absent), RecordedValue::from_evaluation)
@@ -952,6 +950,18 @@ fn left_unseen(engine: &MagicEngine, reference: &ObjectReference) -> bool {
     hidden && !engine.public_announced_discard_snapshot(id)
 }
 
+/// Whether the capture tells what the resolution did: a running total or the
+/// record of its discards. With nothing in it, it says nothing, so it is the
+/// same as an absent one. A rebuild can leave it out.
+fn tells_what_happened(tag: u16) -> bool {
+    vizier_rules::performed_total_capture(tag)
+        || [
+            vizier_rules::DISCARDED_COUNT_CAPTURE,
+            vizier_rules::DISCARDED_CARDS_CAPTURE,
+        ]
+        .contains(&tag)
+}
+
 fn is_empty_record(value: &EvaluationValue) -> bool {
     matches!(value, EvaluationValue::Int(0))
         || matches!(value, EvaluationValue::ObjectSet(cards) if cards.is_empty())
@@ -1030,16 +1040,9 @@ fn canonical(
         state.captures.remove(&capture.tag);
         state.invalid_captures.remove(&capture.tag);
     }
-    // A record of no discard says nothing, so it can also be absent.
-    state.captures.retain(|tag, value| {
-        !is_empty_record(value)
-            || !vizier_rules::performed_total_capture(*tag)
-                && ![
-                    vizier_rules::DISCARDED_COUNT_CAPTURE,
-                    vizier_rules::DISCARDED_CARDS_CAPTURE,
-                ]
-                .contains(tag)
-    });
+    state
+        .captures
+        .retain(|tag, value| !is_empty_record(value) || !tells_what_happened(*tag));
     state.remaining_work = 0;
     value
 }
