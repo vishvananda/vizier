@@ -36,7 +36,8 @@ pub(super) fn requirement<'a>(
 ) -> Option<Requirement<'a>> {
     // A player can draw from an empty library (CR 121.3a). A library of any
     // size, and also an empty one, can be searched, shuffled or looked at. A
-    // value can always be named, and zero is an amount that can be paid. A
+    // value can always be named, a coin can always be flipped (rule 705.1),
+    // and zero is an amount that can be paid. A
     // permanent that left can still connive (CR 701.50f).
     if matches!(
         operation,
@@ -53,6 +54,7 @@ pub(super) fn requirement<'a>(
             | ir::Operation::ChooseValue { .. }
             | ir::Operation::PayAnyAmount { .. }
             | ir::Operation::AddMana { .. }
+            | ir::Operation::FlipCoin { .. }
             | ir::Operation::Keyword {
                 action: ir::KeywordAction::GainEnergy { .. }
                     | ir::KeywordAction::Proliferate { .. }
