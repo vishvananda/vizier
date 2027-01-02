@@ -545,10 +545,14 @@ fn context_for_effect(
             group.minimum = 0;
         }
     }
+    let count = u16::from(can_be_copied(engine, &ObjectReference::Live(*target))?);
+    if count == 0 {
+        groups.clear();
+    }
     Some(CopyContext {
         controller,
         target: ObjectReference::Live(*target),
-        count: 1,
+        count,
         is_ability,
         payload: CopyPayload::Spell(target_spell.as_ref().clone()),
         groups,
@@ -559,6 +563,18 @@ fn context_for_effect(
         epic: false,
         exceptions: *exceptions,
     })
+}
+
+/// Whether an effect can copy `source`: an ability always, and a spell that
+/// does not state otherwise (rule 101.2).
+pub(super) fn can_be_copied(engine: &MagicEngine, source: &ObjectReference) -> Option<bool> {
+    let query = engine.rules_query();
+    let object = query.reference_object(source)?;
+    if !matches!(object.role, ObjectRole::Spell(_)) {
+        return Some(true);
+    }
+    let forbidden = super::spell_prohibition::spell_cant_be_copied(query, object.id).ok()?;
+    Some(!forbidden)
 }
 
 /// Whether a copy of `source` is a copy of a permanent spell, which becomes a
@@ -966,6 +982,12 @@ pub(super) fn context_for_source(
     loyalty_x: bool,
 ) -> Option<CopyContext> {
     let (payload, original_groups, base_choices) = offered_targets(engine, controller, source)?;
+    // No copy is made of a spell that can't be copied, so no target is asked.
+    let count = if can_be_copied(engine, source)? {
+        count
+    } else {
+        0
+    };
     let mut groups = Vec::new();
     for _ in 0..count {
         let first = u32::try_from(groups.len()).ok()?;

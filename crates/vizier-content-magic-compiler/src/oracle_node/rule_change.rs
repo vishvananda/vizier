@@ -172,6 +172,8 @@ pub(super) enum Rule {
     Participation(CombatParticipationRole, u16),
     /// "This spell can't be countered" (rule 101.2).
     Uncounterable,
+    /// "This spell can't be copied" (rule 101.2).
+    Uncopiable,
     /// An act that the affected object can't take part in, or whose
     /// abilities can't be activated (rule 101.2).
     Prohibit(vizier_rules::ProhibitedAct),
@@ -747,6 +749,7 @@ fn prohibit(
         }),
         ir::ObjectAction::Activate(ir::ActivationFilter::Any) => Ok(Rule::CantActivateAbilities),
         ir::ObjectAction::Counter => Ok(Rule::Uncounterable),
+        ir::ObjectAction::Copy => Ok(Rule::Uncopiable),
         // "Can't crew Vehicles".
         ir::ObjectAction::Crew => Ok(Rule::Prohibit(vizier_rules::ProhibitedAct::Crew)),
         ir::ObjectAction::Transform => Ok(Rule::Prohibit(vizier_rules::ProhibitedAct::Change(
@@ -806,8 +809,7 @@ fn prohibit(
                 kind,
             )))
         }
-        ir::ObjectAction::Copy
-        | ir::ObjectAction::Regenerate
+        ir::ObjectAction::Regenerate
         | ir::ObjectAction::PhaseOut
         | ir::ObjectAction::Cast
         | ir::ObjectAction::BeBeamedUp
@@ -1723,7 +1725,7 @@ impl Rule {
     fn restrictions(self) -> Vec<(RestrictionKind, Vec<i64>)> {
         let none = |kind| vec![(kind, Vec::new())];
         match self {
-            Self::LandwalkDoesNotApply | Self::Prohibit(..) => Vec::new(),
+            Self::LandwalkDoesNotApply | Self::Prohibit(..) | Self::Uncopiable => Vec::new(),
             Self::AttackDespiteDefender => none(RestrictionKind::CanAttackAsThoughNoDefender),
             Self::DoesNotUntap => none(RestrictionKind::DoesNotUntapSource),
             Self::MayChooseNotToUntap => none(RestrictionKind::MayChooseNotToUntapSource),
@@ -1902,7 +1904,14 @@ impl Rule {
             });
             return;
         }
-        if let Self::Prohibit(act) = self {
+        let act = if let Self::Prohibit(act) = self {
+            Some(act)
+        } else {
+            matches!(self, Self::Uncopiable).then_some(vizier_rules::ProhibitedAct::Change(
+                vizier_rules::ObjectChange::BeCopied,
+            ))
+        };
+        if let Some(act) = act {
             emitter.push(Operation::EmitProhibition {
                 act,
                 predicate: None,
@@ -2037,6 +2046,7 @@ impl Rule {
             | Self::UnlimitedBlockCapacity
             | Self::CombatDamageUsingToughness
             | Self::Uncounterable
+            | Self::Uncopiable
             | Self::TargetingBySpell
             | Self::TargetingByColor(..)
             | Self::TargetingByAbilityOf(..)
@@ -2162,6 +2172,7 @@ impl Rule {
             | Self::BlockCapacityPerEquipment
             | Self::MayAssignAsUnblocked
             | Self::Uncounterable
+            | Self::Uncopiable
             | Self::Prohibit(..)
             | Self::AttackDespiteDefender => None,
         }

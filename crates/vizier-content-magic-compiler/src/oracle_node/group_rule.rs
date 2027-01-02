@@ -318,7 +318,8 @@ fn restriction(rule: Rule) -> Option<Program> {
         | Rule::CantGainControlByOthers
         | Rule::AuraAttachment { .. }
         | Rule::Participation(..)
-        | Rule::Uncounterable => return None,
+        | Rule::Uncounterable
+        | Rule::Uncopiable => return None,
     };
     let mut program = Emitter::default();
     emitted.emit(&mut program);
