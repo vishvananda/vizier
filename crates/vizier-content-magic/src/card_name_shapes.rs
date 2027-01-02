@@ -71,13 +71,13 @@ impl Facts {
         let has = |kind: Option<crate::CardTypeId>| {
             kind.is_some_and(|kind| line.card_types.contains(&kind))
         };
-        u8::from(has(self.land)) * LAND
-            | u8::from(has(self.creature)) * CREATURE
-            | u8::from(has(self.artifact)) * ARTIFACT
-            | u8::from(
-                self.basic
-                    .is_some_and(|basic| line.supertypes.contains(&basic)),
-            ) * BASIC
+        let basic = self
+            .basic
+            .is_some_and(|basic| line.supertypes.contains(&basic));
+        (u8::from(has(self.land)) * LAND)
+            | (u8::from(has(self.creature)) * CREATURE)
+            | (u8::from(has(self.artifact)) * ARTIFACT)
+            | (u8::from(basic) * BASIC)
     }
 }
 

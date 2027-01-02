@@ -1754,7 +1754,7 @@ pub fn staged_gap(program: &Program) -> Option<StagedGap> {
         choices += usize::from(!is_draw(operation));
         // The encoding of cipher is the last instruction and rebuilds its
         // own wait (CR 702.99a). It asks for stages only after a choice.
-        if !staged(operation) && !(choices > 1 && encodes(operation)) {
+        if !staged(operation) && (choices <= 1 || !encodes(operation)) {
             return Some(match operation {
                 Operation::ApplyAction { kind, .. } => StagedGap::Action(*kind),
                 Operation::Choose { .. } => StagedGap::ChoiceShape,
