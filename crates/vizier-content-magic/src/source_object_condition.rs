@@ -14,6 +14,21 @@ pub fn tests_source_object(program: &Program) -> bool {
         && reads_object(&program.operations, *source)
 }
 
+/// Whether the condition names a source parameter that it never reads, as "if
+/// you control your commander" does. It then holds or fails whatever became
+/// of the source.
+#[must_use]
+pub fn ignores_source_object(program: &Program) -> bool {
+    let [source, controller] = program.parameters.as_slice() else {
+        return false;
+    };
+    program.kind == ProgramKind::TriggerCondition
+        && source.value_type == ValueType::Object
+        && controller.value_type == ValueType::Player
+        && !vizier_rules::register_flow::live_at_start(&program.operations)
+            .contains_key(&source.index)
+}
+
 fn reads_object(operations: &[Operation], source: Register) -> bool {
     operations.iter().any(|operation| match operation {
         Operation::AsObjectSet { .. } => true,
