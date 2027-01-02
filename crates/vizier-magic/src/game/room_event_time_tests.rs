@@ -24,7 +24,7 @@ fn unlocked_door_trigger_keeps_controller_after_same_batch_control_change() {
         engine.rules_query(),
         &TargetRef::Object(room),
         RoomUnlock::Door(RoomDoor::Left),
-        true,
+        Some(true),
         PlayerId(1),
     );
     assert_eq!(changes.len(), 1);

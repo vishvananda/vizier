@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DSK.marina-vendrell-door";
+case = "Tapping unlocks the first door of a Room and its trigger deals four damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Marina Vendrell"];
+covers = ["709.5", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5aafc6c3-14f2-45b1-bd5b-c27760d791dd" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4122720b-cad9-4ebb-b458-be71411c21e3" as $room { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $m ability printed 2 targeting $room;
+  A choose for $m choice 0 = 1;
+  A choose for $room choice 0 = [$foe];
+  A pass priority;
+  B pass priority;
+}

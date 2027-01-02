@@ -12,7 +12,7 @@ pub(super) fn mutations(
     query: RulesQuery<'_>,
     target: &TargetRef,
     selection: RoomUnlock,
-    unlock: bool,
+    unlock: Option<bool>,
     player: vizier_core::PlayerId,
 ) -> Vec<MagicEventKind> {
     let TargetRef::Object(id) = target else {
@@ -29,6 +29,10 @@ pub(super) fn mutations(
     }
     let before = object.designations.clone();
     let doors = designated(&before);
+    let unlock = unlock.unwrap_or_else(|| match selection {
+        RoomUnlock::Door(door) => !doors.is_unlocked(door),
+        RoomUnlock::Both => true,
+    });
     let (change, unlock_player) = if unlock {
         let Some(transition) = RoomUnlockTransition::new(doors, selection, player) else {
             return Vec::new();

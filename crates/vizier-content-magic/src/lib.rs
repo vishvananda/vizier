@@ -323,7 +323,7 @@ pub mod regeneration_shield_rider;
 mod region_card_selection;
 pub mod return_with_counter;
 mod room;
-pub use room::{RoomDoor, RoomUnlock, room_unlock_selection};
+pub use room::{ROOM_TOGGLE_OFFSET, RoomDoor, RoomUnlock, room_unlock_selection};
 pub mod compleated;
 mod rules_text;
 mod saga_trigger;
