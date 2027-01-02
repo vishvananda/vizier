@@ -228,7 +228,9 @@ fn copied_set(
         phase: ir::ObjectPhase::After,
     } = object
     {
-        return match produced_object(scope, result.0) {
+        return match produced_object(scope, result.0)
+            .or_else(|| super::super::result_objects::one(scope, object))
+        {
             Some(set) => Ok(set),
             None => Err(refuse(
                 lowering,
