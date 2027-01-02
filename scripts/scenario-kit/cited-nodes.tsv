@@ -918,3 +918,6 @@ foundation.flow53.every_last_vestige_takes_mana_value_up_to_x	event:SetsSchemeIn
 foundation.moves53.face_makes_two_scarecrows_with_no_target	event:SetsSchemeInMotion	yes	The two tokens come only from the ability that triggers on the event.
 foundation.planes34.opponent_chooses_the_word_self	event:SetsSchemeInMotion	yes	Without the event no player would choose and player B would keep 20 life.
 foundation.planes34.scheme_trigger_chooses_targets	event:SetsSchemeInMotion	yes	Without the event the Bear would stay on the battlefield.
+foundation.effects.conditional_haste_printed_prefix	changes:Wither	no	The Scarecrow deals no damage, so its wither takes no part.
+foundation.sets53.furnace_layer_selects_a_player_that_discards_a_land	event:ChaosEnsues	no	Chaos never ensues in this test.
+foundation.supplemental.flaring_pain_then_fog	operation:GameEffect	yes	Without the rule Fog prevents the damage and B stays at 20 life.
