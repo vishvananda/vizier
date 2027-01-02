@@ -272,17 +272,11 @@ fn damage_prevention_reads_source_identity_and_bound_source_objects() {
         assert_node(type_line, text);
     }
 
-    let refused = format!(
-        "{:?}",
-        audit(
-            "Instant",
-            "Prevent all combat damage that would be dealt by creatures other than target creature \
-             this turn.",
-        )
-    );
-    assert!(
-        refused.contains("a stored test that compares with a chosen target"),
-        "unexpected refusal: {refused}"
+    // The effect keeps the target as it was chosen.
+    assert_node(
+        "Instant",
+        "Prevent all combat damage that would be dealt by creatures other than target creature \
+         this turn.",
     );
 }
 

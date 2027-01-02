@@ -174,9 +174,11 @@ impl ProgramAction for ActionKind {
     fn variadic_inputs(self) -> &'static [ValueType] {
         match self {
             // The source, the recipient and the redirection recipient, and
-            // the value that a described source keeps.
+            // the value that a described source keeps, which can be the one
+            // object that the description excepts.
             Self::CreateDamageEffect => &[
                 ValueType::Target,
+                ValueType::Object,
                 ValueType::ObjectSet,
                 ValueType::Int,
                 ValueType::Color,

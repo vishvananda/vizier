@@ -293,6 +293,13 @@ fn damage_side(
             let kept = operand()?;
             let value = if kept.value_type == ValueType::Player {
                 crate::state::TypedValue::Player(player_value(registers, kept.index)?)
+            } else if kept.value_type == ValueType::Object {
+                let RuntimeValue::Object(object) =
+                    super::require(registers, kept.index, ValueType::Object)?
+                else {
+                    return Err(EvaluationError::UnsupportedAction(kind));
+                };
+                crate::state::TypedValue::Object(object.clone())
             } else {
                 let RuntimeValue::Color(color) =
                     super::require(registers, kept.index, ValueType::Color)?
