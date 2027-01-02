@@ -492,19 +492,30 @@ pub(super) fn object_protection(
         ..filters::Reads::default()
     };
     let lowered = filters::lower_reading(lowering, &mut scope, reads, filter)?;
-    let admitted = lowered
-        .inputs
-        .iter()
-        .all(|input| matches!(input, filters::Input::Subtype(_) | filters::Input::Source));
+    let admitted = lowered.inputs.iter().all(|input| {
+        matches!(
+            input,
+            filters::Input::Subtype(_) | filters::Input::Source | filters::Input::Controller
+        )
+    });
     let has_source = lowered
         .inputs
         .iter()
         .any(|input| matches!(input, filters::Input::Source));
+    // The program has one parameter: the source, or "you", who is the
+    // controller of the object with the protection (rule 109.5).
+    let reads_you = lowered
+        .inputs
+        .iter()
+        .any(|input| matches!(input, filters::Input::Controller));
     let Some(quality) = lowered.predicate.filter(|quality| {
         admitted
+            && !(has_source && reads_you)
             // "Permanents with ..." must leave out each spell and card that
             // a characteristic would describe.
-            && (sources != Sources::Permanents || held_by_permanents_alone(quality))
+            && (sources != Sources::Permanents
+                || reads_you
+                || held_by_permanents_alone(quality))
             && if has_source {
                 vizier_content_magic::protection_quality_is_supported_with_source(quality)
             } else {
@@ -523,6 +534,13 @@ pub(super) fn object_protection(
     let quality = if sources == Sources::Spells {
         vizier_rules::ObjectPredicate::All(vec![
             vizier_rules::ObjectPredicate::OnStack(vizier_rules::StackFact::Spell),
+            quality,
+        ])
+    } else if sources == Sources::Permanents && reads_you && !held_by_permanents_alone(&quality) {
+        // "Creatures your opponents control" are permanents, not cards or
+        // spells that have an owner (rule 109.2).
+        vizier_rules::ObjectPredicate::All(vec![
+            vizier_rules::ObjectPredicate::State(vizier_rules::ObjectStateFact::OnBattlefield),
             quality,
         ])
     } else {

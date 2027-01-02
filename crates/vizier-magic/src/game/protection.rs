@@ -537,7 +537,9 @@ fn token_quality_holds(
             };
             token_shares_with_exiled(query, token, *shared, &bearer)
         }
-        ObjectPredicate::Token => Ok(true),
+        // A token that is created is a permanent.
+        ObjectPredicate::Token
+        | ObjectPredicate::State(vizier_rules::ObjectStateFact::OnBattlefield) => Ok(true),
         ObjectPredicate::ControlledBy(_) => {
             Ok(grant_source.and_then(|bearer| query.chosen_player(bearer)) == Some(creator))
         }
@@ -695,7 +697,10 @@ fn quality_holds(
         | ObjectPredicate::Supertype(_)
         | ObjectPredicate::Subtype(_)
         | ObjectPredicate::Token
-        | ObjectPredicate::State(vizier_rules::ObjectStateFact::RingBearer)
+        | ObjectPredicate::State(
+            vizier_rules::ObjectStateFact::RingBearer
+            | vizier_rules::ObjectStateFact::OnBattlefield,
+        )
         | ObjectPredicate::CounterCount { kind: Some(_), .. }
         | ObjectPredicate::SharesWithExiled { .. }
         | ObjectPredicate::SharesWithPresent { .. }

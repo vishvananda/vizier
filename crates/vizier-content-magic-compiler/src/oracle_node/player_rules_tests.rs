@@ -545,3 +545,20 @@ fn a_block_restriction_can_describe_creatures_without_a_name() {
         "This creature can't be blocked by creatures that blocked this turn."
     ));
 }
+
+/// "Creatures your opponents control" is a quality of a source: permanents,
+/// and "you" of the object with the protection (rules 109.2, 109.5 and
+/// 702.16a). A quality that reads an ability stays refused.
+#[test]
+fn protection_reads_the_creatures_of_opponents() {
+    let lowers = |quality: &str| {
+        let text = format!(
+            "Target creature you control gains protection from {quality} until end of turn."
+        );
+        super::tests::audit("Instant", &text)
+            .iter()
+            .all(|row| row.refusals.is_empty())
+    };
+    assert!(lowers("creatures your opponents control"));
+    assert!(!lowers("modified creatures"));
+}

@@ -35,7 +35,9 @@ pub fn protection_quality_is_supported(predicate: &ObjectPredicate) -> bool {
         // (rule 702.16k).
         | ObjectPredicate::ControlledByOpponentOf(_)
         // Only a permanent has the designation (rule 701.54a).
-        | ObjectPredicate::State(vizier_rules::ObjectStateFact::RingBearer)
+        | ObjectPredicate::State(
+            vizier_rules::ObjectStateFact::RingBearer | vizier_rules::ObjectStateFact::OnBattlefield,
+        )
         | ObjectPredicate::CounterCount { kind: Some(_), .. } => true,
         ObjectPredicate::Supertype(tag) => Supertype::from_runtime_tag(*tag).is_some(),
         ObjectPredicate::Compare { number, .. } => match number {
