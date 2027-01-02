@@ -25,6 +25,8 @@ pub(super) fn lower(
     actor: &ir::PlayerRef,
     action: &ir::Program,
 ) -> Lowered<NodeAbility> {
+    let flip = one_flip(action);
+    let action = flip.as_ref().unwrap_or(action);
     let refused = |lowering: &mut Lowering| {
         lowering.refuse(
             TYPE,
@@ -129,6 +131,28 @@ pub(super) fn lower(
             "upkeep.cumulative_payment",
         )],
     ))
+}
+
+/// "Cumulative upkeep—Flip a coin": a series of one flip is one flip.
+fn one_flip(action: &ir::Program) -> Option<ir::Program> {
+    let [
+        ir::Instruction::Effect {
+            operation:
+                ir::Operation::FlipCoinSeries {
+                    players: ir::PlayerSet::One(player),
+                    protocol,
+                    repetition: ir::CoinRepetition::Count(ir::Expr::Constant(1)),
+                },
+            ..
+        },
+    ] = action.instructions.as_slice()
+    else {
+        return None;
+    };
+    Some(one(ir::Operation::FlipCoin {
+        player: player.clone(),
+        protocol: *protocol,
+    }))
 }
 
 fn one(operation: ir::Operation) -> ir::Program {
