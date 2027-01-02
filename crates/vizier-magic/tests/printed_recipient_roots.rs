@@ -1134,5 +1134,7 @@ mod spell_observers;
 #[path = "printed_recipient_roots/fugitive_of_the_judoon.rs"]
 mod fugitive_of_the_judoon;
 
+#[path = "printed_recipient_roots/tap_state_beside_draw.rs"]
+mod tap_state_beside_draw;
 #[path = "printed_recipient_roots/vote_after_draw.rs"]
 mod vote_after_draw;
