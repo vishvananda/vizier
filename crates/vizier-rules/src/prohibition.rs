@@ -724,6 +724,9 @@ pub enum LiveWindow {
     /// During the next untap step of the named player, the second capture of
     /// the effect, which ends the rule.
     NamedPlayerUntapStep,
+    /// During the next combat phase of the named player, the second capture
+    /// of the effect, which ends the rule.
+    NamedPlayerCombat,
 }
 
 /// What a cost of a declaration is paid in (rules 508.1h and 509.1d).
@@ -917,6 +920,7 @@ impl LiveWindow {
             Self::Lasting => 0,
             Self::ControllerUntapStep => 1,
             Self::NamedPlayerUntapStep => 2,
+            Self::NamedPlayerCombat => 3,
         }
     }
 
@@ -927,6 +931,7 @@ impl LiveWindow {
             0 => Some(Self::Lasting),
             1 => Some(Self::ControllerUntapStep),
             2 => Some(Self::NamedPlayerUntapStep),
+            3 => Some(Self::NamedPlayerCombat),
             _ => None,
         }
     }

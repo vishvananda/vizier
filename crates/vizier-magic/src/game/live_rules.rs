@@ -96,10 +96,12 @@ pub(super) fn window_deadline(
     else {
         return Ok(None);
     };
-    let position = match window {
+    // Rule 502.3: the untap step is over when the upkeep begins.
+    let (position, step) = match window {
         LiveWindow::Lasting => return Ok(None),
-        LiveWindow::ControllerUntapStep => 0,
-        LiveWindow::NamedPlayerUntapStep => 1,
+        LiveWindow::ControllerUntapStep => (0, crate::state::StepKind::Upkeep),
+        LiveWindow::NamedPlayerUntapStep => (1, crate::state::StepKind::Upkeep),
+        LiveWindow::NamedPlayerCombat => (1, crate::state::StepKind::EndOfCombat),
     };
     let tag = *value_captures
         .get(position)
@@ -107,13 +109,25 @@ pub(super) fn window_deadline(
     let TypedValue::Player(player) = captured_value(captures, tag)? else {
         return Err(EngineFault::Characteristics);
     };
+    let turn = &engine.active_flow().turn;
+    // The combat of this turn is the next one while it is ahead. A combat
+    // phase that is under way is not.
+    let created_during = if *window == LiveWindow::NamedPlayerCombat
+        && turn.player.active() == Some(player)
+        && matches!(
+            turn.phase,
+            crate::state::PhaseKind::Beginning | crate::state::PhaseKind::PrecombatMain
+        ) {
+        crate::state::TurnId(turn.turn.0.saturating_sub(1))
+    } else {
+        turn.turn
+    };
     Ok(Some(Duration::UntilNextStep {
         game: engine.address().game,
         flow: engine.active_flow_id(),
         player,
-        // Rule 502.3. The untap step is over when the upkeep begins.
-        step: crate::state::StepKind::Upkeep,
-        created_during: engine.active_flow().turn.turn,
+        step,
+        created_during,
     }))
 }
 
@@ -130,6 +144,16 @@ fn in_window(
         LiveWindow::Lasting => return true,
         LiveWindow::ControllerUntapStep => 0,
         LiveWindow::NamedPlayerUntapStep => 1,
+        // The combat that was under way as the effect began is not bound.
+        LiveWindow::NamedPlayerCombat => {
+            let Duration::UntilNextStep { created_during, .. } = effect.duration else {
+                return false;
+            };
+            if engine.active_flow().turn.turn <= created_during {
+                return false;
+            }
+            1
+        }
     };
     let active = untapping.or_else(|| engine.active_flow().turn.player.active());
     matches!(

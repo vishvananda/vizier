@@ -1568,3 +1568,26 @@ fn a_ban_on_described_defenders_refuses_one_named_attacker() {
             .is_err()
     );
 }
+
+/// "During its controller's next combat phase" names the controller of the
+/// same creature. The combat of another player is another rule.
+#[test]
+fn an_attack_in_the_next_combat_names_the_controller_of_the_creature() {
+    let effect = |player: serde_json::Value| {
+        let value = serde_json::json!({"kind":"EffectOn","args":{
+            "subject":{"Objects":{"kind":"One","args":{"kind":"Source"}}},
+            "effects":[{"kind":"Vocabulary","args":{"family":"PermanentRule","form":"AttacksEachCombatIfAble"}}],
+            "until":{"UntilNext":{"players":{"kind":"One","args":player},"point":"CombatEnds"}}
+        }});
+        let operation = serde_json::from_value(value).expect("an effect on one creature");
+        let mut scope = Scope {
+            resolution: Resolution::Spell,
+            whole_step: true,
+            final_step: true,
+            ..Scope::default()
+        };
+        scope.emitter.begin_body();
+        super::super::operation::lower_operation(&mut Lowering::default(), &mut scope, &operation)
+    };
+    assert!(effect(serde_json::json!({"kind":"AbilityController"})).is_err());
+}
