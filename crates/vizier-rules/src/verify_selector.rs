@@ -62,6 +62,10 @@ pub(super) fn verify_inputs(
         require_inputs(inputs, &[ValueType::Int], registers)?;
     } else if kind == SelectorKind::SpentManaSources && !inputs.is_empty() {
         require_inputs(inputs, &[ValueType::Int], registers)?;
+    } else if kind == SelectorKind::PlayersInTurnOrderFrom && inputs.len() == 2 {
+        // The second operand is the step from seat to seat: one to the left,
+        // as turn order goes, or minus one to the right (rule 103.1).
+        require_inputs(inputs, &[ValueType::Player, ValueType::Int], registers)?;
     } else if kind == SelectorKind::TopObjectsInRegion && inputs.len() == 3 {
         // A mill names the player who mills (rule 701.17a).
         require_inputs(

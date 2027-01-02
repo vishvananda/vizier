@@ -229,13 +229,64 @@ fn each_accepting_opponent_gets_an_effect_of_their_own() {
     );
 }
 
+/// The visits and the neighbour of each of them take the same step from seat to
+/// seat, which is the chosen direction. One action passes control of all
+/// creatures after the last choice.
 #[test]
-fn a_chosen_direction_stays_refused() {
-    refused(
+fn a_chosen_direction_orders_the_visits_and_names_the_neighbour() {
+    let program = compile(
         "Sorcery",
         "Choose left or right. Starting with you and proceeding in the chosen direction, each \
          player chooses a creature controlled by the next player in that direction. Each player \
          gains control of the creature they chose.",
-        "player loop in a chosen order or direction",
-    );
+    )
+    .unwrap();
+    let [(order, visit)] = loops(&program)[..] else {
+        panic!("one loop: {program:?}");
+    };
+    let step = program.operations.iter().find_map(|operation| {
+        if let Operation::Select {
+            out,
+            selector: SelectorKind::PlayersInTurnOrderFrom,
+            inputs,
+            ..
+        } = operation
+            && *out == order
+        {
+            inputs.get(1).copied()
+        } else {
+            None
+        }
+    });
+    assert!(step.is_some(), "a directed order: {program:?}");
+    let beside = visit.iter().find_map(|operation| {
+        if let Operation::Query {
+            kind: QueryKind::PlayerSeatedAfter,
+            inputs,
+            ..
+        } = operation
+        {
+            inputs.last().copied()
+        } else {
+            None
+        }
+    });
+    assert_eq!(beside, step);
+    assert_eq!(applies(visit, ActionKind::ObjectSelection), 1);
+    assert_eq!(applies(visit, ActionKind::PassControl), 0);
+    assert_eq!(applies(&program.operations, ActionKind::PassControl), 1);
+    // The same step orders the visits alone, and nothing else may read it.
+    let visits = compile(
+        "Sorcery",
+        "Choose left or right. Starting with you and proceeding in the chosen direction, each \
+         player chooses a creature controlled by the next player in that direction.",
+    )
+    .unwrap();
+    assert_eq!(applies(&visits.operations, ActionKind::PassControl), 0);
+    for unread in [
+        "Choose left or right.",
+        "Choose left or right. Draw a card.",
+    ] {
+        assert!(compile("Sorcery", unread).is_err(), "{unread}");
+    }
 }

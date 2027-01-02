@@ -375,12 +375,18 @@ pub fn evaluate(
             players.retain(|player| owners.contains(player));
             Ok(RuntimeValue::PlayerSet(bounded(players, maximum)?))
         }
-        (SelectorKind::PlayersInTurnOrderFrom, [first]) => {
+        (SelectorKind::PlayersInTurnOrderFrom, [first, step @ ..]) => {
             let first = player_value(registers, first.index)?;
             // A player who left the game has no turn to start with.
             let mut players = queries.players_in_turn_order();
             let start = players.iter().position(|player| *player == first);
             players.rotate_left(start.unwrap_or_default());
+            if let [step] = step
+                && int_value(registers, step.index)? < 0
+                && let Some(others) = players.get_mut(1..)
+            {
+                others.reverse();
+            }
             Ok(RuntimeValue::PlayerSet(bounded(players, maximum)?))
         }
         (SelectorKind::ObjectsByControllerInTurnOrder, [objects]) => {

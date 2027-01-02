@@ -260,6 +260,15 @@ pub fn lower_player(
             let of = lower_player(lowering, scope, of)?;
             Ok(seated(scope, of, matches!(side, ir::SeatSide::Left)))
         }
+        // "The next player in that direction". The step is known since the
+        // start of the visits.
+        ir::PlayerRef::InChosenDirection {
+            from: Some(from),
+            among: None,
+        } if let Some(step) = scope.direction_step => {
+            let from = lower_player(lowering, scope, from)?;
+            Ok(seated_by(scope, from, step))
+        }
         ir::PlayerRef::Acting => scope.acting_player.ok_or_else(|| {
             lowering.refuse(
                 "PlayerRef",
@@ -758,9 +767,38 @@ fn owner_of(
     ))
 }
 
+/// The step from seat to seat in the direction that this resolution chose. The
+/// choice numbers the printed order, left and right.
+pub(super) fn direction_step(scope: &mut Scope) -> Option<Register> {
+    if scope.direction_step.is_none() {
+        let chosen = scope.chosen_direction.take()?;
+        super::listed_choice::read(scope, chosen);
+        let (one, two) = (scope.emitter.constant(1), scope.emitter.constant(2));
+        let twice = scope.emitter.register(ValueType::Int);
+        scope.emitter.push(Operation::CheckedMultiply {
+            out: twice,
+            left: chosen,
+            right: two,
+        });
+        let step = scope.emitter.register(ValueType::Int);
+        scope.emitter.push(Operation::CheckedSubtract {
+            out: step,
+            left: one,
+            right: twice,
+        });
+        scope.direction_step = Some(step);
+    }
+    scope.direction_step
+}
+
 /// The player next to `of` in seat order: turn order goes to the left.
 pub(super) fn seated(scope: &mut Scope, of: Register, left: bool) -> Register {
     let seats = scope.emitter.constant(if left { 1 } else { -1 });
+    seated_by(scope, of, seats)
+}
+
+/// The player that many seats after `of`.
+fn seated_by(scope: &mut Scope, of: Register, seats: Register) -> Register {
     let player = scope.emitter.register(ValueType::Player);
     scope.emitter.require(Capability::StateQuery);
     scope.emitter.push(Operation::Query {
