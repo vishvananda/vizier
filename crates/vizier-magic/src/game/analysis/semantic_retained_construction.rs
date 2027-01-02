@@ -458,9 +458,9 @@ pub(in crate::game::analysis) fn reconstruct_object_role<H>(
                             .is_some_and(|face| face.escape.is_some()))
                     || (cast_method == Some(crate::game::jump_start::JUMP_START_CAST)
                         && crate::game::jump_start::has(&engine.pack, card.face.face))
-                    // A printed and a granted mayhem both cast from there.
-                    || cast_method
+                    || (cast_method
                         == Some(crate::game::graveyard_discard::GRAVEYARD_DISCARD_CAST)
+                        && crate::game::graveyard_discard::has(&engine.pack, card.face.face))
                     || (cast_method == Some(crate::game::retrace::RETRACE_CAST)
                         && crate::game::retrace::has(&engine.pack, card.face.face)))
             }) {
@@ -488,7 +488,7 @@ pub(in crate::game::analysis) fn reconstruct_object_role<H>(
             {
                 engine.location(crate::state::ZoneKind::Hand, Some(actor))
             } else {
-                cast_from
+                unstated_origin(engine, cast_from, references.spell_is_copy)
             };
             ObjectRole::Spell(vizier_core::Shared::new(SpellState {
                 controller: row
@@ -530,6 +530,24 @@ pub(in crate::game::analysis) fn reconstruct_object_role<H>(
         }
     };
     Ok(role)
+}
+
+/// The origin of a cast that the row does not name. `placed` is the zone of
+/// the card that stands for the spell. Where a row states each cast from a
+/// hand, a row without that statement was cast from another zone, and the
+/// command zone stands for it: no test of an origin names that zone.
+fn unstated_origin(engine: &MagicEngine, placed: ObjectLocation, copy: bool) -> ObjectLocation {
+    let hand = engine
+        .rules_query()
+        .active_game()
+        .regions
+        .get(placed.region)
+        .is_some_and(|region| region.kind == crate::state::ZoneKind::Hand);
+    if hand && !copy && engine.pack.records_cast_origins() {
+        engine.location(crate::state::ZoneKind::Command, None)
+    } else {
+        placed
+    }
 }
 
 /// A paid Cleave casting form is a public mode of the known spell face.
