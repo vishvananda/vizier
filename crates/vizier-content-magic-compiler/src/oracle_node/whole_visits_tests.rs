@@ -197,6 +197,29 @@ fn picks_for_each_player_pass_control_at_once() {
     }
 }
 
+/// The offer is one loop, and a second loop gives each opponent who drew an
+/// effect of their own.
+#[test]
+fn each_accepting_opponent_gets_an_effect_of_their_own() {
+    let program = compile(
+        "Sorcery",
+        "Each player may draw a card. Each opponent who does can't attack you during their next turn.",
+    )
+    .unwrap();
+    let effects =
+        |operations: &[Operation]| applies(operations, ActionKind::CreateContinuousEffect);
+    assert!(
+        loops(&program)
+            .last()
+            .is_some_and(|(_, visit)| effects(visit) > 0),
+        "{program:?}"
+    );
+    assert_eq!(
+        effects(&program.operations),
+        effects(loops(&program).last().unwrap().1)
+    );
+}
+
 #[test]
 fn a_chosen_direction_stays_refused() {
     refused(

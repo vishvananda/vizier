@@ -42,6 +42,9 @@ struct Part {
     losses: bool,
     /// Continuous effects, one for each object of the part (rule 611.2c).
     effects: bool,
+    /// The captures since the last effect: whether one is the part's own, and
+    /// whether one is shared with the other parts.
+    captured: (bool, bool),
     /// The part adds to a set that an instruction after the loop takes.
     gathers: bool,
     /// The body ends in a shuffle instruction of its own.
@@ -882,6 +885,7 @@ fn one_part_each(
         body.instructions.as_slice(),
         [ir::Instruction::Effect {
             operation: ir::Operation::CreateTokens { .. }
+                | ir::Operation::CreateContinuousEffect { .. }
                 | ir::Operation::SetLifeTotal { .. }
                 | ir::Operation::Keyword {
                     action: ir::KeywordAction::LoseGame,
@@ -923,6 +927,10 @@ fn one_part_each(
             return Err(lowering.refuse("Instruction", instruction, NodeCapability::Engine(gap)));
         }
     };
+    if part.captured.1 {
+        let gap = NodeCapability::Engine("effect of one visit on a shared object");
+        return Err(lowering.refuse("Instruction", instruction, gap));
+    }
     // Damage of all parts is one event, also when it is the whole program
     // (rule 608.2f). Every amount is read before it (rule 608.2h).
     // Damage and directed game loss are each one simultaneous event across
@@ -983,8 +991,10 @@ fn one_part_each(
         (false, true, false, false, false)
         | (false, false, true, false, false)
         | (false, false, false, true, false)
-        | (false, false, false, false, true)
             if !among => {}
+        // Each player has effects of their own. No player can see the order
+        // in which one instruction makes them.
+        (false, false, false, false, true) => {}
         (true, false, false, false, false)
         | (false, true, false, false, false)
         | (false, false, false, true, false) => {
@@ -997,7 +1007,7 @@ fn one_part_each(
         }
         // The visits change nothing.
         (false, false, false, false, false) if part.gathers => {}
-        (false, false, true, false, false) | (false, false, false, false, true) => {
+        (false, false, true, false, false) => {
             return Err(lowering.refuse("Instruction", instruction, within));
         }
         _ => {
@@ -1121,20 +1131,30 @@ fn combine(operations: Vec<Operation>, part: &mut Part) -> Result<Vec<Operation>
                 }
                 require_own(part, inputs)?;
             }
-            // The captures name the objects and values of the next effect,
-            // so each one must come from this player's part.
+            // The captures name the objects and values of the next effect.
+            // "That player can't attack you" is one effect for each player,
+            // so what it names must be this player's own in one part only.
             Operation::Capture { capture_tag, value } => {
-                require_own(part, std::slice::from_ref(value))?;
+                let own = require_own(part, std::slice::from_ref(value));
                 if vizier_rules::choice_prefix::gathered_capture(*capture_tag) {
+                    own?;
                     part.gathers = true;
                 } else {
+                    part.captured.0 |= own.is_ok();
+                    part.captured.1 |= own.is_err();
                     part.effects = true;
                 }
             }
             Operation::ApplyAction {
                 kind: ActionKind::CreateContinuousEffect,
                 ..
-            } => part.effects = true,
+            } => {
+                let (own, shared) = std::mem::take(&mut part.captured);
+                if shared && !own {
+                    return Err("effect of one visit on a shared object");
+                }
+                part.effects = true;
+            }
             // A skip waits for its own player's next turn part (CR
             // 614.10a). No player can see the order of these records.
             Operation::ApplyAction {
