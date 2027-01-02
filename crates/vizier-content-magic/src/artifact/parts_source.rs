@@ -76,6 +76,17 @@ pub fn load_pack_cards(path: &Path, oracle_ids: &[&str]) -> Result<LoadedMatchCo
     }
 }
 
+/// [`load_pack_cards`] for a caller that keeps the loaded pack between matches.
+///
+/// # Errors
+/// Refuses a card that the pack does not have.
+pub fn select_pack_cards(
+    pack: &LoadedCardPack,
+    oracle_ids: &[&str],
+) -> Result<LoadedMatchContent, PartsError> {
+    loader::select_cards(pack, &oracle_ids.iter().copied().collect())
+}
+
 /// Reads one byte more than the largest artifact at most.
 fn read_artifact(path: &Path) -> Result<Vec<u8>, PartsError> {
     let limit = u64::try_from(super::super::codec::MAX_ARTIFACT_BYTES)
