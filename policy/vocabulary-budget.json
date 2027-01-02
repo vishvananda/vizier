@@ -1881,6 +1881,15 @@
         "Mandate of Peace ends the combat phase, and Merciful Mandate lets its controller do so.",
         "EndTheTurn moves to the cleanup step and skips the second main phase."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "PhaseInCreatures",
+      "operation": "Phase in each phased-out creature (rule 702.26).",
+      "consumers": [
+        "Time and Tide phases in all phased-out creatures while those with phasing phase out.",
+        "The phase out actions take permanents that a selection sees, and no selection sees a phased-out permanent."
+      ]
     }
   ]
 }

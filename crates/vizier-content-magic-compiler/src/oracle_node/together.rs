@@ -73,17 +73,28 @@ fn capture_first(scope: &mut Scope, block: Vec<Operation>) -> Vec<Operation> {
 }
 
 /// "Untap all tapped creatures and tap all untapped creatures": each set is
-/// read before the first permanent changes (rule 608.2c). Tapping is an
-/// action of the engine, which joins no batch of proposals. `None` is an
+/// read before the first permanent changes (rule 608.2c). Tapping and phasing
+/// are actions of the engine, which join no batch of proposals. Phasing in
+/// reads the permanents as they were before the instruction. `None` is an
 /// instruction of another shape. Work: the operations of the block.
 fn reads_before_taps(
     operations: &[ir::Operation],
     block: Vec<Operation>,
 ) -> Option<Vec<Operation>> {
-    if !operations
+    let tapping = operations
         .iter()
-        .all(|one| matches!(one, ir::Operation::SetTapped { .. }))
-    {
+        .all(|one| matches!(one, ir::Operation::SetTapped { .. }));
+    let phasing = operations.iter().all(|one| {
+        matches!(
+            one,
+            ir::Operation::KeywordEach {
+                action: ir::ObjectKeywordAction::PhaseIn
+                    | ir::ObjectKeywordAction::PhaseOut { until: None },
+                ..
+            }
+        )
+    });
+    if !tapping && !phasing {
         return None;
     }
     let (actions, mut ordered): (Vec<_>, Vec<_>) = block

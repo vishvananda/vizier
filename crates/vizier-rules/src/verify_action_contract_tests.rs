@@ -45,6 +45,8 @@ pub(super) fn assert_core_action_contracts() {
                 // Ending the turn names no object or player.
                 | ActionKind::EndTheTurn
                 | ActionKind::EndCombatPhase
+                // Every phased-out creature phases in.
+                | ActionKind::PhaseInCreatures
                 // The controller of the resolving ability is the player who gives.
                 | ActionKind::RecordGivenGift
         ) {
