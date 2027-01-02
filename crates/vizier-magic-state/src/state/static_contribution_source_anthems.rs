@@ -603,6 +603,16 @@ pub(super) fn compute_trigger_mask(
             let Some(ability) = catalog.ability(ability_id) else {
                 return u32::MAX;
             };
+            // The activation of a mana ability can trigger the ability that it
+            // is linked with (rule 603.12).
+            if ability.link.is_some()
+                && ability
+                    .activation
+                    .as_ref()
+                    .is_some_and(|activation| activation.is_mana_ability)
+            {
+                mask |= battlefield_trigger_bits::SPELL_OR_ABILITY;
+            }
             if ability.kind != AbilityKind::Triggered {
                 continue;
             }

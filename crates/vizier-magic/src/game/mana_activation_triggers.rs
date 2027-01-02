@@ -1,6 +1,6 @@
 use std::{collections::BTreeSet, num::NonZeroU32, sync::Arc};
 use vizier_content_magic::{
-    AbilityDefinition, AbilityKind, AbilityTrait, AbilityZone, ActivationTracking,
+    AbilityDefId, AbilityDefinition, AbilityKind, AbilityTrait, AbilityZone, ActivationTracking,
     SourceTapCondition, TargetObjectDomain, TargetPredicate, TriggerActivationCostFilter,
     TriggerActivationKindFilter, TriggerCapture, TriggerControllerScope, TriggerSubject,
     activation_keyword,
@@ -74,44 +74,42 @@ pub(super) fn collect(
         // The grant of the ability can end with the event that it paid for, as
         // a grant that lasts until the card is cast from exile does. Any other
         // ability that the source does not have is a fault.
-        let (activated, taps_source, is_mana_ability, tracking) =
-            if matches!(shape, Err(EngineFault::ManaAbilityShape))
-                && super::duration_occurrence::ended_a_grant_to(
-                    events,
-                    observation.activation.source,
-                )
-            {
-                (
-                    activation_characteristics(query, &reference)?,
-                    tap_event(events, observation.activation.source).is_some(),
-                    true,
-                    ActivationTracking::None,
-                )
-            } else {
-                shape?
-            };
+        let activated = if matches!(shape, Err(EngineFault::ManaAbilityShape))
+            && super::duration_occurrence::ended_a_grant_to(events, observation.activation.source)
+        {
+            ActivatedShape {
+                ability: None,
+                characteristics: activation_characteristics(query, &reference)?,
+                taps_source: tap_event(events, observation.activation.source).is_some(),
+                is_mana_ability: true,
+                tracking: ActivationTracking::None,
+            }
+        } else {
+            shape?
+        };
         let Some(caused_by) = activation_event(
             events,
             query.address().game,
             observation.activation.source,
             observation.player,
-            taps_source,
+            activated.taps_source,
         ) else {
             continue;
         };
         collect_observation(
             query,
             &ActivationObservation {
+                ability: activated.ability,
                 object: observation.activation.source,
                 stack_object: None,
                 controller: observation.player,
-                taps_source,
-                is_mana_ability,
+                taps_source: activated.taps_source,
+                is_mana_ability: activated.is_mana_ability,
                 // A mana ability is no loyalty ability (rule 605.1a).
                 is_loyalty_ability: false,
-                tracking,
+                tracking: activated.tracking,
                 keywords: 0,
-                characteristics: activated,
+                characteristics: activated.characteristics,
                 origin: activation_origin(query, &reference),
                 caused_by,
             },
@@ -156,6 +154,7 @@ pub(super) fn collect(
         collect_observation(
             query,
             &ActivationObservation {
+                ability: Some(stack.definition),
                 object: activated_object,
                 stack_object: Some(object.id),
                 controller: stack.controller,
@@ -241,6 +240,9 @@ impl ActivationOrigin {
 }
 
 struct ActivationObservation {
+    /// The activated ability. None is one whose grant ended with the event
+    /// that it paid for.
+    ability: Option<AbilityDefId>,
     object: ObjectId,
     stack_object: Option<ObjectId>,
     controller: PlayerId,
@@ -319,6 +321,23 @@ fn collect_observation(
                 std::iter::repeat_n(trigger, matched.instances)
             }),
     );
+    // "When you do" of a mana ability triggers as that ability is activated,
+    // and waits until a player would get priority (rules 603.3 and 603.12).
+    if observation.is_mana_ability
+        && let Some(reflexive) = observation
+            .ability
+            .and_then(|id| super::reflexive_creation::companion(query.pack.catalog(), id))
+    {
+        let ability = query.pack.catalog().ability(reflexive);
+        output.push(ObservedTrigger {
+            address: query.address(),
+            ability: ability.ok_or(EngineFault::AbilityDefinition)?.clone(),
+            source: tapped.clone(),
+            controller: observation.controller,
+            caused_by: observation.caused_by,
+            captured: Vec::new(),
+        });
+    }
     for waiting in super::graveyard_watchers::watching(
         query,
         vizier_content_magic::TriggerEventKind::AbilityActivated,
@@ -823,8 +842,13 @@ fn triggered_mana_matches(
     if !has_activation_trigger_sources(query) {
         return Ok(Vec::new());
     }
-    let (characteristics, taps_source, is_mana_ability, tracking) =
-        activation_shape(query, activation, &ObjectReference::Live(activation.source))?;
+    let ActivatedShape {
+        ability,
+        characteristics,
+        taps_source,
+        is_mana_ability,
+        tracking,
+    } = activation_shape(query, activation, &ObjectReference::Live(activation.source))?;
     // An addition need not involve the tap symbol (rule 106.12).
     if !is_mana_ability || (!taps_source && produced.is_empty()) {
         return Ok(Vec::new());
@@ -832,6 +856,7 @@ fn triggered_mana_matches(
     matching_activations(
         query,
         &ActivationObservation {
+            ability,
             object: activation.source,
             stack_object: None,
             controller: player,
@@ -857,8 +882,13 @@ pub(super) fn apply_mana_production_modifications(
     let Some(produced_by) = units.first().map(|unit| unit.produced_by) else {
         return Ok(units);
     };
-    let (characteristics, taps_source, _, _) =
-        activation_shape(query, activation, &ObjectReference::Live(activation.source))?;
+    let ActivatedShape {
+        ability: _,
+        characteristics,
+        taps_source,
+        is_mana_ability: _,
+        tracking: _,
+    } = activation_shape(query, activation, &ObjectReference::Live(activation.source))?;
     let Some(land) = query.pack.land_type() else {
         return Ok(units);
     };
@@ -986,11 +1016,17 @@ pub(super) fn prospective_triggers(
     activation: ManaAbilityActivation,
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<(), EngineFault> {
-    let (characteristics, taps_source, is_mana_ability, tracking) =
-        activation_shape(query, activation, &ObjectReference::Live(activation.source))?;
+    let ActivatedShape {
+        ability,
+        characteristics,
+        taps_source,
+        is_mana_ability,
+        tracking,
+    } = activation_shape(query, activation, &ObjectReference::Live(activation.source))?;
     collect_observation(
         query,
         &ActivationObservation {
+            ability,
             object: activation.source,
             stack_object: None,
             controller: player,
@@ -1140,11 +1176,20 @@ fn activation_event(
     })
 }
 
+/// What the observers ask of an activated ability and its source.
+struct ActivatedShape {
+    ability: Option<AbilityDefId>,
+    characteristics: Arc<CurrentCharacteristics>,
+    taps_source: bool,
+    is_mana_ability: bool,
+    tracking: ActivationTracking,
+}
+
 fn activation_shape(
     query: RulesQuery<'_>,
     activation: ManaAbilityActivation,
     reference: &ObjectReference,
-) -> Result<(Arc<CurrentCharacteristics>, bool, bool, ActivationTracking), EngineFault> {
+) -> Result<ActivatedShape, EngineFault> {
     let current = activation_characteristics(query, reference)?;
     let source = query
         .reference_object(reference)
@@ -1160,21 +1205,21 @@ fn activation_shape(
         &intrinsic,
     )
     .ok_or(EngineFault::AbilityDefinition)?;
-    let Some(cost) = definitions
+    let Some((id, cost)) = definitions
         .find(|(ordinal, ability)| {
             *ordinal == activation.ability_ordinal && ability.kind == AbilityKind::Activated
         })
-        .map(|(_, ability)| ability)
-        .and_then(|ability| ability.activation.as_ref())
+        .and_then(|(_, ability)| Some((ability.id, ability.activation.as_ref()?)))
     else {
         return Err(EngineFault::ManaAbilityShape);
     };
-    Ok((
-        current.clone(),
-        cost.taps_source,
-        cost.is_mana_ability,
-        cost.tracking,
-    ))
+    Ok(ActivatedShape {
+        ability: Some(id),
+        characteristics: current.clone(),
+        taps_source: cost.taps_source,
+        is_mana_ability: cost.is_mana_ability,
+        tracking: cost.tracking,
+    })
 }
 
 fn activation_reference(

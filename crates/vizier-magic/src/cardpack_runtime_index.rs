@@ -876,6 +876,16 @@ fn scan_abilities(catalog: &DefinitionCatalog) -> u64 {
         {
             flags |= HAS_ATTACHMENT_INFORMATION;
         }
+        // The activation of a mana ability triggers "when you do" of that
+        // ability (rule 603.12).
+        if flags & HAS_MANA_ACTIVATION_TRIGGERS == 0
+            && is_mana_ability(ability)
+            && catalog
+                .linked_ability_with_role(ability.id, vizier_content_magic::REFLEXIVE_LINK_ROLE)
+                .is_some()
+        {
+            flags |= HAS_MANA_ACTIVATION_TRIGGERS;
+        }
         if flags & HAS_MANA_DAMAGE == 0
             && is_mana_ability(ability)
             && ability
