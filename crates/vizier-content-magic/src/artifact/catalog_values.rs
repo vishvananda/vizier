@@ -189,16 +189,7 @@ pub(super) fn encode_trigger(
         crate::TriggerActivationCostFilter::DoesNotTapSource => 2,
         crate::TriggerActivationCostFilter::TapsSource => 3,
     });
-    encoder.u8(match trigger.activation_kind_filter {
-        crate::TriggerActivationKindFilter::Any => 1,
-        crate::TriggerActivationKindFilter::Mana => 2,
-        crate::TriggerActivationKindFilter::NonMana => 3,
-        crate::TriggerActivationKindFilter::Loyalty => 4,
-        crate::TriggerActivationKindFilter::Exhaust => 5,
-        crate::TriggerActivationKindFilter::PowerUp => 6,
-        crate::TriggerActivationKindFilter::ManaOfChosenColor => 7,
-        crate::TriggerActivationKindFilter::Keyword(mask) => 32 + mask,
-    });
+    encoder.u8(trigger.activation_kind_filter.tag());
     encode_option_id(encoder, trigger.condition_program)?;
     encoder.option(
         trigger.intervening_condition.as_ref(),
@@ -298,16 +289,10 @@ pub(super) fn decode_trigger(
             3 => crate::TriggerActivationCostFilter::TapsSource,
             tag => return Err(unknown("trigger activation cost filter", tag)),
         },
-        activation_kind_filter: match decoder.u8()? {
-            1 => crate::TriggerActivationKindFilter::Any,
-            2 => crate::TriggerActivationKindFilter::Mana,
-            3 => crate::TriggerActivationKindFilter::NonMana,
-            4 => crate::TriggerActivationKindFilter::Loyalty,
-            5 => crate::TriggerActivationKindFilter::Exhaust,
-            6 => crate::TriggerActivationKindFilter::PowerUp,
-            7 => crate::TriggerActivationKindFilter::ManaOfChosenColor,
-            tag @ 33..=63 => crate::TriggerActivationKindFilter::Keyword(tag - 32),
-            tag => return Err(unknown("trigger activation kind filter", tag)),
+        activation_kind_filter: {
+            let tag = decoder.u8()?;
+            crate::TriggerActivationKindFilter::from_tag(tag)
+                .ok_or_else(|| unknown("trigger activation kind filter", tag))?
         },
         condition_program: decode_option_id(decoder)?,
         intervening_condition: decoder.option(trigger_condition::decode)?,

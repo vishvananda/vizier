@@ -720,12 +720,51 @@ pub enum TriggerActivationKindFilter {
     PowerUp,
     /// One or more mana of the observer's recorded color in this production.
     ManaOfChosenColor,
+    /// One or more mana of this kind in the production of a tap for mana
+    /// (rule 106.12).
+    ManaOfKind(crate::ManaKind),
     /// An ability of one of the keywords of an [`activation_keyword`] mask
     /// that is not empty.
     Keyword(u8),
 }
 
 impl TriggerActivationKindFilter {
+    /// The number that the catalog and both of its hashes store.
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Any => 1,
+            Self::Mana => 2,
+            Self::NonMana => 3,
+            Self::Loyalty => 4,
+            Self::Exhaust => 5,
+            Self::PowerUp => 6,
+            Self::ManaOfChosenColor => 7,
+            Self::Keyword(mask) => 32 + mask,
+            Self::ManaOfKind(kind) => 64 + crate::mana::mana_kind_bit(kind),
+        }
+    }
+
+    /// The filter of one stored number.
+    #[must_use]
+    pub fn from_tag(tag: u8) -> Option<Self> {
+        Some(match tag {
+            1 => Self::Any,
+            2 => Self::Mana,
+            3 => Self::NonMana,
+            4 => Self::Loyalty,
+            5 => Self::Exhaust,
+            6 => Self::PowerUp,
+            7 => Self::ManaOfChosenColor,
+            33..=63 => Self::Keyword(tag - 32),
+            65..=96 if (tag - 64).is_power_of_two() => {
+                let kind = i64::from((tag - 64).trailing_zeros());
+                Self::ManaOfKind(crate::mana_kind_from_program_tag(kind)?)
+            }
+            _ => return None,
+        })
+    }
+
     /// A mana tap observes the activation with its tap cost. A mana addition
     /// can also come from an ability without that cost (rules 106.12, 605.1b).
     #[must_use]
@@ -733,7 +772,7 @@ impl TriggerActivationKindFilter {
         matches!(
             (self, cost),
             (
-                Self::Mana | Self::ManaOfChosenColor,
+                Self::Mana | Self::ManaOfChosenColor | Self::ManaOfKind(_),
                 TriggerActivationCostFilter::TapsSource
             ) | (Self::ManaOfChosenColor, TriggerActivationCostFilter::Any)
         )

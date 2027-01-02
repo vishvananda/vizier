@@ -103,7 +103,7 @@ impl ManaKindSet {
     }
 }
 
-const fn mana_kind_bit(kind: ManaKind) -> u8 {
+pub(crate) const fn mana_kind_bit(kind: ManaKind) -> u8 {
     1 << match kind {
         ManaKind::White => 0,
         ManaKind::Blue => 1,
