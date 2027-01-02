@@ -77,9 +77,14 @@ fn several_matching_sources_are_one_observation_per_player() {
 }
 
 #[test]
-fn damage_observer_near_misses_stay_refused() {
-    // The observation keeps no value of its event for a condition.
-    let text = "Whenever a creature you control with a +1/+1 counter on it deals combat damage to a player, if that player controls an artifact, draw a card.";
+fn a_condition_can_ask_about_the_one_damaged_player() {
+    observed(
+        "Whenever a creature you control with a +1/+1 counter on it deals combat damage to a player, if that player controls an artifact, draw a card.",
+        DamageWatchGrouping::EachPair,
+        DamagedPlayers::Any,
+    );
+    // One observation of several dealers keeps no one dealer for the condition.
+    let text = "Whenever one or more creatures you control deal combat damage to a player, if that creature has flying, draw a card.";
     assert!(compile(text).is_err(), "{text}");
 }
 
