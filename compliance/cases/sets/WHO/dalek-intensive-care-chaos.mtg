@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.WHO.dalek-intensive-care-chaos";
+case = "Chaos makes a Dalek deal damage equal to its power to a creature of an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 58;
+tags = ["set:WHO", "Dalek Intensive Care"];
+covers = ["311.7", "120.1"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2edd018b-6d82-4ff1-b9d0-5da9b628af3f" as $p { owner = A; zone = command; }
+  zone A.planar_deck bottom_to_top { card oracle "208c0d17-de21-4441-bdf0-0c4554db02c7" as $q { owner = A; } }
+  card oracle "af4f192a-9565-4377-b359-835fe4396e85" as $st { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "95d018f4-7f97-4b2c-abb4-cef69031caa1" as $d { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0d3d0da2-73fe-4f8a-b13c-23981eb7e2ee" as $o { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl3 { owner = B; } }
+}
+
+actions {
+  A activate $st ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $p choice 0 = $d;
+  A choose for $p choice 1 = $o;
+  A pass priority;
+  B pass priority;
+}
