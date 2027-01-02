@@ -403,13 +403,13 @@ fn valid_ability_link(ability: &AbilityDefinition, catalog: &DefinitionCatalog) 
     });
     // A created ability that schedules another one is the reference of a group
     // of its own, and keeps the link to what created it.
-    let referenced = references == 1
+    let has_creator = references == 1
         || references == 0
             && catalog
                 .linked_ability_with_role(ability.id, AbilityLinkRole::LinkedReference)
                 .and_then(|creator| catalog.ability(creator)?.link)
                 .is_some_and(|creator| creator.creates(link));
-    referenced
+    has_creator
         && pairs == 1
         && (!source_reflexive
             || crate::regeneration_shield_rider::for_child(catalog, ability).is_some()
