@@ -519,6 +519,8 @@ pub(crate) mod limits;
 mod listed_choice;
 #[cfg(test)]
 mod loop_decisions_tests;
+#[cfg(test)]
+mod loop_draws_tests;
 mod loop_flips;
 #[cfg(test)]
 mod loop_flips_tests;

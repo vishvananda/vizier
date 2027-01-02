@@ -521,6 +521,14 @@ fn read(
         .then(|| (before, after, load(after), last))
 }
 
+/// Whether the instruction of `result` draws cards and does nothing else.
+pub(super) fn draws(scope: &Scope, result: u32) -> bool {
+    scope
+        .performed
+        .get(&result)
+        .is_some_and(|instruction| instruction.total == vizier_rules::PERFORMED_DRAWS_CAPTURE)
+}
+
 /// The amount that the instruction of `result` performed. `None` is a result
 /// with no amount, or an instruction whose place the program no longer shows.
 pub(super) fn amount(scope: &mut Scope, result: u32) -> Option<Register> {
