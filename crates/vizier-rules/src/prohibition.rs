@@ -706,6 +706,11 @@ pub enum LiveRule {
     /// The player that the effect captured, its second capture, can't
     /// sacrifice it (rule 101.2). Another player who controls it can.
     CantBeSacrificedByCapturedPlayer,
+    /// It can't attack a permanent that the next statement of its
+    /// contribution describes, such as a planeswalker of one subtype that
+    /// the controller of the effect controls (rule 508.1c). Players stay
+    /// open to it.
+    CantAttackDescribed,
 }
 
 /// When within the duration of its effect a live rule applies.
@@ -869,6 +874,7 @@ impl LiveRule {
             Self::CantBeTargetedByOpponents => 28,
             Self::CantAttackCapturedPlayer => 29,
             Self::CantBeSacrificedByCapturedPlayer => 30,
+            Self::CantAttackDescribed => 31,
         }
     }
 
@@ -898,6 +904,7 @@ impl LiveRule {
             28 => Some(Self::CantBeTargetedByOpponents),
             29 => Some(Self::CantAttackCapturedPlayer),
             30 => Some(Self::CantBeSacrificedByCapturedPlayer),
+            31 => Some(Self::CantAttackDescribed),
             _ => None,
         }
     }

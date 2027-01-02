@@ -256,6 +256,13 @@ pub(super) fn rule_effect(
     {
         return live::create_block_restriction(lowering, scope, operation, effect, blockers);
     }
+    if let ir::RuleChange::Prohibit(ir::ObjectAction::Attack(ir::AttackDefenders::Objects(
+        attacked,
+    ))) = rule
+        && live::described(effect.affected, effect.evaluation).is_some()
+    {
+        return live::create_described_attack_ban(lowering, scope, operation, effect, attacked);
+    }
     // One permanent, and one player who can target it (rule 702.18a).
     if let ir::RuleChange::TargetableDespite {
         sources: ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(player)),
