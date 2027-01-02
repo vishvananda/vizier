@@ -160,8 +160,15 @@ pub(super) fn binding<'a>(
     let role = EventRole::ALL
         .into_iter()
         .find(|role| event_parameter(program, *role) == Some(parameter));
+    // The values of the event, or those that the creator kept.
+    let (event, kept) = crate::game::created_watchers::split_kept(captured);
+    let captured = if role.is_some_and(|role| EventRole::KEPT.contains(&role)) {
+        kept
+    } else {
+        event
+    };
     match role {
-        Some(EventRole::Player) => captured
+        Some(EventRole::Player | EventRole::KeptPlayer) => captured
             .iter()
             .find_map(|value| {
                 if let TypedValue::Player(player) = value {
@@ -171,7 +178,7 @@ pub(super) fn binding<'a>(
                 }
             })
             .map_or(EventBinding::Missing, EventBinding::Player),
-        Some(EventRole::Object | EventRole::Dealer) => captured
+        Some(EventRole::Object | EventRole::Dealer | EventRole::KeptObject) => captured
             .iter()
             .find_map(|value| {
                 if let TypedValue::Object(object) = value {
@@ -181,7 +188,7 @@ pub(super) fn binding<'a>(
                 }
             })
             .map_or(EventBinding::Missing, EventBinding::Object),
-        Some(EventRole::Amount) => captured
+        Some(EventRole::Amount | EventRole::KeptNumber) => captured
             .iter()
             .find_map(|value| {
                 if let TypedValue::Integer(amount) = value {

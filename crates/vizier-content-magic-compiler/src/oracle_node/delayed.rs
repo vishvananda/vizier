@@ -1528,7 +1528,8 @@ fn delayed_control_checks_recipient_object_and_duration() {
 }
 
 /// Watch the original source for either departure or untapping, and retain
-/// the target captured by the resolving ability for the linked program.
+/// the target captured by the resolving ability for the linked program that
+/// destroys it. Any other body is an ordinary created ability.
 fn source_release(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -1556,6 +1557,13 @@ fn source_release(
         || !events
             .iter()
             .any(|event| is_source_event(event, ir::ObjectEvent::BecomesUntapped))
+        || !matches!(
+            body.instructions.as_slice(),
+            [ir::Instruction::Effect {
+                operation: ir::Operation::Destroy { .. },
+                ..
+            }]
+        )
     {
         return None;
     }

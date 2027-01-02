@@ -103,13 +103,12 @@ fn created_watch(
     let RulesSource::Object(source) = &effect.source else {
         return Err(EngineFault::UnsupportedTriggerEffect);
     };
-    let recorded = if let [TypedValue::Object(object)] = effect.captured.as_slice() {
-        Some(object)
-    } else if effect.captured.is_empty() {
-        None
-    } else {
-        return Err(EngineFault::UnsupportedTriggerEffect);
+    let recorded = match super::super::created_watchers::split_kept(&effect.captured).0 {
+        [] => None,
+        [TypedValue::Object(object)] => Some(object),
+        [_, ..] => return Err(EngineFault::UnsupportedTriggerEffect),
     };
+    let first = output.len();
     if let TriggerSubject::MatchingDamage(watch) = trigger.subject {
         let watcher = super::subject_dispatch::matching::Watcher {
             source: source.clone(),
@@ -123,7 +122,7 @@ fn created_watch(
             watcher,
             watch,
             output,
-        )
+        )?;
     } else if trigger.subject == TriggerSubject::ControlledCreatureCombatDamage
         && recorded.is_none()
     {
@@ -133,8 +132,10 @@ fn created_watch(
             (source.clone(), controller, ability),
             None,
             output,
-        )
+        )?;
     } else {
-        Err(EngineFault::UnsupportedTriggerEffect)
+        return Err(EngineFault::UnsupportedTriggerEffect);
     }
+    super::super::created_watchers::give_kept(&effect.captured, &mut output[first..]);
+    Ok(())
 }

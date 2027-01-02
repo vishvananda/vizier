@@ -394,6 +394,13 @@ pub(super) fn lower(
             NodeCapability::Engine(missing_schedule(operation)),
         ));
     };
+    // A watcher of the step keeps what a schedule of it cannot.
+    if scope.resolution == Resolution::Triggered
+        && named.is_none()
+        && super::super::held_target::needs_record(scope, body)
+    {
+        return super::created_trigger::waiting(lowering, scope, operation);
+    }
     if (scope.resolution == Resolution::Spell || scope.spell_mode)
         && scope.loop_player.is_none()
         && named.is_none()

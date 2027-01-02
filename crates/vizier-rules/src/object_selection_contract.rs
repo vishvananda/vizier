@@ -172,6 +172,23 @@ pub const fn performed_total_capture(tag: u16) -> bool {
 /// receives this object and no other capture (rule 603.7c).
 pub const SCHEDULED_REFERENCE_CAPTURE: u16 = 65_480;
 
+/// What a created triggered ability keeps of its creator for its body: one
+/// object, one player and one number. Its registration takes them by these
+/// tags, and the body names each one by role (rule 603.7c).
+pub const KEPT_OBJECT_CAPTURE: u16 = 65_213;
+pub const KEPT_PLAYER_CAPTURE: u16 = 65_214;
+pub const KEPT_NUMBER_CAPTURE: u16 = 65_215;
+
+/// Whether a capture belongs to the creation of a triggered ability alone, so
+/// that no other action of the same program receives it (rule 603.7c).
+#[must_use]
+pub const fn kept_by_created_ability(tag: u16) -> bool {
+    matches!(
+        tag,
+        KEPT_OBJECT_CAPTURE | KEPT_PLAYER_CAPTURE | KEPT_NUMBER_CAPTURE
+    )
+}
+
 /// The set of objects that a delayed trigger takes from its creator, such as
 /// the cards that an earlier move put into exile. The scheduled program
 /// receives these objects and no other capture (rule 603.7c).
@@ -183,7 +200,7 @@ pub const SCHEDULED_TURN_PLAYER_CAPTURE: u16 = 65_478;
 
 /// The first tag of the captures that have a meaning of their own. A capture
 /// that a program only counts up to take stays below it.
-pub const FIRST_RESERVED_CAPTURE: u16 = 65_350;
+pub const FIRST_RESERVED_CAPTURE: u16 = 65_210;
 
 /// Every named capture of this crate is in the reserved range, and no two of
 /// them have the same number.
@@ -234,6 +251,9 @@ const _: () = {
         SCHEDULED_REFERENCE_CAPTURE,
         SCHEDULED_SET_CAPTURE,
         SCHEDULED_TURN_PLAYER_CAPTURE,
+        KEPT_OBJECT_CAPTURE,
+        KEPT_PLAYER_CAPTURE,
+        KEPT_NUMBER_CAPTURE,
         crate::CLASH_WIN_CAPTURE,
         crate::DISCOVERED_CARD_CAPTURE,
         crate::DISCOVERED_MANA_VALUE_CAPTURE,

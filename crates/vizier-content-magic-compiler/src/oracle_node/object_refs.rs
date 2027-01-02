@@ -147,7 +147,7 @@ pub fn lower_object(
             if let Some(target) = scope.bindings.target(slot.0, *index) {
                 return Ok(target.register);
             }
-            if let Some(held) = super::held_target::object(lowering, scope, slot.0, *index) {
+            if let Some(held) = super::held_target::object(scope, slot.0) {
                 return Ok(as_target(scope, held));
             }
             // "Up to one target" is bound as a set of at most one. Its

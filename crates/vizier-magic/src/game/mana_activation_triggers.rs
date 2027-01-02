@@ -405,6 +405,8 @@ fn collect_observation(
                 &tapped,
             ),
         });
+        let last = output.len() - 1;
+        super::created_watchers::give_kept(&created.state.captured, &mut output[last..]);
     }
     super::trigger_rule::apply_uncaused(query, output, first)
 }

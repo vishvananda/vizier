@@ -35,7 +35,7 @@ use crate::oracle_node::bindings::{Resolution, Scope};
 use crate::oracle_node::context::{Lowered, Lowering, NodeCapability, Refused, same_ir};
 use crate::oracle_node::frame::{self, NodeAbility, NodeTriggered};
 use crate::oracle_node::{
-    damage_results, event_stack_object, flow, group, group_trigger, objects, performed,
+    damage_results, event_stack_object, flow, group, group_trigger, held_target, objects, performed,
 };
 use crate::{
     TriggerCapture, TriggerControllerScope, TriggerEventKind, TriggerObservationCondition,
@@ -110,7 +110,10 @@ pub(in crate::oracle_node) fn waiting(
     };
     // In the body of a trigger's delayed trigger, an event word can name an
     // object of either event.
-    if scope.resolution == Resolution::Triggered && reads_an_event(body) {
+    if scope.resolution == Resolution::Triggered
+        && !matches!(event.as_ref(), ir::EventSpec::Turn { .. })
+        && reads_an_event(body)
+    {
         return Err(refuse(
             lowering,
             operation,
@@ -180,6 +183,10 @@ fn create(
         mut body,
         once,
     } = creation;
+    // A spell has no source that could stay tapped.
+    if until == DurationKind::WhileSourceRemainsTapped && scope.resolution == Resolution::Spell {
+        return Err(refuse(lowering, operation, "created trigger duration"));
+    }
     // The engine ends such a duration with the combat phase. Outside combat
     // the turn can have none left, and the watcher would not end. Only an
     // attack trigger is known to resolve in combat (rule 508.1m).
@@ -191,6 +198,15 @@ fn create(
         ));
     }
     join_damage_recipients(&mut event);
+    let release = Release::take(scope, &mut event);
+    // The two events store different values.
+    if release.is_some() && reads_an_event(&body) {
+        return Err(refuse(
+            lowering,
+            operation,
+            "event value of an ability with two events",
+        ));
+    }
     let departure = watches_departures(&event);
     let departed = take_watched_object(&mut event);
     let damaged = take_damage_object(&mut event);
@@ -208,7 +224,7 @@ fn create(
     let one_object = named.is_some() || many;
     // Damage moves no permanent before the resolution ends, so a watcher of
     // departures can follow it as a watcher of one object does (rule 704.3).
-    let keeps = one_object || departure;
+    let keeps = one_object || departure || release.is_some();
     let unchanged = check_creation(lowering, scope, operation, keeps, damage)?;
     let apart = scope.bindings.announces()
         && !scope.emitter.has_no_captures()
@@ -255,26 +271,14 @@ fn create(
             }
             Some(target)
         }
-        Some(Watched::Source) => {
-            // A spell is its own source, which no permanent is.
-            let Some(source) = (scope.resolution != Resolution::Spell)
-                .then(|| scope.source_object())
-                .flatten()
-            else {
-                return Err(refuse(
-                    lowering,
-                    operation,
-                    "created trigger watched object",
-                ));
-            };
-            Some(Recorded::One(objects::as_target(scope, source)))
-        }
+        Some(Watched::Source) => Some(recorded_source(lowering, scope, operation)?),
         None => None,
     };
 
     if let Some(player) = &player {
         player.bind(&mut body);
     }
+    let held = held_target::Held::take(scope, &event, &announcement, &mut body);
 
     // A clause about the object that departs joins the words about it. The
     // stand-in of the event must then add no word of its own.
@@ -291,27 +295,23 @@ fn create(
         body,
         resolution_exception: None,
     };
-    let kept = if once {
-        crate::oracle_node::kept_number::keep(lowering, scope, &printed)?
-    } else {
-        None
-    };
+    let kept = crate::oracle_node::kept_number::keep(lowering, scope, &printed)?;
     // The created ability is not an object's ability, so the creator's zones
     // do not restrict what it observes.
-    let held = crate::oracle_node::held_target::of_creator(scope, &printed, named, kept);
     let zones = lowering.zones.take();
     let outer = std::mem::replace(&mut lowering.created_ability, true);
     let outer_kept = std::mem::replace(&mut lowering.kept_number, kept);
-    let outer_held = std::mem::replace(&mut lowering.held_target, held.map(|held| held.named));
     let created = frame::lower_ability(lowering, &printed);
-    lowering.held_target = outer_held;
     lowering.kept_number = outer_kept;
     lowering.created_ability = outer;
     lowering.zones = zones;
     let NodeAbility::Triggered(mut watcher) = created? else {
         return Err(refuse(lowering, operation, "created trigger body ability"));
     };
-    check_watcher(lowering, operation, &watcher)?;
+    if let Some(release) = release {
+        release.complete(&mut watcher.trigger.spec);
+    }
+    check_watcher(lowering, operation, &watcher, release)?;
     // The engine tests the clause after it used up a watcher that fires once.
     // One object leaves the battlefield only once, so no later event of its
     // watcher is lost (rules 400.7 and 603.4).
@@ -325,9 +325,14 @@ fn create(
             "created trigger event condition",
         ));
     }
-    if let Some(held) = held {
-        crate::oracle_node::held_target::capture(lowering, scope, operation, &watcher, held)?;
+    if apart && follows_kept_target(scope) {
+        return Err(refuse(
+            lowering,
+            operation,
+            "a created trigger after one that keeps a target",
+        ));
     }
+    let visited = held.capture(lowering, scope, operation)?;
     let player = player
         .map(|player| player.capture(lowering, scope, operation))
         .transpose()?;
@@ -340,6 +345,7 @@ fn create(
                 | TriggerEventKind::StepOrPhase
                 | TriggerEventKind::AttackersDeclared
                 | TriggerEventKind::AbilityActivated
+                | TriggerEventKind::BecomesUntapped
         )
     {
         return Err(refuse(lowering, operation, "created trigger event"));
@@ -390,14 +396,13 @@ fn create(
     let second = group::share(&mut scope.scheduled, part)
         .map_err(|()| refuse(lowering, operation, "second created ability"))?;
     let payload = Payload::of(second, apart);
-    if let Some(set) = dealers {
-        let members = lowering.field("set", |lowering| {
+    // The subject of the registration is the object it watches. A watcher of
+    // any object is given its controller, which names none.
+    let subject = if let Some(set) = dealers {
+        Recorded::Each(lowering.field("set", |lowering| {
             objects::counted_set(lowering, scope, &set)
-        })?;
-        register_each(scope, members, until, payload);
-        return Ok(());
-    }
-    if let Some(result) = marked {
+        })?)
+    } else if let Some(result) = marked {
         let Some(members) = performed::damaged(scope, result) else {
             return Err(refuse(
                 lowering,
@@ -405,25 +410,59 @@ fn create(
                 "created trigger watched object",
             ));
         };
-        register_each(scope, members, until, payload);
-        return Ok(());
-    }
-    // The subject of the registration is the object it watches. A watcher of
-    // any object is given its controller, which names none.
-    let subject = match fixed {
-        Some(Recorded::One(target)) => target,
-        Some(Recorded::AtMostOne(members)) => {
-            register_each(scope, members, until, payload);
-            return Ok(());
-        }
+        Recorded::Each(members)
+    } else if let Some(recorded) = fixed {
+        recorded
+    } else {
         // The player whose acts it watches, if the creation recorded one.
-        None => player.unwrap_or_else(|| {
+        Recorded::One(player.unwrap_or_else(|| {
             let controller = scope.controller();
             objects::as_target(scope, controller)
-        }),
+        }))
     };
-    register(scope, subject, until, payload);
+    let Some(held_target::Members(members)) = visited else {
+        arm(scope, subject, until, payload);
+        return Ok(());
+    };
+    // One watcher for each object that the creator moved. With none, its body
+    // would have no object to act on.
+    let item = scope.emitter.register(ValueType::Object);
+    scope.emitter.open_block();
+    held_target::keep_member(lowering, scope, operation, item)?;
+    arm(scope, subject, until, payload);
+    visit(scope, members, item);
     Ok(())
+}
+
+/// Close the block that visits each member.
+fn visit(scope: &mut Scope, members: Register, item: Register) {
+    let operations = scope.emitter.close_block();
+    scope.emitter.push(Operation::ForEach {
+        collection: members,
+        item,
+        maximum: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+        authority: IterationAuthority::FiniteCollection,
+        operations,
+    });
+}
+
+/// Whether an earlier creation kept a target. If that target is illegal, this
+/// creation would stop too.
+fn follows_kept_target(scope: &Scope) -> bool {
+    [
+        vizier_rules::KEPT_OBJECT_CAPTURE,
+        vizier_rules::KEPT_PLAYER_CAPTURE,
+    ]
+    .into_iter()
+    .any(|tag| !scope.emitter.capture_available(tag))
+}
+
+/// Arm the payload for the one object or for each member of the set.
+fn arm(scope: &mut Scope, subject: Recorded, until: DurationKind, payload: Payload) {
+    match subject {
+        Recorded::One(subject) => register(scope, subject, until, payload),
+        Recorded::Each(members) => register_each(scope, members, until, payload),
+    }
 }
 
 /// Read the watched dealer in the body as the dealer of the event. The
@@ -461,9 +500,28 @@ fn name_dealer(
 #[derive(Clone, Copy)]
 enum Recorded {
     One(Register),
-    /// The legal members of an "up to one" group. With none, there is no
-    /// object that a watcher could observe.
-    AtMostOne(Register),
+    /// Each member of a set, such as the legal ones of an "up to one" group.
+    /// With none, there is no object that a watcher could observe.
+    Each(Register),
+}
+
+fn recorded_source(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+) -> Lowered<Recorded> {
+    // A spell is its own source, which no permanent is.
+    let source = (scope.resolution != Resolution::Spell)
+        .then(|| scope.source_object())
+        .flatten();
+    match source {
+        Some(source) => Ok(Recorded::One(objects::as_target(scope, source))),
+        None => Err(refuse(
+            lowering,
+            operation,
+            "created trigger watched object",
+        )),
+    }
 }
 
 fn recorded_target(scope: &Scope, slot: u16, index: u16) -> Option<Recorded> {
@@ -474,7 +532,7 @@ fn recorded_target(scope: &Scope, slot: u16, index: u16) -> Option<Recorded> {
         .bindings
         .group(slot)
         .filter(|group| group.permanent && group.maximum == 1 && index == 0)
-        .map(|group| Recorded::AtMostOne(group.objects))
+        .map(|group| Recorded::Each(group.objects))
 }
 
 /// The payload that a creating action arms.
@@ -508,14 +566,7 @@ fn register_each(scope: &mut Scope, members: Register, until: DurationKind, payl
     scope.emitter.open_block();
     let subject = objects::as_target(scope, item);
     register(scope, subject, until, payload);
-    let operations = scope.emitter.close_block();
-    scope.emitter.push(Operation::ForEach {
-        collection: members,
-        item,
-        maximum: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
-        authority: IterationAuthority::FiniteCollection,
-        operations,
-    });
+    visit(scope, members, item);
 }
 
 /// Arm the created ability for `subject`. A creation that takes no value of
@@ -544,6 +595,64 @@ fn register(scope: &mut Scope, subject: Register, until: DurationKind, payload: 
     });
 }
 
+/// "When this creature becomes untapped or you lose control of this creature",
+/// and the same with "leaves the battlefield": one ability that fires for the
+/// first of two events of its source (rule 603.7b).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Release {
+    /// The engine compares who controls the source, also as it departs.
+    Control,
+    Departure,
+}
+
+impl Release {
+    /// Leaves in `event` only the one that the lowering of events reads.
+    fn take(scope: &Scope, event: &mut ir::EventSpec) -> Option<Self> {
+        // A spell is its own source, which no permanent is.
+        if scope.resolution == Resolution::Spell {
+            return None;
+        }
+        let ir::EventSpec::AnyOf(events) = &*event else {
+            return None;
+        };
+        let [first, second] = events.as_slice() else {
+            return None;
+        };
+        let of_source = |event: &ir::EventSpec, wanted: ir::ObjectEvent| {
+            matches!(event, ir::EventSpec::Object {
+                event,
+                objects: ir::ObjectFilter::SameObject(ir::ObjectRef::Source),
+            } if *event == wanted)
+        };
+        let untaps = |event: &ir::EventSpec| of_source(event, ir::ObjectEvent::BecomesUntapped);
+        let (untap, other) = if untaps(first) {
+            (first, second)
+        } else if untaps(second) {
+            (second, first)
+        } else {
+            return None;
+        };
+        let (release, kept) = if of_source(other, ir::ObjectEvent::LeavesBattlefield) {
+            (Self::Departure, other)
+        } else if crate::oracle_node::trigger::created_control_loss_source(other) {
+            (Self::Control, untap)
+        } else {
+            return None;
+        };
+        let kept = kept.clone();
+        *event = kept;
+        Some(release)
+    }
+
+    /// Add the event that `take` removed.
+    fn complete(self, spec: &mut crate::TriggerSpec) {
+        spec.additional_events.push(match self {
+            Self::Control => TriggerEventKind::ControllerChanged,
+            Self::Departure => TriggerEventKind::BecomesUntapped,
+        });
+    }
+}
+
 /// Each limit here is a limit of the engine's created triggers.
 fn refuse(lowering: &mut Lowering, operation: &ir::Operation, gap: &'static str) -> Refused {
     lowering.refuse("Operation", operation, NodeCapability::Engine(gap))
@@ -551,7 +660,7 @@ fn refuse(lowering: &mut Lowering, operation: &ir::Operation, gap: &'static str)
 
 /// The one object of the creator that an event names.
 #[derive(Clone, Copy)]
-pub(in crate::oracle_node) enum Watched {
+enum Watched {
     Source,
     Target(u16, u16),
 }
@@ -920,7 +1029,11 @@ fn check_creation(
     let unchanged = if damage {
         scope.emitter.deals_no_damage()
     } else {
-        scope.emitter.only_continuous_creation() || keeps && scope.emitter.keeps_permanents()
+        scope.emitter.only_continuous_creation()
+            || keeps
+                && scope
+                    .emitter
+                    .keeps_permanents(&performed::card_moves(scope))
     };
     // A mode hands its child to the whole modal ability.
     let slot =
@@ -953,6 +1066,12 @@ fn duration_kind(duration: &ir::Duration) -> Option<DurationKind> {
         }
         Duration::EndOfCombat => Some(DurationKind::UntilEndOfCombat),
         Duration::Indefinite => Some(DurationKind::Permanent),
+        // The engine admits it only if the source is tapped as the ability
+        // resolves (rule 611.2b).
+        Duration::WhileMatches {
+            object: ir::ObjectRef::Source,
+            filter: ir::ObjectFilter::Tapped,
+        } => Some(DurationKind::WhileSourceRemainsTapped),
         Duration::UntilNextTurn(_)
         | Duration::UntilEndOfNextTurn(_)
         | Duration::WhileOnBattlefield(_)
@@ -992,6 +1111,7 @@ fn check_watcher(
     lowering: &mut Lowering,
     operation: &ir::Operation,
     watcher: &NodeTriggered,
+    release: Option<Release>,
 ) -> Lowered<()> {
     let NodeTriggered {
         condition,
@@ -1074,6 +1194,7 @@ fn check_watcher(
             zoneless && spec.observation_condition.is_none(),
             captures.is_empty(),
             described(spec)
+                || release.is_some() && spec.subject == TriggerSubject::Source
                 || spec.subject == TriggerSubject::Any
                     && spec.object_filter.is_none()
                     && spec.controller_scope == TriggerControllerScope::Any,
@@ -1127,7 +1248,8 @@ fn check_watcher(
         .alternatives
         .iter()
         .any(|other| other.event != TriggerEventKind::Damage || spec.event != other.event);
-    let slot = if other_events || !spec.additional_events.is_empty() && !stack {
+    let slot = if other_events || !spec.additional_events.is_empty() && !stack && release.is_none()
+    {
         "created trigger with several events"
     } else if !supported_subject {
         "created trigger watched object"

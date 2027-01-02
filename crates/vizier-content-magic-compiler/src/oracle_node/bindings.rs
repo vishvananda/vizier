@@ -979,8 +979,10 @@ pub struct Scope {
     /// The parameter for the number that the creator of this created
     /// ability kept.
     pub(super) kept_number: Option<Register>,
-    /// The parameter of the permanent that the creator of this ability kept.
+    /// The parameters of the object and of the player that the creator of
+    /// this created ability kept.
     pub(super) held_object: Option<Register>,
+    pub(super) held_player: Option<Register>,
     /// The intervening "if" of the delayed trigger that is being lowered,
     /// until the schedule that attaches it takes it.
     pub(super) presence: Option<super::delayed_presence::Presence>,

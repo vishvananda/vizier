@@ -639,6 +639,9 @@ pub(super) fn permanent_target(
     slot: u16,
     index: u16,
 ) -> Lowered<Register> {
+    if let Some(kept) = crate::oracle_node::held_target::permanent(scope, slot) {
+        return Ok(objects::as_target(scope, kept));
+    }
     scope
         .bindings
         .target(slot, index)

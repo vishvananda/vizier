@@ -50,8 +50,9 @@ mod event_values;
 pub use ability_equivalence::equivalent_counter_payment_trigger;
 pub use event_values::{
     EVENT_AMOUNT_CAPTURE, EVENT_DEALER_CAPTURE, EVENT_OBJECT_CAPTURE, EVENT_PLAYER_CAPTURE,
-    EventRole, StoredEventValues, event_parameter, reads_damaged_only, reads_event_player_only,
-    reads_event_values, stored_event_values, stores_player_on_request, tag_event_parameter,
+    EventRole, StoredEventValues, event_parameter, names_role, reads_damaged_only,
+    reads_event_player_only, reads_event_values, stored_event_values, stores_player_on_request,
+    tag_event_parameter,
 };
 mod attached_return_program;
 pub use attached_return_program::attached_owner_hand_return_program;

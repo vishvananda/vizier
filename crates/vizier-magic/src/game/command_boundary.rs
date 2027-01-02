@@ -299,6 +299,7 @@ pub(super) fn observe_permanent_tap(
                 caused_by: event.sequence,
                 declaration: event.provenance.source
                     == RulesSource::Rule(crate::game::combat::DECLARATION),
+                pending: context.control_changes.as_ref(),
             },
             context.observed_triggers,
             &mut removals,

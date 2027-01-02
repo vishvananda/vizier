@@ -30,7 +30,10 @@ pub(super) fn evaluate(
     // A payload with an index takes only the value that was captured for it.
     // An illegal target of another instruction does not stop it, and no value
     // of that instruction travels with it (rule 608.2b).
-    let own = |tag: &u16| *tag == vizier_rules::SCHEDULED_REFERENCE_CAPTURE;
+    let own = |tag: &u16| {
+        *tag == vizier_rules::SCHEDULED_REFERENCE_CAPTURE
+            || vizier_rules::kept_by_created_ability(*tag)
+    };
     let apart = index.is_some();
     if invalid_captures.iter().any(|tag| !apart || own(tag)) {
         return Ok(());

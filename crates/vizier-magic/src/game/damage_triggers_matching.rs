@@ -441,7 +441,14 @@ pub(in crate::game) fn observe(
                 };
                 captured.push(TypedValue::Object(ObjectReference::Live(permanent)));
             }
-            Some(EventRole::Player | EventRole::Amount) | None => {}
+            Some(
+                EventRole::Player
+                | EventRole::Amount
+                | EventRole::KeptObject
+                | EventRole::KeptPlayer
+                | EventRole::KeptNumber,
+            )
+            | None => {}
         }
         if needs_amount {
             captured.push(TypedValue::Integer(total));

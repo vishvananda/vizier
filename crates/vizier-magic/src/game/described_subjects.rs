@@ -504,6 +504,7 @@ pub(super) fn observe_created_attack(
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<(), EngineFault> {
     for created in super::created_watchers::watching(query, TriggerEventKind::AttackersDeclared)? {
+        let first = output.len();
         let watcher = Watcher::of_created(query, &created);
         if watcher.as_ref().is_some_and(Watcher::grouped) {
             if let Some(group) = watcher
@@ -529,6 +530,7 @@ pub(super) fn observe_created_attack(
                 output,
             )?;
         }
+        super::created_watchers::give_kept(&created.state.captured, &mut output[first..]);
     }
     Ok(())
 }
@@ -582,7 +584,7 @@ fn observe_created_declaration(
             source: created.source.clone(),
             controller: created.controller,
             caused_by,
-            captured: super::created_watchers::kept_values(&created.state.captured).to_vec(),
+            captured: Vec::new(),
         });
     }
     Ok(())
@@ -717,6 +719,7 @@ pub(super) fn observe_blocks(
             continue;
         }
         for created in super::created_watchers::watching(query, event)? {
+            let first = output.len();
             let watcher = Watcher::of_created(query, &created)
                 .ok_or(EngineFault::TriggerConditionProgramUnhandled)?;
             if watcher.grouped() {
@@ -724,6 +727,7 @@ pub(super) fn observe_blocks(
             } else {
                 watcher.observe(objects, caused_by, output);
             }
+            super::created_watchers::give_kept(&created.state.captured, &mut output[first..]);
         }
     }
     Ok(())

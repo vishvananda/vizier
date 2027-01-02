@@ -44,6 +44,7 @@ pub(super) fn source_untap_requires_a_transition_and_captures_current_controller
                 after: &after,
                 caused_by: engine.state.next_event,
                 declaration: false,
+                pending: None,
             },
             &mut observed,
         )

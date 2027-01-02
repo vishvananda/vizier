@@ -34,7 +34,11 @@ pub(super) fn admitted(type_line: &str, text: &str) -> crate::CompiledCard {
 }
 
 pub(super) fn refused(text: &str, gap: &str) {
-    let error = compile("Enchantment", text).expect_err(text);
+    refused_as("Enchantment", text, gap);
+}
+
+pub(super) fn refused_as(type_line: &str, text: &str, gap: &str) {
+    let error = compile(type_line, text).expect_err(text);
     assert!(error.contains(gap), "{text}: {error}");
 }
 

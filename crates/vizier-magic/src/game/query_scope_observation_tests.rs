@@ -213,6 +213,7 @@ fn tap_observation_requires_the_sources_game_and_excludes_phased_out_cards() {
         after: &after,
         caused_by: engine.state.next_event,
         declaration: false,
+        pending: None,
     };
     assert_eq!(
         permanent_tap_triggers::collect_in_flow(engine.rules_query(), &observation, &mut observed),

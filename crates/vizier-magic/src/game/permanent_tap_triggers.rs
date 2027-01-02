@@ -1,5 +1,5 @@
 use vizier_content_magic::{
-    AbilityTrait, SourceTapCondition, TriggerControllerScope, TriggerSubject,
+    AbilityTrait, SourceTapCondition, TriggerControllerScope, TriggerEventKind, TriggerSubject,
 };
 use vizier_core::{EventSeq, ObjectId};
 use vizier_rules::ValueType;
@@ -22,6 +22,8 @@ pub(super) struct TapObservation<'a> {
     pub(super) caused_by: EventSeq,
     /// The change is part of a declaration of attackers.
     pub(super) declaration: bool,
+    /// The watchers that a change of control in the same group already fired.
+    pub(super) pending: Option<&'a super::control_continuity::Pending>,
 }
 
 #[cfg(test)]
@@ -269,7 +271,7 @@ pub(super) fn collect_in_flow_with_removals(
         (event, tapped, tapped_controller),
         declared_attacker,
         observation,
-        output,
+        (output, removals),
     )
 }
 
@@ -304,7 +306,7 @@ fn collect_created(
     ),
     declared_attacker: bool,
     observation: &TapObservation<'_>,
-    output: &mut Vec<ObservedTrigger>,
+    (output, removals): (&mut Vec<ObservedTrigger>, &mut Vec<MagicEventKind>),
 ) -> Result<(), EngineFault> {
     for created in super::created_watchers::watching(query, event)? {
         let trigger = created
@@ -314,6 +316,9 @@ fn collect_created(
             .ok_or(EngineFault::ZoneTriggerMissingMetadata)?;
         if declared_attacker && excludes_declaration(trigger)
             || tapped_before(query, observation.object, trigger)
+            || observation
+                .pending
+                .is_some_and(|pending| pending.is_retired(created.effect))
         {
             continue;
         }
@@ -323,22 +328,44 @@ fn collect_created(
                 continue;
             }
             created.controller
+        } else if trigger.event == TriggerEventKind::ZoneChange {
+            // The one object whose departure the watcher recorded.
+            let recorded = created.state.captured.first();
+            if recorded != Some(&TypedValue::Object(ObjectReference::Live(tapped))) {
+                continue;
+            }
+            created.controller
+        } else if trigger.subject == TriggerSubject::Source && trigger.object_filter.is_none() {
+            if *created.source != ObjectReference::Live(tapped) {
+                continue;
+            }
+            created.controller
         } else if trigger.subject == TriggerSubject::Any && trigger.object_filter.is_none() {
             tapped_controller
         } else {
             return Err(EngineFault::TriggerConditionProgramUnhandled);
         };
-        let mut captured = vec![TypedValue::Player(player)];
+        // The other event of the watcher is a departure, which stores no
+        // player.
+        let mut captured = if trigger.event == TriggerEventKind::ZoneChange {
+            Vec::new()
+        } else {
+            vec![TypedValue::Player(player)]
+        };
         if created
             .ability
             .programs
             .resolution
             .and_then(|program| query.pack.catalog().program(program))
             .is_some_and(|program| {
-                program
-                    .parameters
-                    .iter()
-                    .any(|parameter| parameter.value_type == ValueType::Object)
+                // The object that the creator kept is no value of the event.
+                let kept = vizier_content_magic::event_parameter(
+                    program,
+                    vizier_content_magic::EventRole::KeptObject,
+                );
+                program.parameters.iter().any(|parameter| {
+                    parameter.value_type == ValueType::Object && Some(*parameter) != kept
+                })
             })
         {
             captured.push(TypedValue::Object(ObjectReference::Live(tapped)));
@@ -351,6 +378,15 @@ fn collect_created(
             caused_by: observation.caused_by,
             captured,
         });
+        let first = output.len() - 1;
+        super::created_watchers::give_kept(&created.state.captured, &mut output[first..]);
+        // The next such event only (rule 603.7b).
+        if created.once() {
+            removals.push(MagicEventKind::EffectRemoved {
+                effect: created.effect,
+                before: Box::new(created.state.clone()),
+            });
+        }
     }
     Ok(())
 }
