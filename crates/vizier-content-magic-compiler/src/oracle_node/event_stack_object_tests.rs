@@ -40,19 +40,19 @@ fn you() -> serde_json::Value {
     json!({"kind":"One","args":{"kind":"AbilityController"}})
 }
 
-fn on_stack(kind: serde_json::Value) -> serde_json::Value {
+fn on_stack(kind: &serde_json::Value) -> serde_json::Value {
     json!({"kind":"OnStack","args":kind})
 }
 
-fn not(filter: serde_json::Value) -> serde_json::Value {
+fn not(filter: &serde_json::Value) -> serde_json::Value {
     json!({"kind":"Not","args":filter})
 }
 
-fn all(parts: serde_json::Value) -> serde_json::Value {
+fn all(parts: &serde_json::Value) -> serde_json::Value {
     json!({"kind":"AllOf","args":parts})
 }
 
-fn activated(abilities: serde_json::Value) -> serde_json::Value {
+fn activated(abilities: &serde_json::Value) -> serde_json::Value {
     json!({"Activated":{"players":you(),"abilities":abilities}})
 }
 
@@ -123,9 +123,9 @@ fn one_created_trigger_observes_a_cast_or_an_activation() {
 
 #[test]
 fn the_kind_of_ability_and_its_payment_are_separate_tests() {
-    let trigger = lowered(activated(all(json!([
-        on_stack(json!({"Keyword":"Exhaust"})),
-        not(on_stack(json!("Mana")))
+    let trigger = lowered(activated(&all(&json!([
+        on_stack(&json!({"Keyword":"Exhaust"})),
+        not(&on_stack(&json!("Mana")))
     ]))))
     .unwrap();
     assert_eq!(
@@ -137,8 +137,8 @@ fn the_kind_of_ability_and_its_payment_are_separate_tests() {
         json!({"kind":"ManaSpent","args":{"color":null,"sources":null,"payers":null,
             "comparison":"GreaterOrEqual","value":{"kind":"Constant","args":amount}}})
     };
-    let trigger = lowered(activated(all(json!([
-        not(on_stack(json!("Mana"))),
+    let trigger = lowered(activated(&all(&json!([
+        not(&on_stack(&json!("Mana"))),
         spent(4)
     ]))))
     .unwrap();
@@ -147,8 +147,8 @@ fn the_kind_of_ability_and_its_payment_are_separate_tests() {
     // No amount is no test, and a larger one than the fact keeps is refused.
     for amount in [0, 200] {
         assert!(
-            lowered(activated(all(json!([
-                not(on_stack(json!("Mana"))),
+            lowered(activated(&all(&json!([
+                not(&on_stack(&json!("Mana"))),
                 spent(amount)
             ]))))
             .is_err()
@@ -159,13 +159,13 @@ fn the_kind_of_ability_and_its_payment_are_separate_tests() {
 #[test]
 fn an_activation_that_can_be_of_a_mana_ability_is_refused() {
     let targets = json!({"kind":"TargetsAny","args":{"kind":"Players","args":{"kind":"All"}}});
-    assert!(lowered(activated(targets.clone())).is_ok());
+    assert!(lowered(activated(&targets)).is_ok());
     let of_source = json!({"kind":"AbilityOf","args":{"kind":"CardType","args":"Artifact"}});
     // One alternative without a target admits a mana ability.
     let mixed = json!({"kind":"AnyOf","args":[targets.clone(), of_source]});
-    assert!(lowered(activated(mixed)).is_err());
+    assert!(lowered(activated(&mixed)).is_err());
     let both = |abilities: serde_json::Value| {
-        json!({"SpellOrActivation":{"players":you(),"spells":on_stack(json!("Spell")),
+        json!({"SpellOrActivation":{"players":you(),"spells":on_stack(&json!("Spell")),
             "abilities":abilities}})
     };
     assert!(lowered(both(targets)).is_ok());
