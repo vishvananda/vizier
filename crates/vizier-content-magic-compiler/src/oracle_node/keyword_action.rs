@@ -1052,59 +1052,91 @@ fn blight(
     actor: &ir::PlayerSet,
     amount: &ir::Expr,
 ) -> Lowered<()> {
-    if !matches!(
+    let ir::Expr::Constant(constant) = amount else {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Slot("blight amount"),
+        ));
+    };
+    let Some(count) = u16::try_from(*constant).ok().filter(|count| *count > 0) else {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Slot("blight amount"),
+        ));
+    };
+    if scope.optional_resolution || scope.payment.is_some() {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("blight continuation"),
+        ));
+    }
+    let ir::PlayerSet::One(player) = actor else {
+        return Err(lowering.refuse(
+            "PlayerSet",
+            actor,
+            NodeCapability::Engine("blight by several players"),
+        ));
+    };
+    // The one-instruction program has its own continuation.
+    let standalone = matches!(
         scope.resolution,
         super::bindings::Resolution::Triggered | super::bindings::Resolution::Spell
-    ) || scope.bindings.announces()
-        || scope.optional_resolution
-        || scope.payment.is_some()
-    {
-        return Err(lowering.refuse(
-            "Operation",
-            operation,
-            NodeCapability::Engine("blight continuation"),
-        ));
+    ) && !scope.bindings.announces()
+        && matches!(player, ir::PlayerRef::AbilityController);
+    if standalone {
+        let controller = scope.controller();
+        if scope.resolution == super::bindings::Resolution::Triggered
+            && scope.extent == super::bindings::Extent::Step
+            && scope.final_step
+            && scope.emitter.append_blight_after_draw(count, controller)
+        {
+            scope.keyword_actions.insert("Blight");
+            return Ok(());
+        }
+        if scope.extent == super::bindings::Extent::Whole && scope.emitter.blight_site_empty() {
+            let amount = scope.emitter.constant(i64::from(count));
+            apply(
+                scope,
+                ActionKind::PerformBlight,
+                vec![controller, amount],
+                MAXIMUM_BOUNDED_ITEMS,
+            );
+            scope.keyword_actions.insert("Blight");
+            return Ok(());
+        }
     }
-    controller_acts(lowering, operation, actor)?;
-    let ir::Expr::Constant(amount) = amount else {
-        return Err(lowering.refuse(
-            "Operation",
-            operation,
-            NodeCapability::Slot("blight amount"),
-        ));
-    };
-    let Some(amount) = u16::try_from(*amount).ok().filter(|amount| *amount > 0) else {
-        return Err(lowering.refuse(
-            "Operation",
-            operation,
-            NodeCapability::Slot("blight amount"),
-        ));
-    };
-    let player = scope.controller();
-    if scope.resolution == super::bindings::Resolution::Triggered
-        && scope.extent == super::bindings::Extent::Step
-        && scope.final_step
-        && scope.emitter.append_blight_after_draw(amount, player)
-    {
-        scope.keyword_actions.insert("Blight");
-        return Ok(());
-    }
-    if scope.extent != super::bindings::Extent::Whole || !scope.emitter.blight_site_empty() {
-        return Err(lowering.refuse(
-            "Operation",
-            operation,
-            NodeCapability::Engine("blight continuation"),
-        ));
-    }
-    let amount = scope.emitter.constant(i64::from(amount));
-    apply(
-        scope,
-        ActionKind::PerformBlight,
-        vec![player, amount],
-        MAXIMUM_BOUNDED_ITEMS,
-    );
+    // Rule 701.68a: to blight N is to put N -1/-1 counters on a creature that
+    // the player controls. The general choice holds its wait.
+    super::operation::lower_operation(lowering, scope, &blight_placement(player, amount))?;
     scope.keyword_actions.insert("Blight");
     Ok(())
+}
+
+/// The counters of a blight, on a creature that `player` chooses.
+fn blight_placement(player: &ir::PlayerRef, amount: &ir::Expr) -> ir::Operation {
+    ir::Operation::PutCounters {
+        placements: vec![ir::CounterPlacement {
+            recipients: ir::Recipients::Objects(ir::ObjectSet::Zone {
+                scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+                kind: ir::ObjectKind::Permanent,
+                filter: ir::ObjectFilter::AllOf(vec![
+                    ir::ObjectFilter::CardType(
+                        oracle_ir_grammar::model::mtg_types::CardType::Creature,
+                    ),
+                    ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(player.clone())),
+                ]),
+            }),
+            kind: oracle_ir::counter::CounterKind::PowerToughness(-1, -1),
+            amount: amount.clone(),
+            selection: Some(ir::SelectionChoice {
+                player: player.clone(),
+                count: ir::Count::Exactly(ir::Expr::Constant(1)),
+            }),
+        }],
+    }
 }
 
 /// One creature of a fight, as the target value the action reads. The

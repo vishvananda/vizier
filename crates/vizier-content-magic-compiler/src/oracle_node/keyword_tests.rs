@@ -144,7 +144,7 @@ fn blight_after_draw_and_declined_payment_use_reconstructible_programs() {
 }
 
 #[test]
-fn blight_trigger_refuses_other_actors_amounts_and_sequences() {
+fn blight_refuses_amounts_and_several_players() {
     use super::bindings::{Extent, Resolution, Scope};
     use oracle_ir_grammar::model::ir;
     let actor = ir::PlayerSet::One(ir::PlayerRef::AbilityController);
@@ -180,6 +180,8 @@ fn blight_trigger_refuses_other_actors_amounts_and_sequences() {
         actor: actor.clone(),
         action: action.clone(),
     };
+    // Where the one-instruction continuation cannot stand, the general
+    // choice of a creature holds the wait (rule 701.68a).
     for (resolution, extent) in [
         (Resolution::Spell, Extent::Step),
         (Resolution::Activated, Extent::Whole),
@@ -190,16 +192,14 @@ fn blight_trigger_refuses_other_actors_amounts_and_sequences() {
             extent,
             ..Scope::default()
         };
-        assert!(
-            super::keyword_action::lower_keyword(
-                &mut super::context::Lowering::default(),
-                &mut scope,
-                &operation,
-                &actor,
-                &action
-            )
-            .is_err()
-        );
+        super::keyword_action::lower_keyword(
+            &mut super::context::Lowering::default(),
+            &mut scope,
+            &operation,
+            &actor,
+            &action,
+        )
+        .expect("lowers");
     }
     let mut scope = Scope {
         resolution: Resolution::Triggered,

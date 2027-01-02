@@ -381,6 +381,8 @@ mod any_zone;
 pub(crate) mod aura_return;
 mod beam_me_up;
 #[cfg(test)]
+mod blight_choice_tests;
+#[cfg(test)]
 mod choices51_tests;
 mod chosen_matching;
 pub(crate) mod clash;
