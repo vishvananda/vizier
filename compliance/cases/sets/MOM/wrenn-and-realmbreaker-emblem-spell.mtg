@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MOM.wrenn-and-realmbreaker-emblem-spell";
+case = "The emblem gives no permission to cast an instant from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Wrenn and Realmbreaker"];
+covers = ["114.1", "601.3"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "4566fb92-448e-4b3f-9045-9d74323c35d1" as $wrenn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 7}; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $gland { owner = A; zone = graveyard; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $gcre { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $gshock { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; } }
+}
+
+actions {
+  A activate $wrenn ability printed 4;
+  A cast $gshock targeting B;
+}
