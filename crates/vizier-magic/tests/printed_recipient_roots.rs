@@ -1130,6 +1130,8 @@ mod curse_of_shaken_faith;
 #[path = "printed_recipient_roots/dragonlord_kolaghan.rs"]
 mod dragonlord_kolaghan;
 
+#[path = "printed_recipient_roots/copy_in_a_loop.rs"]
+mod copy_in_a_loop;
 #[path = "printed_recipient_roots/spell_observers.rs"]
 mod spell_observers;
 
