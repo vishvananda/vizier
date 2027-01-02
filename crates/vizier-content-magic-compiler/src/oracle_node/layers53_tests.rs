@@ -383,8 +383,7 @@ fn protection_from_the_chosen_player_reads_the_entry_choice() {
 fn a_timed_rule_forbids_life_loss() {
     compiles("Instant", "You can't lose life this turn.").unwrap();
     compiles("Instant", "Players can't lose life this turn.").unwrap();
-    // No single reader knows the objects that cause a loss.
-    assert!(compiles("Instant", "You can't search libraries this turn.").is_err());
+    compiles("Instant", "You can't search libraries this turn.").unwrap();
 }
 
 #[test]
@@ -630,16 +629,12 @@ fn a_card_enters_attached_to_a_described_permanent() {
     let yours = "{W}, {T}: Put target Aura card from a graveyard onto the battlefield \
                  under your control attached to a creature you control.";
     compiles("Creature — Human Nomad Cleric", yours).unwrap();
-    // A reflexive ability cannot read the tokens of its first ability.
+    // A reflexive ability keeps the token that triggered it (rule 603.12a).
     let token = "At the beginning of your upkeep, create a 2/1 white and black Inkling \
                  creature token with flying. When you do, return up to one target Aura or \
                  Equipment card from your graveyard to the battlefield attached to that \
                  token.";
-    let refusal = compiles("Enchantment", token).unwrap_err();
-    assert!(
-        refusal.contains("no record of the created tokens"),
-        "{refusal}"
-    );
+    compiles("Enchantment", token).unwrap();
 }
 
 #[test]
