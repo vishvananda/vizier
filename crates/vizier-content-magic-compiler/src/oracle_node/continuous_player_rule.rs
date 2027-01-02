@@ -67,6 +67,35 @@ pub(in crate::oracle_node) fn lower(
     if rules.is_empty() {
         return None;
     }
+    // "You can't attack that player": a rule of the creatures of the
+    // players, which captures the one that they can't attack.
+    let (bans, rules): (Vec<_>, Vec<_>) = rules.into_iter().partition(|rule| {
+        barred_defender(rule).is_some() && creatures_of(affected, None).is_some()
+    });
+    // "You can't sacrifice those creatures": a rule of the creatures that
+    // the effect fixes, which captures the player.
+    let barred = match affected {
+        ir::PlayerSet::One(player) => Some(player),
+        ir::PlayerSet::All
+        | ir::PlayerSet::OpponentsOf(..)
+        | ir::PlayerSet::DamageRecipients
+        | ir::PlayerSet::Intersection(..)
+        | ir::PlayerSet::Matching { .. }
+        | ir::PlayerSet::AtAnnouncement(..)
+        | ir::PlayerSet::Union(..)
+        | ir::PlayerSet::OthersThan(..)
+        | ir::PlayerSet::Targets(..)
+        | ir::PlayerSet::DamagedBy(..)
+        | ir::PlayerSet::Scoped
+        | ir::PlayerSet::OpponentsAttackedBy { .. }
+        | ir::PlayerSet::GainedLifeBy(..)
+        | ir::PlayerSet::PlaneAffiliation { .. }
+        | ir::PlayerSet::SuggestedIn(..)
+        | ir::PlayerSet::RelatedPlaneAffiliation { .. } => None,
+    };
+    let (kept, rules): (Vec<_>, Vec<_>) = rules
+        .into_iter()
+        .partition(|rule| barred.is_some() && kept_permanents(rule).is_some());
     // A rule about the creatures of the players is a rule of those creatures.
     // The other rules of the effect stay rules of the players.
     let (of_creatures, of_players): (Vec<_>, Vec<_>) = rules.into_iter().partition(|rule| {
@@ -100,6 +129,42 @@ pub(in crate::oracle_node) fn lower(
             return Some(Err(refused));
         }
     }
+    for player in bans.iter().filter_map(|rule| barred_defender(rule)) {
+        let subjects = ir::EffectSubjects::Objects(ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            kind: ir::ObjectKind::Permanent,
+            filter: creatures_of(affected, None)?,
+        });
+        let effect = Effect {
+            source: effect.source,
+            affected: &subjects,
+            changes: effect.changes,
+            duration: effect.duration,
+            evaluation: effect.evaluation,
+        };
+        if let Err(refused) =
+            super::live::create_attack_ban(lowering, scope, operation, &effect, player)
+        {
+            return Some(Err(refused));
+        }
+    }
+    if let Some(player) = barred {
+        for set in kept.iter().filter_map(|rule| kept_permanents(rule)) {
+            let subjects = ir::EffectSubjects::Objects(set.clone());
+            let effect = Effect {
+                source: effect.source,
+                affected: &subjects,
+                changes: effect.changes,
+                duration: effect.duration,
+                evaluation: effect.evaluation,
+            };
+            if let Err(refused) =
+                super::live::create_sacrifice_ban(lowering, scope, operation, &effect, set, player)
+            {
+                return Some(Err(refused));
+            }
+        }
+    }
     if of_players.is_empty() {
         return Some(Ok(()));
     }
@@ -111,6 +176,35 @@ pub(in crate::oracle_node) fn lower(
         (affected, None),
         &of_players,
     ))
+}
+
+/// The one player, other than "you", whom a rule says not to attack.
+fn barred_defender(rule: &ir::PlayerRule) -> Option<&ir::PlayerRef> {
+    let ir::PlayerRule::Prohibit(
+        ir::PlayerAction::AttackInto(ir::Recipients::Players(defenders))
+        | ir::PlayerAction::AttackDefender(ir::AttackDefenders::Players(defenders)),
+    ) = rule
+    else {
+        return None;
+    };
+    let ir::PlayerSet::One(player) = defenders else {
+        return None;
+    };
+    (!matches!(player, ir::PlayerRef::AbilityController)).then_some(player)
+}
+
+/// The permanents, fixed by the resolution, that a rule says a player can't
+/// sacrifice.
+fn kept_permanents(rule: &ir::PlayerRule) -> Option<&ir::ObjectSet> {
+    let ir::PlayerRule::Prohibit(ir::PlayerAction::Sacrifice {
+        objects: ir::ObjectFilter::InSet(set),
+        paying: None,
+        ..
+    }) = rule
+    else {
+        return None;
+    };
+    Some(set)
 }
 
 /// "Creatures your opponents control with hexproof can be the targets of

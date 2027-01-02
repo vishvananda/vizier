@@ -552,7 +552,9 @@ fn requirements(
                     | LiveRule::AttacksCapturedPlayerIfAble
                     | LiveRule::ShroudIgnoredByCapturedPlayer
                     | LiveRule::AssignsDamageAsUnblocked
-                    | LiveRule::CantBeTargetedByOpponents,
+                    | LiveRule::CantBeTargetedByOpponents
+                    | LiveRule::CantAttackCapturedPlayer
+                    | LiveRule::CantBeSacrificedByCapturedPlayer,
                     _,
                 )
                 | (
