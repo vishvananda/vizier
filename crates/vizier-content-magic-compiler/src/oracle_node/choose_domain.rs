@@ -831,6 +831,7 @@ fn seen(
             if chooser.controller
                 || move_results::milled_by_controller(scope, result.0)
                 || move_results::exiled(scope, result.0)
+                || super::receipt::exiled(scope, result.0)
             {
                 Ok(())
             } else {

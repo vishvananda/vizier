@@ -988,6 +988,8 @@ pub struct Scope {
     pub(super) past_read: bool,
     /// The card moves of a repeated process.
     pub(super) pass_moves: BTreeSet<u32>,
+    /// The choices that only cards can answer, by IR result.
+    pub(super) card_choices: BTreeSet<u32>,
     /// The movers of a repeated process that starts its resolution.
     pub(super) process_movers: BTreeSet<u32>,
     /// Why an instruction with no receipt has none, for the name of the gap.

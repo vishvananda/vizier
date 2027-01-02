@@ -310,9 +310,39 @@ fn moved_cards(scope: &Scope, operation: &ir::Operation) -> Option<Moved> {
                     kind: ir::ObjectKind::Card,
                     ..
                 }
-        )
+        ) || chosen_cards(scope, objects)
     };
     cards_only.then_some(Moved::Exiled)
+}
+
+/// Whether the set is what a search found, or what a choice took from the
+/// cards of one zone. Only cards can be in it.
+fn chosen_cards(scope: &Scope, objects: &ir::ObjectSet) -> bool {
+    let ir::ObjectSet::Selected(result) = objects else {
+        return false;
+    };
+    scope.card_selections.contains_key(&result.0)
+        || scope.card_choices.contains(&result.0)
+        || scope.searched_domains.contains_key(&result.0)
+        || super::search::searched_selection(scope, result.0)
+}
+
+/// Whether the set can hold only cards, whatever the game does.
+pub(super) fn cards_only(objects: &ir::ObjectSet) -> bool {
+    if let ir::ObjectSet::Matching { objects, .. } = objects {
+        cards_only(objects)
+    } else if let ir::ObjectSet::InZone { objects, zone } = objects {
+        matches!(zone, ir::EventZone::Hand | ir::EventZone::Library) || cards_only(objects)
+    } else {
+        matches!(
+            objects,
+            ir::ObjectSet::Observed(_)
+                | ir::ObjectSet::Zone {
+                    kind: ir::ObjectKind::Card,
+                    ..
+                }
+        )
+    }
 }
 
 /// The move that a set of arrivals names, and the zone when the text names
