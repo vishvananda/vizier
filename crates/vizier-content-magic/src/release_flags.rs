@@ -4,9 +4,9 @@
 //! keep the same facts.
 
 use vizier_rules::{
-    ActionKind, CapturedRuleKind, DamageParty, HistoryEvent, ObjectPredicate, ObjectStateFact,
-    Operation, PairAct, PlayWindow, PlayerFact, ProhibitedAct, QueryKind, RestrictionKind,
-    SpellFrequency, StandingSpan,
+    ActionKind, CapturedRuleKind, DamageParty, HistoryEvent, HistoryZone, ObjectPredicate,
+    ObjectStateFact, Operation, PairAct, PlayWindow, PlayerFact, ProhibitedAct, QueryKind,
+    RestrictionKind, SpellFrequency, StandingSpan,
 };
 
 use crate::{
@@ -318,42 +318,45 @@ const EXCESS_DAMAGE_WATCHERS: u32 = 1 << 31;
 
 // Flags for which `bits` has no more place.
 /// A static rule says that damage can't be prevented.
-const PREVENTION_PROHIBITIONS: u16 = 1;
+const PREVENTION_PROHIBITIONS: u32 = 1;
 /// A face holds the trigger of epic (rule 702.50a).
-const EPIC_SPELLS: u16 = 1 << 1;
+const EPIC_SPELLS: u32 = 1 << 1;
 /// A program reads which creatures convoked a spell.
-const CONVOKE_RECORDS: u16 = 1 << 2;
+const CONVOKE_RECORDS: u32 = 1 << 2;
 /// A permanent has a printed ability that triggers as its controller loses it.
-const CONTROL_LOSS_WATCHERS: u16 = 1 << 3;
+const CONTROL_LOSS_WATCHERS: u32 = 1 << 3;
 /// An ability that works only in a graveyard states a count rule.
-const GRAVEYARD_COUNT_RULES: u16 = 1 << 4;
+const GRAVEYARD_COUNT_RULES: u32 = 1 << 4;
 /// A program asks an object how it was cast, so a permanent keeps that of its
 /// spell (rule 400.7d).
-const CAST_ORIGINS: u16 = 1 << 5;
+const CAST_ORIGINS: u32 = 1 << 5;
 /// A spell asks what produced the mana that pays it, so each unit notes its
 /// producer.
-const MANA_PRODUCERS: u16 = 1 << 6;
+const MANA_PRODUCERS: u32 = 1 << 6;
 /// A static rule reveals the first card that a player draws in a turn.
-const FIRST_DRAW_REVEALS: u16 = 1 << 7;
+const FIRST_DRAW_REVEALS: u32 = 1 << 7;
 /// A program asks who put counters on a permanent this turn.
-const COUNTER_ACTORS: u16 = 1 << 8;
+const COUNTER_ACTORS: u32 = 1 << 8;
 /// A program asks how much excess damage an object was dealt this turn.
-const EXCESS_DAMAGE_AMOUNTS: u16 = 1 << 9;
+const EXCESS_DAMAGE_AMOUNTS: u32 = 1 << 9;
 /// A trigger counts the events of a turn of a player, which are kept for no
 /// other program.
-const EVENT_TALLIES: u16 = 1 << 10;
+const EVENT_TALLIES: u32 = 1 << 10;
 /// A trigger asks whether a permanent became tapped earlier in this turn.
-const TAP_ORDINALS: u16 = 1 << 11;
+const TAP_ORDINALS: u32 = 1 << 11;
 /// A program asks how a card came into a graveyard this turn: by a discard, a
 /// cycling.
-const ARRIVAL_CAUSES: u16 = 1 << 12;
+const ARRIVAL_CAUSES: u32 = 1 << 12;
 /// A program asks the name of a permanent that left the battlefield.
-const DEPARTED_NAMES: u16 = 1 << 13;
+const DEPARTED_NAMES: u32 = 1 << 13;
 /// A predicate reads whether a permanent turned face up during this turn.
-const FACE_UP_CHANGES: u16 = 1 << 14;
+const FACE_UP_CHANGES: u32 = 1 << 14;
 /// At least one predicate asks which objects took noncombat damage this turn.
-const NONCOMBAT_DAMAGE: u16 = 1 << 15;
-const MORE: u16 = PREVENTION_PROHIBITIONS
+const NONCOMBAT_DAMAGE: u32 = 1 << 15;
+/// A count of moves asks for a keyword of a permanent that arrived or left, or
+/// whether it was modified.
+const MOVED_TRAITS: u32 = 1 << 16;
+const MORE: u32 = PREVENTION_PROHIBITIONS
     | EPIC_SPELLS
     | CONVOKE_RECORDS
     | CONTROL_LOSS_WATCHERS
@@ -368,7 +371,10 @@ const MORE: u16 = PREVENTION_PROHIBITIONS
     | DEPARTED_NAMES
     | FACE_UP_CHANGES
     | NONCOMBAT_DAMAGE
-    | EVENT_TALLIES;
+    | EVENT_TALLIES
+    | MOVED_TRAITS;
+/// A pack stores these flags in 22 bits.
+const _: () = assert!(MORE >> 22 == 0);
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct ReleaseFlags {
@@ -378,7 +384,7 @@ pub struct ReleaseFlags {
     /// The smallest spell limit of any program.
     minimum_spell_limit: Option<u16>,
     /// The flags of `MORE`.
-    more: u16,
+    more: u32,
 }
 
 impl ReleaseFlags {
@@ -606,6 +612,7 @@ impl ReleaseFlags {
             }),
         );
         self.watch_arrival_causes(operations);
+        self.set_more(MOVED_TRAITS, any_operation(operations, &asks_moved_traits));
         self.set_more(
             DEPARTED_NAMES,
             any_operation(operations, &asks_departed_name),
@@ -837,7 +844,7 @@ impl ReleaseFlags {
     }
 
     /// The same for a flag of `MORE`.
-    fn set_more(&mut self, bit: u16, on: bool) {
+    fn set_more(&mut self, bit: u32, on: bool) {
         if on {
             self.more |= bit;
         }
@@ -858,7 +865,7 @@ impl ReleaseFlags {
                 .is_none_or(|limit| self.minimum_spell_limit.is_some_and(|own| own <= limit))
     }
 
-    pub(crate) const fn parts(self) -> (u32, u32, Option<u16>, u16) {
+    pub(crate) const fn parts(self) -> (u32, u32, Option<u16>, u32) {
         (
             self.bits,
             self.player_actions,
@@ -904,7 +911,7 @@ impl ReleaseFlags {
         bits: u32,
         player_actions: u32,
         minimum_spell_limit: Option<u16>,
-        more: u16,
+        more: u32,
     ) -> Option<Self> {
         let known_actions = (0..=u8::MAX)
             .filter_map(PlayerAction::from_tag)
@@ -914,14 +921,12 @@ impl ReleaseFlags {
                 |mask, action| mask | (1 << action.tag()),
             );
         let known = |value: u32, allowed: u32| value & !allowed == 0;
-        (known(player_actions, known_actions) && known(u32::from(more), u32::from(MORE))).then_some(
-            Self {
-                bits,
-                player_actions,
-                minimum_spell_limit,
-                more,
-            },
-        )
+        (known(player_actions, known_actions) && known(more, MORE)).then_some(Self {
+            bits,
+            player_actions,
+            minimum_spell_limit,
+            more,
+        })
     }
 
     /// Whether a spell of this pack can stop its caster from casting.
@@ -1054,6 +1059,13 @@ impl ReleaseFlags {
     #[must_use]
     pub const fn tracks_departed_names(self) -> bool {
         self.more & DEPARTED_NAMES != 0
+    }
+
+    /// Whether a count of moves asks for the keywords of the permanents, or
+    /// whether they were modified.
+    #[must_use]
+    pub const fn keeps_moved_traits(self) -> bool {
+        self.more & MOVED_TRAITS != 0
     }
 
     /// Whether a program reads the mana spent for a permanent's spell.
@@ -1281,6 +1293,14 @@ fn reads_moves(operation: &Operation) -> bool {
         || matches!(operation, Operation::ChangeSpell { next: Some(next), .. }
             if next.standing.is_some_and(|rule| rule.frequency == SpellFrequency::FirstEachTurn))
         || operation_tests(operation, reads_arrival)
+}
+
+/// Whether the operation asks for a trait of a permanent that arrived or left.
+/// The record of a cast always keeps the keywords of its spell.
+fn asks_moved_traits(operation: &Operation) -> bool {
+    matches!(operation, Operation::CountMoves { moves, predicate: Some(predicate), .. }
+        if !matches!(moves.event, HistoryEvent::Move { to: Some(HistoryZone::Stack), .. })
+            && vizier_rules::reads_moved_traits(predicate))
 }
 
 /// Whether a predicate that the operation selects or rules by passes `test`.

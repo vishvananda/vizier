@@ -330,6 +330,8 @@ pub(crate) mod event_pair;
 mod event_player;
 #[cfg(test)]
 mod event_readers_tests;
+#[cfg(test)]
+mod event_records_tests;
 mod event_stack_object;
 mod event_subject;
 #[cfg(test)]

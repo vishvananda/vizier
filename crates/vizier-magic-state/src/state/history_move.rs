@@ -54,8 +54,12 @@ pub struct HistoryMove {
     /// 708.3 and 708.4).
     pub face_down: bool,
     /// The keywords the spell had as it was cast, in ascending order, each
-    /// once.
+    /// once. A permanent that arrives or leaves has them only when a program
+    /// of the release asks for them.
     pub keywords: SmallVec<[KeywordAbilityId; 4]>,
+    /// The permanent that left was modified (rule 700.9). It is kept only when
+    /// a program of the release asks for it.
+    pub modified: bool,
     /// The public names of the spell at casting, or of a permanent as it left
     /// the battlefield, in face order. A face-down object has none (rules
     /// 201.2a, 603.10a and 708.2a).
@@ -106,12 +110,18 @@ impl HistoryMove {
 
     /// An attack declaration names no zone and is no departure. Only a
     /// departure from the battlefield is a sacrifice, and only a move to the
-    /// stack keeps the facts of a cast.
+    /// stack keeps the facts of a cast. Only a permanent that arrives or leaves
+    /// keeps its keywords too, and only one that leaves was modified.
     #[must_use]
     pub fn consistent(&self) -> bool {
         (!self.attacked || !self.departed && self.from.is_none() && self.to.is_none())
             && (!self.sacrificed || self.departed && self.from == Some(HistoryZone::Battlefield))
-            && (self.to == Some(HistoryZone::Stack) || !self.kicked && self.keywords.is_empty())
+            && (self.to == Some(HistoryZone::Stack) || !self.kicked)
+            && (self.keywords.is_empty()
+                || self.to == Some(HistoryZone::Stack)
+                || self.to == Some(HistoryZone::Battlefield) && !self.departed
+                || self.departed && self.from == Some(HistoryZone::Battlefield))
+            && (!self.modified || self.departed && self.from == Some(HistoryZone::Battlefield))
             && (matches!(self.to, Some(HistoryZone::Stack | HistoryZone::Battlefield))
                 || !self.face_down)
             && (!self.treasure_mana

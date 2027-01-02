@@ -203,7 +203,8 @@ fn hash_move<H: StateHasher>(hash: &mut H, value: &HistoryMove) {
     hash.i64(value.mana_value);
     hash.i64(value.power);
     hash.i64(value.toughness);
-    hash.tag(u8::from(value.token));
+    // A move that was of no modified permanent keeps its earlier hash.
+    hash.tag(u8::from(value.token) | u8::from(value.modified) << 1);
     match value.controller {
         Some(controller) => {
             hash.tag(1);

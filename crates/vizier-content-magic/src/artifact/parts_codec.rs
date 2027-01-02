@@ -137,10 +137,10 @@ pub(super) fn decode_core(bytes: &[u8], expected: Hash256) -> Result<Core, Parts
     })
 }
 /// The flags of `ReleaseFlags::more` that the first byte holds.
-const FIRST_FLAGS: u16 = 0x3F;
+const FIRST_FLAGS: u32 = 0x3F;
 /// A nonzero second byte holds the next eight flags. Zero, previously
-/// invalid, introduces the full remaining ten bits in a little-endian word.
-const LAST_SHORT: u16 = 0x3FFF;
+/// invalid, introduces the next sixteen flags in a little-endian word.
+const LAST_SHORT: u32 = 0x3FFF;
 
 fn flags(encoder: &mut Encoder, value: ReleaseFlags) {
     let (bits, player_actions, minimum_spell_limit, more) = value.parts();
@@ -148,14 +148,15 @@ fn flags(encoder: &mut Encoder, value: ReleaseFlags) {
     encoder.u32(player_actions);
     // Bit 0 announces a spell limit and bit 7 announces the flag tail.
     // Bits 1 through 6 store the first six flags.
-    let [first, _] = (more & FIRST_FLAGS).to_le_bytes();
-    let tail = more >> 6;
+    let [first, ..] = (more & FIRST_FLAGS).to_le_bytes();
+    let [low, high, ..] = (more >> 6).to_le_bytes();
+    let tail = u16::from_le_bytes([low, high]);
     encoder.u8(u8::from(minimum_spell_limit.is_some()) | first << 1 | u8::from(tail != 0) << 7);
     if more > LAST_SHORT {
         encoder.u8(0);
         encoder.u16(tail);
     } else if tail != 0 {
-        encoder.u8(tail.to_le_bytes()[0]);
+        encoder.u8(low);
     }
     if let Some(limit) = minimum_spell_limit {
         encoder.u16(limit);
@@ -171,9 +172,8 @@ fn decode_flags(decoder: &mut Decoder<'_>) -> Result<ReleaseFlags, PartsError> {
         match decoder.u8()? {
             0 => {
                 let tail = decoder.u16()?;
-                // Refuse a longer spelling of a short value or bits that
-                // would disappear on shifting back to their original place.
-                if u8::try_from(tail).is_ok() || tail > (u16::MAX >> 6) {
+                // Refuse a longer spelling of a short value.
+                if u8::try_from(tail).is_ok() {
                     return Err(PartsError::InvalidFormat);
                 }
                 tail
@@ -181,7 +181,7 @@ fn decode_flags(decoder: &mut Decoder<'_>) -> Result<ReleaseFlags, PartsError> {
             second => u16::from(second),
         }
     };
-    let more = u16::from(rest >> 1) & FIRST_FLAGS | second << 6;
+    let more = u32::from(rest >> 1) & FIRST_FLAGS | u32::from(second) << 6;
     let minimum_spell_limit = if rest & 1 == 1 {
         Some(decoder.u16()?)
     } else {
@@ -239,8 +239,8 @@ mod tests {
 
     #[test]
     fn each_flag_beside_the_first_word_keeps_its_place() {
-        let known = (0..16)
-            .map(|place| 1_u16 << place)
+        let known = (0..22)
+            .map(|place| 1_u32 << place)
             .filter(|bit| ReleaseFlags::from_parts(0, 0, None, *bit).is_some());
         let mut count = 0;
         for bit in known {
@@ -263,8 +263,8 @@ mod tests {
     #[test]
     fn extended_flags_preserve_short_forms_and_the_spell_limit() {
         // Include all admitted bits together to exercise both ends of each byte.
-        let known = (0..16)
-            .map(|place| 1_u16 << place)
+        let known = (0..22)
+            .map(|place| 1_u32 << place)
             .filter(|bit| ReleaseFlags::from_parts(0, 0, None, *bit).is_some())
             .fold(0, |bits, bit| bits | bit);
         for (bits, expected) in [
@@ -280,12 +280,14 @@ mod tests {
             assert_eq!(&bytes[8..bytes.len() - 2], expected);
         }
         // The second byte is literal through bit 13. A zero escape below
-        // appears only for words containing a flag in one of the top two bits.
+        // appears only for words containing a flag above it.
         for (bits, expected) in [
             (0x3fff, &[0xfe_u8, 0xff][..]),
             (0x4000, &[0x80, 0, 0, 1]),
             (0x8000, &[0x80, 0, 0, 2]),
             (0xffff, &[0xfe, 0, 0xff, 3]),
+            (0x1_0000, &[0x80, 0, 0, 4]),
+            (0x1_ffff, &[0xfe, 0, 0xff, 7]),
         ] {
             let bytes = [&[0_u8; 8][..], expected].concat();
             let mut decoder = Decoder::new(&bytes).unwrap();
@@ -316,7 +318,7 @@ mod tests {
             &[0x80, 0, 1],
             &[0x80, 0, 0, 0],
             &[0x80, 0, 0xff, 0],
-            &[0x80, 0, 0, 4],
+            &[0x80, 0, 0, 0x80],
             &[0x80, 0, 0xff, 0xff],
             &[0x81, 0, 0, 2, 3],
         ] {
