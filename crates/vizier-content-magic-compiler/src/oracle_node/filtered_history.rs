@@ -368,7 +368,8 @@ fn emit(
                 card_subtypes: true,
                 zone: false,
                 exile: false,
-                names: false,
+                // Only the record of a cast keeps the names of its object.
+                names: casts,
                 // The program counts, so it can give the chosen target.
                 computed: true,
                 arrivals: false,

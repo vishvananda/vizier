@@ -211,3 +211,21 @@ fn a_history_no_record_answers_is_refused() {
         assert!(reads("Creature", text).is_none(), "lowered: {text}");
     }
 }
+
+/// The record of a cast keeps the names of the spell; the record of a death
+/// keeps no name (rule 201.2a).
+#[test]
+fn a_cast_of_a_named_spell_is_read_from_the_turn() {
+    let rules = crate::default_ruleset().unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let lowered = |text| {
+        let source = probe_source("Sorcery", text);
+        compiler.compile_with_path(&source, &rules).1.is_ok()
+    };
+    assert!(lowered(
+        "If you've cast a spell named Peer Through Depths this turn, draw a card."
+    ));
+    assert!(!lowered(
+        "If a creature named Grizzly Bears died this turn, draw a card."
+    ));
+}

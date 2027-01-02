@@ -1282,6 +1282,21 @@ impl RuntimeQueries for Recorded<'_> {
     fn object_has_subtype_id(&self, _: &ObjectReference, subtype: SubtypeId) -> Option<bool> {
         Some(self.change.subtypes.binary_search(&subtype).is_ok())
     }
+    fn resolve_card_name(
+        &self,
+        hash: vizier_core::Hash256,
+    ) -> Option<vizier_content_magic::CardNameId> {
+        RuntimeQueries::resolve_card_name(&self.query, hash)
+    }
+    // The names of the spell as it was cast; a face-down spell had none
+    // (rules 201.2a and 708.2a).
+    fn object_has_card_name(
+        &self,
+        _: &ObjectReference,
+        name: vizier_content_magic::CardNameId,
+    ) -> Option<bool> {
+        Some(self.change.cast_names.contains(&Some(name)))
+    }
     fn object_has_subtype(&self, object: &ObjectReference, subtype: &str) -> Option<bool> {
         self.query
             .pack
