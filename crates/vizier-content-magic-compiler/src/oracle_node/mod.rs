@@ -385,6 +385,8 @@ mod choices51_tests;
 mod chosen_matching;
 pub(crate) mod clash;
 mod cloak;
+#[cfg(test)]
+mod conditional_mana_tests;
 mod copy_each;
 #[cfg(test)]
 mod costs_tests;
