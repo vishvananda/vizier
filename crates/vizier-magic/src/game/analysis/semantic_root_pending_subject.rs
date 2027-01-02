@@ -171,6 +171,17 @@ pub(super) fn restore_subject(
                                                        vizier_rules::ActionKind::PlayersObjectSelection,
                                                    ),
                                                 ))
+                                            // A spell that copies a spell asks for
+                                            // the new targets of the copy before
+                                            // its later instructions.
+                                            || (graph.pending_targets.as_ref().is_some_and(|choice| {
+                                                choice.subject == subject
+                                                    && choice.purpose == crate::SemanticTargetChoicePurpose::Targets
+                                            }) && program.required_capabilities.contains(
+                                                &vizier_rules::Capability::CoreAction(
+                                                    vizier_rules::ActionKind::CopyStackObject,
+                                                ),
+                                            ))
                                             // Its controller divides counters
                                             // while the spell resolves.
                                             || (graph.pending_targets.as_ref().is_some_and(|choice| {
