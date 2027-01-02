@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.JMP.inniaz-the-gale-force-pump";
+case = "White or blue mana gives an attacking creature with flying one more power and toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Inniaz, the Gale Force"];
+covers = ["602.2b", "107.4e"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = {};
+  mana B = {};
+  card oracle "b06ebf74-4042-4c8f-a70b-98ba9e74e6ed" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $home { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $bjar { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $bear] at B hold;
+  A activate $card ability printed 2 hold;
+  A payment activate $plains;
+  A payment activate $w1;
+  A payment activate $w2;
+  A payment commit;
+  A pass priority; B pass priority;
+  A activate $card ability printed 2 hold;
+  A pass priority; B pass priority;
+}

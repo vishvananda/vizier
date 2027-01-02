@@ -1057,6 +1057,29 @@ fn evaluate_runtime_query(
     }
 }
 
+/// The player who sits `seats` after this one; a negative number counts to the
+/// other side. The turn order from the active player keeps the seats in order
+/// and holds only the players in the game. A player who left keeps a place
+/// among the seats, so the players beside it are the nearest ones who still
+/// play. Work: one pass of the players.
+fn seated_after(queries: &dyn RuntimeQueries, player: PlayerId, seats: i64) -> Option<PlayerId> {
+    let playing = queries.players_in_turn_order();
+    let count = i64::try_from(playing.len()).ok()?;
+    let from = |members: &[PlayerId], seat: i64| {
+        let seat = usize::try_from(seat.checked_rem_euclid(count)?).ok()?;
+        members.get(seat).copied()
+    };
+    if let Some(seat) = playing.iter().position(|member| *member == player) {
+        return from(&playing, i64::try_from(seat).ok()?.checked_add(seats)?);
+    }
+    let mut ring = queries.players_of_the_game()?;
+    let place = ring.iter().position(|member| *member == player)?;
+    ring.rotate_left(place);
+    ring.retain(|member| playing.contains(member));
+    // The first of the others is one seat after the player.
+    from(&ring, seats - i64::from(seats > 0))
+}
+
 /// The queries about players, their sets, seats and relations, then the rest.
 fn evaluate_player_query(
     queries: &dyn RuntimeQueries,
@@ -1134,18 +1157,7 @@ fn evaluate_player_query(
         (QueryKind::PlayerSeatedAfter, [player, seats]) => {
             let player = player_value(registers, player.index)?;
             let seats = int_value(registers, seats.index)?;
-            // The turn order from the active player keeps the seats in order
-            // and holds only the players in the game.
-            let players = queries.players_in_turn_order();
-            let seat = players
-                .iter()
-                .position(|candidate| *candidate == player)
-                .zip(i64::try_from(players.len()).ok())
-                .and_then(|(seat, count)| {
-                    let seat = i64::try_from(seat).ok()?.checked_add(seats)?;
-                    usize::try_from(seat.rem_euclid(count)).ok()
-                })
-                .and_then(|seat| players.get(seat).copied())
+            let seat = seated_after(queries, player, seats)
                 .ok_or(EvaluationError::MissingStateQuery(kind))?;
             registers.insert(out.index, RuntimeValue::Player(seat));
             Ok(())

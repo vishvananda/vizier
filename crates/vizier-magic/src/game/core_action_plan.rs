@@ -415,6 +415,7 @@ pub(super) fn plan(
         | CoreActionEffect::GrantExtraTurnAfterNext { .. }
         | CoreActionEffect::ControlPlayer { .. }
         | CoreActionEffect::ExchangeControl { .. }
+        | CoreActionEffect::PassControl { .. }
         | CoreActionEffect::SkipTurnPart { .. }
         | CoreActionEffect::AddTurnPhases { .. } => {
             super::game_action::plan(engine, source, action, sink)?;

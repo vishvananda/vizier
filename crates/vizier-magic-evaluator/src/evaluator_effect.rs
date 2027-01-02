@@ -716,6 +716,12 @@ pub enum CoreActionEffect {
     ExchangeControl {
         objects: Vec<ObjectReference>,
     },
+    /// Each permanent goes to the player at the same place of `players`, all
+    /// at the same time.
+    PassControl {
+        objects: Vec<ObjectReference>,
+        players: Vec<PlayerId>,
+    },
     SkipTurnPart {
         player: PlayerId,
         part: vizier_rules::TurnSkipPart,
@@ -1616,7 +1622,8 @@ impl ProgramEffect {
             // At most one row for each card.
             Self::CoreAction(
                 CoreActionEffect::GainSuspend { objects, .. }
-                | CoreActionEffect::PlotExiledCards { objects },
+                | CoreActionEffect::PlotExiledCards { objects }
+                | CoreActionEffect::PassControl { objects, .. },
             )
             | Self::CreateDepartureExileReplacement { objects } => objects.len(),
             Self::CoreAction(

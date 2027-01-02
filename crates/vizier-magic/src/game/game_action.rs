@@ -49,6 +49,9 @@ pub(super) fn plan(
     if let CoreActionEffect::ExchangeControl { objects } = action {
         return exchange_control(query, source, objects, sink);
     }
+    if let CoreActionEffect::PassControl { objects, players } = action {
+        return pass_control(query, source, objects.iter().zip(players), sink);
+    }
     if let CoreActionEffect::SkipTurnPart {
         player,
         part,
@@ -163,19 +166,53 @@ fn exchange_control(
         return Ok(());
     };
     for (object, controller) in [(first, second_controller), (second, first_controller)] {
-        let effect_id = sink.effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
-        sink.mutations.push(query.controller_effect(
-            effect_id,
-            ContinuousEffectContext {
-                source_object: &source.source,
-                color_words: None,
-                duration_source: &source.source,
-                controller: source.controller,
-                provenance_program: source.program,
-            },
-            object,
-            controller,
-        ));
+        give(query, source, (object, controller), sink)?;
+    }
+    Ok(())
+}
+
+/// One control effect without an end.
+fn give(
+    query: RulesQuery<'_>,
+    source: &CoreActionSource<'_>,
+    (object, controller): (ObjectId, PlayerId),
+    sink: &mut CoreActionSink<'_>,
+) -> Result<(), EngineFault> {
+    let effect_id = sink.effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
+    sink.mutations.push(query.controller_effect(
+        effect_id,
+        ContinuousEffectContext {
+            source_object: &source.source,
+            color_words: None,
+            duration_source: &source.source,
+            controller: source.controller,
+            provenance_program: source.program,
+        },
+        object,
+        controller,
+    ));
+    Ok(())
+}
+
+/// Each permanent goes to the player beside it in the list, all at the same
+/// time (CR 608.2e). A player who left the game gains control of nothing (CR
+/// 800.4b), and a permanent that a player can't gain control of stays. Work:
+/// one effect for each permanent.
+fn pass_control<'a>(
+    query: RulesQuery<'_>,
+    source: &CoreActionSource<'_>,
+    parts: impl Iterator<Item = (&'a ObjectReference, &'a PlayerId)>,
+    sink: &mut CoreActionSink<'_>,
+) -> Result<(), EngineFault> {
+    for (object, &recipient) in parts {
+        let Some((object, _)) = permanent_controller(query, object)? else {
+            continue;
+        };
+        if query.player_is_playing(recipient)
+            && !query.controller_change_prohibited(object, recipient)?
+        {
+            give(query, source, (object, recipient), sink)?;
+        }
     }
     Ok(())
 }
