@@ -39,7 +39,9 @@ hard limit. Rust tests, the release compliance adapter, and the client
 transcript generator are built in explicit preparation stages before their
 execution stages. Use `scripts/verify.sh --warm` for an unchanged-worktree
 repeat with a 60-second test-execution limit. Public GitHub Actions runs the
-full correctness gate with `--hosted-ci` and the cold execution budget. On the
+full correctness gate with `--hosted-ci` and the cold execution budget. Its
+workflow runs the gate in the independent parts of `scripts/hosted_parts.py`,
+one job for each `--part`. A stage that belongs to no part is refused. On the
 pinned reference runner, use `--reference-budgets` to enforce its 120-second
 test-execution limit, each stage-group budget, and the serial release
 transition probe. That probe enforces the reducer p95/p99,

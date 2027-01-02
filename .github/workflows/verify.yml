@@ -11,6 +11,11 @@ permissions:
 jobs:
   repository:
     runs-on: ubuntu-24.04
+    # The parts of scripts/hosted_parts.py do not depend on each other.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [checks, card-sets, tests, conformance]
     # The published pack and the case corpus grow with each landing.
     timeout-minutes: 180
     env:
@@ -46,12 +51,12 @@ jobs:
             cargo install wasm-bindgen-cli --version 0.2.127 --locked
           fi
       - name: Verify repository
-        run: scripts/verify.sh --hosted-ci
+        run: scripts/verify.sh --hosted-ci --part ${{ matrix.part }}
       - name: Upload verification report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: verification
+          name: verification-${{ matrix.part }}
           path: |
             target/verify/report.json
             target/verify/analysis-report.json
