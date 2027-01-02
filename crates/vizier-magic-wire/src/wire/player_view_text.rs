@@ -56,7 +56,10 @@ pub(super) fn decode_recipe_body(
     let catalog = pack.catalog();
     let face = FaceDefId::from_index(value.face);
     let effective_name = CardNameId::from_index(value.effective_name);
-    if catalog.face(face).is_none() || catalog.registries.card_names.get(effective_name).is_none() {
+    // A token has no face row; the view that holds the recipe checks it.
+    if (catalog.face(face).is_none() && !VisibleTextRecipe::is_token_face(face))
+        || catalog.registries.card_names.get(effective_name).is_none()
+    {
         return Err(Error::Content);
     }
     let abilities = value

@@ -5,12 +5,41 @@ use crate::{
     VisibleRulesTextTokenKind, VisibleTextRecipe,
 };
 use vizier_content_magic::{
-    CurrentRulesTextReport, DefinitionCatalog, ReminderPolicy, RulesTextBlockSource,
-    RulesTextCache, RulesTextRenderer, RulesTextTokenKind,
+    AbilityDefId, AbilityOwner, CurrentRulesTextReport, DefinitionCatalog, FaceDefId,
+    KeywordAbilityId, ReminderPolicy, RulesTextBlockSource, RulesTextCache, RulesTextRenderer,
+    RulesTextTokenKind,
 };
 use vizier_core::Hash256;
 
 impl VisibleTextRecipe {
+    /// Whether the face index can be that of a token, which has no face row:
+    /// 0, or 1 for its back face.
+    #[must_use]
+    pub const fn is_token_face(face: FaceDefId) -> bool {
+        face.index() <= 1
+    }
+
+    /// The abilities and keywords that the described object prints: those of
+    /// its token when a token owns one of its abilities, else of its face.
+    fn printed<'a>(
+        &self,
+        catalog: &'a DefinitionCatalog,
+    ) -> Option<(&'a [AbilityDefId], &'a [KeywordAbilityId])> {
+        let token =
+            self.abilities
+                .iter()
+                .find_map(|entry| match catalog.ability(entry.ability)?.owner {
+                    AbilityOwner::Token(token) => catalog.token(token),
+                    AbilityOwner::Face(_) => None,
+                });
+        match token {
+            Some(token) => Some((&token.abilities, &token.keywords)),
+            None => catalog
+                .face(self.face)
+                .map(|face| (&*face.abilities, &*face.keywords)),
+        }
+    }
+
     /// Formats the recipe without querying an engine or reconstructing a world.
     /// The caller must validate the recipe against its accepted `PlayerView`.
     /// Failed formatting reports incomplete text, never different legal actions.
@@ -21,7 +50,7 @@ impl VisibleTextRecipe {
         content: Hash256,
         cache: &mut RulesTextCache,
     ) -> (Vec<VisibleRulesTextBlock>, bool) {
-        if catalog.face(self.face).is_none() {
+        if catalog.face(self.face).is_none() && !Self::is_token_face(self.face) {
             return (Vec::new(), false);
         }
         let abilities = self
@@ -68,13 +97,11 @@ impl VisibleTextRecipe {
                 });
                 if copied {
                     Copied
-                } else if catalog.face(self.face).is_some_and(|face| {
-                    abilities
-                        .iter()
-                        .all(|ability| face.abilities.contains(ability))
+                } else if self.printed(catalog).is_some_and(|(own, own_keywords)| {
+                    abilities.iter().all(|ability| own.contains(ability))
                         && keywords
                             .iter()
-                            .all(|keyword| face.keywords.contains(keyword))
+                            .all(|keyword| own_keywords.contains(keyword))
                 }) {
                     Printed
                 } else {
@@ -93,11 +120,10 @@ impl VisibleTextRecipe {
                         .any(|entry| entry.ability == *ability && entry.provenance == Copied)
                 }) {
                     Copied
-                } else if catalog.face(self.face).is_some_and(|face| {
-                    abilities
-                        .iter()
-                        .all(|ability| face.abilities.contains(ability))
-                }) {
+                } else if self
+                    .printed(catalog)
+                    .is_some_and(|(own, _)| abilities.iter().all(|ability| own.contains(ability)))
+                {
                     // A partly copied group can still be wholly printed. Per-
                     // ingredient provenance alone loses this second predicate.
                     Printed

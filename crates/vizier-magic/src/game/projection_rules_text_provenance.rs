@@ -1,7 +1,7 @@
 //! Exhaustive rules-text provenance for recipient projections.
 #![forbid(clippy::wildcard_enum_match_arm)]
 use crate::VisibleRulesTextProvenance;
-use crate::state::Representation;
+use crate::state::{CardSubstrate, Representation};
 use vizier_content_magic::RulesTextBlockSource;
 
 pub(in crate::game) fn rules_text_provenance(
@@ -21,10 +21,37 @@ pub(in crate::game) fn rules_text_provenance(
             .as_ref()
             .is_some_and(|copy| copy.copiable.abilities.contains(&ability))
     };
+    // A token has no face row. Its own values are those of its definition,
+    // or of the definition of its back face.
+    let token = match &card_like.substrate {
+        CardSubstrate::Token { definition, .. } => catalog.token(*definition).and_then(|front| {
+            if card_like.face.face.index() == 0 {
+                Some(front)
+            } else {
+                front.transform_into.and_then(|back| catalog.token(back))
+            }
+        }),
+        CardSubstrate::Components { .. }
+        | CardSubstrate::Virtual { .. }
+        | CardSubstrate::Opaque { .. } => None,
+    };
+    let card_face = match &card_like.substrate {
+        CardSubstrate::Token { .. } => None,
+        CardSubstrate::Components { .. }
+        | CardSubstrate::Virtual { .. }
+        | CardSubstrate::Opaque { .. } => catalog.face(card_like.face.face),
+    };
     let printed = |ability| {
-        catalog
-            .face(card_like.face.face)
-            .is_some_and(|face| face.abilities.contains(&ability))
+        token.map_or_else(
+            || card_face.is_some_and(|face| face.abilities.contains(&ability)),
+            |token| token.abilities.contains(&ability),
+        )
+    };
+    let prints_keyword = |keyword| {
+        token.map_or_else(
+            || card_face.is_some_and(|face| face.keywords.contains(keyword)),
+            |token| token.keywords.contains(keyword),
+        )
     };
     match source {
         RulesTextBlockSource::MixedClause {
@@ -38,12 +65,10 @@ pub(in crate::game) fn rules_text_provenance(
                         .all(|keyword| copy.copiable.keywords.contains(keyword))
             }) {
                 VisibleRulesTextProvenance::Copied
-            } else if catalog.face(card_like.face.face).is_some_and(|face| {
-                abilities.iter().copied().all(printed)
-                    && keywords
-                        .iter()
-                        .all(|keyword| face.keywords.contains(keyword))
-            }) {
+            } else if (token.is_some() || card_face.is_some())
+                && abilities.iter().copied().all(printed)
+                && keywords.iter().all(prints_keyword)
+            {
                 VisibleRulesTextProvenance::Printed
             } else {
                 VisibleRulesTextProvenance::Granted
@@ -66,7 +91,7 @@ pub(in crate::game) fn rules_text_provenance(
         | RulesTextBlockSource::Splice(face)
         | RulesTextBlockSource::Mutate(face)
         | RulesTextBlockSource::GraveyardDiscard(face)
-            if card_like.face.face == *face =>
+            if token.is_none() && card_like.face.face == *face =>
         {
             if card_like.copy.is_some() {
                 VisibleRulesTextProvenance::Copied
@@ -75,7 +100,7 @@ pub(in crate::game) fn rules_text_provenance(
             }
         }
         RulesTextBlockSource::Prototype(face) => {
-            if catalog.face(card_like.face.face).is_some_and(|current| {
+            if card_face.is_some_and(|current| {
                 vizier_content_magic::prototype_face(catalog, current.card)
                     .is_some_and(|prototype| prototype.id == *face)
             }) {
@@ -111,8 +136,11 @@ pub(in crate::game) fn rules_text_provenance(
                 } else {
                     VisibleRulesTextProvenance::Granted
                 }
-            } else if catalog
-                .face(card_like.face.face)
+            } else if token.is_some_and(|token| {
+                keywords
+                    .iter()
+                    .all(|keyword| token.keywords.contains(keyword))
+            }) || card_face
                 .and_then(|face| catalog.card(face.card))
                 .is_some_and(|card| {
                     keywords
