@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.OARC.the-very-soil-shall-shake-dies";
+case = "The scheme is abandoned when a creature you control dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OARC", "The Very Soil Shall Shake"];
+covers = ["904.10", "603.6c"];
+
+state {
+  turn { number = 3; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $landa1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $landa2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $landa3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.scheme_deck bottom_to_top { card oracle "d218019c-b4e9-42d2-b060-a57ae4da7aa5" as $n { owner = A; } card oracle "5fab8178-4265-4b04-9298-0e199da20a93" as $s { owner = A; } }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $mu { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m3 { owner = B; } }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A cast $mu targeting $a;
+  A pass priority;
+  B pass priority;
+}

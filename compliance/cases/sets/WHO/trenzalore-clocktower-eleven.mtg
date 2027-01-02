@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WHO.trenzalore-clocktower-eleven";
+case = "Eleven time counters are too few";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Trenzalore Clocktower"];
+covers = ["118.3"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "69143645-97b6-4c7c-9fa2-844fb3b99822" as $t { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"time": 11}; }
+  card oracle "0956bc16-ff04-4e96-8059-ef62afa2405f" as $d { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l4 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l5 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l6 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l7 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m1 { owner = B; } }
+}
+
+actions {
+  A activate $t ability printed 2;
+}
