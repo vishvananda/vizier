@@ -245,6 +245,11 @@ fn finish(
     if valid != Ok(true) {
         return super::command::faulted(EngineFault::InvalidInFlightChoices);
     }
+    // The chooser has searched their own library, also when no card is found
+    // (rule 701.23b). The order of the found cards is no second search.
+    let searched = (library && subject.choices().ordered_objects.is_empty())
+        .then(|| super::library_search_act::performed(engine.rules_query(), subject.controller()))
+        .flatten();
     let multiple = selected.len() > 1;
     let mut choices = subject.choices().clone();
     choices.ordered_objects = selected.into_iter().map(ObjectReference::Live).collect();
@@ -253,9 +258,9 @@ fn finish(
         Err(error) => return super::command::faulted(error),
     };
     if library && multiple && library_order::ends_with_placement(&effects) {
-        library_order::resolve(engine, meta, object, subject, choices, effects)
+        library_order::resolve(engine, meta, object, subject, choices, effects, searched)
     } else {
-        subject.finish(engine, meta, object, choices, effects)
+        subject.finish(engine, meta, object, choices, effects, searched)
     }
 }
 

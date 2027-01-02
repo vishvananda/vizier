@@ -113,6 +113,7 @@ pub(super) fn resolve(
     subject: Subject<'_>,
     choices: StackChoices,
     mut effects: Vec<ProgramEffect>,
+    searched: Option<crate::state::MagicEventKind>,
 ) -> MagicOutcome {
     let Some(placement @ ProgramEffect::CoreAction(CoreActionEffect::ReorderLibrary(_))) =
         effects.pop()
@@ -120,9 +121,9 @@ pub(super) fn resolve(
         return faulted(EngineFault::InvalidResolutionEffect);
     };
     if !subject.choices().ordered_objects.is_empty() {
-        return subject.finish(engine, meta, object, choices, vec![placement]);
+        return subject.finish(engine, meta, object, choices, vec![placement], searched);
     }
-    let plan = match subject.plan_prefix(engine, object, choices, effects) {
+    let plan = match subject.plan_prefix(engine, object, choices, effects, searched) {
         Ok(plan) => plan,
         Err(error) => return faulted(error),
     };
