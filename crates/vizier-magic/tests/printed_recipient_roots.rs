@@ -26,6 +26,8 @@ mod dryad;
 mod eliminate;
 #[path = "printed_recipient_roots/elk.rs"]
 mod elk;
+#[path = "printed_recipient_roots/gained_rebound.rs"]
+mod gained_rebound;
 #[path = "printed_recipient_roots/geier.rs"]
 mod geier;
 #[path = "printed_recipient_roots/glistening.rs"]

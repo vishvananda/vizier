@@ -1508,7 +1508,7 @@ impl Closure<'_> {
                 },
             )?)
         };
-        let row = SemanticObjectState {
+        let mut row = SemanticObjectState {
             handle: identity.0,
             incarnation: identity.1,
             location,
@@ -1555,6 +1555,9 @@ impl Closure<'_> {
                 None
             },
         };
+        if region.kind == ZoneKind::Stack {
+            state_hand_cast(self.engine, object, &mut row.designations);
+        }
         row.validate_entry_colors(&self.engine.pack)?;
         Ok(row)
     }
@@ -1851,3 +1854,27 @@ pub(super) fn recipient_retained_visible(
 
 #[path = "semantic_entry_value.rs"]
 mod entry_value;
+
+/// A root cannot infer that a stack spell was cast from a hand. The statement
+/// has no time of its own, because a root gives its objects other times: it
+/// names the first time of the graph, and no reader takes it.
+fn state_hand_cast(
+    engine: &MagicEngine,
+    object: &crate::state::ObjectState,
+    designations: &mut Vec<super::SemanticDesignation>,
+) {
+    use crate::game::cast_record::{ORIGIN_RULE, STATED_CAST_ORIGIN, stated_hand_origin};
+    let Some(value) = stated_hand_origin(engine.rules_query(), object) else {
+        return;
+    };
+    let id = designations.len() as u64 + 1;
+    designations.push(super::SemanticDesignation {
+        id: super::SemanticDesignationHandle(id),
+        kind: STATED_CAST_ORIGIN,
+        slot: 0,
+        value: crate::state::TypedValue::Integer(crate::state::GameInt::new(value)),
+        source: super::SemanticCostSource::Rule(ORIGIN_RULE),
+        created_at: super::SemanticTimestamp(1),
+        duration: crate::state::Duration::Permanent,
+    });
+}

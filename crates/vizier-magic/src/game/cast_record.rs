@@ -15,10 +15,10 @@ use super::EngineFault;
 use super::evaluator::{CastOriginRead, StackTargets};
 use super::query::RulesQuery;
 use crate::state::{
-    CAST_ORIGIN_DESIGNATION, CastMethod, DesignationOccurrenceId, DesignationState, Duration,
-    GameInt, ObjectLocation, ObjectReference, ObjectRole, ObjectState, RegionScope, RuleTag,
-    RulesSource, SpectacleCost, SpellState, StackChoices, TargetRef, Timestamp, TypedValue,
-    ZoneKind,
+    CAST_ORIGIN_DESIGNATION, CastMethod, DesignationKindId, DesignationOccurrenceId,
+    DesignationState, Duration, GameInt, ObjectLocation, ObjectReference, ObjectRole, ObjectState,
+    RegionScope, RuleTag, RulesSource, SpectacleCost, SpellState, StackChoices, TargetRef,
+    Timestamp, TypedValue, ZoneKind,
 };
 
 #[derive(Debug, Clone, Copy)]
@@ -259,6 +259,25 @@ pub(super) fn entry_for_role(
         duration: Duration::Permanent,
     });
     Ok(())
+}
+
+/// The zone of a cast from a hand, as the row of a stack spell states it. The
+/// state never holds this kind: a root reads it and keeps the zone in the
+/// spell.
+pub(in crate::game) const STATED_CAST_ORIGIN: DesignationKindId = DesignationKindId(70_730);
+
+/// The value of that statement, if a root needs it for this object.
+pub(in crate::game) fn stated_hand_origin(
+    query: RulesQuery<'_>,
+    object: &ObjectState,
+) -> Option<i64> {
+    if !query.pack.records_cast_origins() {
+        return None;
+    }
+    spell_origin(query, &object.role)
+        .flatten()
+        .filter(|cast| cast.zone == CastZone::Hand)
+        .and_then(origin_value)
 }
 
 /// How an object was cast, as a predicate reads it: a spell states it, the
