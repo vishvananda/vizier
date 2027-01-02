@@ -510,7 +510,7 @@ pub(super) fn phase_in_creatures(engine: &MagicEngine) -> Result<Vec<MagicEventK
         .objects_in(battlefield)
         .iter()
         .copied()
-        .filter(|&id| phased_out_at(state, id).is_some() && engine.is_current_creature(id))
+        .filter(|&id| is_phased_out(state, id) && engine.is_current_creature(id))
         .map(ObjectReference::Live)
         .collect();
     phase_in_objects_for_state(engine, state, &creatures)
@@ -556,6 +556,12 @@ pub(super) fn phase_in_objects_for_state(
     Ok(mutations)
 }
 
+fn is_phased_out(state: &crate::state::MagicState, object: ObjectId) -> bool {
+    state.active_object(object).is_some_and(
+        |object| matches!(&object.role, ObjectRole::Permanent(permanent) if permanent.phased_out),
+    )
+}
+
 /// The permanent that the reference names, if it is phased out now. The
 /// information of such a permanent is the record of when it phased out.
 fn phased_out_object(
@@ -566,22 +572,24 @@ fn phased_out_object(
         ObjectReference::Live(object) => *object,
         ObjectReference::LastKnown(known) => state.last_known.get(*known)?.object.id,
     };
-    phased_out_at(state, object)?;
-    let information =
-        crate::state::object_information::for_reference(state, &ObjectReference::Live(object))?;
-    (*reference == ObjectReference::Live(object) || *reference == information).then_some(object)
+    if !is_phased_out(state, object) {
+        return None;
+    }
+    let live = ObjectReference::Live(object);
+    (*reference == live
+        || crate::state::object_information::for_reference(state, &live).as_ref()
+            == Some(reference))
+    .then_some(object)
 }
 
-/// When a permanent that is phased out now phased out.
+/// When a permanent that is phased out now phased out. A game that began with
+/// it phased out has no such record.
 fn phased_out_at(
     state: &crate::state::MagicState,
     object: ObjectId,
 ) -> Option<crate::state::Timestamp> {
-    let object = state.active_object(object)?;
-    if !matches!(&object.role, ObjectRole::Permanent(permanent) if permanent.phased_out) {
-        return None;
-    }
-    object
+    state
+        .active_object(object)?
         .designations
         .iter()
         .find(|value| value.kind == crate::state::object_information::LAST_AVAILABLE_INFORMATION)
@@ -601,6 +609,7 @@ fn phased_out_with(state: &crate::state::MagicState, object: ObjectId) -> Vec<Ob
                 && relation.to == RelationEndpoint::Object(host)
                 && let RelationEndpoint::Object(attached) = relation.from
                 && !group.contains(&attached)
+                && is_phased_out(state, attached)
                 && phased_out_at(state, attached) == out
             {
                 group.push(attached);
