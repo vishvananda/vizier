@@ -1664,14 +1664,19 @@ fn cumulative_upkeep(
         };
         if *minimum != 1
             || *maximum != 1
-            || selection.permanent_types != [crate::PermanentType::Land]
+            || !matches!(
+                selection.permanent_types.as_slice(),
+                [crate::PermanentType::Land | crate::PermanentType::Creature]
+            )
             || !selection.required_subtypes.is_empty()
             || selection.object.is_some()
         {
             return Err(lowering.refuse(
                 TYPE,
                 ability,
-                NodeCapability::Engine("upkeep sacrifice per age counter of anything but one land"),
+                NodeCapability::Engine(
+                    "upkeep sacrifice per age counter of anything but one land or creature",
+                ),
             ));
         }
         *minimum = 0;
