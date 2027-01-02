@@ -406,7 +406,8 @@ fn public_added_cost_selection(
     // The card's own permission to cast it from a graveyard names its costs,
     // also those that take no object, such as a payment of life.
     let permitted = object.representation.card_like().is_some_and(|card| {
-        let costs = crate::game::play_permission::own_graveyard_costs(engine, spell, card.face.face);
+        let costs =
+            crate::game::play_permission::own_graveyard_costs(engine, spell, card.face.face);
         !costs.is_empty()
             && crate::game::additional_cost::additional_cost_object_choice_count(costs, choices, 0)
                 == Some(selected.len())
