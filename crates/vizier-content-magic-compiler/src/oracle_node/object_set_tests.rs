@@ -507,14 +507,25 @@ fn library_prefix_refuses_other_selections_and_uncommitted_sequences() {
         ),
         (library(Expr::Constant(1)), Extent::Step),
     ] {
+        // No cursor commits the parts of a cost, so a later part of one cannot
+        // read the library again.
         let mut scope = Scope {
             extent,
+            paying_cost: extent == Extent::Step,
             ..Scope::default()
         };
         let mut lowering = super::context::Lowering::default();
         assert!(super::objects::take_library_top(&mut lowering, &mut scope, &set).is_err());
         assert_eq!(lowering.into_refusals().len(), 1);
     }
+    let mut later = Scope {
+        extent: Extent::Step,
+        ..Scope::default()
+    };
+    let mut lowering = super::context::Lowering::default();
+    let read =
+        super::objects::take_library_top(&mut lowering, &mut later, &library(Expr::Constant(1)));
+    assert!(read.is_ok());
 }
 
 #[test]

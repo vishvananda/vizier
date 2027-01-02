@@ -220,12 +220,19 @@ fn an_amount_done_this_way_reads_a_running_total() {
 
 #[test]
 fn the_objects_of_a_creation_in_a_branch_are_its_entries() {
-    for text in [
-        "Whenever this creature attacks, you may pay {2}{R}. If you do, create a 3/1 red Elemental creature token with haste. Exile that token at the beginning of the next end step.",
-        "When this creature enters, manifest dread, then put two +1/+1 counters on that creature.",
+    // The trigger reads the creation of its own branch and needs no total.
+    for (text, expected) in [
+        (
+            "Whenever this creature attacks, you may pay {2}{R}. If you do, create a 3/1 red Elemental creature token with haste. Exile that token at the beginning of the next end step.",
+            0,
+        ),
+        (
+            "When this creature enters, manifest dread, then put two +1/+1 counters on that creature.",
+            1,
+        ),
     ] {
         let program = admitted(text);
-        assert_eq!(totals(&program), 1, "{text}: {program:?}");
+        assert_eq!(totals(&program), expected, "{text}: {program:?}");
     }
 }
 
