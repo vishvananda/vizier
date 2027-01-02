@@ -12,7 +12,7 @@ use crate::gather::Gather as _;
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
     Capability, IntegerComparison, MAXIMUM_BOUNDED_ITEMS, ObjectPredicate, ObjectQuality,
-    Operation, QueryKind, Register, SharedQuality, SharedWith, TurnWindow, ValueType,
+    Operation, PlayerFact, QueryKind, Register, SharedQuality, SharedWith, TurnWindow, ValueType,
 };
 
 use super::bindings::Scope;
@@ -752,20 +752,47 @@ pub(super) fn read(
     if let Some(holds) = protected_by_opponent(lowering, scope, condition) {
         return Some(holds);
     }
-    // "If you search your library this way" reads the answer of the search.
     if let ir::Condition::Searched(result) = condition {
-        return super::card_sets::library_receipt(scope, result.0)
-            // No rule that the engine holds stops a search, so a search of
-            // this block was made when the program reads it (rule 701.23a).
-            .or_else(|| {
-                // The block of a search takes its selection with it.
-                (super::card_sets::searched_result(scope) == Some(result.0)
-                    && scope.selections.contains_key(&result.0))
-                .then(|| super::card_sets::boolean(scope, true))
-            })
-            .map(Ok);
+        return searched_this_way(scope, result.0).map(Ok);
     }
     None
+}
+
+/// "If you search your library this way": the searcher's answer where the
+/// search asks for one. Else the controller's search, which the block of the
+/// program holds, made when no rule stops it (rules 101.2 and 701.23a).
+fn searched_this_way(scope: &mut Scope, result: u32) -> Option<Register> {
+    let included = super::card_sets::library_receipt(scope, result);
+    if let Some(Some(asked)) = included {
+        return Some(asked);
+    }
+    // The block of a search takes its selection with it.
+    let (found, _) = scope.selections.get(&result).copied()?;
+    if !super::card_sets::found_by_controller(scope, found)
+        || included.is_none() && super::card_sets::searched_result(scope) != Some(result)
+    {
+        return None;
+    }
+    let player = scope.controller();
+    let tag = scope
+        .emitter
+        .constant(i64::from(PlayerFact::MaySearchLibraries.tag()));
+    let may = scope.emitter.register(ValueType::Int);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push(Operation::Query {
+        out: may,
+        kind: QueryKind::PlayerFact,
+        inputs: vec![player, tag],
+    });
+    let one = scope.emitter.constant(1);
+    let made = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::CompareInt {
+        out: made,
+        left: may,
+        right: one,
+        comparison: IntegerComparison::GreaterThanOrEqual,
+    });
+    Some(made)
 }
 
 /// "If an opponent protects it": some opponent is the protector of the one

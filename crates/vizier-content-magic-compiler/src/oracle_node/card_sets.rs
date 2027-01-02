@@ -52,7 +52,7 @@ pub(super) struct CardSets {
     choice_branch: Option<usize>,
     /// The result of a search of several zones, and whether it went through
     /// the library.
-    looked_in_library: Option<(u32, Register)>,
+    looked_in_library: Option<(u32, Option<Register>)>,
     /// A move did not read the set that names its cards.
     unsure: bool,
     /// Sets of before a top card left its library. A read of "that card"
@@ -1592,17 +1592,18 @@ pub(super) fn searched_one_library(scope: &Scope) -> bool {
 }
 
 /// Record whether the search of several zones went through the library.
-pub(super) fn searched_library(scope: &mut Scope, result: u32, include: Register) {
-    scope.card_sets.looked_in_library = Some((result, include));
+pub(super) fn searched_library(scope: &mut Scope, result: u32, asked: Option<Register>) {
+    scope.card_sets.looked_in_library = Some((result, asked));
 }
 
-/// "If you search your library this way": the receipt of the search.
-pub(super) fn library_receipt(scope: &Scope, result: u32) -> Option<Register> {
+/// A search of several zones, and the searcher's answer to whether it goes
+/// through the library. `None` inside is a search that does so without asking.
+pub(super) fn library_receipt(scope: &Scope, result: u32) -> Option<Option<Register>> {
     scope
         .card_sets
         .looked_in_library
         .filter(|(found, _)| *found == result)
-        .map(|(_, include)| include)
+        .map(|(_, asked)| asked)
 }
 
 /// The result of the open search of this program that was bound last.
