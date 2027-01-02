@@ -203,3 +203,11 @@ fn an_instruction_with_no_result_gives_its_arrivals_to_this_way() {
     let two = "{4}: Destroy all artifacts. Destroy up to three target creatures and/or other planeswalkers. Return each card put into a graveyard this way to the battlefield under your control.";
     assert!(compiled("Artifact", two).is_none());
 }
+
+#[test]
+fn an_added_generic_cost_of_a_permitted_cast_is_a_cost_of_the_grant() {
+    let exile = "When this creature enters, look at target opponent's hand. You may exile a nonland card from it. For as long as that card remains exiled, its owner may play it. A spell cast this way costs ";
+    compiled("Creature — Cleric", &format!("{exile}{{2}} more to cast.")).expect("generic");
+    // The grant holds one increase of generic mana and no other added cost.
+    assert!(compiled("Creature — Cleric", &format!("{exile}{{B}} more to cast.")).is_none());
+}
