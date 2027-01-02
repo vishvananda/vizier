@@ -821,6 +821,11 @@ pub(super) fn lower_if(
     then: &ir::Program,
     otherwise: &ir::Program,
 ) -> Lowered<()> {
+    if let Some(result) =
+        super::condition_leaf::if_searched(lowering, scope, condition, then, otherwise)
+    {
+        return result;
+    }
     if let Some(result) = super::guess::guard(lowering, scope, condition, then, otherwise) {
         return result;
     }
