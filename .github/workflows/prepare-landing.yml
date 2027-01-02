@@ -1,0 +1,38 @@
+name: Prepare landing
+
+# Builds the packs, the census and the test lists of a landing and gives them
+# back as patches. A push to a prep/ branch starts it.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'prep/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prepare-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lints:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: dtolnay/rust-toolchain@1.98.0
+        with:
+          components: clippy,rustfmt
+          targets: wasm32-unknown-unknown
+      - name: Restore pinned research snapshots
+        run: python3 scripts/sync_research.py restore comprehensive_rules oracle_grammar_faces oracle_grammar_source
+      - name: Check the format
+        run: python3 scripts/check-rust-format.py
+      - name: Check the lints
+        if: always()
+        run: cargo clippy --locked --keep-going --workspace --all-targets --all-features -- -D warnings
+
