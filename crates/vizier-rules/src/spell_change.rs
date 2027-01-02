@@ -254,6 +254,14 @@ impl SpellChange {
         }
     }
 
+    /// Whether the change can only apply before the spell is cast. A spell
+    /// reads a rebound as it resolves (rule 702.88a), so a spell that is
+    /// cast already can gain one.
+    #[must_use]
+    pub const fn needs_a_later_cast(&self) -> bool {
+        self.applies_as_cast() && !matches!(self, Self::GrantAbility(SpellAbility::Rebound))
+    }
+
     /// Whether the change gives the spell a triggered ability.
     #[must_use]
     pub const fn grants_trigger(&self) -> bool {
