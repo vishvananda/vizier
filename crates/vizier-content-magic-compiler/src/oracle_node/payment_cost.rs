@@ -658,6 +658,17 @@ fn names_players(instruction: &ir::Instruction) -> bool {
                 | ir::Operation::CreateContinuousEffect { .. },
             ..
         }
+    ) || matches!(
+        // A targeted card goes to its owner's hand, whoever moves it.
+        instruction,
+        ir::Instruction::Effect {
+            operation: ir::Operation::Move {
+                objects: ir::ObjectSet::One(ir::ObjectRef::Target { .. }),
+                destination: ir::MovementDestination::OwnersHand { .. },
+                qualifiers,
+            },
+            ..
+        } if qualifiers.is_empty()
     )
 }
 
