@@ -86,7 +86,8 @@ impl MagicEngine {
                     ability.kind == vizier_content_magic::AbilityKind::Activated
                         && ability.active_zones.zones.contains(&zone)
                         && ability.activation.as_ref().is_some_and(|activation| {
-                            !activation.is_mana_ability || mana_ability_needs_activation(ability)
+                            !activation.is_mana_ability
+                                || mana_ability_needs_activation(self.pack.catalog(), ability)
                         })
                         && ability.programs.resolution.is_some()
                 })
@@ -222,7 +223,8 @@ impl MagicEngine {
             if ability.kind == vizier_content_magic::AbilityKind::Activated
                 && ability.active_zones.zones.contains(&zone)
                 && ability.activation.as_ref().is_some_and(|activation| {
-                    !activation.is_mana_ability || mana_ability_needs_activation(ability)
+                    !activation.is_mana_ability
+                        || mana_ability_needs_activation(self.pack.catalog(), ability)
                 })
                 && ability.programs.resolution.is_some()
             {
@@ -409,7 +411,9 @@ impl MagicEngine {
                         })
                         .or_else(|| {
                             self.effective_mana_ability_definition(source, ordinal)
-                                .filter(|ab| !mana_ability_needs_activation(ab))
+                                .filter(|ab| {
+                                    !mana_ability_needs_activation(self.pack.catalog(), ab)
+                                })
                         });
                     assert_eq!(
                         slow.map(|a| a.id),
@@ -428,7 +432,7 @@ impl MagicEngine {
             .find_map(|(effective, ability)| (effective == ordinal).then_some(ability))
             .or_else(|| {
                 self.effective_mana_ability_definition(source, ordinal)
-                    .filter(|ability| !mana_ability_needs_activation(ability))
+                    .filter(|ability| !mana_ability_needs_activation(self.pack.catalog(), ability))
             })
     }
 
@@ -465,7 +469,8 @@ impl MagicEngine {
             return rejected(CommandRejection::UnknownAbility);
         }
         if ability.activation.as_ref().is_none_or(|definition| {
-            definition.is_mana_ability && !mana_ability_needs_activation(&ability)
+            definition.is_mana_ability
+                && !mana_ability_needs_activation(self.pack.catalog(), &ability)
         }) {
             return rejected(CommandRejection::UnknownAbility);
         }
@@ -1224,13 +1229,11 @@ impl MagicEngine {
             random_discards,
             suspended,
         } = paid;
+        // The payment announced the number that the mana program reads. A
+        // program without a named color reads it from the choices.
+        let announced = self.with_announced_counters(selected, &evaluation_choices);
         let produced_mana = if selected.mana_kind.is_some() {
-            // The payment announced the number of counters that it removes.
-            self.checked_mana_units_with_triggered_mana_choices(
-                meta.player,
-                self.with_announced_counters(selected, &evaluation_choices),
-                None,
-            )
+            self.checked_mana_units_with_triggered_mana_choices(meta.player, announced, None)
         } else {
             self.checked_mana_units_with_choices_for(meta.player, selected, &evaluation_choices)
         };
@@ -1263,14 +1266,14 @@ impl MagicEngine {
         if let Err(error) = self
             .append_mana_followups(
                 meta.player,
-                selected,
+                announced,
                 evaluation_choices,
                 &mut source_plan.mutations,
             )
             .and_then(|()| {
                 self.apply_mana_ability_counter_changes(
                     meta.player,
-                    selected,
+                    announced,
                     evaluation_choices,
                     &mut source_plan.mutations,
                 )
@@ -2105,7 +2108,22 @@ fn activation_costs_conflict(
 /// Mana abilities with announcement choices use the ordinary activation path;
 /// automatic payment can only use fully determined productions and costs.
 #[must_use]
-pub fn mana_ability_needs_activation(ability: &vizier_content_magic::AbilityDefinition) -> bool {
+pub fn mana_ability_needs_activation(
+    catalog: &vizier_content_magic::DefinitionCatalog,
+    ability: &vizier_content_magic::AbilityDefinition,
+) -> bool {
+    // The activator announces an X of the mana cost (rule 602.2b).
+    let announces_mana = || {
+        ability
+            .activation
+            .as_ref()
+            .and_then(|activation| activation.mana_cost)
+            .and_then(|cost| catalog.cost(cost))
+            .is_some_and(|cost| {
+                cost.symbols
+                    .contains(&vizier_content_magic::ManaSymbol::Variable)
+            })
+    };
     !ability.additional_costs.is_empty()
         || ability.mode_choice.is_some()
         || ability.activation_time_source_counter_payment().is_some()
@@ -2116,6 +2134,7 @@ pub fn mana_ability_needs_activation(ability: &vizier_content_magic::AbilityDefi
             .is_some_and(|activation| {
                 activation.timing == vizier_content_magic::ActivationTiming::Instant
             })
+        || announces_mana()
 }
 
 pub(super) fn source_symbol_is_ready(

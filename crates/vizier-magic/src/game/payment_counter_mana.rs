@@ -2,6 +2,29 @@ use super::super::{MagicEngine, ManaAbilityActivation};
 use crate::state::{ManaPick, StackChoices, TargetRef, VariableId};
 
 impl MagicEngine {
+    /// The variable whose value the mana of this ability reads: the number of
+    /// counters that it removes, or the X of its cost (rule 107.3a).
+    pub(in crate::game) fn mana_announced_variable(
+        &self,
+        ability: &vizier_content_magic::AbilityDefinition,
+    ) -> Option<VariableId> {
+        if let Some((_, variable)) = ability.activation_time_source_counter_payment() {
+            return Some(VariableId(u32::from(variable)));
+        }
+        (ability
+            .activation
+            .as_ref()
+            .is_some_and(|activation| activation.is_mana_ability)
+            && (self.pack.activation_has_variable_mana_cost(ability)
+                || self.pack.ability_has_variable_additional_cost(ability)))
+        .then_some(VariableId(0))
+    }
+
+    /// The number that the activation states, or one for an offer.
+    pub(in crate::game) fn stated_mana_number(&self, activation: ManaAbilityActivation) -> i64 {
+        mana_counters_removed(activation).map_or(1, i64::from)
+    }
+
     /// A present bound identifies an activation with a counter election. A
     /// division of the mana among colors states the number that it removes.
     pub(in crate::game) fn mana_counter_payment_limit(
@@ -74,31 +97,29 @@ impl MagicEngine {
         &self,
         activation: ManaAbilityActivation,
     ) -> Option<StackChoices> {
-        let (_, variable) = self
-            .effective_mana_ability_definition(activation.source, activation.ability_ordinal)?
-            .activation_time_source_counter_payment()?;
+        let variable = self.mana_announced_variable(
+            self.effective_mana_ability_definition(activation.source, activation.ability_ordinal)?,
+        )?;
         let amount = i64::from(divided_total(activation)?);
         Some(StackChoices {
-            variables: [(VariableId(u32::from(variable)), amount.into())].into(),
+            variables: [(variable, amount.into())].into(),
             ..Default::default()
         })
     }
 
-    /// The activation with the number of counters that `choices` announce.
+    /// The activation with the number that `choices` announce.
     pub(in crate::game) fn with_announced_counters(
         &self,
         mut activation: ManaAbilityActivation,
         choices: &StackChoices,
     ) -> ManaAbilityActivation {
-        if let Some((_, variable)) = self
+        if let Some(variable) = self
             .effective_mana_ability_definition(activation.source, activation.ability_ordinal)
-            .and_then(
-                vizier_content_magic::AbilityDefinition::activation_time_source_counter_payment,
-            )
+            .and_then(|ability| self.mana_announced_variable(ability))
         {
             activation.counters_removed = choices
                 .variables
-                .get(&VariableId(u32::from(variable)))
+                .get(&variable)
                 .and_then(|value| u32::try_from(value.get()).ok());
         }
         activation

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BLC.hazel-of-the-rootbloom-squirrel";
+case = "At the end step two copies of a Squirrel token are created";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Hazel of the Rootbloom"];
+covers = ["603.6b", "608.2c", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "845b40b1-dc09-44fa-9910-22544c1424ba" as $h { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56d13879-2dc5-4d84-918b-4bd1a5fc2a33" as $cat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; zone = library; }
+}
+
+actions {
+  A activate $cat ability printed 1 targeting A creating $s;
+  A pass priority;
+  B pass priority;
+  A choose for $h choice 0 = $s;
+  A pass priority;
+  B pass priority;
+}

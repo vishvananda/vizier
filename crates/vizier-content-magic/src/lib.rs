@@ -709,6 +709,8 @@ pub mod inspected_library_hand;
 pub mod inspected_top_placement;
 pub mod inspected_top_reorder;
 pub mod sequence_staging;
+mod variable_cost;
+pub use variable_cost::cost_announces_number;
 
 pub mod artifact_name_group_program;
 mod source_control_damage;
