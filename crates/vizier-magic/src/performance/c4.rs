@@ -483,7 +483,9 @@ fn add_layered_effects(
                 controller: Some(PLAYERS[0]),
                 created_at,
                 duration: Duration::Permanent,
-                program: ProgramId::from_index(0),
+                // A rule made these effects, and no card of the match has to
+                // hold a program for them.
+                program: ProgramId::from_index(u32::MAX),
                 kind: EffectKind::Continuous(ContinuousEffect {
                     affected,
                     duration_conditions: Vec::new(),
