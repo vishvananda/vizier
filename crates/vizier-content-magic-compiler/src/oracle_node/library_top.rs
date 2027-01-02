@@ -202,6 +202,19 @@ fn owners_zone(destination: &ir::MovementDestination) -> Option<RegionKind> {
     (arrival.counters.is_empty() && arrival.states.is_empty()).then_some(kind)
 }
 
+/// Whether an earlier instruction offers a card to be played.
+fn offered(scope: &Scope) -> bool {
+    scope.emitter.effects().any(|operation| {
+        matches!(
+            operation,
+            Operation::ApplyAction {
+                kind: ActionKind::OfferPlays,
+                ..
+            }
+        )
+    })
+}
+
 /// The top card that a move to `destination` names. `None` leaves every other
 /// object set and destination to the general owners. An empty library gives an
 /// empty set, and the move then does nothing (CR 609.3).
@@ -215,9 +228,13 @@ pub(super) fn moved(
     if !receives(destination) {
         return None;
     }
-    // A later step of a sequence, or a turn of a loop, needs the committed
-    // order of the library.
-    if scope.extent == Extent::Step || repeats(scope) || !libraries_unchanged(scope) {
+    // A later step of a sequence, or one after a change of a library, needs
+    // the committed order of the library. After an offer the card of "it"
+    // can be gone, so the top card can be another one.
+    if (scope.extent == Extent::Step || !libraries_unchanged(scope))
+        && (!reads_committed(scope) || offered(scope))
+        || repeats(scope)
+    {
         return Some(Err(lowering.refuse(
             "ObjectSet",
             objects,
@@ -264,6 +281,45 @@ fn receives(destination: &ir::MovementDestination) -> bool {
 /// Whether every effect so far leaves every library as it was.
 pub(super) fn libraries_unchanged(scope: &Scope) -> bool {
     scope.emitter.effects().all(keeps_libraries)
+}
+
+/// Whether the engine reads a library here as the earlier instructions left
+/// it: the cursor commits them, and each one that can change a library is one
+/// that makes the program walk.
+pub(super) fn reads_committed(scope: &Scope) -> bool {
+    super::scan::order_committed(scope, false) && scope.emitter.effects().all(seen_by_walk)
+}
+
+fn seen_by_walk(operation: &Operation) -> bool {
+    if let Operation::If {
+        then_operations,
+        else_operations,
+        ..
+    } = operation
+    {
+        return then_operations
+            .iter()
+            .chain(else_operations)
+            .all(seen_by_walk);
+    }
+    if let Operation::ForEach { operations, .. } | Operation::Simultaneous { operations, .. } =
+        operation
+    {
+        return operations.iter().all(seen_by_walk);
+    }
+    // A counter moves a card of the stack. A selection and its record move
+    // nothing.
+    keeps_libraries(operation)
+        || choice_prefix::changes_library(operation)
+        || matches!(
+            operation,
+            Operation::ApplyAction {
+                kind: ActionKind::CounterStackObject
+                    | ActionKind::BindLibrarySelection
+                    | ActionKind::ObjectSelection,
+                ..
+            }
+        )
 }
 
 /// Whether every effect so far leaves the top card of every library where it

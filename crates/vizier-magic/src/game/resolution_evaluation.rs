@@ -539,6 +539,7 @@ pub(super) fn handles(program: &vizier_rules::Program) -> bool {
         // A look after an effect reads what the effect left.
         || vizier_rules::choice_prefix::walk_after_shuffle(program)
         || vizier_rules::choice_prefix::looks_after_change(program)
+        || vizier_rules::choice_prefix::reads_library_after_change(program)
         // A test of an object reads what the earlier instructions left.
         || vizier_rules::choice_prefix::tests_after_effect(program)
         // The card of a linked exile is read after the exile.
