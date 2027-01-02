@@ -828,9 +828,10 @@ fn reads_only_players(engine: RulesQuery<'_>, linked: AbilityDefId) -> bool {
                 .resolution
                 .and_then(|id| catalog.program(id))
                 .is_some_and(|program| {
-                    program.parameters.iter().all(|parameter| {
-                        parameter.value_type == vizier_rules::ValueType::Player
-                    })
+                    program
+                        .parameters
+                        .iter()
+                        .all(|parameter| parameter.value_type == vizier_rules::ValueType::Player)
                 })
     })
 }
