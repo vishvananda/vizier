@@ -8,8 +8,8 @@
   },
   "card_count": 279,
   "status_counts": {
-    "parsed": 262,
-    "unsupported": 17
+    "parsed": 263,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -1649,22 +1649,9 @@
     {
       "name": "Season of the Bold",
       "oracle_id": "5fe29c25-a7ad-4c79-a5a5-da1bbc832141",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createtrigger at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:created trigger duration]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Season of the Burrow",
@@ -2454,37 +2441,6 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createtrigger at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:created trigger duration]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Season of the Bold",
-          "oracle_id": "5fe29c25-a7ad-4c79-a5a5-da1bbc832141"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Season of the Bold",
-          "oracle_id": "5fe29c25-a7ad-4c79-a5a5-da1bbc832141"
-        }
-      ]
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: printedline",
       "semantic_fragments": [
         "ability:activated"
@@ -2511,7 +2467,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability [engine:target validated after a decision]",
       "semantic_fragments": [
@@ -2542,7 +2498,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]",
       "semantic_fragments": [
@@ -2570,7 +2526,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cardtype::kindred at abilities[{number}].body.instructions[{number}].operation.filter [engine:a card type without a runtime type bit]",
       "semantic_fragments": [
@@ -2593,7 +2549,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
       "semantic_fragments": [
@@ -2616,7 +2572,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::nthcast at abilities[{number}].intervening_if.filter.anyof[{number}] [engine:record of the qualities of each spell cast this turn]",
       "semantic_fragments": [
@@ -2639,7 +2595,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:the event's object as an operand of this test]",
       "semantic_fragments": [
@@ -2665,7 +2621,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -2688,7 +2644,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2714,7 +2670,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -2737,7 +2693,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -2760,7 +2716,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -2783,7 +2739,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:destruction beside a choice of another value]",
       "semantic_fragments": [
@@ -2806,7 +2762,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:card type choice during a resolution]",
       "semantic_fragments": [
@@ -2832,7 +2788,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no choice between the two ways to forage]",
       "semantic_fragments": [
@@ -3049,36 +3005,6 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "action:create-token"
-      ],
-      "ability_clauses": [
-        "operation::createtrigger at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:created trigger duration]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Season of the Bold",
-          "oracle_id": "5fe29c25-a7ad-4c79-a5a5-da1bbc832141",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Season of the Bold",
-          "oracle_id": "5fe29c25-a7ad-4c79-a5a5-da1bbc832141"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "action:damage"
       ],
       "ability_clauses": [
@@ -3107,7 +3033,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"

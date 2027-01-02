@@ -8,8 +8,8 @@
   },
   "card_count": 296,
   "status_counts": {
-    "parsed": 276,
-    "unsupported": 20
+    "parsed": 280,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -144,19 +144,9 @@
     {
       "name": "Baral and Kari Zev",
       "oracle_id": "386a6fa7-db5b-4e82-bd25-fd86d910ed0c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation [engine:condition on a spell cast during a resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Beamtown Beatstick",
@@ -999,19 +989,9 @@
     {
       "name": "Invasion of Gobakhan // Lightshield Array",
       "oracle_id": "86c32a56-3272-4738-b0b3-a8aa49a17ce4",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Invasion of Ikoria // Zilortha, Apex of Ikoria",
@@ -1857,19 +1837,9 @@
     {
       "name": "See Double",
       "oracle_id": "144d0817-348c-4171-aa7e-3468b23cf97d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:copy prohibition]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Seed of Hope",
@@ -2293,19 +2263,9 @@
     {
       "name": "Wrenn and Realmbreaker",
       "oracle_id": "4566fb92-448e-4b3f-9045-9d74323c35d1",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::static at abilities[{number}].abilities[{number}] [engine:emblem static rule]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Wrenn's Resolve",
@@ -2399,34 +2359,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::static at abilities[{number}].abilities[{number}] [engine:emblem static rule]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Wrenn and Realmbreaker",
-          "oracle_id": "4566fb92-448e-4b3f-9045-9d74323c35d1"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Wrenn and Realmbreaker",
-          "oracle_id": "4566fb92-448e-4b3f-9045-9d74323c35d1"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}].abilities[{number}] [engine:backup grant of an ability with a companion]",
       "semantic_fragments": [
         "ability:activated"
@@ -2453,7 +2385,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}].ability.abilities[{number}] [engine:backup grant of an ability with a companion]",
       "semantic_fragments": [
@@ -2481,7 +2413,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].body.instructions[{number}].operation [engine:one-object recorded move payment]",
       "semantic_fragments": [
@@ -2509,35 +2441,7 @@
       ]
     },
     {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation [engine:condition on a spell cast during a resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Baral and Kari Zev",
-          "oracle_id": "386a6fa7-db5b-4e82-bd25-fd86d910ed0c"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Baral and Kari Zev",
-          "oracle_id": "386a6fa7-db5b-4e82-bd25-fd86d910ed0c"
-        }
-      ]
-    },
-    {
-      "rank": 6,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::history at abilities[{number}].condition.filter [engine:defender of a past attack]",
       "semantic_fragments": [
@@ -2565,7 +2469,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::manaspent at abilities[{number}].intervening_if.filter [engine:record of the mana spent on an object]",
       "semantic_fragments": [
@@ -2593,7 +2497,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::protectedby at abilities[{number}].body.instructions[{number}].operation.recipients.objects.zone.filter.allof[{number}] [engine:battle protector]",
       "semantic_fragments": [
@@ -2621,7 +2525,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.amount.add[{number}].countobjects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2649,7 +2553,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::repeat at abilities[{number}].ability.body.instructions[{number}].operation [engine:a repeat of an instruction by a computed number]",
       "semantic_fragments": [
@@ -2677,7 +2581,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
       "semantic_fragments": [
@@ -2705,63 +2609,7 @@
       ]
     },
     {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Invasion of Gobakhan // Lightshield Array",
-          "oracle_id": "86c32a56-3272-4738-b0b3-a8aa49a17ce4"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Invasion of Gobakhan // Lightshield Array",
-          "oracle_id": "86c32a56-3272-4738-b0b3-a8aa49a17ce4"
-        }
-      ]
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:copy prohibition]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "See Double",
-          "oracle_id": "144d0817-348c-4171-aa7e-3468b23cf97d"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "See Double",
-          "oracle_id": "144d0817-348c-4171-aa7e-3468b23cf97d"
-        }
-      ]
-    },
-    {
-      "rank": 14,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.body.instructions[{number}].condition [engine:no read of this object test here]",
       "semantic_fragments": [
@@ -2784,7 +2632,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::searched at abilities[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
       "semantic_fragments": [
@@ -2807,7 +2655,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::becomestarget at abilities[{number}].event.by [engine:kind or source of the targeting ability]",
       "semantic_fragments": [
@@ -2833,7 +2681,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::history at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}].allof[{number}] [engine:activation record of an object]",
       "semantic_fragments": [
@@ -2859,7 +2707,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::protectedby at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}].allof[{number}] [engine:battle protector]",
       "semantic_fragments": [
@@ -2885,7 +2733,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -2908,7 +2756,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.objects.one [engine:new object that a cost payment made]",
       "semantic_fragments": [
@@ -2931,7 +2779,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2957,7 +2805,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.recipients.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2983,7 +2831,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::damage at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:damage participants that no receipt holds]",
       "semantic_fragments": [
@@ -3011,7 +2859,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3034,7 +2882,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3057,7 +2905,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].objects [engine:second object choice in one resolution]",
       "semantic_fragments": [
@@ -3080,7 +2928,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:counters distributed at resolution among a bounded number of objects]",
       "semantic_fragments": [
@@ -3103,7 +2951,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -3126,7 +2974,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search outside the game]",
       "semantic_fragments": [
@@ -3149,7 +2997,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:value that an earlier choice writes]",
       "semantic_fragments": [
@@ -3179,13 +3027,11 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::static at abilities[{number}].abilities[{number}] [engine:emblem static rule]",
         "ability::triggered at abilities[{number}].abilities[{number}] [engine:backup grant of an ability with a companion]",
         "ability::triggered at abilities[{number}].ability.abilities[{number}] [engine:backup grant of an ability with a companion]",
         "condition::objectmatches at abilities[{number}].ability.body.instructions[{number}].condition [engine:no read of this object test here]",
         "condition::searched at abilities[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
         "cost at abilities[{number}].body.instructions[{number}].operation [engine:one-object recorded move payment]",
-        "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation [engine:condition on a spell cast during a resolution]",
         "objectfilter::history at abilities[{number}].condition.filter [engine:defender of a past attack]",
         "objectfilter::manaspent at abilities[{number}].intervening_if.filter [engine:record of the mana spent on an object]",
         "objectfilter::protectedby at abilities[{number}].body.instructions[{number}].operation.recipients.objects.zone.filter.allof[{number}] [engine:battle protector]",
@@ -3200,24 +3046,17 @@
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search outside the game]",
         "playerrule::playpermission at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
-        "program at abilities[{number}].body [engine:value that an earlier choice writes]",
-        "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:copy prohibition]"
+        "program at abilities[{number}].body [engine:value that an earlier choice writes]"
       ],
       "likely_primitives": [],
       "provisional_route": "E",
-      "blocked_count": 18,
-      "complete_unlock_count": 16,
-      "score": 17824,
+      "blocked_count": 14,
+      "complete_unlock_count": 12,
+      "score": 13420,
       "blocked_cards": [
         {
           "name": "Archpriest of Shadows",
           "oracle_id": "7b03910a-2ca7-40cb-9c71-1c2cc856a287",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Baral and Kari Zev",
-          "oracle_id": "386a6fa7-db5b-4e82-bd25-fd86d910ed0c",
           "remaining_blocker_count": 0
         },
         {
@@ -3238,11 +3077,6 @@
         {
           "name": "Invasion of Arcavios // Invocation of the Founders",
           "oracle_id": "9794e31f-e73d-4aa0-a421-dc496080c987",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invasion of Gobakhan // Lightshield Array",
-          "oracle_id": "86c32a56-3272-4738-b0b3-a8aa49a17ce4",
           "remaining_blocker_count": 0
         },
         {
@@ -3276,11 +3110,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "See Double",
-          "oracle_id": "144d0817-348c-4171-aa7e-3468b23cf97d",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Urabrask // The Great Work",
           "oracle_id": "4b1da9aa-a30c-44b8-a10e-f9dc3fe70b6f",
           "remaining_blocker_count": 0
@@ -3288,11 +3117,6 @@
         {
           "name": "War Historian",
           "oracle_id": "2676d0c3-0a24-4e93-ae80-8f3fe03da483",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Wrenn and Realmbreaker",
-          "oracle_id": "4566fb92-448e-4b3f-9045-9d74323c35d1",
           "remaining_blocker_count": 0
         },
         {
@@ -3305,10 +3129,6 @@
         {
           "name": "Archpriest of Shadows",
           "oracle_id": "7b03910a-2ca7-40cb-9c71-1c2cc856a287"
-        },
-        {
-          "name": "Baral and Kari Zev",
-          "oracle_id": "386a6fa7-db5b-4e82-bd25-fd86d910ed0c"
         },
         {
           "name": "Doomskar Warrior",
@@ -3325,10 +3145,6 @@
         {
           "name": "Invasion of Arcavios // Invocation of the Founders",
           "oracle_id": "9794e31f-e73d-4aa0-a421-dc496080c987"
-        },
-        {
-          "name": "Invasion of Gobakhan // Lightshield Array",
-          "oracle_id": "86c32a56-3272-4738-b0b3-a8aa49a17ce4"
         },
         {
           "name": "Invasion of Tarkir // Defiant Thundermaw",
@@ -3351,20 +3167,12 @@
           "oracle_id": "4052f710-6ba7-406f-8fb7-653a684a80e0"
         },
         {
-          "name": "See Double",
-          "oracle_id": "144d0817-348c-4171-aa7e-3468b23cf97d"
-        },
-        {
           "name": "Urabrask // The Great Work",
           "oracle_id": "4b1da9aa-a30c-44b8-a10e-f9dc3fe70b6f"
         },
         {
           "name": "War Historian",
           "oracle_id": "2676d0c3-0a24-4e93-ae80-8f3fe03da483"
-        },
-        {
-          "name": "Wrenn and Realmbreaker",
-          "oracle_id": "4566fb92-448e-4b3f-9045-9d74323c35d1"
         }
       ]
     },

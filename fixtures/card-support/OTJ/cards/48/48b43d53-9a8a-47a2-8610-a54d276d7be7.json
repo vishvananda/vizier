@@ -6,8 +6,17 @@
     "70",
     "321"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.each_player_shuffles_hand_graveyard_then_draws",
+    "foundation.target_owner_library.fallow_earth_stolen_land"
+  ],
+  "set_cases": [
+    "set.OTJ.step-between-worlds",
+    "set.OTJ.step-between-worlds-caster-declines",
+    "set.OTJ.step-between-worlds-none",
+    "set.OTJ.step-between-worlds-opponent-declines",
+    "set.OTJ.step-between-worlds-plot"
+  ]
 }

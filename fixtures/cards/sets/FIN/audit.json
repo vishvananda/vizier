@@ -8,8 +8,8 @@
   },
   "card_count": 312,
   "status_counts": {
-    "parsed": 294,
-    "unsupported": 18
+    "parsed": 297,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -2052,28 +2052,9 @@
     {
       "name": "Torgal, A Fine Hound",
       "oracle_id": "9d6ab594-aea9-4f13-8802-f3794ee45425",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].event.spells [engine:count of casts that tests each spell with a predicate]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.subject [engine:no operand for this spell as the object of a direct change]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Town Greeter",
@@ -2137,23 +2118,9 @@
     {
       "name": "Ultima, Origin of Oblivion",
       "oracle_id": "baa337ce-edc6-4ee5-a898-68e9dbb4ab93",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::tappedformanaof at abilities[{number}].event [engine:mana kind in the mana event]",
-          "semantic_fragments": [
-            "ability:activated",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Ultimecia, Temporal Threat",
@@ -2433,19 +2400,9 @@
     {
       "name": "Zidane, Tantalus Thief",
       "oracle_id": "f267fb54-1881-464c-81af-9e03c3f3b41d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::controlchanges at abilities[{number}].event [engine:former controller at the control observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Zodiark, Umbral God",
@@ -2487,66 +2444,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::controlchanges at abilities[{number}].event [engine:former controller at the control observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Zidane, Tantalus Thief",
-          "oracle_id": "f267fb54-1881-464c-81af-9e03c3f3b41d"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Zidane, Tantalus Thief",
-          "oracle_id": "f267fb54-1881-464c-81af-9e03c3f3b41d"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::tappedformanaof at abilities[{number}].event [engine:mana kind in the mana event]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Ultima, Origin of Oblivion",
-          "oracle_id": "baa337ce-edc6-4ee5-a898-68e9dbb4ab93"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ultima, Origin of Oblivion",
-          "oracle_id": "baa337ce-edc6-4ee5-a898-68e9dbb4ab93"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation.destination [engine:entry state decided by the arriving object]",
       "semantic_fragments": [
         "ability:activated"
@@ -2573,7 +2470,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::anyof at abilities[{number}].changes[{number}].grantability.abilities [engine:rule over abilities that no permanent predicate describes]",
       "semantic_fragments": [
@@ -2601,7 +2498,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::attachchosen at abilities[{number}].body.instructions[{number}].operation [engine:a choice among permanents of several controllers]",
       "semantic_fragments": [
@@ -2629,7 +2526,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::attachchosen at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
       "semantic_fragments": [
@@ -2657,7 +2554,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger for a loss of control with these operands]",
       "semantic_fragments": [
@@ -2688,7 +2585,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::putcounterseach at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:choosing how many counters each object gets]",
       "semantic_fragments": [
@@ -2716,7 +2613,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -2744,7 +2641,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::unique at abilities[{number}].ability.changes[{number}] [engine:unique player rule]",
       "semantic_fragments": [
@@ -2772,7 +2669,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}] [engine:a different operation for each kind of one target]",
       "semantic_fragments": [
@@ -2803,7 +2700,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::asevent at abilities[{number}] [engine:replacement of an event other than entry]",
       "semantic_fragments": [
@@ -2826,7 +2723,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at [engine:meld outside the fixed exile-and-meld program]",
       "semantic_fragments": [
@@ -2854,7 +2751,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].ability.limits [engine:this combination of activation changes]",
       "semantic_fragments": [
@@ -2877,7 +2774,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].ability.body.instructions[{number}].operation [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -2900,7 +2797,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:meld beside an instruction that is none of its steps]",
       "semantic_fragments": [
@@ -2923,30 +2820,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].event.spells [engine:count of casts that tests each spell with a predicate]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Torgal, A Fine Hound",
-          "oracle_id": "9d6ab594-aea9-4f13-8802-f3794ee45425"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 19,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].event.object.objects [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2969,30 +2843,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.subject [engine:no operand for this spell as the object of a direct change]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Torgal, A Fine Hound",
-          "oracle_id": "9d6ab594-aea9-4f13-8802-f3794ee45425"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 21,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
       "semantic_fragments": [
@@ -3015,7 +2866,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3038,7 +2889,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].attachments [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3061,7 +2912,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of the cards that a look left]",
       "semantic_fragments": [
@@ -3084,7 +2935,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].ability.event.players [engine:this player relation at the observer of an act]",
       "semantic_fragments": [
@@ -3117,14 +2968,11 @@
         "ability::asevent at abilities[{number}] [engine:replacement of an event other than entry]",
         "ability::asevent at abilities[{number}].ability [engine:replacement of an event other than entry]",
         "activationlimits at abilities[{number}].ability.limits [engine:this combination of activation changes]",
-        "eventspec::controlchanges at abilities[{number}].event [engine:former controller at the control observer]",
         "expr::announcedx at abilities[{number}].ability.body.instructions[{number}].operation [engine:an x that this program does not hold]",
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:meld beside an instruction that is none of its steps]",
         "movementdestination::battlefield at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation.destination [engine:entry state decided by the arriving object]",
-        "objectfilter::allof at abilities[{number}].event.spells [engine:count of casts that tests each spell with a predicate]",
         "objectfilter::anyof at abilities[{number}].changes[{number}].grantability.abilities [engine:rule over abilities that no permanent predicate describes]",
         "objectfilter::inset at abilities[{number}].event.object.objects [engine:comparison with a set of an announcement or a rule]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.subject [engine:no operand for this spell as the object of a direct change]",
         "objectset::one at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
         "objectset::transition at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].attachments [engine:move arrivals of an instruction that states no receipt]",
@@ -3138,9 +2986,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 15,
-      "complete_unlock_count": 14,
-      "score": 15521,
+      "blocked_count": 13,
+      "complete_unlock_count": 12,
+      "score": 13318,
       "blocked_cards": [
         {
           "name": "Edgar, King of Figaro",
@@ -3183,11 +3031,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Torgal, A Fine Hound",
-          "oracle_id": "9d6ab594-aea9-4f13-8802-f3794ee45425",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Triple Triad",
           "oracle_id": "9567d963-4815-466b-a319-6d138b6a0cd2",
           "remaining_blocker_count": 0
@@ -3210,11 +3053,6 @@
         {
           "name": "Zenos yae Galvus // Shinryu, Transcendent Rival",
           "oracle_id": "8f52fc65-a914-421a-9426-21eb520d55d5",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Zidane, Tantalus Thief",
-          "oracle_id": "f267fb54-1881-464c-81af-9e03c3f3b41d",
           "remaining_blocker_count": 0
         }
       ],
@@ -3252,10 +3090,6 @@
           "oracle_id": "89eb4c39-35ae-405b-8af4-779880cb11c9"
         },
         {
-          "name": "Torgal, A Fine Hound",
-          "oracle_id": "9d6ab594-aea9-4f13-8802-f3794ee45425"
-        },
-        {
           "name": "Triple Triad",
           "oracle_id": "9567d963-4815-466b-a319-6d138b6a0cd2"
         },
@@ -3270,10 +3104,6 @@
         {
           "name": "Zenos yae Galvus // Shinryu, Transcendent Rival",
           "oracle_id": "8f52fc65-a914-421a-9426-21eb520d55d5"
-        },
-        {
-          "name": "Zidane, Tantalus Thief",
-          "oracle_id": "f267fb54-1881-464c-81af-9e03c3f3b41d"
         }
       ]
     },
@@ -3311,37 +3141,6 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "proposal:tap-state"
-      ],
-      "ability_clauses": [
-        "eventspec::tappedformanaof at abilities[{number}].event [engine:mana kind in the mana event]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Ultima, Origin of Oblivion",
-          "oracle_id": "baa337ce-edc6-4ee5-a898-68e9dbb4ab93",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ultima, Origin of Oblivion",
-          "oracle_id": "baa337ce-edc6-4ee5-a898-68e9dbb4ab93"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "selection:target"
       ],
       "ability_clauses": [
@@ -3369,7 +3168,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"

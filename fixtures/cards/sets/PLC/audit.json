@@ -8,8 +8,8 @@
   },
   "card_count": 165,
   "status_counts": {
-    "parsed": 159,
-    "unsupported": 6
+    "parsed": 160,
+    "unsupported": 5
   },
   "cards": [
     {
@@ -854,19 +854,9 @@
     {
       "name": "Retether",
       "oracle_id": "b693c24f-07d9-40fa-aa4a-8f7ba61f3452",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::couldenchant at abilities[{number}].ability.body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:what an aura could enchant]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Revered Dead",
@@ -1308,34 +1298,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::couldenchant at abilities[{number}].ability.body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:what an aura could enchant]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Retether",
-          "oracle_id": "b693c24f-07d9-40fa-aa4a-8f7ba61f3452"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Retether",
-          "oracle_id": "b693c24f-07d9-40fa-aa4a-8f7ba61f3452"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:controller read before a control change]",
       "semantic_fragments": [
         "ability:activated"
@@ -1362,7 +1324,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::chosenability at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}] [engine:ability that no choice of this resolution names]",
       "semantic_fragments": [
@@ -1385,7 +1347,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::manawithx at abilities[{number}].ability.changes[{number}].grantability.cost.parts[{number}] [engine:a mana x that the game defines]",
       "semantic_fragments": [
@@ -1408,7 +1370,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keyword::protection at abilities[{number}].ability.body.instructions[{number}].operation.options[{number}] [engine:keyword with no runtime marker]",
       "semantic_fragments": [
@@ -1431,7 +1393,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1454,7 +1416,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamage at abilities[{number}].body.instructions[{number}].operation [engine:damage that no effect can prevent, from a lasting source]",
       "semantic_fragments": [
@@ -1484,7 +1446,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no choice of a damage number on resolution]",
       "semantic_fragments": [
@@ -1512,7 +1474,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::namedafteroneeach at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -1546,16 +1508,15 @@
         "change::chosenability at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}] [engine:ability that no choice of this resolution names]",
         "costpart::manawithx at abilities[{number}].ability.changes[{number}].grantability.cost.parts[{number}] [engine:a mana x that the game defines]",
         "keyword::protection at abilities[{number}].ability.body.instructions[{number}].operation.options[{number}] [engine:keyword with no runtime marker]",
-        "objectfilter::couldenchant at abilities[{number}].ability.body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:what an aura could enchant]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "program at abilities[{number}].body [engine:controller read before a control change]",
         "selectionconstraint::namedafteroneeach at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 6,
-      "complete_unlock_count": 5,
-      "score": 5608,
+      "blocked_count": 5,
+      "complete_unlock_count": 4,
+      "score": 4507,
       "blocked_cards": [
         {
           "name": "Aquamorph Entity",
@@ -1570,11 +1531,6 @@
         {
           "name": "Jodah's Avenger",
           "oracle_id": "c1b4a6cf-ac9c-410f-9982-31e371d49aed",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Retether",
-          "oracle_id": "b693c24f-07d9-40fa-aa4a-8f7ba61f3452",
           "remaining_blocker_count": 0
         },
         {
@@ -1600,10 +1556,6 @@
         {
           "name": "Jodah's Avenger",
           "oracle_id": "c1b4a6cf-ac9c-410f-9982-31e371d49aed"
-        },
-        {
-          "name": "Retether",
-          "oracle_id": "b693c24f-07d9-40fa-aa4a-8f7ba61f3452"
         },
         {
           "name": "Spellshift",

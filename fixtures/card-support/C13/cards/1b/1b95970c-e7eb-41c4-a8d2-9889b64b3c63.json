@@ -5,8 +5,18 @@
   "collector_numbers": [
     "52"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.second_effect.stolen_creature"
+  ],
+  "set_cases": [
+    "set.C13.order-of-succession",
+    "set.C13.order-of-succession-duel",
+    "set.C13.order-of-succession-none",
+    "set.C13.order-of-succession-right",
+    "set.C13.order-of-succession-wrong-order",
+    "set.C13.order-of-succession-wrong-side"
+  ]
 }

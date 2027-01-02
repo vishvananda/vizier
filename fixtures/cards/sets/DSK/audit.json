@@ -2095,7 +2095,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:limited or unsupported play permission]",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:limited or unsupported play permission]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2838,7 +2838,7 @@
     {
       "rank": 24,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:limited or unsupported play permission]",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:limited or unsupported play permission]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -2934,7 +2934,7 @@
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no action that locks a door]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no instruction that unlocks a door]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
-        "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:limited or unsupported play permission]",
+        "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:limited or unsupported play permission]",
         "replacementevent::zonechange at abilities[{number}] [engine:no stored zone change replacement for this move]"
       ],
       "likely_primitives": [],

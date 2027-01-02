@@ -1371,9 +1371,9 @@
     {
       "oracle_id": "9b55fb72-237d-4935-b645-8ebc6eb4140e",
       "structured_import_hash": "d54dc8478d806d4c8a409991e4f0b1c56cabcef2fc78e5591650b098787d51f2",
-      "catalog_hash": "49d721dbd82f9e558d7d70f9b03c8c2fe4367929c15b082e9a4ea84838fad7b8",
-      "semantic_catalog_hash": "36b3159610a2d9129dd77f4a4d1e9c127ae1726a41f0ae7ef6c63a36c4a29aec",
-      "ruleset_hash": "5b93d6ead1602b65919fecac709db2092224a91816e276deb3e22bf4d495d72d"
+      "catalog_hash": "af1f3b98dccac9b44fcde18b6764d32dd5279b280aea355ddcd700be0498b013",
+      "semantic_catalog_hash": "69edd34a36f31d38fc0d6190652d7666eb16ebad54b0605c1cafa03066acfa96",
+      "ruleset_hash": "e12fe1ef21a8236b2121bf7c730ce65888cc7dacd48b7bf6a1d8f6686ca0dac2"
     },
     {
       "oracle_id": "9b9a10ff-5a5d-4df8-88aa-18d84ff9117c",
@@ -2102,6 +2102,13 @@
       "catalog_hash": "d4f7a86fa2d0a44813f8d8c0686104507c2c87bbccfc884e312c2de25b4b70d2",
       "semantic_catalog_hash": "2384e2fca6c0a8ca9c5b9fe642345a11691a352f8ad25be8126a7c53a5466973",
       "ruleset_hash": "e409c33eba72fc15d6b487ccde10b15c21d3391481150b49bd449873b50a6aa4"
+    },
+    {
+      "oracle_id": "ea9f4de3-fc35-435a-8dff-a5657d14a9bd",
+      "structured_import_hash": "d09fb2e82139575fa763396fb410b9be82c3cecf119855cb81e739fafa64f696",
+      "catalog_hash": "492321bd42b145a7b78c5956f006178670a2d6724c6120ccf80d7c5136dabb3f",
+      "semantic_catalog_hash": "31587224d8dccc9b500c398b1c2a09eb97f4f484890bcfdd6eaa77ba01397dd8",
+      "ruleset_hash": "7991cca9f67b9d7803504769cc3624330256be2a2f3475a0b97f711fdfda5e1d"
     },
     {
       "oracle_id": "eab71e4e-27c3-4c41-b95f-259c1d14b97a",
@@ -2981,6 +2988,27 @@
           "start": 119,
           "end": 126,
           "text": "Partner"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "ea9f4de3-fc35-435a-8dff-a5657d14a9bd",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 3,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.commander",
+        "carrier_hash": "492321bd42b145a7b78c5956f006178670a2d6724c6120ccf80d7c5136dabb3f",
+        "location": "deck-restriction.can-be-commander",
+        "span": {
+          "start": 341,
+          "end": 385,
+          "text": "Daretti, Scrap Savant can be your commander."
         }
       },
       {

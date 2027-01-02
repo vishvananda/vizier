@@ -5,8 +5,16 @@
   "collector_numbers": [
     "23"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.distinct_values.an_opponent_lost_life_last_turn",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.ZEN.bloodchief-ascension",
+    "set.ZEN.bloodchief-ascension-declined",
+    "set.ZEN.bloodchief-ascension-own-card",
+    "set.ZEN.bloodchief-ascension-too-little"
+  ]
 }
