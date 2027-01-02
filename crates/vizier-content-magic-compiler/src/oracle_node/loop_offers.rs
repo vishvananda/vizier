@@ -13,6 +13,8 @@ use vizier_rules::{
     ValueType,
 };
 
+use crate::gather::Gather as _;
+
 use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::flow::accepted_payment;
@@ -26,6 +28,9 @@ enum Step<'a> {
     Card(&'a ir::Instruction),
     /// Each draws or scries, in turn order.
     Own(&'a ir::Instruction),
+    /// Each draws one card in turn order, and the draw triggers an ability.
+    /// It waits for the end of the resolution (rule 603.12).
+    DrawAndTrigger([&'a ir::Instruction; 2]),
     /// Each creates tokens, all in one event.
     Create(&'a ir::Instruction),
     /// Each chooses a permanent to sacrifice in turn order, and all go at
@@ -59,7 +64,11 @@ impl<'a> Step<'a> {
     fn chooses(&self) -> bool {
         match self {
             Self::Card(_) | Self::Sacrifice { .. } | Self::Counters(_) => true,
-            Self::Hands(_) | Self::Own(_) | Self::Create(_) | Self::ShuffleAll(_) => false,
+            Self::Hands(_)
+            | Self::Own(_)
+            | Self::DrawAndTrigger(_)
+            | Self::Create(_)
+            | Self::ShuffleAll(_) => false,
         }
     }
 
@@ -70,7 +79,7 @@ impl<'a> Step<'a> {
             | Self::Own(instruction)
             | Self::Create(instruction)
             | Self::Sacrifice { instruction, .. } => vec![*instruction],
-            Self::ShuffleAll(pair) => pair.to_vec(),
+            Self::ShuffleAll(pair) | Self::DrawAndTrigger(pair) => pair.to_vec(),
             Self::Counters(counters) => vec![counters.instruction],
         }
     }
@@ -94,8 +103,17 @@ fn steps(offer: &ir::Program, binding: u32) -> Option<Vec<Step<'_>>> {
         return Some(vec![Step::ShuffleAll([first, second])]);
     }
     let mut steps = Vec::with_capacity(offer.instructions.len());
-    for instruction in &offer.instructions {
-        steps.push(step(instruction, binding)?);
+    let mut rest = offer.instructions.as_slice();
+    while let [first, after @ ..] = rest {
+        if let [next, later @ ..] = after
+            && triggers_on_draw(first, next, binding)
+        {
+            steps.push(Step::DrawAndTrigger([first, next]));
+            rest = later;
+        } else {
+            steps.push(step(first, binding)?);
+            rest = after;
+        }
     }
     // What a player gives up is chosen with the answer, so no earlier step can
     // change what it comes from.
@@ -104,6 +122,34 @@ fn steps(offer: &ir::Program, binding: u32) -> Option<Vec<Step<'_>>> {
         .skip(1)
         .all(|step| !step.chooses())
         .then_some(steps)
+}
+
+/// "May draw a card. Whenever a card is drawn this way, ...": the trigger names
+/// this draw. A draw of several cards would trigger for each of them.
+fn triggers_on_draw(first: &ir::Instruction, next: &ir::Instruction, binding: u32) -> bool {
+    let ir::Instruction::Effect {
+        result,
+        operation:
+            ir::Operation::Draw {
+                players: ir::PlayerSet::One(ir::PlayerRef::Bound(player)),
+                amount: ir::Expr::Constant(1),
+            },
+    } = first
+    else {
+        return false;
+    };
+    let ir::Instruction::Effect {
+        operation:
+            ir::Operation::ReflexiveTrigger {
+                performed: Some(performed),
+                ..
+            },
+        ..
+    } = next
+    else {
+        return false;
+    };
+    player.0 == binding && result.0 != u32::MAX && performed.0 == result.0
 }
 
 /// A step that the players can do after all of them have answered. Each number
@@ -383,6 +429,7 @@ fn offered(
         Step::Hands(_)
         | Step::Card(_)
         | Step::Own(_)
+        | Step::DrawAndTrigger(_)
         | Step::Create(_)
         | Step::ShuffleAll(_)
         | Step::Counters(_) => None,
@@ -392,6 +439,7 @@ fn offered(
         Step::Hands(_)
         | Step::Card(_)
         | Step::Own(_)
+        | Step::DrawAndTrigger(_)
         | Step::Create(_)
         | Step::ShuffleAll(_)
         | Step::Sacrifice { .. } => None,
@@ -529,13 +577,21 @@ fn offered(
             Step::ShuffleAll(_) => {
                 super::player_loop::shuffle_hands_and_graveyards(scope, accepted);
             }
-            Step::Own(instruction) | Step::Create(instruction) => {
+            Step::Own(_) | Step::DrawAndTrigger(_) | Step::Create(_) => {
                 let creates = matches!(step, Step::Create(_));
+                let program = ir::Program {
+                    instructions: step.instructions().into_iter().cloned().gather(),
+                };
                 let item = scope.emitter.register(ValueType::Player);
                 scope.emitter.open_block();
                 scope.loop_player = Some((binding, item));
                 let lowered = lowering.field("body", |lowering| {
-                    body::lower_instruction(lowering, scope, std::slice::from_ref(*instruction))
+                    if let [single] = program.instructions.as_slice() {
+                        body::lower_instruction(lowering, scope, std::slice::from_ref(single))
+                            .map(drop)
+                    } else {
+                        body::lower_program(lowering, scope, &program)
+                    }
                 });
                 scope.loop_player = None;
                 let operations = scope.emitter.close_block();

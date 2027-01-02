@@ -36,7 +36,7 @@ pub(super) fn evaluate(
         return Ok(());
     }
     // A dedicated creation receipt travels as one operand even when empty.
-    // Object sets of other instructions remain local to their frame.
+    // Sets that other instructions gathered remain local to their frame.
     let captures = if apart {
         let own = captures
             .iter()
@@ -61,7 +61,12 @@ pub(super) fn evaluate(
     } else {
         let local = captures
             .iter()
-            .filter(|(_, value)| value.value_type() != vizier_rules::ValueType::ObjectSet)
+            .filter(|(_, value)| {
+                !matches!(
+                    value.value_type(),
+                    vizier_rules::ValueType::ObjectSet | vizier_rules::ValueType::PlayerSet
+                )
+            })
             .map(|(tag, value)| (*tag, value.clone()))
             .collect();
         program_captures(&local)?

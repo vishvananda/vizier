@@ -1,0 +1,44 @@
+compliance = 5;
+id = "foundation.loops80.draw_of_a_visit_triggers_after_all_answers";
+case = "A player concedes while they are asked, and the two drawn cards still trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 7;
+tags = ["boundary:recipient-root-order", "foundation:5", "persistence:loops80-draw_of_a_visit_triggers_after_all_answers"];
+covers = ["603.12a", "104.3a", "800.4a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { red: 1, colorless: 5 };
+  mana B = {};
+  mana C = {};
+  card oracle "ffd469b4-413d-49f5-a873-e3f654240b31" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1 { owner = A; }
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2 { owner = B; }
+  }
+  zone C.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c1 { owner = C; }
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c2 { owner = C; }
+  }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority; B pass priority; C pass priority;
+  B choose for $card choice 0 = true;
+  checkpoint;
+  C concede;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

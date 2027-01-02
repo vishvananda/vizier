@@ -1118,6 +1118,13 @@ pub(super) fn performed(
         let amount = *scope.paid_amounts.get(&result)?;
         return Some(Ok(when_positive(scope, amount)));
     }
+    // A draw that nobody was offered as a payment happened when a card was
+    // drawn: an impossible draw does nothing (rule 101.3).
+    let stated = scope.emitter.depth() == 0 && !scope.optional_payment_context;
+    if (stated || scope.loop_player.is_some()) && super::performed::draws(scope, result) {
+        let drawn = super::performed::amount(scope, result)?;
+        return Some(Ok(when_positive(scope, drawn)));
+    }
     elected::performed(scope, result).map(Ok)
 }
 
