@@ -244,6 +244,8 @@ def main():
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--adapter", type=Path)
     parser.add_argument("--oracle-pack", type=Path)
+    parser.add_argument("--match-pack", action="store_true",
+                        help="give each case the pack of its own cards, as a real match does")
     identity = parser.add_mutually_exclusive_group()
     identity.add_argument("--oracle-ids", action="store_true",
                           help="materialize selected real-card fixtures using the bundled Oracle-ID index")
@@ -299,7 +301,8 @@ def main():
             raise CorpusError(f"prebuilt adapter is missing: {adapter}")
         if not pack.exists():
             raise CorpusError(f"Oracle pack is missing: {pack}")
-        config = ExecutionConfig((str(adapter), "--oracle-pack", str(pack)), args.jobs, "batch", args.timeout)
+        command = (str(adapter), "--oracle-pack", str(pack), *(("--match-pack",) if args.match_pack else ()))
+        config = ExecutionConfig(command, args.jobs, "batch", args.timeout)
         native, recipient = run_paired_suite(corpus, suite, config)
         if args.reports:
             args.reports.mkdir(parents=True, exist_ok=True)

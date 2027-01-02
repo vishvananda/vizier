@@ -536,8 +536,9 @@ pub use adapter::{
     run_batch_paired, run_batch_with_path,
 };
 pub use adapter::{
-    ability_list_in_oracle_pack, check_published_oracle_pack, execute_source_in_oracle_pack,
-    expand_source_in_oracle_pack, run_batch_in_oracle_pack,
+    ability_list_in_oracle_pack, check_published_oracle_pack, execute_source_in_match_pack,
+    execute_source_in_oracle_pack, expand_source_in_oracle_pack, run_batch_in_match_pack,
+    run_batch_in_oracle_pack,
 };
 pub use codec::{COMPLIANCE_SCHEMA_VERSION, serialize_input};
 #[cfg(test)]
