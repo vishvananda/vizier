@@ -1,4 +1,6 @@
-use vizier_content_magic::{AbilityDefinition, AbilityKind, AbilityTrait, AbilityZone};
+use vizier_content_magic::{
+    AbilityDefinition, AbilityKind, AbilityTrait, AbilityZone, DefinitionCatalog,
+};
 use vizier_core::{ObjectId, PlayerId};
 
 use super::query::RulesQuery;
@@ -238,7 +240,7 @@ impl MagicEngine {
                         ability_ordinal,
                     },
                     ability,
-                ) || (needs_announcement(ability) && !sacrifice_costs)
+                ) || (needs_announcement(self.pack.catalog(), ability) && !sacrifice_costs)
                     || !self.activation_limits_hold_with_count(
                         player,
                         super::AbilityActivation {
@@ -387,7 +389,7 @@ impl MagicEngine {
                         ability_ordinal,
                     };
                     if functions(ability)
-                        && !needs_announcement(ability)
+                        && !needs_announcement(self.pack.catalog(), ability)
                         && self.activation_limits_hold_with_count(
                             player,
                             activation,
@@ -793,8 +795,8 @@ pub(super) fn is_mana_ability(ability: &AbilityDefinition) -> bool {
 }
 
 /// Whether an activation asks for something that a payment cannot bind.
-fn needs_announcement(ability: &AbilityDefinition) -> bool {
-    super::activation::mana_ability_needs_activation(ability)
+fn needs_announcement(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
+    super::activation::mana_ability_needs_activation(catalog, ability)
         && flat_source_life_cost(ability).is_none()
         && ability.activation_time_source_counter_payment().is_none()
 }

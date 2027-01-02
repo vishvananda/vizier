@@ -1,6 +1,4 @@
 use std::collections::BTreeMap;
-#[path = "cardpack_variable_cost.rs"]
-mod variable_cost;
 use std::fmt;
 use std::sync::Arc;
 
@@ -1984,7 +1982,7 @@ impl CardPack {
         ability
             .additional_costs
             .iter()
-            .any(variable_cost::has_variable)
+            .any(vizier_content_magic::cost_announces_number)
     }
 
     #[must_use]
@@ -2068,39 +2066,6 @@ fn constant(value: Option<&NumberExpr>) -> Option<i64> {
         Some(*value)
     } else {
         None
-    }
-}
-
-fn number_uses_chosen_x(value: &NumberExpr) -> bool {
-    match value {
-        NumberExpr::Variable(vizier_content_magic::NumberVariable::ChosenX) => true,
-        NumberExpr::Add(left, right) | NumberExpr::Subtract(left, right) => {
-            number_uses_chosen_x(left) || number_uses_chosen_x(right)
-        }
-        NumberExpr::Extension(
-            vizier_content_magic::NumberQuery::ControlledCreaturesWithCounterCount(_)
-            | vizier_content_magic::NumberQuery::ControllerNonhandSpellsCastThisTurn
-            | vizier_content_magic::NumberQuery::ControlledPermanentColorCount
-            | vizier_content_magic::NumberQuery::SelectedManaSymbols { .. }
-            | vizier_content_magic::NumberQuery::ControlledBasicLandTypeCount
-            | vizier_content_magic::NumberQuery::GraveyardCardTypeCount(_)
-            | vizier_content_magic::NumberQuery::TimesKicked(_)
-            | vizier_content_magic::NumberQuery::ControllerOpponentsAttackedThisCombat
-            | vizier_content_magic::NumberQuery::ControllerAttackingCreatureCount
-            | vizier_content_magic::NumberQuery::ControlledColoredCreaturesCount(_)
-            | vizier_content_magic::NumberQuery::ControllerHandCardCount
-            | vizier_content_magic::NumberQuery::ControllerCommanderColorCount
-            | vizier_content_magic::NumberQuery::ControlledCreatureCount
-            | vizier_content_magic::NumberQuery::AdditionalCostObjectPower
-            | vizier_content_magic::NumberQuery::GrantingObjectCounterCount(_)
-            | vizier_content_magic::NumberQuery::SourceCounterCount(_),
-        )
-        | NumberExpr::Constant(_)
-        | NumberExpr::Variable(
-            vizier_content_magic::NumberVariable::Star
-            | vizier_content_magic::NumberVariable::TargetManaValue
-            | vizier_content_magic::NumberVariable::ControllerSpeed,
-        ) => false,
     }
 }
 

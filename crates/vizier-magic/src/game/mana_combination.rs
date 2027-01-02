@@ -114,6 +114,9 @@ impl MagicEngine {
                 counters_removed: None,
             })?;
             combination.total() <= held
+        } else if self.mana_announced_variable(ability).is_some() {
+            // The division states X, and the payment of X is checked.
+            true
         } else {
             self.combination_amount(player, object, ordinal, first) == Some(combination.total())
         };

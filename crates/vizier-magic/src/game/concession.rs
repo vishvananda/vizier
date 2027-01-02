@@ -240,6 +240,7 @@ fn departing_uncommitted_action(engine: &MagicEngine, player: vizier_core::Playe
                     stored.command,
                     super::MagicCommand::CastSpell { .. }
                         | super::MagicCommand::ActivateAbility { .. }
+                        | super::MagicCommand::ActivateManaAbility { .. }
                         | super::MagicCommand::TakeSpecialAction { .. }
                         | super::MagicCommand::PlayLand { .. }
                 ) && is_uncommitted_choice(&stored.outcome)

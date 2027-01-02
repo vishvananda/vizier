@@ -48,7 +48,10 @@ pub(super) fn assert_variable_source_counter_mana_pays_the_selected_count_before
         definition.activation_time_source_counter_payment(),
         Some((vizier_content_magic::CounterKind::Charge, 0))
     );
-    assert!(crate::game::mana_ability_needs_activation(definition));
+    assert!(crate::game::mana_ability_needs_activation(
+        engine.pack.catalog(),
+        definition
+    ));
     let outcome = engine.submit(
         meta(&engine, player, command),
         MagicCommand::ActivateManaAbility {

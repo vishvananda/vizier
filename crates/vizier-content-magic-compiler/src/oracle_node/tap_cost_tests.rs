@@ -174,8 +174,6 @@ fn a_tap_count_that_the_payer_fixes_is_counted() {
 #[test]
 fn inexact_tap_costs_are_refused() {
     for text in [
-        // The engine asks for no number as a mana ability is activated.
-        "Tap X untapped creatures you control: Add {C}.",
         "Tap an untapped creature an opponent controls: You gain 1 life.",
         "{T}, Untap a tapped creature you control: You gain 1 life.",
     ] {
