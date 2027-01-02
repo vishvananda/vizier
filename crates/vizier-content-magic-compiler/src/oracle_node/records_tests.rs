@@ -226,3 +226,9 @@ fn an_opponent_chooses_among_cards_that_a_search_exiled() {
     let text = "Search your library for up to three monocolored cards with different names and exile them. An opponent chooses one of those cards. Shuffle that card into your library. You may cast the other cards without paying their mana costs.";
     compiled("Sorcery", text).expect("exiled cards are public");
 }
+
+#[test]
+fn one_target_for_each_opponent_is_assimilated_in_one_move() {
+    let text = "For each opponent, assimilate up to one target creature card from that player's graveyard that was put there from the battlefield this turn. (Put it onto the battlefield under your control with a +1/+1 counter. It's a Borg artifact creature and loses all other creature types.)";
+    compiled("Instant", text).expect("assimilate");
+}

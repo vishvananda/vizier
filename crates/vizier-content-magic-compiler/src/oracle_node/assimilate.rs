@@ -24,6 +24,54 @@ pub(super) fn lower(
     arrive(lowering, scope, ir::ObjectSet::One(object.clone()))
 }
 
+/// "For each opponent, assimilate up to one target card from that player's
+/// graveyard": the targets are at most one of each opponent, so the visits
+/// are the one move of all of them. `None` for any other loop.
+pub(super) fn of_each_opponent(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    instruction: &ir::Instruction,
+) -> Option<Lowered<()>> {
+    let ir::Instruction::ForEachPlayer {
+        players: ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController),
+        binding,
+        starting_with: None,
+        in_chosen_direction: false,
+        body,
+    } = instruction
+    else {
+        return None;
+    };
+    let [
+        ir::Instruction::Effect {
+            operation:
+                ir::Operation::Keyword {
+                    action:
+                        ir::KeywordAction::Assimilate {
+                            object: ir::ObjectRef::Query { objects, index: 0 },
+                        },
+                    actor: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+                },
+            ..
+        },
+    ] = body.instructions.as_slice()
+    else {
+        return None;
+    };
+    let ir::ObjectSet::Matching {
+        objects: targets,
+        filter: ir::ObjectFilter::OwnedBy(ir::PlayerSet::One(ir::PlayerRef::Bound(owner))),
+    } = objects.as_ref()
+    else {
+        return None;
+    };
+    let ir::ObjectSet::Targets(slot) = targets.as_ref() else {
+        return None;
+    };
+    (owner.0 == binding.0 && scope.bindings.one_per_opponent_groups.contains(&slot.0))
+        .then(|| arrive(lowering, scope, targets.as_ref().clone()))
+}
+
 /// "For each of those cards, assimilate it" over at most one card is the move
 /// of the set, so it needs no loop. `None` for any other loop.
 pub(super) fn each(
