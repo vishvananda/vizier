@@ -63,7 +63,11 @@ pub(super) fn frame(trigger: Option<&NodeTrigger>) -> Frame {
     let subject_is_source = trigger.is_some_and(|trigger| {
         trigger.spec.subject == TriggerSubject::Source && trigger.alternatives.is_empty()
     });
-    let general = trigger.is_some_and(evaluates_programs);
+    // A reflexive ability is no observer. Its condition is read with the
+    // source of the ability that creates it (rule 603.12).
+    let general = trigger.is_some_and(|trigger| {
+        trigger.spec.event == TriggerEventKind::Reflexive || evaluates_programs(trigger)
+    });
     let attacker = trigger.is_some_and(attached_declaration);
     Frame {
         slot: "intervening if",
