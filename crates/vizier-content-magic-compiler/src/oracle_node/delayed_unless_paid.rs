@@ -98,7 +98,7 @@ pub(in crate::oracle_node) fn lower(
     let ir::Operation::DelayedUnlessPaid {
         event,
         body: payload,
-        payer: payer @ ir::PlayerRef::EventSubject,
+        payer: asked @ ir::PlayerRef::EventSubject,
         mana,
     } = operation
     else {
@@ -158,7 +158,7 @@ pub(in crate::oracle_node) fn lower(
         program,
     )));
     let ability = scope.ability();
-    let player = players::lower_player(lowering, scope, payer)?;
+    let player = players::lower_player(lowering, scope, asked)?;
     scope.cancellable_payer = Some(player);
     let when = scope.emitter.register(ValueType::ScheduleBoundary);
     scope.emitter.push(Operation::ConstScheduleBoundary {
