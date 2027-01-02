@@ -268,6 +268,11 @@ impl MagicEngine {
             spell,
             card.face.face,
         ));
+        costs.extend_from_slice(crate::game::play_permission::own_graveyard_costs(
+            self,
+            spell,
+            card.face.face,
+        ));
         // The announced X is part of the public announcement.
         if crate::game::additional_cost::discard_x::expand(&mut costs, &spell.choices).is_none()
             || crate::game::additional_cost::counted::expand(&mut costs, &spell.choices).is_none()

@@ -403,6 +403,17 @@ fn public_added_cost_selection(
         return false;
     };
     let selected = &choices.ordered_objects;
+    // The card's own permission to cast it from a graveyard names its costs,
+    // also those that take no object, such as a payment of life.
+    let permitted = object.representation.card_like().is_some_and(|card| {
+        let costs = crate::game::play_permission::own_graveyard_costs(engine, spell, card.face.face);
+        !costs.is_empty()
+            && crate::game::additional_cost::additional_cost_object_choice_count(costs, choices, 0)
+                == Some(selected.len())
+            && spell.cost.additional_object_cost_group_count(
+                vizier_content_magic::ActivationSourceDisposition::None,
+            ) == Some(costs.len())
+    });
     // A cost that the print does not name was added to the cast.
     object.representation.card_like().is_some_and(|card| {
         engine
@@ -413,12 +424,13 @@ fn public_added_cost_selection(
         && !selected.is_empty()
         && selected.len() <= crate::MAX_ENUMERATED_OBJECT_POSITIONS
         // One cost can name several objects: "exile four other cards".
-        && spell
-            .cost
-            .additional_object_cost_group_count(
-                vizier_content_magic::ActivationSourceDisposition::None,
-            )
-            .is_some_and(|groups| groups <= selected.len())
+        && (permitted
+            || spell
+                .cost
+                .additional_object_cost_group_count(
+                    vizier_content_magic::ActivationSourceDisposition::None,
+                )
+                .is_some_and(|groups| groups <= selected.len()))
         && selected.iter().enumerate().all(|(index, reference)| {
             !selected[..index].contains(reference) && public_cost_object(engine, reference)
         })
