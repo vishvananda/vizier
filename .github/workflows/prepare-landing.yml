@@ -1,0 +1,309 @@
+name: Prepare landing
+
+# Builds the packs, the census and the test lists of a landing and gives them
+# back as patches. A push to a prep/ branch starts it.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'prep/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prepare-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  packs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      CARGO_PROFILE_DEV_OPT_LEVEL: '1'
+      CARGO_PROFILE_TEST_OPT_LEVEL: '1'
+      RUST_MIN_STACK: '33554432'
+      VIZIER_PLAYTEST_JOBS: '4'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: dtolnay/rust-toolchain@1.98.0
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Restore pinned research snapshots
+        run: python3 scripts/sync_research.py restore comprehensive_rules oracle_grammar_faces oracle_grammar_source
+      - name: Build the packs
+        run: |
+          set -eu
+          mkdir -p target
+          step() { local n=$1 s=$SECONDS; shift; if "$@" > "target/step-$n.log" 2>&1; then echo "$n ok $((SECONDS-s)) s"; else echo "$n FAILED"; tail -n 40 "target/step-$n.log"; exit 1; fi; }
+          sets=$(ls fixtures/cards/sets)
+          step compile cargo build --locked -q -p vizier-content-magic-compiler --features oracle-grammar --bin cardpack
+          step refresh scripts/update-card-set.sh 2ED $sets
+          step supported scripts/update-supported-playtest.sh
+          test -f fixtures/cardpacks/supported-playtest/ledger.txt
+          git add fixtures/cardpacks/supported-playtest
+          step unlimited scripts/update-unlimited-playtest.sh
+          step sets scripts/update-card-set-playtest.sh $sets
+          step analysis cargo run --locked --profile fast -q -p vizier-content-magic-compiler --example refresh_analysis_cardpacks -- build
+          step fast cargo build --locked --profile fast -q -p vizier-content-magic-compiler --features oracle-grammar --bin cardpack
+          step evidence target/fast/cardpack evidence --oracle-grammar fixtures/cards/vertical-slice.jsonl fixtures/cardpacks/vertical-slice.evidence
+          step slice target/fast/cardpack build --oracle-grammar fixtures/cards/vertical-slice.jsonl fixtures/cardpacks/vertical-slice.evidence fixtures/cardpacks/vertical-slice.vzc
+          step census python3 scripts/check-card-scale-architecture.py refresh-census
+          python3 scripts/check-card-scale-architecture.py check > target/step-architecture.log 2>&1 && echo 'architecture ok' || { echo 'architecture NOT ok'; grep -iE 'debt:|error|stale|grew' target/step-architecture.log | head -n 20; }
+      - name: Compare the pinned core ruleset with the new packs
+        run: |
+          cargo test --locked -p vizier-magic --lib -- --nocapture rules_profile simulation_tests::inventory > target/step-pin.log 2>&1 || true
+          grep -E '^test |left:|right:|test result' target/step-pin.log | cut -c1-1200 || true
+      - name: Make the patch
+        if: always()
+        run: |
+          mkdir -p target/out
+          cp target/step-*.log target/out/ || true
+          git add -A -- fixtures policy design compliance crates
+          git diff --cached --binary HEAD > target/out/packs.patch
+          git diff --cached --shortstat HEAD
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: packs
+          path: target/out
+          retention-days: 7
+
+  lists:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CARGO_PROFILE_TEST_OPT_LEVEL: '1'
+      RUST_MIN_STACK: '33554432'
+      MANIFEST: target/verify/rust-test-binaries.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: dtolnay/rust-toolchain@1.98.0
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Restore pinned research snapshots
+        run: python3 scripts/sync_research.py restore comprehensive_rules oracle_grammar_faces oracle_grammar_source
+      - name: Build the tests
+        run: |
+          mkdir -p target/verify target/out
+          python3 scripts/run-rust-tests.py --compile-only "$MANIFEST"
+      - name: Renew the lists of the tests
+        run: |
+          binary=$(python3 - "$MANIFEST" <<'PY'
+          import json, sys
+          def walk(value):
+              if isinstance(value, dict):
+                  for item in value.values(): yield from walk(item)
+              elif isinstance(value, list):
+                  for item in value: yield from walk(item)
+              elif isinstance(value, str): yield value
+          print(next(x for x in walk(json.load(open(sys.argv[1]))) if '/vizier_compliance-' in x))
+          PY
+          )
+          (cd crates/vizier-compliance && VIZIER_UPDATE_CARD_SCALE_BEHAVIOR=1 "$binary" --exact characterization_tests::specialized_path_baseline_covers_runtime_debt)
+          python3 scripts/accept-rust-test-selection.py | tail -n 5
+      - name: Make the patch
+        if: always()
+        run: |
+          git add -A -- policy
+          git diff --cached --binary HEAD > target/out/lists.patch
+          git diff --cached --stat HEAD
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lists
+          path: target/out
+          retention-days: 7
+
+  lints:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: dtolnay/rust-toolchain@1.98.0
+        with:
+          components: clippy,rustfmt
+          targets: wasm32-unknown-unknown
+      - name: Restore pinned research snapshots
+        run: python3 scripts/sync_research.py restore comprehensive_rules oracle_grammar_faces oracle_grammar_source
+      - name: Check the format
+        run: python3 scripts/check-rust-format.py
+      - name: Check the lints
+        if: always()
+        run: cargo clippy --locked --keep-going --workspace --all-targets --all-features -- -D warnings
+
+  adapter:
+    needs: packs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: packs
+          path: target/packs
+      - name: Take the new packs
+        run: git apply --index --binary target/packs/packs.patch
+      - uses: dtolnay/rust-toolchain@1.98.0
+      - name: Build the release adapter
+        run: >-
+          cargo build --locked --release -p vizier-compliance
+          --features oracle-grammar --bin vizier-compliance-adapter
+      - name: Check the published pack
+        run: >-
+          target/release/vizier-compliance-adapter
+          --oracle-pack fixtures/cardpacks/supported-playtest check-published-pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adapter
+          path: target/release/vizier-compliance-adapter
+          retention-days: 3
+
+  cases:
+    needs: adapter
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: packs
+          path: target/packs
+      - name: Take the new packs
+        run: git apply --index --binary target/packs/packs.patch
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: actions/download-artifact@v4
+        with:
+          name: adapter
+          path: target/release
+      - name: Restore pinned research snapshots
+        run: python3 scripts/sync_research.py restore comprehensive_rules
+      - name: Run the cases of this part
+        run: |
+          chmod +x target/release/vizier-compliance-adapter
+          mkdir -p target/verify
+          python3 scripts/prepare-compliance-corpus.py \
+            --output-root target/full-corpus --run test all \
+            --adapter target/release/vizier-compliance-adapter \
+            --adapter-arg=--oracle-pack \
+            --adapter-arg=fixtures/cardpacks/supported-playtest \
+            --transport batch --jobs 4 --shard ${{ matrix.part }}/16 \
+            --json-report target/verify/native-${{ matrix.part }}.json \
+            --also-player-view-report target/verify/player-${{ matrix.part }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports-${{ matrix.part }}
+          path: target/verify/*.json
+          if-no-files-found: error
+
+  result:
+    needs: cases
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: reports-*
+          merge-multiple: true
+          path: reports
+      - name: Count every case once and list the failures
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          # One file can hold several cases, so the parts are compared with
+          # each other and not with the number of files.
+          bad = False
+          names = {}
+          for side in ('native', 'player'):
+              paths = sorted(pathlib.Path('reports').glob(side + '-*.json'))
+              parts = [json.loads(path.read_text())['cases'] for path in paths]
+              rows = [row for part in parts for row in part]
+              names[side] = {row['id'] for row in rows}
+              sizes = [len(part) for part in parts]
+              failed = [row for row in rows if not row.get('passed')]
+              print(f'{side}: {len(paths)} parts, {len(rows)} results, {len(failed)} failed')
+              for row in failed:
+                  reason = row.get('failures') or row.get('diagnostic')
+                  print('  ', row['id'], json.dumps(reason)[:400])
+              complete = len(paths) == 16 and max(sizes) - min(sizes) <= 1
+              if not complete or len(names[side]) != len(rows):
+                  print(f'{side}: a part is missing or a case ran twice', sizes)
+                  bad = True
+              bad |= bool(failed)
+          if names['native'] != names['player']:
+              print('the two boundaries ran different cases')
+              bad = True
+          sys.exit(bad)
+          PY
+
+  tests:
+    needs: packs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      CARGO_PROFILE_TEST_OPT_LEVEL: '1'
+      RUST_MIN_STACK: '33554432'
+      MANIFEST: target/verify/rust-test-binaries.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: packs
+          path: target/packs
+      - name: Take the new packs
+        run: git apply --index --binary target/packs/packs.patch
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: dtolnay/rust-toolchain@1.98.0
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Restore pinned research snapshots
+        run: python3 scripts/sync_research.py restore comprehensive_rules oracle_grammar_faces oracle_grammar_source
+      - name: Build the tests
+        run: |
+          mkdir -p target/verify
+          python3 scripts/run-rust-tests.py --compile-only "$MANIFEST"
+      - name: Run the primary lane
+        run: |
+          set -o pipefail
+          python3 scripts/run-rust-tests.py --run-only "$MANIFEST" --lane primary --keep-going 2>&1 | tee target/verify/primary.log
+      - name: Run the analysis lane
+        if: always()
+        run: |
+          set -o pipefail
+          python3 scripts/run-rust-tests.py --run-only "$MANIFEST" --lane analysis --process-mode isolated 2>&1 | tee target/verify/analysis.log
+      - name: Name the failed tests
+        if: always()
+        run: grep -hE '^FAILED ' target/verify/primary.log target/verify/analysis.log | sort -u || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-logs
+          path: target/verify/*.log
+          retention-days: 7
