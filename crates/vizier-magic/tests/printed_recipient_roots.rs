@@ -30,6 +30,8 @@ mod dryad;
 mod eliminate;
 #[path = "printed_recipient_roots/elk.rs"]
 mod elk;
+#[path = "printed_recipient_roots/fiery_bombardment.rs"]
+mod fiery_bombardment;
 #[path = "printed_recipient_roots/gained_rebound.rs"]
 mod gained_rebound;
 #[path = "printed_recipient_roots/geier.rs"]
@@ -40,8 +42,6 @@ mod glistening;
 mod helium;
 #[path = "printed_recipient_roots/hexmage.rs"]
 mod hexmage;
-#[path = "printed_recipient_roots/fiery_bombardment.rs"]
-mod fiery_bombardment;
 #[path = "printed_recipient_roots/knight.rs"]
 mod knight;
 #[path = "printed_recipient_roots/lammasu.rs"]
