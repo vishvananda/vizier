@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DCI.your-inescapable-doom";
+case = "Your Inescapable Doom gets a counter at your end step and deals damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DCI", "Your Inescapable Doom"];
+covers = ["904.11", "603.2"];
+
+state {
+  turn { number = 3; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.scheme_deck bottom_to_top { card oracle "d218019c-b4e9-42d2-b060-a57ae4da7aa5" as $n { owner = A; } card oracle "c54101eb-8c10-420d-8172-d5985f348463" as $s { owner = A; } }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m3 { owner = B; } }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $s choice 0 = B;
+}
