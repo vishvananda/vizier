@@ -479,3 +479,29 @@ fn face_down_exile_cannot_mask_attached_movement_in_another_branch() {
         }
     }
 }
+
+/// New targets that one branch alone asks for are the one effect of the
+/// program. The pack loads, and the owner of the whole list takes it (rules
+/// 115.7 and 608.2c).
+#[test]
+fn a_lone_change_of_targets_in_a_branch_keeps_its_owner() {
+    let pack = pack();
+    for name in ["Library Spell", "Library Device"] {
+        let (mut catalog, _, id) = fixture(&pack, ActionKind::RetargetStackObject, name);
+        let program = &mut catalog.programs[usize::try_from(id.index()).unwrap()];
+        let condition = Register::new(42, ValueType::Bool);
+        program.operations = vec![
+            Operation::ConstBool {
+                out: condition,
+                value: true,
+            },
+            Operation::If {
+                condition,
+                then_operations: vec![program.operations[0].clone()],
+                else_operations: Vec::new(),
+            },
+            Operation::Return,
+        ];
+        admit(&pack, catalog, id).expect("a change of targets in a branch");
+    }
+}
