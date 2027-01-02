@@ -784,6 +784,9 @@ fn evaluate_basic_action(
         (ActionKind::ExchangeControl, [objects]) => {
             game_action::exchange_control(*objects, registers, effects)
         }
+        (ActionKind::PassControl, [objects, players]) => {
+            game_action::pass_control([*objects, *players], registers, effects)
+        }
         (ActionKind::SkipTurnPart, [player, part, count]) => {
             game_action::skip([*player, *part, *count], registers, effects)
         }

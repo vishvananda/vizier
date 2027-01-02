@@ -18,8 +18,9 @@ use oracle_ir_grammar::model::visit::{Visitor, Walk as _};
 use std::borrow::Cow;
 use vizier_rules::{
     ActionKind, Capability, CaptureKind, CaptureSpec, ChoosingPlayers, GATHERED_OBJECTS_CAPTURE,
-    IterationAuthority, MAXIMUM_BOUNDED_ITEMS, Operation, ProposalKind, RegionKind, Register,
-    SELECTED_OBJECTS_CAPTURE, SelectorKind, TESTED_CHOICE, UNSELECTED_OBJECTS_CAPTURE, ValueType,
+    GATHERED_PLAYERS_CAPTURE, IntegerComparison, IterationAuthority, MAXIMUM_BOUNDED_ITEMS,
+    Operation, ProposalKind, QueryKind, RegionKind, Register, SELECTED_OBJECTS_CAPTURE,
+    SelectorKind, TESTED_CHOICE, UNSELECTED_OBJECTS_CAPTURE, ValueType,
 };
 
 use super::bindings::{JointChoice, Scope};
@@ -173,6 +174,7 @@ pub(super) fn lower_ordered(
         unchosen,
         kinds,
         reveal: None,
+        passes: false,
         after: &[],
     };
     Some(lower_picks(lowering, scope, domain, binding.0, &pick))
@@ -295,14 +297,18 @@ struct Pick<'a> {
     kinds: &'a [ir::ObjectFilter],
     /// Each player first reveals their hand.
     reveal: Option<&'a ir::Instruction>,
+    /// Each visited player gains control of the permanent chosen for them.
+    passes: bool,
     /// The instructions on the chosen objects of all players.
     after: &'a [ir::Instruction],
 }
 
 /// A visit in which the controller chooses one object for the visited
-/// player. With a reveal of that player's hand first, a discard of the chosen
-/// card can follow: it is one action on the cards of all visits. No other
-/// instruction can follow, because it can belong to each visit.
+/// player. All choices come first, in turn order, and then each later
+/// instruction is one action for all players (rule 608.2e), so it is admitted
+/// when it names the chosen objects and nothing of its own player: see
+/// `acts_on_all`. With a reveal of that player's hand first, only a discard of
+/// the chosen card can follow.
 fn controller_pick(binding: u32, body: &ir::Program) -> Option<Pick<'_>> {
     let mut reveal = None;
     let mut shown = None;
@@ -342,7 +348,14 @@ fn controller_pick(binding: u32, body: &ir::Program) -> Option<Pick<'_>> {
             ..
         }] if chosen.0 == result.0
     );
-    if discards != reveal.is_some() || !discards && !after.is_empty() {
+    let passes = kinds.is_empty() && passes_control(after, binding, result.0);
+    if discards != reveal.is_some()
+        || !discards
+            && !passes
+            && !after
+                .iter()
+                .all(|instruction| acts_on_all(instruction, binding, result.0))
+    {
         return None;
     }
     let objects = match shown {
@@ -359,8 +372,67 @@ fn controller_pick(binding: u32, body: &ir::Program) -> Option<Pick<'_>> {
         unchosen: false,
         kinds,
         reveal,
+        passes,
         after,
     })
+}
+
+/// Whether an instruction of a visit acts on the object that the visit chose
+/// and says the same of every player: then the instruction of all visits is
+/// one action on all chosen objects.
+fn acts_on_all(instruction: &ir::Instruction, binding: u32, chosen: u32) -> bool {
+    let ir::Instruction::Effect { operation, .. } = instruction else {
+        return false;
+    };
+    let objects = if let ir::Operation::Move { objects, .. }
+    | ir::Operation::Destroy { objects, .. }
+    | ir::Operation::Sacrifice { objects, .. }
+    | ir::Operation::SetTapped { objects, .. }
+    | ir::Operation::Reveal { objects } = operation
+    {
+        objects
+    } else if let ir::Operation::CreateContinuousEffect { changes, .. } = operation
+        && let [ir::Change::PlayerRule(ir::PlayerRule::PlayPermission { cards, .. })] =
+            changes.as_slice()
+    {
+        cards
+    } else {
+        return false;
+    };
+    matches!(objects, ir::ObjectSet::Selected(id) if id.0 == chosen)
+        && super::joint_step::holds_for_all(instruction, binding)
+}
+
+/// Whether the visited player gains control of the permanent that was chosen
+/// for them, and nothing else follows the choice.
+fn passes_control(after: &[ir::Instruction], binding: u32, chosen: u32) -> bool {
+    let [
+        ir::Instruction::Effect {
+            operation:
+                ir::Operation::CreateContinuousEffect {
+                    source: ir::ObjectRef::Source,
+                    affected: ir::EffectSubjects::Objects(affected),
+                    changes,
+                    duration: ir::Duration::Indefinite,
+                    evaluation: ir::EffectEvaluation::Snapshot,
+                },
+            ..
+        },
+    ] = after
+    else {
+        return false;
+    };
+    let one = matches!(affected,
+        ir::ObjectSet::Selected(id)
+        | ir::ObjectSet::One(
+            ir::ObjectRef::Result {
+                result: id,
+                index: 0,
+                phase: ir::ObjectPhase::After,
+            }
+            | ir::ObjectRef::ChosenBy { result: id, .. },
+        ) if id.0 == chosen);
+    one && matches!(changes.as_slice(), [ir::Change::SetController(ir::PlayerRef::Bound(id))] if id.0 == binding)
 }
 
 /// The kinds of "an artifact, a creature, and a land", one choice for each.
@@ -470,6 +542,18 @@ fn lower_picks(
             NodeCapability::Engine(receipt::GATHERED_SETS_SPENT),
         ));
     };
+    let recipients = if pick.passes {
+        let tag = receipt::gathered_set(scope, GATHERED_PLAYERS_CAPTURE, ValueType::PlayerSet);
+        Some(tag.ok_or_else(|| {
+            lowering.refuse(
+                "PlayerSet",
+                domain,
+                NodeCapability::Engine(receipt::GATHERED_SETS_SPENT),
+            )
+        })?)
+    } else {
+        None
+    };
     let visited = lowering.field("players", |lowering| {
         players::visited_players(lowering, scope, domain)
     })?;
@@ -502,7 +586,10 @@ fn lower_picks(
             let chooser = if pick.own { item } else { scope.controller() };
             let chosen = pick_one(lowering, scope, pick, (chooser, set));
             scope.loop_player = None;
-            chosen
+            if let (Some(chosen), Some(recipients)) = (chosen?, recipients) {
+                receives(scope, (chosen, item), recipients);
+            }
+            Ok(())
         },
     )?;
     let mut chosen = receipt::load(scope, set, ValueType::ObjectSet);
@@ -519,6 +606,16 @@ fn lower_picks(
     if super::card_sets::library_owner(scope, &pick.objects).is_some() {
         super::card_sets::chose(scope, pick.result);
     }
+    if let Some(recipients) = recipients {
+        let recipients = receipt::load(scope, recipients, ValueType::PlayerSet);
+        operation::apply(
+            scope,
+            ActionKind::PassControl,
+            vec![chosen, recipients],
+            MAXIMUM_BOUNDED_ITEMS,
+        );
+        return Ok(());
+    }
     let mut rest = pick.after;
     while !rest.is_empty() {
         let lowered = super::body::lower_instruction(lowering, scope, rest)?;
@@ -527,12 +624,14 @@ fn lower_picks(
     Ok(())
 }
 
+/// The choices of one visit. The result is the chosen set of a visit with one
+/// choice.
 fn pick_one(
     lowering: &mut Lowering,
     scope: &mut Scope,
     pick: &Pick<'_>,
     (chooser, set): (Register, u16),
-) -> Lowered<()> {
+) -> Lowered<Option<Register>> {
     let mut choose = |scope: &mut Scope, printed: &ir::ObjectSet| {
         let mut candidates = pickable(lowering, scope, printed)?;
         if pick.unchosen {
@@ -544,10 +643,10 @@ fn pick_one(
             capture_tag: set,
             value: chosen,
         });
-        Ok(())
+        Ok(chosen)
     };
     if pick.kinds.is_empty() {
-        return choose(scope, &pick.objects);
+        return choose(scope, &pick.objects).map(Some);
     }
     for kind in pick.kinds {
         let of_kind = ir::ObjectSet::Matching {
@@ -556,7 +655,36 @@ fn pick_one(
         };
         choose(scope, &of_kind)?;
     }
-    Ok(())
+    Ok(None)
+}
+
+/// Name the visited player at the place of the permanent chosen for them. A
+/// visit without a permanent adds no player, so both lists stay side by side.
+fn receives(scope: &mut Scope, (chosen, item): (Register, Register), recipients: u16) {
+    let size = scope.emitter.register(ValueType::Int);
+    scope.emitter.push(Operation::Query {
+        out: size,
+        kind: QueryKind::ObjectSetSize,
+        inputs: vec![chosen],
+    });
+    let one = scope.emitter.constant(1);
+    let holds = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::CompareInt {
+        out: holds,
+        left: size,
+        right: one,
+        comparison: IntegerComparison::Equal,
+    });
+    let capture = Operation::Capture {
+        capture_tag: recipients,
+        value: item,
+    };
+    scope.emitter.push(super::flow::conditional(
+        holds,
+        false,
+        vec![capture],
+        Vec::new(),
+    ));
 }
 
 /// The candidates of one choice.

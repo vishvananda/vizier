@@ -113,6 +113,11 @@ pub(crate) const fn exchange_control() -> ActionContract {
     game_contract(&[ValueType::ObjectSet])
 }
 
+/// Permanents, and the new controller of each one in the same order.
+pub(crate) const fn pass_control() -> ActionContract {
+    game_contract(&[ValueType::ObjectSet, ValueType::PlayerSet])
+}
+
 /// Player, `TurnSkipPart` tag and number of skips.
 pub(crate) const fn skip() -> ActionContract {
     game_contract(&[ValueType::Player, ValueType::Int, ValueType::Int])

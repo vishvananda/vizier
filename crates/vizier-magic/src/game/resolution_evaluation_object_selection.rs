@@ -512,7 +512,7 @@ pub(super) fn step(
     let mut choice = choice(view, object, request)?;
     // A player who left the game before their visit of a loop chooses nothing
     // (rule 800.4a).
-    if super::departure::departed_visit(view, evaluation, request.player) {
+    if super::departure::departed_visit(view, evaluation) {
         choice.minimum = 0;
         choice.maximum = 0;
     }

@@ -3,7 +3,7 @@ use vizier_rules::{ActionKind, AddedPhaseSet, MAXIMUM_BOUNDED_ITEMS, Register, T
 
 use super::{
     CoreActionEffect, EvaluationError, ProgramEffect, RegisterFile, int_value, object_set_value,
-    player_value,
+    player_set_value, player_value,
 };
 
 pub(super) fn win(
@@ -27,6 +27,25 @@ pub(super) fn exchange_control(
             objects: object_set_value(registers, objects.index)?.to_vec(),
         },
     ));
+    Ok(())
+}
+
+pub(super) fn pass_control(
+    [objects, players]: [Register; 2],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let objects = object_set_value(registers, objects.index)?.to_vec();
+    let players = player_set_value(registers, players.index)?.to_vec();
+    if objects.len() != players.len() {
+        return Err(EvaluationError::UnsupportedOperation(
+            "a player for each permanent that passes",
+        ));
+    }
+    effects.push(ProgramEffect::CoreAction(CoreActionEffect::PassControl {
+        objects,
+        players,
+    }));
     Ok(())
 }
 

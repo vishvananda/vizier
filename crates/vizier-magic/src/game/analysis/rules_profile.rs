@@ -916,6 +916,7 @@ const CORE_HASH_EXCLUDED_ACTIONS: &[vizier_rules::ActionKind] = &[
     vizier_rules::ActionKind::PlaceTargetAtLibraryBottom,
     vizier_rules::ActionKind::WinGame,
     vizier_rules::ActionKind::ExchangeControl,
+    vizier_rules::ActionKind::PassControl,
     vizier_rules::ActionKind::EmblemCreation,
     vizier_rules::ActionKind::RecordSourceDirection,
     vizier_rules::ActionKind::ManageLinkedExileSet,

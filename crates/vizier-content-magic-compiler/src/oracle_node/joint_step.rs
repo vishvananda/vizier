@@ -608,7 +608,7 @@ impl Visitor for Decides {
 /// Whether the instruction says the same of every player: it does not read
 /// the loop player, and each number in it is printed. A number that reads an
 /// earlier result is one player's own.
-fn holds_for_all(instruction: &ir::Instruction, binding: u32) -> bool {
+pub(super) fn holds_for_all(instruction: &ir::Instruction, binding: u32) -> bool {
     let mut visitor = ForAll {
         binding,
         holds: true,
