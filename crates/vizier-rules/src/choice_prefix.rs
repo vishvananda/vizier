@@ -826,13 +826,7 @@ fn rebuild(
             .sum::<usize>();
         // A count over players writes its total once for each of them. All
         // of that is done at the pause, so the record holds the total.
-        if total > 1
-            && early == total
-            && !before.iter().any(|(_, _, operation)| {
-                definitions(std::slice::from_ref(*operation), register.index) != 0
-                    && within(operation, &filters)
-            })
-        {
+        if total > 1 && early == total && public_total(&before, register) {
             recordable(&before, register)?;
             kept.insert(register.index, register);
             continue;
@@ -936,6 +930,32 @@ fn die_capture(tag: u16) -> bool {
     tag == DIE_RESULT_CAPTURE
         || tag == crate::DIE_LOW_CAPTURE
         || crate::DIE_FACE_CAPTURES.contains(&tag)
+}
+
+/// Whether a total that several operations write can go in the record. A
+/// total that a filter gives is safe only when no input up to its last write
+/// can be hidden from the player who decides.
+fn public_total(before: &[(usize, usize, &Operation)], register: Register) -> bool {
+    let writes = |(_, _, operation): &(usize, usize, &Operation)| {
+        definitions(std::slice::from_ref(*operation), register.index) != 0
+    };
+    let filtered = before
+        .iter()
+        .any(|entry| writes(entry) && within(entry.2, &filters));
+    let end = before.iter().rposition(writes).map_or(0, |last| last + 1);
+    !filtered
+        || !before[..end]
+            .iter()
+            .any(|(_, _, operation)| within(operation, &reads_beyond_the_battlefield))
+}
+
+/// An input that the player who decides might not see.
+fn reads_beyond_the_battlefield(operation: &Operation) -> bool {
+    matches!(operation, Operation::LoadCapture { .. })
+        || matches!(
+            operation,
+            Operation::ResolveRegion { kind, .. } if *kind != RegionKind::Battlefield
+        )
 }
 
 /// A test of each member of a set, which can read a hidden zone.
