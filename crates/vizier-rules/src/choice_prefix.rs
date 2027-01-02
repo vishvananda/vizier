@@ -933,29 +933,134 @@ fn die_capture(tag: u16) -> bool {
 }
 
 /// Whether a total that several operations write can go in the record. A
-/// total that a filter gives is safe only when no input up to its last write
-/// can be hidden from the player who decides.
+/// total that a filter gives is safe only when every operation that feeds it
+/// is one that each player sees in the same way.
 fn public_total(before: &[(usize, usize, &Operation)], register: Register) -> bool {
     let writes = |(_, _, operation): &(usize, usize, &Operation)| {
         definitions(std::slice::from_ref(*operation), register.index) != 0
     };
-    let filtered = before
+    if !before
         .iter()
-        .any(|entry| writes(entry) && within(entry.2, &filters));
-    let end = before.iter().rposition(writes).map_or(0, |last| last + 1);
-    !filtered
-        || !before[..end]
-            .iter()
-            .any(|(_, _, operation)| within(operation, &reads_beyond_the_battlefield))
+        .any(|entry| writes(entry) && within(entry.2, &filters))
+    {
+        return true;
+    }
+    let mut completed = Vec::new();
+    for (_, _, operation) in before {
+        with_inner(operation, &mut completed);
+    }
+    let gives = |operation: &Operation, sources: &BTreeMap<u16, Register>| {
+        sources
+            .keys()
+            .any(|index| definitions(std::slice::from_ref(operation), *index) != 0)
+    };
+    // A block that writes a source also feeds it by its condition or by its
+    // collection. A loop can read what a later operation of its body writes,
+    // so the walk repeats until it adds nothing.
+    let mut sources = BTreeMap::from([(register.index, register)]);
+    loop {
+        let known = sources.len();
+        for operation in completed.iter().rev() {
+            let container = !blocks(operation).is_empty();
+            if gives(operation, &sources)
+                && (container
+                    || defines(operation).is_some_and(|out| sources.contains_key(&out.index)))
+            {
+                sources.extend(reads(operation).into_iter().map(|read| (read.index, read)));
+            }
+        }
+        if sources.len() == known {
+            break;
+        }
+    }
+    completed
+        .iter()
+        .all(|operation| !gives(operation, &sources) || public_source(operation))
+        // An operand of the program or the player of a loop has no operation
+        // that gives it. A player and a number are announced to everyone,
+        // while an object or a set can name a card that a player hides.
+        && sources.values().all(|source| {
+            completed
+                .iter()
+                .any(|operation| defines(operation) == Some(*source))
+                || matches!(source.value_type, ValueType::Player | ValueType::Int)
+        })
 }
 
-/// An input that the player who decides might not see.
-fn reads_beyond_the_battlefield(operation: &Operation) -> bool {
-    matches!(operation, Operation::LoadCapture { .. })
-        || matches!(
-            operation,
-            Operation::ResolveRegion { kind, .. } if *kind != RegionKind::Battlefield
-        )
+fn with_inner<'a>(operation: &'a Operation, found: &mut Vec<&'a Operation>) {
+    found.push(operation);
+    for block in blocks(operation) {
+        for inner in block {
+            with_inner(inner, found);
+        }
+    }
+}
+
+/// Whether each player sees what this operation gives in the same way, when
+/// each input of it is public. Each operation has its own arm, so that a new
+/// operation needs a decision here.
+#[deny(clippy::wildcard_enum_match_arm)]
+fn public_source(operation: &Operation) -> bool {
+    match operation {
+        Operation::ConstInt { .. }
+        | Operation::ConstBool { .. }
+        | Operation::ConstDuration { .. }
+        | Operation::ConstScheduleBoundary { .. }
+        | Operation::ConstVoteDomain { .. }
+        | Operation::ConstEntryValueDomain { .. }
+        | Operation::ConstCapturedRule { .. }
+        | Operation::ConstCombatMembership { .. }
+        | Operation::ConstSubtype { .. }
+        | Operation::AsObjectSet { .. }
+        | Operation::CheckedSubtractFloorZero { .. }
+        | Operation::CheckedAdd { .. }
+        | Operation::CheckedSubtract { .. }
+        | Operation::CompareInt { .. }
+        | Operation::CheckedDivide { .. }
+        | Operation::CheckedNegate { .. }
+        | Operation::CheckedMultiply { .. }
+        | Operation::IntegerFunction { .. }
+        | Operation::SelectMatching { .. }
+        | Operation::AggregateObjects { .. }
+        // The operations of a block have their own arms.
+        | Operation::If { .. }
+        | Operation::ForEach { .. } => true,
+        Operation::ResolveRegion { kind, .. } => *kind == RegionKind::Battlefield,
+        Operation::Select { selector, .. } => matches!(
+            selector,
+            SelectorKind::ObjectsInRegion | SelectorKind::PlayersInTurnOrder
+        ),
+        Operation::Query { kind, .. } => *kind == QueryKind::ObjectSetSize,
+        // The permanents that were destroyed were on the battlefield.
+        Operation::ProposeEventWithResult { kind, .. } => *kind == ProposalKind::DestroyObjects,
+        Operation::LoadCapture { .. }
+        | Operation::SelectEntering { .. }
+        | Operation::CountMoves { .. }
+        | Operation::ValidateTarget { .. }
+        | Operation::CalculateCost { .. }
+        | Operation::PayCost { .. }
+        | Operation::Choose { .. }
+        | Operation::ChooseOutsideCard { .. }
+        | Operation::Capture { .. }
+        | Operation::AsTarget { .. }
+        | Operation::ProposeEvent { .. }
+        | Operation::ProposeZoneMoveThen { .. }
+        | Operation::ReplaceDamage { .. }
+        | Operation::NativeCall { .. }
+        | Operation::ApplyAction { .. }
+        | Operation::EmitContribution { .. }
+        | Operation::EmitSpellCostAdjustment { .. }
+        | Operation::ChangeSpell { .. }
+        | Operation::EmitPlayPermission { .. }
+        | Operation::EmitProtection { .. }
+        | Operation::EmitProhibition { .. }
+        | Operation::EmitGraveyardExile { .. }
+        | Operation::EmitDamageRule { .. }
+        | Operation::EmitRestriction { .. }
+        | Operation::Simultaneous { .. }
+        | Operation::Return
+        | Operation::Fail { .. } => false,
+    }
 }
 
 /// A test of each member of a set, which can read a hidden zone.

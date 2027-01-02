@@ -18,6 +18,8 @@ mod common;
 mod crocodelf;
 #[path = "printed_recipient_roots/cry.rs"]
 mod cry;
+#[path = "printed_recipient_roots/destroyed_player_count.rs"]
+mod destroyed_player_count;
 #[path = "printed_recipient_roots/dryad.rs"]
 mod dryad;
 #[path = "printed_recipient_roots/eliminate.rs"]
