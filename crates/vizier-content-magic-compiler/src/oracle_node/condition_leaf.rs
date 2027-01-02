@@ -773,6 +773,49 @@ fn searched_this_way(scope: &mut Scope, result: u32) -> Option<Register> {
     {
         return None;
     }
+    Some(may_search(scope))
+}
+
+/// The search that the searcher said yes to, and the branch that it allows.
+/// The program has no conjunction, so a rule that stops the search is a
+/// second test inside the answer (rules 101.2 and 701.23a). `None` is another
+/// condition, and a search that asks nothing.
+pub(super) fn if_searched(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    condition: &ir::Condition,
+    then: &ir::Program,
+    otherwise: &ir::Program,
+) -> Option<Lowered<()>> {
+    let ir::Condition::Searched(result) = condition else {
+        return None;
+    };
+    let asked = super::card_sets::library_receipt(scope, result.0)??;
+    if !otherwise.instructions.is_empty() {
+        return None;
+    }
+    scope.emitter.open_block();
+    let made = may_search(scope);
+    let then = super::flow::branch(lowering, scope, "then", then).map(|operations| {
+        scope.emitter.push(super::flow::conditional(
+            made,
+            false,
+            operations,
+            Vec::new(),
+        ));
+    });
+    let operations = scope.emitter.close_block();
+    scope.emitter.push(super::flow::conditional(
+        asked,
+        false,
+        operations,
+        Vec::new(),
+    ));
+    Some(then)
+}
+
+/// Whether no rule stops the controller's search of a library now.
+fn may_search(scope: &mut Scope) -> Register {
     let player = scope.controller();
     let tag = scope
         .emitter
@@ -792,7 +835,7 @@ fn searched_this_way(scope: &mut Scope, result: u32) -> Option<Register> {
         right: one,
         comparison: IntegerComparison::GreaterThanOrEqual,
     });
-    Some(made)
+    made
 }
 
 /// "If an opponent protects it": some opponent is the protector of the one
