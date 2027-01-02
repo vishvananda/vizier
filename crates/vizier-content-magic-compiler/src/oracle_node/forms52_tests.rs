@@ -123,3 +123,17 @@ fn attach_only_to_lowers_described_hosts() {
         Some(ProhibitedAct::AttachOnlyTo)
     );
 }
+
+#[test]
+fn auras_that_enter_attached_to_described_hosts_need_no_test_of_their_own() {
+    catalog(
+        "Sorcery",
+        "Return each Aura card from your graveyard to the battlefield. Only creatures can be enchanted this way.",
+    );
+    // Without that arrival nothing decides what an Aura could enchant.
+    let rules = crate::default_ruleset().unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let text = "You may cast Aura spells with enchant creature as though they had flash.";
+    let (_, result) = compiler.compile_with_path(&source("Creature", text), &rules);
+    assert!(result.is_err(), "{text}");
+}
