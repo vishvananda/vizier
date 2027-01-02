@@ -513,97 +513,6 @@ pub(super) fn unless_paid(
     Ok(())
 }
 
-/// Capture the source incarnation when an ability registers an owner-hand
-/// return. The delayed move must not follow a later incarnation of that card.
-fn source_return(
-    lowering: &mut Lowering,
-    scope: &mut Scope,
-    operation: &ir::Operation,
-    body: &ir::Program,
-) -> Option<Lowered<()>> {
-    let [
-        ir::Instruction::Effect {
-            operation:
-                ir::Operation::Move {
-                    objects: ir::ObjectSet::One(ir::ObjectRef::Source),
-                    destination: destination @ ir::MovementDestination::OwnersHand(_),
-                    qualifiers,
-                },
-            ..
-        },
-    ] = body.instructions.as_slice()
-    else {
-        return None;
-    };
-    if next_end_step(operation).is_none() || !qualifiers.is_empty() {
-        return None;
-    }
-    Some((|| {
-        let straight_line = match scope.extent {
-            Extent::Whole => scope.emitter.body_is_empty(),
-            Extent::Step => scope.final_step,
-            Extent::Branch => false,
-        };
-        if scope.resolution != Resolution::Activated
-            || !straight_line
-            || scope.scheduled.is_some()
-            || !scope
-                .emitter
-                .capture_available(crate::compiler_schedule::SCHEDULED_OBJECT_CAPTURE)
-        {
-            return Err(lowering.refuse(
-                "Operation",
-                operation,
-                NodeCapability::Engine("return of the source card at a step with these operands"),
-            ));
-        }
-        let mut later = Scope {
-            resolution: Resolution::Triggered,
-            ..Scope::default()
-        };
-        let target = later.emitter.parameter(ValueType::Target);
-        later.emitter.begin_body();
-        super::movement::lower_move(lowering, &mut later, target, destination, false)?;
-        let program = later.emitter.finish(ProgramKind::TriggerResolution);
-        let source = scope.source_object().ok_or_else(|| {
-            lowering.refuse(
-                "ObjectRef",
-                &ir::ObjectRef::Source,
-                NodeCapability::Engine("delayed trigger of this source"),
-            )
-        })?;
-        scope.emitter.capture(vizier_rules::CaptureSpec {
-            tag: crate::compiler_schedule::SCHEDULED_OBJECT_CAPTURE,
-            kind: vizier_rules::CaptureKind::SourceAtCreation,
-            value_type: ValueType::Object,
-        });
-        scope.emitter.push(Operation::Capture {
-            capture_tag: crate::compiler_schedule::SCHEDULED_OBJECT_CAPTURE,
-            value: source,
-        });
-        let linked = scope.ability();
-        let boundary = scope.emitter.register(ValueType::ScheduleBoundary);
-        scope.emitter.push(Operation::ConstScheduleBoundary {
-            out: boundary,
-            value: ScheduleBoundaryKind::any(ScheduleStep::End),
-        });
-        scope
-            .emitter
-            .require(Capability::CoreAction(ActionKind::ScheduleProgram));
-        scope.emitter.push(Operation::ApplyAction {
-            kind: ActionKind::ScheduleProgram,
-            inputs: vec![linked, boundary],
-            continuation_slot: None,
-            item_bound: 1,
-        });
-        scope.scheduled = Some(Box::new(super::group::scheduled_part(
-            crate::TriggerStep::End,
-            program,
-        )));
-        Ok(())
-    })())
-}
-
 /// Whether the body names one object that an earlier instruction of the
 /// creator chose, moved or made.
 fn reads_earlier_object(scope: &Scope, body: &ir::Program) -> bool {
@@ -1200,9 +1109,6 @@ pub(super) fn lower(
         && !names_source_alone(body)
     {
         return schedule_pair(lowering, scope, subject, body);
-    }
-    if let Some(result) = source_return(lowering, scope, operation, body) {
-        return result;
     }
     if let Some(result) = source_boundary(lowering, scope, operation, body) {
         return result;
@@ -2503,6 +2409,8 @@ fn source_return_captures_the_source_and_refuses_other_windows() {
     };
     let mut scope = Scope {
         resolution: Resolution::Activated,
+        activated_source_stays: true,
+        final_step: true,
         bindings: super::bindings::Bindings::with_source(),
         ..Scope::default()
     };
@@ -2543,10 +2451,23 @@ fn source_return_captures_the_source_and_refuses_other_windows() {
     };
     let mut scope = Scope {
         resolution: Resolution::Activated,
+        activated_source_stays: true,
+        final_step: true,
         bindings: super::bindings::Bindings::with_source(),
         ..Scope::default()
     };
     assert!(lower(&mut Lowering::default(), &mut scope, &wrong, body).is_err());
+    // A cost can move the source before the trigger exists, so "it" is then
+    // not the permanent that the ability was activated from (rule 400.7).
+    let ir::Operation::CreateDelayedTrigger { body, .. } = &operation else {
+        panic!("delay")
+    };
+    let mut scope = Scope {
+        resolution: Resolution::Activated,
+        bindings: super::bindings::Bindings::with_source(),
+        ..Scope::default()
+    };
+    assert!(lower(&mut Lowering::default(), &mut scope, &operation, body).is_err());
 }
 
 #[cfg(test)]
