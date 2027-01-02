@@ -290,3 +290,31 @@ fn a_chosen_direction_orders_the_visits_and_names_the_neighbour() {
         assert!(compile("Sorcery", unread).is_err(), "{unread}");
     }
 }
+
+/// The player who orders their own cards after other players did cannot see
+/// those players' cards any more (rule 401.4). So the record of the pause
+/// keeps only what the later visits read, and no total of the moved objects.
+#[test]
+fn a_question_about_the_own_cards_records_no_moved_object() {
+    let program = compile(
+        "Sorcery",
+        "Each player shuffles all permanents they own into their library, then reveals that many \
+         cards from the top of their library. Each player puts all artifact, creature, and land \
+         cards revealed this way onto the battlefield, then does the same for enchantment cards, \
+         then puts all cards revealed this way that weren't put onto the battlefield on the \
+         bottom of their library.",
+    )
+    .unwrap();
+    let waits = vizier_rules::choice_prefix::waiting_positions(&program).unwrap();
+    let [wait] = waits.as_slice() else {
+        panic!("one question: {waits:?}");
+    };
+    let staged = vizier_rules::choice_prefix::staged_choice(&program, wait).unwrap();
+    let kept: Vec<u16> = staged
+        .kept_captures
+        .iter()
+        .copied()
+        .filter(|tag| vizier_rules::performed_total_capture(*tag))
+        .collect();
+    assert!(kept.is_empty(), "{kept:?}");
+}

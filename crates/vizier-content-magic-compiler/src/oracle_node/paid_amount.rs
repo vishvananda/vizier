@@ -433,7 +433,8 @@ fn tallied(
     result: u32,
 ) -> Lowered<()> {
     let resolves = matches!(scope.resolution, Resolution::Spell | Resolution::Triggered);
-    if !resolves || scope.loop_player.is_some() || scope.tallied_payment.is_some() {
+    let kept = scope.emitter.declares_capture(TALLIED_PLAYERS_CAPTURE);
+    if !resolves || scope.loop_player.is_some() || kept {
         return Err(lowering.refuse(
             "Instruction",
             instruction,

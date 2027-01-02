@@ -343,6 +343,14 @@ pub(super) fn note_paid_discard(scope: &mut Scope, result: u32, mark: Mark) {
     record(scope, result, effects, total, false, false);
 }
 
+/// The loop owner performs this operation apart from the instruction that it
+/// was a part of.
+pub(super) fn leave_out(scope: &mut Scope, operation: &Operation) {
+    for instruction in scope.performed.values_mut().chain(&mut scope.unnumbered) {
+        instruction.effects.retain(|effect| effect != operation);
+    }
+}
+
 /// Note the move of a whole graveyard, which the shuffle after it performs.
 pub(super) fn note_library_transfer(scope: &mut Scope, result: u32, mark: Mark) {
     let Some(emitted) = scope.emitter.emitted_since(mark) else {

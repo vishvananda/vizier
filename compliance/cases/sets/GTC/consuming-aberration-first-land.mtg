@@ -21,4 +21,5 @@ state {
 actions {
   A cast $spell hold;
   A pass priority; B pass priority;
+  B choose for $aberration choice 0 = ordered [$top, $land];
 }

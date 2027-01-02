@@ -16,6 +16,7 @@ const DRUID: &str = "6c2e6447-c32b-4b92-a3e6-4d770e3dd250";
 const VASTLANDS: &str = "6556c4c0-b10d-4208-821b-0c0a49abd188";
 const MUTALITH: &str = "7e6ca948-a66d-46a9-9174-ac7b75d7b348";
 const SUCCESSION: &str = "1b95970c-e7eb-41c4-a8d2-9889b64b3c63";
+const WARP_WORLD: &str = "50a228a2-c8b6-4416-b0ab-417926a9b9b6";
 const MOUNTAIN: &str = "a3fb7228-e76b-4e96-a40e-20b5fed75685";
 const FOREST: &str = "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6";
 const ISLAND: &str = "b2c6aa39-2d2a-459c-a555-fb48ba993373";
@@ -31,6 +32,11 @@ fn open(card: &str, lands: &[&str]) -> MagicEngine {
 
 /// The same game with a creature for each of these players.
 fn open_beside(card: &str, lands: &[&str], creatures: &[PlayerId]) -> MagicEngine {
+    open_with(card, lands, creatures, ISLAND)
+}
+
+/// The same game with four of these cards in each library.
+fn open_with(card: &str, lands: &[&str], creatures: &[PlayerId], library: &str) -> MagicEngine {
     let pack = wire_pack(SOURCE);
     let mut topology = TopologyDescriptor::standard_two_player([A, B], 20_i64.into());
     topology.players.push(PlayerTopology {
@@ -41,7 +47,7 @@ fn open_beside(card: &str, lands: &[&str], creatures: &[PlayerId]) -> MagicEngin
     let decks = topology
         .players
         .iter()
-        .map(|p| (p.player, vec![pack.id_for_oracle(ISLAND).unwrap(); 4]))
+        .map(|p| (p.player, vec![pack.id_for_oracle(library).unwrap(); 4]))
         .collect();
     let game =
         MagicEngine::new_with_topology(MatchId([93; 16]), [93; 32], pack, &topology, decks, 0)
@@ -243,5 +249,67 @@ fn visits_in_a_chosen_direction_ask_their_own_player() {
     for viewer in [A, B, C] {
         root_with_graph(&game, viewer, |_| {})
             .unwrap_or_else(|error| panic!("{viewer:?}: {error:?}"));
+    }
+}
+
+/// Every player saw the revealed cards. The player who puts their own on the
+/// bottom in any order does not show that order, so after the answer no other
+/// player can name a card of that library (rule 401.4).
+#[test]
+fn the_order_of_revealed_cards_is_private_to_their_owner() {
+    let creatures = [[B; 6], [C; 6]].concat();
+    let mut game = open_with(WARP_WORLD, &[MOUNTAIN; 8], &creatures, SUCCESSION);
+    let mut id = 1;
+    let object = object_in(&game, Some(A), ZoneKind::Hand, WARP_WORLD);
+    let cast = issued(&mut game, &mut id, A, &MagicCommand::CastSpell { object });
+    finish_payment(&mut game, &mut id, cast);
+    for _ in 0..3 {
+        pass(&mut game, &mut id);
+    }
+    let mut ordered: Vec<PlayerId> = Vec::new();
+    for chooser in [A, B, C] {
+        let question = game.pending_object_group_decision().unwrap();
+        assert_eq!(question.player, chooser);
+        assert!(question.ordered && question.candidates.len() > 1);
+        for viewer in [A, B, C] {
+            let decoded = root_with_graph(&game, viewer, |graph| {
+                assert_eq!(graph.decision_control.unwrap().authority, chooser);
+                let seen = |owner| {
+                    let cards = graph.visible_library.iter();
+                    cards.filter(|card| card.owner == owner).count()
+                };
+                for player in &ordered {
+                    assert_eq!(
+                        seen(*player) > 0,
+                        viewer == *player,
+                        "{viewer:?} {player:?}"
+                    );
+                }
+                // The question itself shows the cards to the asked player.
+                let shown = graph
+                    .pending_object_group
+                    .as_ref()
+                    .map_or_else(|| seen(chooser), |group| group.inspected.len());
+                assert_eq!(shown, question.candidates.len(), "{viewer:?}");
+                assert_eq!(graph.pending_object_group.is_some(), viewer == chooser);
+                assert_eq!(graph.is_private_wait_for(viewer), viewer != chooser);
+            });
+            if viewer == chooser {
+                decoded.unwrap_or_else(|error| panic!("{viewer:?}: {error:?}"));
+            } else {
+                assert!(matches!(decoded, Err(SimulationError::IncompleteKnowledge)));
+            }
+        }
+        let mut cards = question.candidates.clone();
+        cards.reverse();
+        picks(&mut game, &mut id, chooser, cards);
+        ordered.push(chooser);
+    }
+    // The triggers of the creatures that entered now ask their controllers.
+    for viewer in [A, B, C] {
+        let _next = root_with_graph(&game, viewer, |graph| {
+            let mut cards = graph.visible_library.iter();
+            assert!(cards.all(|card| card.owner == viewer), "{viewer:?}");
+        });
     }
 }

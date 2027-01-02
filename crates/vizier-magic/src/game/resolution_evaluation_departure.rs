@@ -83,7 +83,7 @@ pub(in crate::game) fn concede(
     departure: &[MagicEventKind],
 ) -> Option<MagicOutcome> {
     if let Some(outcome) = copy_departure(engine, meta, departure)
-        .or_else(|| concede_reveal(engine, meta, departure))
+        .or_else(|| concede_draw(engine, meta, departure))
         .or_else(|| super::kept_question::reask(engine, meta, departure))
     {
         return Some(outcome);
@@ -333,19 +333,22 @@ fn nothing_left_to_choose(
     }
 }
 
-/// A player who leaves while the reveal of their draw is asked draws no more
-/// (rule 800.4a). Another player's resolution goes on.
-fn concede_reveal(
+/// A player who leaves while the reveal or the replacement of their draw is
+/// asked draws no more (rule 800.4a). Another player's resolution goes on.
+fn concede_draw(
     engine: &mut MagicEngine,
     meta: MagicCommandMeta,
     departure: &[MagicEventKind],
 ) -> Option<MagicOutcome> {
     let cursor = engine.in_flight.as_ref()?;
     let evaluation = cursor.evaluation.as_ref()?;
-    if !matches!(
-        evaluation.requests.front(),
-        Some(EvaluationRequest::MiracleReveal { .. })
-    ) || cursor.decision_player != meta.player
+    let front = evaluation.requests.front();
+    // A later request about the drawn card stays with its owner.
+    let own_draw = matches!(front, Some(EvaluationRequest::MiracleReveal { .. }))
+        || evaluation.requests.len() == 1
+            && matches!(front, Some(EvaluationRequest::Draw(draw)) if draw.player == meta.player);
+    if !own_draw
+        || cursor.decision_player != meta.player
         || cursor.address != engine.state.active_flow_address()
     {
         return None;

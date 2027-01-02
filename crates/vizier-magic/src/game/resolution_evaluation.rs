@@ -10,7 +10,7 @@ use super::in_flight::{InFlightAction, InFlightStage, InFlightSubject};
 use super::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
 use crate::state::{
     CauseRef, CommittedEvent, MagicEventKind, MagicState, ObjectReference, ProgramEvaluation,
-    RulesSource,
+    RulesSource, ZoneChangeRequest, ZoneKind,
 };
 
 #[path = "resolution_evaluation_exile_play.rs"]
@@ -2272,13 +2272,49 @@ pub(in crate::game) fn stage_prepared(
     let mut initial = initial_mutations(plan);
     // A question that reaches this point has no continuation: refuse it.
     entry_integer::admit_unasked(view, &mut initial.mutations)?;
-    let (state, events) = view.preview_initial_mutations(
-        &view.state,
-        RulesSource::Object(ObjectReference::Live(object)),
-        cause,
-        initial.mutations.clone(),
-    )?;
+    let preview = |mutations: &[InitialMutation]| {
+        view.preview_initial_mutations(
+            &view.state,
+            RulesSource::Object(ObjectReference::Live(object)),
+            cause,
+            mutations.to_vec(),
+        )
+    };
+    let (mut state, mut events) = preview(&initial.mutations)?;
+    let tokens = library_tokens(view, &events);
+    if !tokens.is_empty() {
+        initial.mutations.push(InitialMutation::ZoneChanges(tokens));
+        (state, events) = preview(&initial.mutations)?;
+    }
     Ok((state, initial, events))
+}
+
+/// The tokens that the events put into a library. They cease to exist on
+/// becoming part of it (ruling on The Great Aurora), so a later instruction of
+/// the same resolution finds only cards there (rules 111.6 and 111.7). The
+/// state-based action comes only after the resolution (rule 704.4).
+///
+/// Work: one pass over the moved objects.
+fn library_tokens(view: &MagicEngine, events: &[CommittedEvent]) -> Vec<ZoneChangeRequest> {
+    let regions = &view.active_game().regions;
+    events
+        .iter()
+        .filter_map(|event| {
+            let MagicEventKind::ZoneChanged(batch) = &event.kind else {
+                return None;
+            };
+            Some(&batch.transitions)
+        })
+        .flatten()
+        .flat_map(|transition| &transition.successors)
+        .filter(|successor| {
+            successor.object.is_token()
+                && regions
+                    .get(successor.object.location.region)
+                    .is_some_and(|region| region.kind == ZoneKind::Library)
+        })
+        .map(|successor| ZoneChangeRequest::retire(successor.object.id))
+        .collect()
 }
 
 fn observe_draw(

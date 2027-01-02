@@ -535,6 +535,7 @@ mod loop_own_cards_tests;
 mod loop_search;
 mod loop_takers;
 mod loop_unless;
+mod loop_walks;
 #[cfg(test)]
 mod loops48_tests;
 #[cfg(test)]
