@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.DIS.odds";
+case = "Heads counters the spell, and no copy is made";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 2;
+tags = ["set:DIS", "Odds // Ends"];
+covers = ["705.1", "701.6a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 1, red: 1 };
+  mana B = { red: 2 };
+  card oracle "82922f3a-a444-49cf-b136-f30a3c85f791" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $trader { owner = B; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $trader hold;
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A cast $card hold choosing { mode_group 1 = [mode 1]; target_group 1 = [$bolt]; };
+  A pass priority; B pass priority;
+}
