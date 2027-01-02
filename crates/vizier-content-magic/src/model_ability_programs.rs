@@ -291,7 +291,7 @@ impl AbilityLink {
         if place == 0 {
             return None;
         }
-        Some((at_place(self.group, (place - 1) / 2), place % 2 == 0))
+        Some((at_place(self.group, (place - 1) / 2), place.is_multiple_of(2)))
     }
 
     /// Whether an ability with this link creates the one that `created` links.
