@@ -78,7 +78,12 @@ fn run(
         return Err(EngineFault::InvalidInFlightCursor);
     }
     let context = super::context::Context::load(engine.rules_query(), object)?;
-    let mut evaluation = context.new_evaluation(engine.rules_query())?;
+    // A spliced text waits after the text of the spell (rule 702.47b).
+    let chooses = |operation: &Operation| matches!(operation, Operation::Choose { .. });
+    let mut evaluation = match super::splice::waiting(engine, &context, object, &chooses)? {
+        Some(spliced) => spliced,
+        None => context.new_evaluation(engine.rules_query())?,
+    };
     let (program, _) = engine
         .pack
         .verified_program(evaluation.program)
