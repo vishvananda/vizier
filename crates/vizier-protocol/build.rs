@@ -5,6 +5,9 @@ use std::fs;
 use std::io;
 use std::path::PathBuf;
 
+#[path = "build_card_fields.rs"]
+mod card_fields;
+
 #[derive(Debug)]
 enum BuildError {
     MissingManifestDirectory,
@@ -105,6 +108,11 @@ fn main() -> Result<(), BuildError> {
     let descriptor_bytes = reflection.then(|| compiler.encode_file_descriptor_set());
     let descriptor_set = compiler.file_descriptor_set();
     let out_dir = PathBuf::from(env::var_os("OUT_DIR").ok_or(BuildError::MissingOutputDirectory)?);
+    println!("cargo:rerun-if-changed=build_card_fields.rs");
+    fs::write(
+        out_dir.join("view_card_fields.rs"),
+        card_fields::table(&descriptor_set),
+    )?;
     if let Some(descriptor_bytes) = descriptor_bytes {
         fs::write(out_dir.join("vizier_descriptor.bin"), descriptor_bytes)?;
     }

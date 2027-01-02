@@ -16,6 +16,8 @@ mod directory;
 mod file;
 #[path = "parts_loader.rs"]
 mod loader;
+#[path = "parts_owners.rs"]
+mod owners;
 #[path = "parts_producer.rs"]
 mod producer;
 #[path = "parts_source.rs"]
@@ -25,6 +27,7 @@ pub use directory::{
 };
 pub use file::{is_match_file, load_match_file, match_file, match_file_head};
 pub use loader::{check_release, load_match_content, prove_release, reassemble_release};
+pub use owners::{RowOwners, row_owners};
 pub use producer::produce_release;
 pub use source::{
     load_pack, load_pack_cards, load_pack_with_reports, pack_identity, select_pack_cards,

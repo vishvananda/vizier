@@ -163,6 +163,23 @@ order, a repeated card and trailing bytes.
 Definition, face, ability, name and token IDs are release-wide. They are equal
 in every match, so an ID that a player sees means the same card to them.
 
+### The cards that a view names
+
+A client that evaluates its own view must not load the content of the match,
+because that content is the other player's deck. It loads the head and the
+cards that its view names:
+
+- `vizier_protocol::view_cards(bytes)` lists the card, face and ability IDs in
+  an encoded player view or history. The build generates its field table from
+  the schema, so a new field cannot be missed.
+- A copied or granted ability names a face or an ability whose card the view
+  does not name. `content_parts::row_owners(catalog)` gives the card of each
+  face and ability of the release. A host publishes that table with the
+  release, and it holds no information about a match.
+
+A view may not name a card to a player who cannot know it. That rule is older
+than this one, and this loader depends on it.
+
 The stage-1 JSON delivery work remains separate, and a host owns its switch to
 match content.
 No deployment or stored-game migration is part of these native changes. Do not
