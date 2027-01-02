@@ -296,9 +296,9 @@ fn create(
     // do not restrict what it observes.
     let zones = lowering.zones.take();
     let outer = std::mem::replace(&mut lowering.created_ability, true);
-    let outer_kept = std::mem::replace(&mut lowering.kept_mana_value, kept);
+    let outer_kept = std::mem::replace(&mut lowering.kept_number, kept);
     let created = frame::lower_ability(lowering, &printed);
-    lowering.kept_mana_value = outer_kept;
+    lowering.kept_number = outer_kept;
     lowering.created_ability = outer;
     lowering.zones = zones;
     let NodeAbility::Triggered(mut watcher) = created? else {

@@ -38,3 +38,12 @@ fn the_mana_spent_on_a_target_spell_is_read() {
          mana value, you draw a card.",
     );
 }
+
+#[test]
+fn a_delayed_trigger_keeps_the_mana_spent_on_a_countered_spell() {
+    admitted(
+        "Instant",
+        "Counter target spell. If you control a Wizard, add an amount of {C} equal to the amount \
+         of mana spent to cast that spell at the beginning of your next main phase.",
+    );
+}
