@@ -580,6 +580,31 @@ pub(super) fn check_mana_trigger(
             NodeCapability::Engine("unbound chosen-color mana reward"),
         ));
     }
+    // Only the tap itself knows the kind of its mana, so the ability must be
+    // one that resolves with it (rule 605.4a) and asks nothing.
+    if matches!(
+        trigger.spec.activation_kind_filter,
+        crate::TriggerActivationKindFilter::ManaOfKind(_)
+    ) && (!trigger.alternatives.is_empty()
+        || trigger.captures.is_some()
+        || body.event_player.is_none()
+        || body.optional_resolution
+        || body.modes.is_some()
+        || !body.targets.is_empty()
+        || body.program.parameters.len() != 1
+        || !body
+            .program
+            .required_capabilities
+            .contains(&vizier_rules::Capability::CoreAction(
+                vizier_rules::ActionKind::AddResource,
+            )))
+    {
+        return Err(lowering.refuse(
+            TYPE,
+            ability,
+            NodeCapability::Engine("mana kind at an observer that does not add mana"),
+        ));
+    }
     if trigger.spec.activation_kind_filter == crate::TriggerActivationKindFilter::Mana
         && body
             .program

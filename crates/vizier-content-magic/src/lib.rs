@@ -591,6 +591,7 @@ pub use rules_text::{
 pub use rules_text::{is_prowess_keyword, land_mana_scope};
 pub use specialize::{SPECIALIZE_COLORS, SpecializeFamily};
 mod mana_color_capture;
+mod mana_kind_trigger;
 pub use mana_color_capture::mana_color_capture;
 mod mana_combination;
 pub use mana_combination::mana_combination;

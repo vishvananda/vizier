@@ -541,6 +541,8 @@ mod mana3_tests;
 #[cfg(test)]
 mod mana_counter_tests;
 #[cfg(test)]
+mod mana_kind_tests;
+#[cfg(test)]
 mod mana_limits_tests;
 #[cfg(test)]
 mod mana_payment_tests;

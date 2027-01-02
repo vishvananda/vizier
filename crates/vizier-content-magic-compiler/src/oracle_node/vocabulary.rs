@@ -574,6 +574,30 @@ pub(crate) fn fixed_mana_kind(color: &ir::ManaColor) -> Option<crate::ManaKind> 
     })
 }
 
+/// The one kind of mana that an event or a rule names with its symbol.
+pub(super) fn produced_kind(mana: &ir::Operand) -> Option<crate::ManaKind> {
+    let ir::Operand::Term {
+        family,
+        form,
+        operands,
+    } = mana
+    else {
+        return None;
+    };
+    if family != "ManaProduce" || !operands.is_empty() {
+        return None;
+    }
+    Some(match form.as_str() {
+        "ManaProduceW" => crate::ManaKind::White,
+        "ManaProduceU" => crate::ManaKind::Blue,
+        "ManaProduceB" => crate::ManaKind::Black,
+        "ManaProduceR" => crate::ManaKind::Red,
+        "ManaProduceG" => crate::ManaKind::Green,
+        "ManaProduceC" => crate::ManaKind::Colorless,
+        _ => return None,
+    })
+}
+
 /// The color of a fixed Oracle color word. Colorless is no color.
 pub fn color(lowering: &mut Lowering, color: &ir::ManaColor) -> Lowered<Option<ManaColor>> {
     if matches!(color, ir::ManaColor::Chosen) {

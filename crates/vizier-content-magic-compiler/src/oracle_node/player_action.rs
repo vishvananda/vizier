@@ -423,6 +423,9 @@ fn tapped_for_mana(
         Some(ir::ObjectFilter::SameObject(ir::ObjectRef::Source)) => {
             Some((TriggerSubject::Source, None))
         }
+        // Only a permanent has a mana ability with a tap cost that a player
+        // activates (rule 106.12), so "a permanent" adds no test.
+        Some(ir::ObjectFilter::Any) => Some((TriggerSubject::Any, None)),
         // Any other description is the shared predicate, which the observer
         // tests on the tapped permanent.
         Some(filter) => tapped_predicate(lowering, filter)?
@@ -442,6 +445,26 @@ fn tapped_for_mana(
     trigger.object_filter = filter;
     trigger.controller_scope = scope;
     Ok(NodeTrigger::single(trigger, true))
+}
+
+/// "Whenever you tap a permanent for {C}": only a tap that produces this kind
+/// of mana (rule 106.12).
+pub(super) fn tapped_for_kind(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+    (players, objects): (&ir::PlayerSet, &ir::ObjectFilter),
+    mana: &ir::Operand,
+) -> Lowered<NodeTrigger> {
+    let Some(kind) = vocabulary::produced_kind(mana) else {
+        return Err(lowering.refuse(
+            TYPE,
+            event,
+            NodeCapability::Engine("mana kind in the mana event"),
+        ));
+    };
+    let mut trigger = tapped_for_mana(lowering, event, players, Some(objects))?;
+    trigger.spec.activation_kind_filter = TriggerActivationKindFilter::ManaOfKind(kind);
+    Ok(trigger)
 }
 
 /// The permanent that a tap-for-mana observer reads, or `None` for a filter
