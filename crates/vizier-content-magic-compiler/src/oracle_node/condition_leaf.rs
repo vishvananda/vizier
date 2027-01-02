@@ -790,7 +790,11 @@ pub(super) fn if_searched(
     let ir::Condition::Searched(result) = condition else {
         return None;
     };
-    let asked = super::card_sets::library_receipt(scope, result.0)??;
+    let Some(super::card_sets::ThroughLibrary::Asked(asked)) =
+        super::card_sets::library_receipt(scope, result.0)
+    else {
+        return None;
+    };
     if !otherwise.instructions.is_empty() {
         return None;
     }
