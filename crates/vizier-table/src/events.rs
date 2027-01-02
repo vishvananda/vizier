@@ -12,9 +12,9 @@ use vizier_core::ObjectId;
 use vizier_engine::region::{ObjectLocation, RegionScope};
 use vizier_magic::MagicEngine;
 use vizier_magic::state::{
-    CardSubstrate, CommittedBatch, DamageRecipient, EndReason, MagicEventKind, PhaseKind as VPhase,
-    PlayerParticipation, Representation, StepKind as VStep, VisibilityScope, ZoneKind as VZone,
-    ZoneMoveReason,
+    CardSubstrate, CommittedBatch, DamageRecipient, EndReason, MagicEventKind, ObjectReference,
+    PhaseKind as VPhase, PlayerParticipation, Representation, StepKind as VStep, VisibilityScope,
+    ZoneKind as VZone, ZoneMoveReason,
 };
 
 use crate::cards::{card_ref, token_ref};
@@ -127,13 +127,30 @@ const fn map_move_reason(reason: ZoneMoveReason) -> MoveReasonTag {
     }
 }
 
-fn resolve_obj_ref(
-    obj_ref: &vizier_magic::state::ObjectReference,
-    viewer_state: &mut ViewerStreamState,
+/// The handle of an object that an event names. By the end of the batch it can
+/// have left the place where the event found it, as a spell that dealt damage
+/// has. Then it is the one that the viewer had before, if there is one.
+fn named_object(
     engine: &MagicEngine,
+    object: ObjectId,
+    viewer_state: &mut ViewerStreamState,
 ) -> Option<magic_table_proto::ObjHandle> {
-    let oid = engine.object_reference_incarnation(obj_ref)?;
-    handle_for_live(engine, oid, viewer_state)
+    if engine.state().active_object(object).is_none() {
+        return viewer_state.departed(object);
+    }
+    handle_for_live(engine, object, viewer_state)
+}
+
+fn damage_source(
+    engine: &MagicEngine,
+    source: &ObjectReference,
+    viewer_state: &mut ViewerStreamState,
+) -> Option<magic_table_proto::ObjHandle> {
+    let object = match source {
+        ObjectReference::Live(object) => *object,
+        ObjectReference::LastKnown(_) => engine.object_reference_incarnation(source)?,
+    };
+    named_object(engine, object, viewer_state)
 }
 
 fn emit_zone_transitions(
@@ -284,7 +301,7 @@ fn project_one_event(
         }
         MagicEventKind::DamageDealt(dmg) => {
             for assign in &dmg.assignments {
-                let Some(src_h) = resolve_obj_ref(&assign.source, viewer_state, engine) else {
+                let Some(src_h) = damage_source(engine, &assign.source, viewer_state) else {
                     continue;
                 };
                 for rec in &assign.recipients {
@@ -296,7 +313,7 @@ fn project_one_event(
                             u32::try_from(amount.get().max(0)).unwrap_or(0),
                         ),
                         DamageRecipient::Object { object, amount } => {
-                            let Some(h) = handle_for_live(engine, object, viewer_state) else {
+                            let Some(h) = named_object(engine, object, viewer_state) else {
                                 continue;
                             };
                             (
