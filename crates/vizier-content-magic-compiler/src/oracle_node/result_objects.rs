@@ -54,6 +54,14 @@ pub(super) fn one(scope: &mut Scope, object: &ir::ObjectRef) -> Option<Register>
     if let Some(card) = super::move_results::milled_card(scope, result) {
         return Some(card);
     }
+    // A return of the cards of an earlier move reports its arrivals as it
+    // is lowered. It names one card when it moved at most one.
+    if let Some(&(arrivals, _)) = scope.transitions_after.get(&result)
+        && super::receipt::moved_at_most_one(scope, result)
+        && let Some(region) = super::receipt::destination(scope, result)
+    {
+        return Some(in_region(scope, arrivals, 1, region));
+    }
     let moved = match scope.moved_objects.get(&result).copied() {
         Some(moved) => Some(moved),
         None => bind_move(scope, result).or_else(|| noted_move(scope, result)),
@@ -127,9 +135,12 @@ fn bind_move(scope: &mut Scope, result: u32) -> Option<(Register, RegionKind)> {
 
 /// The one object of a noted move. A move of a set names no "that card".
 fn noted_move(scope: &mut Scope, result: u32) -> Option<(Register, RegionKind)> {
+    // A remembered move of one target is bound as a pending move. A move
+    // of the cards of an earlier instruction is no such move.
     if scope.transitions_after.contains_key(&result)
-        || scope.transition_producers.contains(&result)
-        || scope.battlefield_transition_producers.contains_key(&result)
+        || (scope.emitter.pending_move_subject(result).is_some()
+            && (scope.transition_producers.contains(&result)
+                || scope.battlefield_transition_producers.contains_key(&result)))
     {
         return None;
     }

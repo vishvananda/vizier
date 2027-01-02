@@ -604,6 +604,23 @@ fn source_return(
     })())
 }
 
+/// Whether the body names one object that an earlier instruction of the
+/// creator chose, moved or made.
+fn reads_earlier_object(scope: &Scope, body: &ir::Program) -> bool {
+    struct Read<'a>(&'a Scope, bool);
+    impl Visitor for Read<'_> {
+        fn object_ref(&mut self, object: &ir::ObjectRef) -> bool {
+            if let ir::ObjectRef::Result { result, .. } = object {
+                self.1 |= super::result_objects::produced(self.0, result.0);
+            }
+            !self.1
+        }
+    }
+    let mut read = Read(scope, false);
+    body.walk(&mut read);
+    read.1
+}
+
 /// A boundary payload may read the original announced permanent. The
 /// scheduler binds one captured target to the linked resolution. These are
 /// the programs that the catalog holds for the last instruction of an
@@ -614,7 +631,9 @@ fn captured_target_boundary(
     operation: &ir::Operation,
     body: &ir::Program,
 ) -> Option<Lowered<()>> {
-    if !scope.bindings.single_permanent_target() {
+    // The object that an earlier instruction made is no target.
+    // `general` captures it.
+    if !scope.bindings.single_permanent_target() || reads_earlier_object(scope, body) {
         return None;
     }
     let (point, _) = turn_step_payload(operation)?;
