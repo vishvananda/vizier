@@ -4,11 +4,14 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use oracle_ir_grammar::model::ir;
-use vizier_rules::{ActionKind, IterationAuthority, MAXIMUM_BOUNDED_ITEMS, Register, ValueType};
+use vizier_rules::{
+    ActionKind, IterationAuthority, MAXIMUM_BOUNDED_ITEMS, Operation, ProposalKind, Register,
+    ValueType,
+};
 
 use super::super::bindings::Scope;
 use super::super::context::{Lowered, Lowering, NodeCapability, Refused};
-use super::super::{object_refs, objects, players};
+use super::super::{aggregate, object_refs, objects, players};
 use super::apply;
 
 pub(super) fn lower(
@@ -38,7 +41,7 @@ pub(super) fn lower(
             "damage from each source other than its power",
         ));
     };
-    if !present(sources) {
+    if !present(sources) && !unmoved_note(scope, sources) {
         return Err(gap(
             lowering,
             operation,
@@ -101,7 +104,7 @@ pub(super) fn lower(
         objects::Objects::One(object) => {
             let object = object_refs::object_of(scope, object);
             let set = scope.emitter.register(ValueType::ObjectSet);
-            scope.emitter.push(vizier_rules::Operation::AsObjectSet {
+            scope.emitter.push(Operation::AsObjectSet {
                 out: set,
                 input: object,
             });
@@ -116,7 +119,7 @@ pub(super) fn lower(
         scope.emitter.open_block();
         to_one(scope, dealers, item, amount, bound);
         let operations = scope.emitter.close_block();
-        scope.emitter.push(vizier_rules::Operation::ForEach {
+        scope.emitter.push(Operation::ForEach {
             collection: group.targets,
             item,
             maximum: group.maximum,
@@ -169,6 +172,33 @@ fn to_one(
             bound,
         ),
     }
+}
+
+/// Permanents that an earlier instruction named, with nothing but damage
+/// since. No state-based action comes between the instructions of one
+/// resolution (rule 704.4), so each one is still on the battlefield.
+fn unmoved_note(scope: &Scope, sources: &ir::ObjectSet) -> bool {
+    let ir::ObjectSet::Recorded(result) = sources else {
+        return false;
+    };
+    scope.chosen_results.contains(&result.0) && scope.emitter.effects().all(moves_nothing)
+}
+
+/// Whether the operation can put no object into another zone.
+fn moves_nothing(operation: &Operation) -> bool {
+    if let Operation::Simultaneous { operations, .. } | Operation::ForEach { operations, .. } =
+        operation
+    {
+        return operations.iter().all(moves_nothing);
+    }
+    aggregate::leaves_region_reads(operation)
+        || matches!(
+            operation,
+            Operation::ProposeEvent {
+                kind: ProposalKind::Damage,
+                ..
+            }
+        )
 }
 
 /// Whether every member is a permanent as the instruction reads it: the

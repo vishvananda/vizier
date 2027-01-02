@@ -62,3 +62,13 @@ fn a_villainous_choice_can_have_two_clauses_in_one_option() {
          draw two cards.",
     );
 }
+
+#[test]
+fn permanents_that_were_only_damaged_since_they_were_named_deal_damage() {
+    admitted(
+        "Sorcery",
+        "Target creature an opponent controls deals damage equal to its power to each other \
+         creature that player controls, then each of those creatures deals damage equal to its \
+         power to that creature.",
+    );
+}
