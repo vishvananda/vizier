@@ -145,6 +145,12 @@ pub(super) fn lower(
     if let Some(lowered) = super::ordered_visits::lower(lowering, scope, &visits) {
         return lowered;
     }
+    // Each player flips a coin, and then all players of one side act.
+    if let Some(lowered) =
+        super::loop_flips::lower(lowering, scope, instruction, (domain, binding.0), body)
+    {
+        return lowered;
+    }
     // Each player answers, and then those who accepted act.
     if let Some(lowered) =
         super::loop_offers::lower(lowering, scope, instruction, domain, binding.0, body)
@@ -247,9 +253,19 @@ pub(super) fn lower(
     } else {
         return one_part_each(lowering, scope, instruction, domain, binding.0, body, false);
     };
-    if !matches!(players, ir::PlayerSet::One(ir::PlayerRef::Bound(id)) if id.0 == binding.0)
-        || scope.loop_player.is_some()
-    {
+    // "For each flip you win, draw a card": the controller draws in each
+    // visit. Cards are drawn one at a time (rule 121.2), so no visit changes
+    // what another one draws.
+    let by_controller = matches!(
+        (operation, players),
+        (
+            ir::Operation::Draw { .. },
+            ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+        )
+    );
+    let by_visitor =
+        matches!(players, ir::PlayerSet::One(ir::PlayerRef::Bound(id)) if id.0 == binding.0);
+    if !(by_controller || by_visitor) || scope.loop_player.is_some() {
         return Err(lowering.refuse(
             "PlayerSet",
             players,

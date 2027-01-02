@@ -13,7 +13,7 @@ use std::collections::BTreeMap;
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
     ActionKind, CaptureKind, CaptureSpec, DIE_RESULT_CAPTURE, IntegerComparison,
-    MAXIMUM_BOUNDED_ITEMS, Operation, Register, ValueType,
+    MAXIMUM_BOUNDED_ITEMS, Operation, QueryKind, Register, ValueType,
 };
 
 use super::bindings::Scope;
@@ -24,6 +24,27 @@ use super::context::{Lowered, Lowering, NodeCapability};
 pub(super) struct Receipts {
     flips: BTreeMap<u32, Flip>,
     latest: Option<u32>,
+    /// The players of the last loop of flips, by the side of their coin.
+    players: Option<Sides>,
+}
+
+/// The sets that a loop of flips gathers.
+#[derive(Debug, Clone, Copy)]
+struct Sides {
+    heads: u16,
+    tails: u16,
+    called: bool,
+}
+
+impl Receipts {
+    /// Each player of a loop flipped one coin, or had one flipped for them.
+    pub(super) fn by_player(&mut self, heads: u16, tails: u16, protocol: ir::CoinProtocol) {
+        self.players = Some(Sides {
+            heads,
+            tails,
+            called: matches!(protocol, ir::CoinProtocol::Called),
+        });
+    }
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -46,6 +67,20 @@ pub(super) fn one(
     let calls = calls(scope, player, protocol, 1);
     flip(scope, (player, coins), calls, true);
     Ok(())
+}
+
+/// Flip one coin in a visit of a loop. The result is 1 for heads or a win.
+/// Only that visit can read it, so it is no receipt of the program.
+pub(super) fn for_visit(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    player: &ir::PlayerRef,
+    protocol: ir::CoinProtocol,
+) -> Lowered<Register> {
+    let player = super::players::lower_player(lowering, scope, player)?;
+    let coins = scope.emitter.constant(1);
+    let calls = calls(scope, player, protocol, 1);
+    Ok(throw(scope, (player, coins), calls))
 }
 
 /// Flip several coins at once.
@@ -182,15 +217,7 @@ fn flip(
     single: bool,
 ) {
     let called = calls.is_some();
-    let kind = if called {
-        ActionKind::FlipCalledCoins
-    } else {
-        ActionKind::FlipCoins
-    };
-    let mut inputs = vec![player, coins];
-    inputs.extend(calls.into_iter().flatten());
-    super::operation::apply(scope, kind, inputs, MAXIMUM_BOUNDED_ITEMS);
-    let heads = captured(scope);
+    let heads = throw(scope, (player, coins), calls);
     // A flip that no later text names by number has the largest number. A
     // later "for each flip you win" reads it as the latest flip.
     let Some(result) = scope.result else {
@@ -208,6 +235,23 @@ fn flip(
     );
 }
 
+/// Flip the coins and read the number of heads, or of flips won.
+fn throw(
+    scope: &mut Scope,
+    (player, coins): (Register, Register),
+    calls: Option<Vec<Register>>,
+) -> Register {
+    let kind = if calls.is_some() {
+        ActionKind::FlipCalledCoins
+    } else {
+        ActionKind::FlipCoins
+    };
+    let mut inputs = vec![player, coins];
+    inputs.extend(calls.into_iter().flatten());
+    super::operation::apply(scope, kind, inputs, MAXIMUM_BOUNDED_ITEMS);
+    captured(scope)
+}
+
 /// Whether the outcome counts heads, and whether it is a result of a call.
 const fn side(outcome: &ir::CoinOutcome) -> (bool, bool) {
     match outcome {
@@ -218,12 +262,54 @@ const fn side(outcome: &ir::CoinOutcome) -> (bool, bool) {
     }
 }
 
-/// "If you win the flip" and "if it comes up heads".
+/// "Each player whose coin comes up tails": whether the player is one of them.
+fn of_player(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    condition: &ir::Condition,
+) -> Option<Lowered<Register>> {
+    let ir::Condition::CoinCameUp {
+        player: Some(player),
+        outcome,
+    } = condition
+    else {
+        return None;
+    };
+    let sides = scope.coins.players?;
+    let (heads, called) = side(outcome);
+    if called != sides.called {
+        return Some(Err(lowering.refuse(
+            "Condition",
+            condition,
+            NodeCapability::Engine("no such outcome of this flip"),
+        )));
+    }
+    let member = lowering.field("player", |lowering| {
+        super::players::lower_player(lowering, scope, player)
+    });
+    Some(member.map(|member| {
+        let tag = if heads { sides.heads } else { sides.tails };
+        let players = super::receipt::load(scope, tag, ValueType::PlayerSet);
+        let out = scope.emitter.register(ValueType::Bool);
+        scope.emitter.push(Operation::Query {
+            out,
+            kind: QueryKind::PlayerInSet,
+            inputs: vec![member, players],
+        });
+        out
+    }))
+}
+
+/// "If you win the flip", "if it comes up heads" and the same of one player's
+/// coin.
 pub(super) fn condition(
     lowering: &mut Lowering,
     scope: &mut Scope,
     condition: &ir::Condition,
 ) -> Option<Lowered<Register>> {
+    if let Some(member) = of_player(lowering, scope, condition) {
+        return Some(member);
+    }
     let ir::Condition::CoinFlip { result, outcome } = condition else {
         return None;
     };
