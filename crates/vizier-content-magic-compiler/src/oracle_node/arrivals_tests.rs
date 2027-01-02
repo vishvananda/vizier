@@ -78,3 +78,13 @@ fn a_condition_on_the_source_keeps_the_card_of_the_event() {
         "Whenever a card is put into an opponent's graveyard from anywhere, if this enchantment has three or more quest counters on it, you may have that player lose 2 life. If you do, you gain 2 life.",
     );
 }
+
+/// "When you do, if it has ...": the clause of a reflexive ability reads the
+/// source of the ability that creates it (rules 603.4 and 603.12).
+#[test]
+fn a_reflexive_clause_reads_the_source() {
+    lowers(
+        "Enchantment",
+        "At the beginning of your upkeep, put a quest counter on this enchantment. When you do, if it has four or more quest counters on it, draw a card.",
+    );
+}
