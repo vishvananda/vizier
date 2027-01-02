@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.targets80.host_of_destroyed_equipment";
+case = "A later instruction reads the host that a destroyed Equipment last had, after a wait on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:targets80-host_of_destroyed_equipment"];
+covers = ["608.2h", "701.8a"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = { colorless: 1 };
+  mana C = {};
+  card oracle "fa360a9d-3cff-4833-9ce2-b2f53d26127f" as $card { owner = A; zone = hand; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $elemental { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $split { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B activate $split ability printed 2 targeting $elemental;
+  B pass priority;
+  C pass priority;
+  A cast $card targeting $split hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  C pass priority;
+}
