@@ -8,7 +8,7 @@
     "vizier_magic::game::projection::useful_action_tests::mana_abilities_alone_do_not_make_a_priority_window_useful"
   ],
   "schema_version": 1,
-  "selected_test_count": 12332,
+  "selected_test_count": 12337,
   "selected_tests": [
     "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_feature_context_is_refused",
     "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_theory_is_refused",
@@ -748,6 +748,7 @@
     "printed_recipient_roots::volraths_laboratory::the_returned_card_makes_a_fresh_pair",
     "printed_recipient_roots::voltstrider::linked_spell_offer_resumes_payment_and_keeps_the_destination_in_both_roots",
     "printed_recipient_roots::vote_after_draw::a_vote_after_a_draw_waits_in_both_recipient_roots",
+    "printed_recipient_roots::vote_payoffs::a_sacrifice_between_two_reads_of_a_vote_resumes_from_its_root",
     "printed_recipient_roots::wail_of_the_forgotten::each_recipient_resumes_their_own_mode_without_replaying_earlier_effects",
     "printed_recipient_roots::wail_of_the_forgotten::seven_permanents_exclude_instants_and_the_opponents_graveyard",
     "printed_recipient_roots::war_room::printed_war_room_mana_and_life_cost_from_independent_roots",
@@ -7041,6 +7042,7 @@
     "vizier_content_magic_compiler::oracle_node::sequence_decisions_tests::a_creature_can_explore_twice",
     "vizier_content_magic_compiler::oracle_node::sequence_decisions_tests::a_paid_offer_waits_before_its_search",
     "vizier_content_magic_compiler::oracle_node::sequence_decisions_tests::a_search_that_reads_the_paid_objects_keeps_their_register",
+    "vizier_content_magic_compiler::oracle_node::sequence_decisions_tests::a_wait_between_two_results_of_a_vote_keeps_both_totals",
     "vizier_content_magic_compiler::oracle_node::sequence_decisions_tests::the_controller_of_a_countered_spell_is_asked_to_draw",
     "vizier_content_magic_compiler::oracle_node::sequence_sacrifice_tests::a_controller_is_read_after_control_changes",
     "vizier_content_magic_compiler::oracle_node::sequence_sacrifice_tests::a_sacrifice_stands_at_each_staged_position",
@@ -12070,12 +12072,14 @@
     "vizier_rules::choice_prefix::tests::a_pause_records_the_answers_that_a_later_instruction_reads",
     "vizier_rules::choice_prefix::tests::a_payment_records_whether_the_player_paid",
     "vizier_rules::choice_prefix::tests::a_procedure_can_wait_more_than_once",
+    "vizier_rules::choice_prefix::tests::a_question_about_lost_objects_keeps_the_set_that_it_loads_again",
     "vizier_rules::choice_prefix::tests::a_read_before_an_answer_is_repeated",
     "vizier_rules::choice_prefix::tests::a_rebuild_repeats_the_captures_of_a_later_effect",
     "vizier_rules::choice_prefix::tests::a_rebuild_skips_a_completed_effect_and_repeats_only_the_live_reads",
     "vizier_rules::choice_prefix::tests::a_record_holds_no_filtered_count_of_a_hidden_zone",
     "vizier_rules::choice_prefix::tests::a_reference_without_validation_needs_none_in_a_rebuild",
     "vizier_rules::choice_prefix::tests::a_sacrifice_can_follow_an_effect",
+    "vizier_rules::choice_prefix::tests::a_selection_among_moved_objects_keeps_the_total_that_it_loads_again",
     "vizier_rules::choice_prefix::tests::a_selection_replaces_the_objects_of_an_earlier_one",
     "vizier_rules::choice_prefix::tests::a_shared_count_of_two_discards_in_a_loop_is_a_choice_operand",
     "vizier_rules::choice_prefix::tests::a_total_is_in_the_record_only_for_a_later_reader",
@@ -12084,6 +12088,7 @@
     "vizier_rules::choice_prefix::tests::a_wait_inside_a_loop_over_players_has_a_position",
     "vizier_rules::choice_prefix::tests::an_encoding_joins_a_sequence_only_after_a_choice",
     "vizier_rules::choice_prefix::tests::an_entry_begins_at_the_effects_that_the_permanent_has_as_it_enters",
+    "vizier_rules::choice_prefix::tests::an_offer_of_moved_cards_keeps_the_total_that_it_loads_again",
     "vizier_rules::choice_prefix::tests::announced_counter_distribution_precedes_later_number_reads",
     "vizier_rules::choice_prefix::tests::counter_kind_choice_rebuilds_from_the_selected_donor",
     "vizier_rules::choice_prefix::tests::draws_of_each_player_after_a_batch_are_a_sequence",
@@ -12343,7 +12348,7 @@
     "vizier_search::tests::step_mcts_accepts_game_owned_positions_and_distinct_action_types",
     "vizier_search::tests::widening_with_a_stable_action_prefix_matches_full_enumeration"
   ],
-  "selected_tests_sha256": "1abc7e0523ad7e1d344cea6984a6bc50858734d06574b217012147f3e8d1c855",
+  "selected_tests_sha256": "1a261efccbdba3f53ce7443d8089b70092c926db0597d8a697c1767ecaa71651",
   "separate_lanes": {
     "bot": [
       "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_feature_context_is_refused",
