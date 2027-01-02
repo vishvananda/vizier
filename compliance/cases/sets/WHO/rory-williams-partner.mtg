@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.WHO.rory-williams-partner";
+case = "A returned Rory Williams lets a player search for the partner card and finds none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Rory Williams"];
+covers = ["702.124j", "603.6a", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $zombify { owner = A; zone = hand; }
+  card oracle "16a44586-ea1d-45f1-b9de-da1c11f729df" as $card { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; }
+}
+
+actions {
+  A cast $zombify targeting $card;
+  A choose for $card choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [];
+}
