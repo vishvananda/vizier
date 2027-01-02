@@ -77,8 +77,9 @@ impl RulesQuery<'_> {
         let catalog = self.pack.catalog();
         if let Some(card) = card
             && card.copy.is_none()
-            && catalog.face(card.face.face)?.name == current_name
+            // A token has no face row in a match pack: ask for the card first.
             && let Some(definition) = card.card_definition()
+            && catalog.face(card.face.face)?.name == current_name
             && let Some([left, right]) = self.pack.split_halves(definition)
             && (!matches!(object.role, ObjectRole::Spell(_))
                 || self.pack.fused_face(definition) == Some(card.face.face))

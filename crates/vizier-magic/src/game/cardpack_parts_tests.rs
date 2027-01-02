@@ -802,6 +802,14 @@ fn a_match_pack_shows_tokens_and_emblems_like_the_whole_pack() {
     let incubator = *tokens(&pair).last().expect("Incubator");
     assert_eq!(tokens(&pair).len(), 4);
     compare(&pair);
+    // Each rule that asks for a name reads it here.
+    for token in tokens(&pair) {
+        let reference = crate::state::ObjectReference::Live(token);
+        let [whole, parts] =
+            [&pair.whole, &pair.parts].map(|game| game.rules_query().object_card_names(&reference));
+        assert!(whole.is_some(), "a token has a name");
+        assert_eq!(whole, parts, "the names of a token");
+    }
     pair.step = "transform the Incubator".to_owned();
     pair.play(
         P1,
