@@ -1854,6 +1854,15 @@
         "Selective Obliteration exiles each permanent unless it is colorless or has only the color that its controller chose.",
         "A filter with one chosen color reads one answer for all permanents. Separate moves for each player would not exile all permanents at the same time."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ApplySourceAmountDamageToController",
+      "operation": "Let each object of a set deal one amount of damage to its own controller in one damage event (rule 120.2b).",
+      "consumers": [
+        "Rakdos Charm makes each creature deal 1 damage to its controller.",
+        "ApplySourceAmountDamageToTarget gives all sources one recipient. A loop over the creatures would make a separate damage event for each creature, and damage from one source could not name the creature as the source."
+      ]
     }
   ]
 }

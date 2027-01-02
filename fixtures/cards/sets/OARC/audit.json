@@ -1,0 +1,1358 @@
+{
+  "schema_version": 3,
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
+  "format_versions": {
+    "audit_report": 3,
+    "cardpack_artifact": 114,
+    "evidence_manifest": 1
+  },
+  "card_count": 45,
+  "status_counts": {
+    "parsed": 31,
+    "unsupported": 14
+  },
+  "cards": [
+    {
+      "name": "A Display of My Dark Power",
+      "oracle_id": "156107a0-1657-4d04-904c-f8d19df32ff8",
+      "status": "unsupported",
+      "provisional_route": "A",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]",
+          "semantic_fragments": [
+            "ability:activated",
+            "action:create-token"
+          ],
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "All Shall Smolder in My Wake",
+      "oracle_id": "d088db7e-c36a-4a7e-9c57-0b50e743782a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "All in Good Time",
+      "oracle_id": "402ba90d-6c41-49ee-ab50-7f0a466f66fe",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::gameeffect at abilities[{number}].body.instructions[{number}].operation [engine:no scheme deck]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Approach My Molten Realm",
+      "oracle_id": "b4b56a27-3c7c-49b4-9dea-1122853cc0fb",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Behold the Power of Destruction",
+      "oracle_id": "990cea79-6413-46fc-acfb-1a77638253c0",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Choose Your Champion",
+      "oracle_id": "f860665e-9410-4d68-ad41-c064cf209ad3",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
+          "semantic_fragments": [
+            "ability:activated",
+            "choice:choose"
+          ],
+          "likely_primitives": [
+            "Operation::Choose"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerrule::prohibit at abilities[{number}].body.instructions[{number}].operation.affected [engine:no timed player rule for this set of players]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Dance, Pathetic Marionette",
+      "oracle_id": "06549c83-0777-44c7-baca-b167b650b714",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a set difference]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::revealuntil at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:library walk within a loop]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Embrace My Diabolical Vision",
+      "oracle_id": "4fe9b57c-7743-46b5-b811-9766925e8bdf",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Every Hope Shall Vanish",
+      "oracle_id": "f24b52b8-b5e0-40b6-a058-91bb42f80f16",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Every Last Vestige Shall Rot",
+      "oracle_id": "4f7600d8-53f8-463b-82a8-bda483f0b41b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Evil Comes to Fruition",
+      "oracle_id": "de21fc15-5b11-4a4c-86f7-0c07d8b15381",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Feed the Machine",
+      "oracle_id": "5abf733b-9b7e-463f-a918-07b5b3ccb49e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "I Bask in Your Silent Awe",
+      "oracle_id": "bf77c996-df58-45d8-bce7-6de3e4fa20da",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "expr::eventhistory at abilities[{number}].intervening_if.players.intersection[{number}].matching.left [engine:history of a window other than this turn]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "I Call on the Ancient Magics",
+      "oracle_id": "f76d3e08-1697-4f64-937f-d90fe0fdb056",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "I Delight in Your Convulsions",
+      "oracle_id": "8662a9bc-346b-45be-aa23-b67f081a344b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "I Know All, I See All",
+      "oracle_id": "cce855c0-9632-4338-ace6-fcdfba564b0f",
+      "status": "unsupported",
+      "provisional_route": "A",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectfilter::controlledby at abilities[{number}].affected.objects.zone.filter [engine:untap restriction that tests each permanent with a predicate]",
+          "semantic_fragments": [
+            "ability:activated",
+            "action:untap",
+            "proposal:tap-state"
+          ],
+          "likely_primitives": [
+            "ActionKind::SetObjectTapped",
+            "ProposalKind::TapState"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "rulechange::untapstep at abilities[{number}].changes.rule [engine:untap during another player's untap step]",
+          "semantic_fragments": [
+            "ability:activated",
+            "action:untap",
+            "proposal:tap-state",
+            "timing:untap-step"
+          ],
+          "likely_primitives": [
+            "ActionKind::SetObjectTapped",
+            "ProposalKind::TapState"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "Ignite the Cloneforge!",
+      "oracle_id": "278f7c4e-77b4-427e-8925-511bcd7852cf",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Into the Earthen Maw",
+      "oracle_id": "ca277e81-0caa-44cd-a86c-080b3b9b96cc",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Introductions Are in Order",
+      "oracle_id": "bb717898-c4eb-454d-a9a3-3651fefab21f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Know Naught but Fire",
+      "oracle_id": "a0e95a52-5686-4296-b9d3-349d4acf15ea",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Look Skyward and Despair",
+      "oracle_id": "3d817987-79ee-40a9-891c-726d55df4e44",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "May Civilization Collapse",
+      "oracle_id": "95342732-9c85-42a5-9063-539f26cf85c2",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Mortal Flesh Is Weak",
+      "oracle_id": "5bc91576-572c-4131-a013-70bc1eb6ab23",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "My Crushing Masterstroke",
+      "oracle_id": "b5a2ada4-6142-4f0b-9dff-265aac440eac",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "rulechange::requirecombat at abilities[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "My Genius Knows No Bounds",
+      "oracle_id": "ea35c675-a70a-4e17-be15-23fe0f32ef84",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "My Undead Horde Awakens",
+      "oracle_id": "040e7562-239c-4186-93d1-d5f448244bab",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectfilter::madeby at abilities[{number}].event.zonechange.objects.allof[{number}] [engine:record of the permanents that an ability made]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "My Wish Is Your Command",
+      "oracle_id": "67a28689-0a54-4139-9146-0f1eb3bddc6e",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::earlier at abilities[{number}].body.instructions[{number}].body.cards [engine:earlier objects that nothing keeps]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:private look at these objects]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Nature Demands an Offering",
+      "oracle_id": "041edb3a-e7f3-4118-9974-99b622d18b09",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Nature Shields Its Own",
+      "oracle_id": "42154243-377f-4453-9d24-3c7f0e7ec550",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "condition::compare at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectfilter::cardtype at abilities[{number}].event.object.objects [engine:described permanent at the unblocked attacker observer]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.states.blocking [engine:the object of this event at its observer]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Nothing Can Stop Me Now",
+      "oracle_id": "0d239f58-d71d-4fdc-823d-d61bb7762389",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Only Blood Ends Your Nightmares",
+      "oracle_id": "147895ee-c438-4ebb-bf3c-a5ab522fd3fc",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Realms Befitting My Majesty",
+      "oracle_id": "1b2b25fa-cf36-48ae-8731-20af8407b27f",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Roots of All Evil",
+      "oracle_id": "16221a43-f6f7-4a76-93bc-cc3d3c367d75",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Rotted Ones, Lay Siege",
+      "oracle_id": "5056d7df-aebf-4a2b-b782-05a630302759",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Surrender Your Thoughts",
+      "oracle_id": "fafc6079-e6a7-40b9-bbfb-d78c9fc5fda2",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerset::intersection at abilities[{number}].body.instructions[{number}].operation.options[{number}].option.instructions[{number}].operation.players [engine:several players for this instruction]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "The Dead Shall Serve",
+      "oracle_id": "befbbcf1-b295-43f5-a4b6-f12ed505692c",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "rulechange::requirecombat at abilities[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "The Fate of the Flammable",
+      "oracle_id": "7d85ea1a-04ac-4b24-a1d4-d8fdb6cfd0dd",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "The Iron Guardian Stirs",
+      "oracle_id": "56050889-6486-4a13-a2a2-0516494c7814",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "The Pieces Are Coming Together",
+      "oracle_id": "4cc50de7-be1c-4669-82f1-2de7725cbbeb",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "The Very Soil Shall Shake",
+      "oracle_id": "5fab8178-4265-4b04-9298-0e199da20a93",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Tooth, Claw, and Tail",
+      "oracle_id": "ceede28d-57f0-415a-a8cf-bc5d97203cd2",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Which of You Burns Brightest?",
+      "oracle_id": "a83d525a-164a-43d9-94a2-084a961a4208",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Your Fate Is Thrice Sealed",
+      "oracle_id": "ab39e291-a020-431b-b518-b6274acd14d5",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Your Puny Minds Cannot Fathom",
+      "oracle_id": "d218019c-b4e9-42d2-b060-a57ae4da7aa5",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Your Will Is Not Your Own",
+      "oracle_id": "09a32aff-13fc-4699-90ca-3c9e0271beec",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    }
+  ],
+  "ranked_gaps": [
+    {
+      "rank": 1,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "rulechange::requirecombat at abilities[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 2195,
+      "blocked_cards": [
+        {
+          "name": "My Crushing Masterstroke",
+          "oracle_id": "b5a2ada4-6142-4f0b-9dff-265aac440eac"
+        },
+        {
+          "name": "The Dead Shall Serve",
+          "oracle_id": "befbbcf1-b295-43f5-a4b6-f12ed505692c"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "My Crushing Masterstroke",
+          "oracle_id": "b5a2ada4-6142-4f0b-9dff-265aac440eac"
+        },
+        {
+          "name": "The Dead Shall Serve",
+          "oracle_id": "befbbcf1-b295-43f5-a4b6-f12ed505692c"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::eventhistory at abilities[{number}].intervening_if.players.intersection[{number}].matching.left [engine:history of a window other than this turn]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "I Bask in Your Silent Awe",
+          "oracle_id": "bf77c996-df58-45d8-bce7-6de3e4fa20da"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "I Bask in Your Silent Awe",
+          "oracle_id": "bf77c996-df58-45d8-bce7-6de3e4fa20da"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Rotted Ones, Lay Siege",
+          "oracle_id": "5056d7df-aebf-4a2b-b782-05a630302759"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Rotted Ones, Lay Siege",
+          "oracle_id": "5056d7df-aebf-4a2b-b782-05a630302759"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::madeby at abilities[{number}].event.zonechange.objects.allof[{number}] [engine:record of the permanents that an ability made]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "My Undead Horde Awakens",
+          "oracle_id": "040e7562-239c-4186-93d1-d5f448244bab"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "My Undead Horde Awakens",
+          "oracle_id": "040e7562-239c-4186-93d1-d5f448244bab"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "A Display of My Dark Power",
+          "oracle_id": "156107a0-1657-4d04-904c-f8d19df32ff8"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "A Display of My Dark Power",
+          "oracle_id": "156107a0-1657-4d04-904c-f8d19df32ff8"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::gameeffect at abilities[{number}].body.instructions[{number}].operation [engine:no scheme deck]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "All in Good Time",
+          "oracle_id": "402ba90d-6c41-49ee-ab50-7f0a466f66fe"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "All in Good Time",
+          "oracle_id": "402ba90d-6c41-49ee-ab50-7f0a466f66fe"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerset::intersection at abilities[{number}].body.instructions[{number}].operation.options[{number}].option.instructions[{number}].operation.players [engine:several players for this instruction]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Surrender Your Thoughts",
+          "oracle_id": "fafc6079-e6a7-40b9-bbfb-d78c9fc5fda2"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Surrender Your Thoughts",
+          "oracle_id": "fafc6079-e6a7-40b9-bbfb-d78c9fc5fda2"
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Nature Demands an Offering",
+          "oracle_id": "041edb3a-e7f3-4118-9974-99b622d18b09"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Nature Demands an Offering",
+          "oracle_id": "041edb3a-e7f3-4118-9974-99b622d18b09"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "condition::compare at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Nature Shields Its Own",
+          "oracle_id": "42154243-377f-4453-9d24-3c7f0e7ec550"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 10,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::cardtype at abilities[{number}].event.object.objects [engine:described permanent at the unblocked attacker observer]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Nature Shields Its Own",
+          "oracle_id": "42154243-377f-4453-9d24-3c7f0e7ec550"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 11,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::controlledby at abilities[{number}].affected.objects.zone.filter [engine:untap restriction that tests each permanent with a predicate]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:untap",
+        "proposal:tap-state"
+      ],
+      "likely_primitives": [
+        "ActionKind::SetObjectTapped",
+        "ProposalKind::TapState"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "I Know All, I See All",
+          "oracle_id": "cce855c0-9632-4338-ace6-fcdfba564b0f"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 12,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.states.blocking [engine:the object of this event at its observer]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Nature Shields Its Own",
+          "oracle_id": "42154243-377f-4453-9d24-3c7f0e7ec550"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 13,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::earlier at abilities[{number}].body.instructions[{number}].body.cards [engine:earlier objects that nothing keeps]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "My Wish Is Your Command",
+          "oracle_id": "67a28689-0a54-4139-9146-0f1eb3bddc6e"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 14,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a set difference]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Dance, Pathetic Marionette",
+          "oracle_id": "06549c83-0777-44c7-baca-b167b650b714"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 15,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Dance, Pathetic Marionette",
+          "oracle_id": "06549c83-0777-44c7-baca-b167b650b714"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 16,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Dance, Pathetic Marionette",
+          "oracle_id": "06549c83-0777-44c7-baca-b167b650b714"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 17,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:private look at these objects]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "My Wish Is Your Command",
+          "oracle_id": "67a28689-0a54-4139-9146-0f1eb3bddc6e"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 18,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Choose Your Champion",
+          "oracle_id": "f860665e-9410-4d68-ad41-c064cf209ad3"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 19,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::revealuntil at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:library walk within a loop]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Dance, Pathetic Marionette",
+          "oracle_id": "06549c83-0777-44c7-baca-b167b650b714"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 20,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::prohibit at abilities[{number}].body.instructions[{number}].operation.affected [engine:no timed player rule for this set of players]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Choose Your Champion",
+          "oracle_id": "f860665e-9410-4d68-ad41-c064cf209ad3"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 21,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "rulechange::untapstep at abilities[{number}].changes.rule [engine:untap during another player's untap step]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:untap",
+        "proposal:tap-state",
+        "timing:untap-step"
+      ],
+      "likely_primitives": [
+        "ActionKind::SetObjectTapped",
+        "ProposalKind::TapState"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "I Know All, I See All",
+          "oracle_id": "cce855c0-9632-4338-ace6-fcdfba564b0f"
+        }
+      ],
+      "unlocked_cards": []
+    }
+  ],
+  "semantic_clusters": [
+    {
+      "rank": 1,
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "ability_clauses": [
+        "condition::compare at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
+        "expr::eventhistory at abilities[{number}].intervening_if.players.intersection[{number}].matching.left [engine:history of a window other than this turn]",
+        "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
+        "objectfilter::cardtype at abilities[{number}].event.object.objects [engine:described permanent at the unblocked attacker observer]",
+        "objectfilter::madeby at abilities[{number}].event.zonechange.objects.allof[{number}] [engine:record of the permanents that an ability made]",
+        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.states.blocking [engine:the object of this event at its observer]",
+        "objectset::earlier at abilities[{number}].body.instructions[{number}].body.cards [engine:earlier objects that nothing keeps]",
+        "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a set difference]",
+        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
+        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+        "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:private look at these objects]",
+        "operation::gameeffect at abilities[{number}].body.instructions[{number}].operation [engine:no scheme deck]",
+        "operation::revealuntil at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:library walk within a loop]",
+        "playerrule::prohibit at abilities[{number}].body.instructions[{number}].operation.affected [engine:no timed player rule for this set of players]",
+        "playerset::intersection at abilities[{number}].body.instructions[{number}].operation.options[{number}].option.instructions[{number}].operation.players [engine:several players for this instruction]",
+        "playerset::matching at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
+        "rulechange::requirecombat at abilities[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 12,
+      "complete_unlock_count": 11,
+      "score": 12217,
+      "blocked_cards": [
+        {
+          "name": "All in Good Time",
+          "oracle_id": "402ba90d-6c41-49ee-ab50-7f0a466f66fe",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Choose Your Champion",
+          "oracle_id": "f860665e-9410-4d68-ad41-c064cf209ad3",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Dance, Pathetic Marionette",
+          "oracle_id": "06549c83-0777-44c7-baca-b167b650b714",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "I Bask in Your Silent Awe",
+          "oracle_id": "bf77c996-df58-45d8-bce7-6de3e4fa20da",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "My Crushing Masterstroke",
+          "oracle_id": "b5a2ada4-6142-4f0b-9dff-265aac440eac",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "My Undead Horde Awakens",
+          "oracle_id": "040e7562-239c-4186-93d1-d5f448244bab",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "My Wish Is Your Command",
+          "oracle_id": "67a28689-0a54-4139-9146-0f1eb3bddc6e",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Nature Demands an Offering",
+          "oracle_id": "041edb3a-e7f3-4118-9974-99b622d18b09",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Nature Shields Its Own",
+          "oracle_id": "42154243-377f-4453-9d24-3c7f0e7ec550",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Rotted Ones, Lay Siege",
+          "oracle_id": "5056d7df-aebf-4a2b-b782-05a630302759",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Surrender Your Thoughts",
+          "oracle_id": "fafc6079-e6a7-40b9-bbfb-d78c9fc5fda2",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "The Dead Shall Serve",
+          "oracle_id": "befbbcf1-b295-43f5-a4b6-f12ed505692c",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "All in Good Time",
+          "oracle_id": "402ba90d-6c41-49ee-ab50-7f0a466f66fe"
+        },
+        {
+          "name": "Dance, Pathetic Marionette",
+          "oracle_id": "06549c83-0777-44c7-baca-b167b650b714"
+        },
+        {
+          "name": "I Bask in Your Silent Awe",
+          "oracle_id": "bf77c996-df58-45d8-bce7-6de3e4fa20da"
+        },
+        {
+          "name": "My Crushing Masterstroke",
+          "oracle_id": "b5a2ada4-6142-4f0b-9dff-265aac440eac"
+        },
+        {
+          "name": "My Undead Horde Awakens",
+          "oracle_id": "040e7562-239c-4186-93d1-d5f448244bab"
+        },
+        {
+          "name": "My Wish Is Your Command",
+          "oracle_id": "67a28689-0a54-4139-9146-0f1eb3bddc6e"
+        },
+        {
+          "name": "Nature Demands an Offering",
+          "oracle_id": "041edb3a-e7f3-4118-9974-99b622d18b09"
+        },
+        {
+          "name": "Nature Shields Its Own",
+          "oracle_id": "42154243-377f-4453-9d24-3c7f0e7ec550"
+        },
+        {
+          "name": "Rotted Ones, Lay Siege",
+          "oracle_id": "5056d7df-aebf-4a2b-b782-05a630302759"
+        },
+        {
+          "name": "Surrender Your Thoughts",
+          "oracle_id": "fafc6079-e6a7-40b9-bbfb-d78c9fc5fda2"
+        },
+        {
+          "name": "The Dead Shall Serve",
+          "oracle_id": "befbbcf1-b295-43f5-a4b6-f12ed505692c"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "ability_clauses": [
+        "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "A Display of My Dark Power",
+          "oracle_id": "156107a0-1657-4d04-904c-f8d19df32ff8",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "A Display of My Dark Power",
+          "oracle_id": "156107a0-1657-4d04-904c-f8d19df32ff8"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:untap"
+      ],
+      "ability_clauses": [
+        "objectfilter::controlledby at abilities[{number}].affected.objects.zone.filter [engine:untap restriction that tests each permanent with a predicate]"
+      ],
+      "likely_primitives": [
+        "ActionKind::SetObjectTapped",
+        "ProposalKind::TapState"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "I Know All, I See All",
+          "oracle_id": "cce855c0-9632-4338-ace6-fcdfba564b0f",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:untap",
+        "timing:untap-step"
+      ],
+      "ability_clauses": [
+        "rulechange::untapstep at abilities[{number}].changes.rule [engine:untap during another player's untap step]"
+      ],
+      "likely_primitives": [
+        "ActionKind::SetObjectTapped",
+        "ProposalKind::TapState"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "I Know All, I See All",
+          "oracle_id": "cce855c0-9632-4338-ace6-fcdfba564b0f",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 5,
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "ability_clauses": [
+        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Choose Your Champion",
+          "oracle_id": "f860665e-9410-4d68-ad41-c064cf209ad3",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    }
+  ]
+}

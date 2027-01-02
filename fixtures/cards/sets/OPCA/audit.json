@@ -1,0 +1,2109 @@
+{
+  "schema_version": 3,
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
+  "format_versions": {
+    "audit_report": 3,
+    "cardpack_artifact": 114,
+    "evidence_manifest": 1
+  },
+  "card_count": 86,
+  "status_counts": {
+    "parsed": 67,
+    "unsupported": 19
+  },
+  "cards": [
+    {
+      "name": "Academy at Tolaria West",
+      "oracle_id": "15b979de-c8ee-4664-9ca7-6c4eb3346967",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Agyrem",
+      "oracle_id": "38f84e55-049c-441e-b4e2-1e207ab5dbe5",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Akoum",
+      "oracle_id": "25650a32-4014-4065-ad01-7357c3ad3995",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Aretopolis",
+      "oracle_id": "d6ab4159-e04e-4991-8a9b-9da302c98e9d",
+      "status": "unsupported",
+      "provisional_route": "A",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "eventspec::objectbecomes at abilities[{number}].event [engine:state trigger over this subject test]",
+          "semantic_fragments": [
+            "ability:activated",
+            "continuous:type-change"
+          ],
+          "likely_primitives": [
+            "ActionKind::CreateContinuousEffect"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "Astral Arena",
+      "oracle_id": "805f9dc2-e172-481d-bae7-9a136a3d1e49",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Bant",
+      "oracle_id": "82e67c57-6d7a-44cc-ba63-77ce887ab075",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Bloodhill Bastion",
+      "oracle_id": "ce8139b9-31f3-464d-86ea-7efbdbfce478",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Celestine Reef",
+      "oracle_id": "2979597d-c3cc-4585-a9b7-7fa15641b030",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Chaotic Aether",
+      "oracle_id": "6dc67a65-31bf-4535-9e02-8f6d6ecefde5",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Cliffside Market",
+      "oracle_id": "b21a71d7-f236-43e2-b576-0b5c9280f0cc",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Edge of Malacol",
+      "oracle_id": "cb467901-a68d-4922-8ceb-867b582c8fe7",
+      "status": "unsupported",
+      "provisional_route": "A",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "replacementevent::object at abilities[{number}] [engine:no replacement of this untap]",
+          "semantic_fragments": [
+            "ability:activated",
+            "action:untap",
+            "proposal:tap-state"
+          ],
+          "likely_primitives": [
+            "ActionKind::SetObjectTapped",
+            "ProposalKind::TapState"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "Eloren Wilds",
+      "oracle_id": "23fe1c21-c396-4ebf-a8b0-22d697952b34",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "eventspec::player at abilities[{number}].event [slot:permanent tapped for mana]",
+          "semantic_fragments": [
+            "ability:activated",
+            "proposal:tap-state"
+          ],
+          "likely_primitives": [
+            "ActionKind::SetObjectTapped",
+            "ProposalKind::TapState"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Feeding Grounds",
+      "oracle_id": "b1eff630-b56c-48a5-ac21-836a60157b35",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Fields of Summer",
+      "oracle_id": "81a0d96a-7ac8-4947-8779-2102c9b33d38",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Furnace Layer",
+      "oracle_id": "1799d361-85e7-4c04-aa04-6f83e6499573",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Gavony",
+      "oracle_id": "2387edac-765b-4502-bd3d-88be8ba7d0a4",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Glen Elendra",
+      "oracle_id": "662e5245-73e4-49ba-aece-c73f1bea7b6a",
+      "status": "unsupported",
+      "provisional_route": "A",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:history of a combat or of the game]",
+          "semantic_fragments": [
+            "ability:activated",
+            "selection:target"
+          ],
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]",
+          "semantic_fragments": [
+            "ability:activated",
+            "selection:target"
+          ],
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerset::matching at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
+          "semantic_fragments": [
+            "ability:activated",
+            "selection:target"
+          ],
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "Glimmervoid Basin",
+      "oracle_id": "43a23de7-0738-4b03-b87d-5a7d1144825c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Goldmeadow",
+      "oracle_id": "f12400e5-8288-48e1-b3b7-0cc4f8d9ca67",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Grand Ossuary",
+      "oracle_id": "fb9651f5-1aec-4812-a044-3c1b60e6651f",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation.placements[{number}] [binding:counter division]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
+          "semantic_fragments": [
+            "ability:activated",
+            "choice:choose",
+            "selection:target"
+          ],
+          "likely_primitives": [
+            "Operation::Choose",
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "Grixis",
+      "oracle_id": "1aaa60e4-47a8-4255-8a09-5f00922ccf6d",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "costpart::manacostof at abilities[{number}].ability.changes[{number}].grantability.cost.parts[{number}] [engine:a mana cost that payment reads from an object]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Grove of the Dreampods",
+      "oracle_id": "3e553881-bac7-4830-b739-3b8c6aa0ded6",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Hedron Fields of Agadeem",
+      "oracle_id": "1f7daaf2-3206-4f52-928a-f5116b782367",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Horizon Boughs",
+      "oracle_id": "065346cd-cd81-478e-8a62-2c7ea421bdcd",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Immersturm",
+      "oracle_id": "ece3b5ed-3c07-4586-bf99-72bc1aa6ccef",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Interplanar Tunnel",
+      "oracle_id": "7812174b-2dc1-43e8-b98f-639905e20ab7",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Isle of Vesuva",
+      "oracle_id": "f017380f-97db-4a36-b111-b257aa17ebaf",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Izzet Steam Maze",
+      "oracle_id": "e5f8b2bb-e9bb-4a0a-aa88-7fa0299f52a9",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Jund",
+      "oracle_id": "9aa94de8-b114-4479-a771-c7bc0297be58",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Kessig",
+      "oracle_id": "b54d9a4a-1d55-4ceb-96fd-2b1d5e46de14",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Kharasha Foothills",
+      "oracle_id": "256770fe-c17d-45dd-bf05-36eeee240324",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Kilnspire District",
+      "oracle_id": "fc650404-991c-4639-b311-c35df81a254a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Krosa",
+      "oracle_id": "2732b605-7c88-4995-b46e-62dc09e68919",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Lair of the Ashen Idol",
+      "oracle_id": "ac4fe2a2-76ff-49d9-b506-26a17b4bf892",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Lethe Lake",
+      "oracle_id": "85592710-8637-4726-8b92-552b9be677c0",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Llanowar",
+      "oracle_id": "11b3fcb2-0b66-4d8b-8e66-a21a5da1c1f5",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Minamo",
+      "oracle_id": "6491f511-87e6-4504-84f5-fe5cf44768d7",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Mirrored Depths",
+      "oracle_id": "b6329c2f-ea7f-4611-986c-f82bacf2a872",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Morphic Tide",
+      "oracle_id": "302e4ac2-522b-4a0a-850a-d856639ea2a4",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of different effects over several players]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::observed at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:looked-at cards that no register holds here]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::transition at abilities[{number}].ability.body.instructions[{number}].countobjects [engine:record of the objects that this instruction changed]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Mount Keralia",
+      "oracle_id": "e0dc9986-1099-4189-bfff-8f41bab9019d",
+      "status": "unsupported",
+      "provisional_route": "A",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no created replacement of damage with this change]",
+          "semantic_fragments": [
+            "ability:activated",
+            "action:create-token",
+            "action:damage",
+            "proposal:damage"
+          ],
+          "likely_primitives": [
+            "EffectPrimitive::DealDamage",
+            "EffectSpec::CreateToken",
+            "ProposalKind::Damage"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "Murasa",
+      "oracle_id": "07cc253d-e23c-450c-bfaf-5cb6a3a588ce",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Mutual Epiphany",
+      "oracle_id": "c871974e-54e6-411f-8408-3708823fa2df",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Naar Isle",
+      "oracle_id": "3e0bcf65-1eaf-440f-a59b-0b11e1106135",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Naya",
+      "oracle_id": "5ed6be01-af06-4f3d-8b43-ef8993c52c97",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Nephalia",
+      "oracle_id": "72af7529-75bb-488f-801d-7148631b9e9b",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Norn's Dominion",
+      "oracle_id": "9d58f647-3f83-4f65-a944-c6236db7c422",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Onakke Catacomb",
+      "oracle_id": "69f06edb-dade-4e94-b563-e36a05e567f0",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "ability::static at abilities[{number}] [engine:color change beside another change]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Orochi Colony",
+      "oracle_id": "6e008fdc-48f2-40ef-95bd-80d014535ca3",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Orzhova",
+      "oracle_id": "c7241e4b-d2c7-4801-96a3-91bb998953a1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Otaria",
+      "oracle_id": "29e3371d-aa41-46a9-921a-96565be47eff",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Panopticon",
+      "oracle_id": "cd8ce6f1-9753-40a7-a625-5ed63c15c29e",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Planewide Disaster",
+      "oracle_id": "a34b272b-084b-4ff1-8b02-d95116ccfeab",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Pools of Becoming",
+      "oracle_id": "f133e42a-2962-4781-b413-ce2127f17c26",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no planar deck]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Prahv",
+      "oracle_id": "34a31865-b701-4ce1-8912-29fc41ecdda3",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerrule::prohibit at abilities[{number}].then[{number}].changes[{number}] [engine:no attack prohibition of a player]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Quicksilver Sea",
+      "oracle_id": "53517dbf-7b32-423a-af76-afd39b876a1a",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Raven's Run",
+      "oracle_id": "b53e06af-be18-4f75-9dd0-7494ec867b13",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Reality Shaping",
+      "oracle_id": "3fc15821-1add-4321-aecd-33f8a8c5f9a7",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:player loop in a chosen order or direction]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Sanctum of Serra",
+      "oracle_id": "f0c8ce35-b627-485c-bd64-d7eae47b8efa",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Sea of Sand",
+      "oracle_id": "edd21d18-98d2-4e3f-8da1-1ba645b8f69c",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "eventspec::player at abilities[{number}].event [engine:this player relation or object at the observer of the act]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerrule::revealdraws at abilities[{number}].changes[{number}] [engine:no draw reveals the card]",
+          "semantic_fragments": [
+            "ability:activated",
+            "action:draw",
+            "proposal:draw"
+          ],
+          "likely_primitives": [
+            "EffectPrimitive::Draw",
+            "ProposalKind::Draw"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "Selesnya Loft Gardens",
+      "oracle_id": "0a4bf88d-106a-413b-9d80-8775c1ff5ded",
+      "status": "unsupported",
+      "provisional_route": "A",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]",
+          "semantic_fragments": [
+            "ability:activated",
+            "action:create-token"
+          ],
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
+          ],
+          "provisional_route": "A"
+        }
+      ]
+    },
+    {
+      "name": "Shiv",
+      "oracle_id": "70edae19-e278-401d-9772-508bd66320a6",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Skybreen",
+      "oracle_id": "61006acf-de38-420b-ab7a-685fbd64141c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Sokenzan",
+      "oracle_id": "c09d304a-87d0-4a2a-bcb2-e81341b2dbf2",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Spatial Merging",
+      "oracle_id": "aa166578-b13b-4adb-a78e-d5183e987112",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Stairs to Infinity",
+      "oracle_id": "7a425df4-7010-462e-9cb5-20389bac721c",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Stensia",
+      "oracle_id": "38bdd034-0375-403c-97ca-6f93a5e12e54",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "eventspec::firstforobjecteachturn at abilities[{number}].event [engine:turn history of the events of one object]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Stronghold Furnace",
+      "oracle_id": "ff76b576-8ad3-44f9-8043-80003a078e84",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Takenuma",
+      "oracle_id": "de53c948-b371-4f79-a965-33c44d0b44de",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Talon Gates",
+      "oracle_id": "c85d3740-8c8d-4fef-ad33-a6f446b883ac",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerrule::keywordaccess at abilities[{number}].ability.changes[{number}] [engine:keyword action from another zone]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.recipients.objects.zone.scope [engine:objects of another zone for this instruction]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Tazeem",
+      "oracle_id": "97f708de-9271-4137-a9fe-dda25b922900",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Tember City",
+      "oracle_id": "bbb1d13c-a3ce-4151-883a-cce9bbd584d0",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "The Aether Flues",
+      "oracle_id": "8eb442a9-5e61-4e2e-983d-b49b04be2575",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "The Dark Barony",
+      "oracle_id": "5503c308-560d-4d5f-a86a-4b06d9947ddc",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "The Eon Fog",
+      "oracle_id": "a04d05ed-1b9b-4407-8780-c75c102a94dd",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "The Fourth Sphere",
+      "oracle_id": "13e801cd-e537-4ea6-8c3d-21b142bdc026",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "The Great Forest",
+      "oracle_id": "8c56bb41-a8d8-4b0f-bbb7-be8466dc9ed1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "The Hippodrome",
+      "oracle_id": "cde8d8c4-5e2b-452f-b3e9-bb9f2e745ec9",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "The Maelstrom",
+      "oracle_id": "e28deac5-d3c4-48e9-974c-093e3122f317",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "The Zephyr Maze",
+      "oracle_id": "2d84be6d-49a5-4200-8cd3-d8653dfd0899",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Time Distortion",
+      "oracle_id": "e19e8895-f8a4-4995-8dd4-2821c6469126",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no reversal of the turn order]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    },
+    {
+      "name": "Trail of the Mage-Rings",
+      "oracle_id": "b2c95c7a-a04c-46ef-a879-6eb08e444093",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Truga Jungle",
+      "oracle_id": "d858e6db-9842-41d1-8006-574c8dcd98ed",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Turri Island",
+      "oracle_id": "1300b5e7-d741-4723-bb15-dabd04cb0c11",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Undercity Reaches",
+      "oracle_id": "f3f5a033-d063-4250-9cfe-4c3c1a2725f1",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Velis Vel",
+      "oracle_id": "1c4e174e-19fb-4c0a-b762-ef6d927392c9",
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
+    },
+    {
+      "name": "Windriddle Palaces",
+      "oracle_id": "e4b941d1-60cb-4e14-89a4-62a9785f6eda",
+      "status": "unsupported",
+      "provisional_route": "B",
+      "blockers": [
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        }
+      ]
+    }
+  ],
+  "ranked_gaps": [
+    {
+      "rank": 1,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "ability::static at abilities[{number}] [engine:color change beside another change]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Onakke Catacomb",
+          "oracle_id": "69f06edb-dade-4e94-b563-e36a05e567f0"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Onakke Catacomb",
+          "oracle_id": "69f06edb-dade-4e94-b563-e36a05e567f0"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "costpart::manacostof at abilities[{number}].ability.changes[{number}].grantability.cost.parts[{number}] [engine:a mana cost that payment reads from an object]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Grixis",
+          "oracle_id": "1aaa60e4-47a8-4255-8a09-5f00922ccf6d"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Grixis",
+          "oracle_id": "1aaa60e4-47a8-4255-8a09-5f00922ccf6d"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "eventspec::objectbecomes at abilities[{number}].event [engine:state trigger over this subject test]",
+      "semantic_fragments": [
+        "ability:activated",
+        "continuous:type-change"
+      ],
+      "likely_primitives": [
+        "ActionKind::CreateContinuousEffect"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Aretopolis",
+          "oracle_id": "d6ab4159-e04e-4991-8a9b-9da302c98e9d"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Aretopolis",
+          "oracle_id": "d6ab4159-e04e-4991-8a9b-9da302c98e9d"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:player loop in a chosen order or direction]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Reality Shaping",
+          "oracle_id": "3fc15821-1add-4321-aecd-33f8a8c5f9a7"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Reality Shaping",
+          "oracle_id": "3fc15821-1add-4321-aecd-33f8a8c5f9a7"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Kharasha Foothills",
+          "oracle_id": "256770fe-c17d-45dd-bf05-36eeee240324"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Kharasha Foothills",
+          "oracle_id": "256770fe-c17d-45dd-bf05-36eeee240324"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no created replacement of damage with this change]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token",
+        "action:damage",
+        "proposal:damage"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::DealDamage",
+        "EffectSpec::CreateToken",
+        "ProposalKind::Damage"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Mount Keralia",
+          "oracle_id": "e0dc9986-1099-4189-bfff-8f41bab9019d"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Mount Keralia",
+          "oracle_id": "e0dc9986-1099-4189-bfff-8f41bab9019d"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Selesnya Loft Gardens",
+          "oracle_id": "0a4bf88d-106a-413b-9d80-8775c1ff5ded"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Selesnya Loft Gardens",
+          "oracle_id": "0a4bf88d-106a-413b-9d80-8775c1ff5ded"
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no reversal of the turn order]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Time Distortion",
+          "oracle_id": "e19e8895-f8a4-4995-8dd4-2821c6469126"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Time Distortion",
+          "oracle_id": "e19e8895-f8a4-4995-8dd4-2821c6469126"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no planar deck]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Pools of Becoming",
+          "oracle_id": "f133e42a-2962-4781-b413-ce2127f17c26"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Pools of Becoming",
+          "oracle_id": "f133e42a-2962-4781-b413-ce2127f17c26"
+        }
+      ]
+    },
+    {
+      "rank": 10,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Windriddle Palaces",
+          "oracle_id": "e4b941d1-60cb-4e14-89a4-62a9785f6eda"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Windriddle Palaces",
+          "oracle_id": "e4b941d1-60cb-4e14-89a4-62a9785f6eda"
+        }
+      ]
+    },
+    {
+      "rank": 11,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::prohibit at abilities[{number}].then[{number}].changes[{number}] [engine:no attack prohibition of a player]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Prahv",
+          "oracle_id": "34a31865-b701-4ce1-8912-29fc41ecdda3"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Prahv",
+          "oracle_id": "34a31865-b701-4ce1-8912-29fc41ecdda3"
+        }
+      ]
+    },
+    {
+      "rank": 12,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "replacementevent::object at abilities[{number}] [engine:no replacement of this untap]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:untap",
+        "proposal:tap-state"
+      ],
+      "likely_primitives": [
+        "ActionKind::SetObjectTapped",
+        "ProposalKind::TapState"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Edge of Malacol",
+          "oracle_id": "cb467901-a68d-4922-8ceb-867b582c8fe7"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Edge of Malacol",
+          "oracle_id": "cb467901-a68d-4922-8ceb-867b582c8fe7"
+        }
+      ]
+    },
+    {
+      "rank": 13,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 2,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 195,
+      "blocked_cards": [
+        {
+          "name": "Eloren Wilds",
+          "oracle_id": "23fe1c21-c396-4ebf-a8b0-22d697952b34"
+        },
+        {
+          "name": "Sea of Sand",
+          "oracle_id": "edd21d18-98d2-4e3f-8da1-1ba645b8f69c"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 14,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "eventspec::firstforobjecteachturn at abilities[{number}].event [engine:turn history of the events of one object]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Stensia",
+          "oracle_id": "38bdd034-0375-403c-97ca-6f93a5e12e54"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 15,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "eventspec::player at abilities[{number}].event [engine:this player relation or object at the observer of the act]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Sea of Sand",
+          "oracle_id": "edd21d18-98d2-4e3f-8da1-1ba645b8f69c"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 16,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "eventspec::player at abilities[{number}].event [slot:permanent tapped for mana]",
+      "semantic_fragments": [
+        "ability:activated",
+        "proposal:tap-state"
+      ],
+      "likely_primitives": [
+        "ActionKind::SetObjectTapped",
+        "ProposalKind::TapState"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Eloren Wilds",
+          "oracle_id": "23fe1c21-c396-4ebf-a8b0-22d697952b34"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 17,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation.placements[{number}] [binding:counter division]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Grand Ossuary",
+          "oracle_id": "fb9651f5-1aec-4812-a044-3c1b60e6651f"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 18,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of different effects over several players]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Morphic Tide",
+          "oracle_id": "302e4ac2-522b-4a0a-850a-d856639ea2a4"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 19,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:history of a combat or of the game]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Glen Elendra",
+          "oracle_id": "662e5245-73e4-49ba-aece-c73f1bea7b6a"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 20,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Stensia",
+          "oracle_id": "38bdd034-0375-403c-97ca-6f93a5e12e54"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 21,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Morphic Tide",
+          "oracle_id": "302e4ac2-522b-4a0a-850a-d856639ea2a4"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 22,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::observed at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:looked-at cards that no register holds here]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Morphic Tide",
+          "oracle_id": "302e4ac2-522b-4a0a-850a-d856639ea2a4"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 23,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::transition at abilities[{number}].ability.body.instructions[{number}].countobjects [engine:record of the objects that this instruction changed]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Morphic Tide",
+          "oracle_id": "302e4ac2-522b-4a0a-850a-d856639ea2a4"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 24,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Glen Elendra",
+          "oracle_id": "662e5245-73e4-49ba-aece-c73f1bea7b6a"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 25,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::keywordaccess at abilities[{number}].ability.changes[{number}] [engine:keyword action from another zone]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Talon Gates",
+          "oracle_id": "c85d3740-8c8d-4fef-ad33-a6f446b883ac"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 26,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::revealdraws at abilities[{number}].changes[{number}] [engine:no draw reveals the card]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:draw",
+        "proposal:draw"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::Draw",
+        "ProposalKind::Draw"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Sea of Sand",
+          "oracle_id": "edd21d18-98d2-4e3f-8da1-1ba645b8f69c"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 27,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerset::matching at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Glen Elendra",
+          "oracle_id": "662e5245-73e4-49ba-aece-c73f1bea7b6a"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 28,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "Operation::Choose",
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Grand Ossuary",
+          "oracle_id": "fb9651f5-1aec-4812-a044-3c1b60e6651f"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 29,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.recipients.objects.zone.scope [engine:objects of another zone for this instruction]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Talon Gates",
+          "oracle_id": "c85d3740-8c8d-4fef-ad33-a6f446b883ac"
+        }
+      ],
+      "unlocked_cards": []
+    }
+  ],
+  "semantic_clusters": [
+    {
+      "rank": 1,
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "ability_clauses": [
+        "ability::static at abilities[{number}] [engine:color change beside another change]",
+        "costpart::manacostof at abilities[{number}].ability.changes[{number}].grantability.cost.parts[{number}] [engine:a mana cost that payment reads from an object]",
+        "eventspec::firstforobjecteachturn at abilities[{number}].event [engine:turn history of the events of one object]",
+        "eventspec::player at abilities[{number}].event [engine:this player relation or object at the observer of the act]",
+        "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation.placements[{number}] [binding:counter division]",
+        "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of different effects over several players]",
+        "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:player loop in a chosen order or direction]",
+        "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
+        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
+        "objectset::matching at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
+        "objectset::observed at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:looked-at cards that no register holds here]",
+        "objectset::transition at abilities[{number}].ability.body.instructions[{number}].countobjects [engine:record of the objects that this instruction changed]",
+        "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no reversal of the turn order]",
+        "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no planar deck]",
+        "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
+        "playerrule::keywordaccess at abilities[{number}].ability.changes[{number}] [engine:keyword action from another zone]",
+        "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
+        "playerrule::prohibit at abilities[{number}].then[{number}].changes[{number}] [engine:no attack prohibition of a player]",
+        "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.recipients.objects.zone.scope [engine:objects of another zone for this instruction]"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 14,
+      "complete_unlock_count": 11,
+      "score": 12419,
+      "blocked_cards": [
+        {
+          "name": "Eloren Wilds",
+          "oracle_id": "23fe1c21-c396-4ebf-a8b0-22d697952b34",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Grand Ossuary",
+          "oracle_id": "fb9651f5-1aec-4812-a044-3c1b60e6651f",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Grixis",
+          "oracle_id": "1aaa60e4-47a8-4255-8a09-5f00922ccf6d",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Kharasha Foothills",
+          "oracle_id": "256770fe-c17d-45dd-bf05-36eeee240324",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Morphic Tide",
+          "oracle_id": "302e4ac2-522b-4a0a-850a-d856639ea2a4",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Onakke Catacomb",
+          "oracle_id": "69f06edb-dade-4e94-b563-e36a05e567f0",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Pools of Becoming",
+          "oracle_id": "f133e42a-2962-4781-b413-ce2127f17c26",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Prahv",
+          "oracle_id": "34a31865-b701-4ce1-8912-29fc41ecdda3",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Reality Shaping",
+          "oracle_id": "3fc15821-1add-4321-aecd-33f8a8c5f9a7",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Sea of Sand",
+          "oracle_id": "edd21d18-98d2-4e3f-8da1-1ba645b8f69c",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Stensia",
+          "oracle_id": "38bdd034-0375-403c-97ca-6f93a5e12e54",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Talon Gates",
+          "oracle_id": "c85d3740-8c8d-4fef-ad33-a6f446b883ac",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Time Distortion",
+          "oracle_id": "e19e8895-f8a4-4995-8dd4-2821c6469126",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Windriddle Palaces",
+          "oracle_id": "e4b941d1-60cb-4e14-89a4-62a9785f6eda",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Grixis",
+          "oracle_id": "1aaa60e4-47a8-4255-8a09-5f00922ccf6d"
+        },
+        {
+          "name": "Kharasha Foothills",
+          "oracle_id": "256770fe-c17d-45dd-bf05-36eeee240324"
+        },
+        {
+          "name": "Morphic Tide",
+          "oracle_id": "302e4ac2-522b-4a0a-850a-d856639ea2a4"
+        },
+        {
+          "name": "Onakke Catacomb",
+          "oracle_id": "69f06edb-dade-4e94-b563-e36a05e567f0"
+        },
+        {
+          "name": "Pools of Becoming",
+          "oracle_id": "f133e42a-2962-4781-b413-ce2127f17c26"
+        },
+        {
+          "name": "Prahv",
+          "oracle_id": "34a31865-b701-4ce1-8912-29fc41ecdda3"
+        },
+        {
+          "name": "Reality Shaping",
+          "oracle_id": "3fc15821-1add-4321-aecd-33f8a8c5f9a7"
+        },
+        {
+          "name": "Stensia",
+          "oracle_id": "38bdd034-0375-403c-97ca-6f93a5e12e54"
+        },
+        {
+          "name": "Talon Gates",
+          "oracle_id": "c85d3740-8c8d-4fef-ad33-a6f446b883ac"
+        },
+        {
+          "name": "Time Distortion",
+          "oracle_id": "e19e8895-f8a4-4995-8dd4-2821c6469126"
+        },
+        {
+          "name": "Windriddle Palaces",
+          "oracle_id": "e4b941d1-60cb-4e14-89a4-62a9785f6eda"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:history of a combat or of the game]",
+        "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]",
+        "playerset::matching at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1103,
+      "blocked_cards": [
+        {
+          "name": "Glen Elendra",
+          "oracle_id": "662e5245-73e4-49ba-aece-c73f1bea7b6a",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Glen Elendra",
+          "oracle_id": "662e5245-73e4-49ba-aece-c73f1bea7b6a"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "ability_clauses": [
+        "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Selesnya Loft Gardens",
+          "oracle_id": "0a4bf88d-106a-413b-9d80-8775c1ff5ded",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Selesnya Loft Gardens",
+          "oracle_id": "0a4bf88d-106a-413b-9d80-8775c1ff5ded"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token",
+        "action:damage"
+      ],
+      "ability_clauses": [
+        "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no created replacement of damage with this change]"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::DealDamage",
+        "EffectSpec::CreateToken",
+        "ProposalKind::Damage"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Mount Keralia",
+          "oracle_id": "e0dc9986-1099-4189-bfff-8f41bab9019d",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Mount Keralia",
+          "oracle_id": "e0dc9986-1099-4189-bfff-8f41bab9019d"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:untap"
+      ],
+      "ability_clauses": [
+        "replacementevent::object at abilities[{number}] [engine:no replacement of this untap]"
+      ],
+      "likely_primitives": [
+        "ActionKind::SetObjectTapped",
+        "ProposalKind::TapState"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Edge of Malacol",
+          "oracle_id": "cb467901-a68d-4922-8ceb-867b582c8fe7",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Edge of Malacol",
+          "oracle_id": "cb467901-a68d-4922-8ceb-867b582c8fe7"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "semantic_fragments": [
+        "ability:activated",
+        "continuous:type-change"
+      ],
+      "ability_clauses": [
+        "eventspec::objectbecomes at abilities[{number}].event [engine:state trigger over this subject test]"
+      ],
+      "likely_primitives": [
+        "ActionKind::CreateContinuousEffect"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Aretopolis",
+          "oracle_id": "d6ab4159-e04e-4991-8a9b-9da302c98e9d",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Aretopolis",
+          "oracle_id": "d6ab4159-e04e-4991-8a9b-9da302c98e9d"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:draw"
+      ],
+      "ability_clauses": [
+        "playerrule::revealdraws at abilities[{number}].changes[{number}] [engine:no draw reveals the card]"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::Draw",
+        "ProposalKind::Draw"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Sea of Sand",
+          "oracle_id": "edd21d18-98d2-4e3f-8da1-1ba645b8f69c",
+          "remaining_blocker_count": 2
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 8,
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]"
+      ],
+      "likely_primitives": [
+        "Operation::Choose",
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Grand Ossuary",
+          "oracle_id": "fb9651f5-1aec-4812-a044-3c1b60e6651f",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 9,
+      "semantic_fragments": [
+        "ability:activated",
+        "proposal:tap-state"
+      ],
+      "ability_clauses": [
+        "eventspec::player at abilities[{number}].event [slot:permanent tapped for mana]"
+      ],
+      "likely_primitives": [
+        "ActionKind::SetObjectTapped",
+        "ProposalKind::TapState"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Eloren Wilds",
+          "oracle_id": "23fe1c21-c396-4ebf-a8b0-22d697952b34",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    }
+  ]
+}
