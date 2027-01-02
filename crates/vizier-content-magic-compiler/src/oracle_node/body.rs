@@ -2040,7 +2040,9 @@ fn for_each_player(
             super::voting::begin_numbers(lowering, scope, instruction, domain)
         });
     }
-    super::player_loop::lower(lowering, scope, instruction)
+    super::player_loop::lower(lowering, scope, instruction)?;
+    super::player_loop::note_own_cards(scope, instruction);
+    Ok(())
 }
 
 #[test]

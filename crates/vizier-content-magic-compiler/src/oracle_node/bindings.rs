@@ -886,6 +886,9 @@ pub struct Scope {
     /// Results by which a loop of all players moved each player's own cards,
     /// so that a later loop can name "the cards they" moved.
     pub(super) each_player_moves: std::collections::BTreeSet<u32>,
+    /// Results by which each visit of a loop moved only cards that its player
+    /// owns. The loop need not visit all players.
+    pub(super) own_card_moves: std::collections::BTreeSet<u32>,
     /// The cards of the last joint discard of this program.
     pub(super) joint_discard: Option<Register>,
     /// The friends that the controller chose.

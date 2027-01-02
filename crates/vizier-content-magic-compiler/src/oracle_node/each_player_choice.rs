@@ -612,6 +612,10 @@ fn lower_picks(
     scope
         .selections
         .insert(pick.result, (chosen, MAXIMUM_BOUNDED_ITEMS));
+    match super::play_grant::domain_zone(scope, &pick.objects) {
+        Some(zone) => scope.card_selections.insert(pick.result, zone),
+        None => scope.card_selections.remove(&pick.result),
+    };
     // A later move of chosen library cards records what it took, so "the
     // rest" leaves them out.
     if super::card_sets::library_owner(scope, &pick.objects).is_some() {
@@ -698,12 +702,51 @@ fn receives(scope: &mut Scope, (chosen, item): (Register, Register), recipients:
     ));
 }
 
+/// "A card that player owns exiled this way": the cards that the visited
+/// player moved are the moved cards that they own, when each visit of that
+/// loop moved only cards of its player.
+pub(super) fn own_share(scope: &Scope, printed: &ir::ObjectSet) -> Option<ir::ObjectSet> {
+    let owned = |filter: &ir::ObjectFilter| matches!(filter, ir::ObjectFilter::OwnedBy(ir::PlayerSet::One(player)) if scope.visits(player));
+    let mut share = printed.clone();
+    let ir::ObjectSet::Matching { objects, filter } = &mut share else {
+        return None;
+    };
+    let owns = if let ir::ObjectFilter::AllOf(parts) = filter {
+        parts.iter().any(owned)
+    } else {
+        owned(filter)
+    };
+    let moved = if let ir::ObjectSet::InZone { objects, .. } = objects.as_mut() {
+        objects.as_mut()
+    } else {
+        objects.as_mut()
+    };
+    let ir::ObjectSet::MovedBy {
+        result,
+        phase: ir::ObjectPhase::After,
+        player,
+    } = moved
+    else {
+        return None;
+    };
+    if !owns || !scope.visits(player) || !scope.own_card_moves.contains(&result.0) {
+        return None;
+    }
+    *moved = ir::ObjectSet::Transition {
+        result: result.clone(),
+        phase: ir::ObjectPhase::After,
+    };
+    Some(share)
+}
+
 /// The candidates of one choice.
 fn pickable(
     lowering: &mut Lowering,
     scope: &mut Scope,
     printed: &ir::ObjectSet,
 ) -> Lowered<Register> {
+    let share = own_share(scope, printed);
+    let printed = share.as_ref().unwrap_or(printed);
     let candidates = lowering.field("objects", |lowering| {
         // The cards of one graveyard take the owner test of the zone selector
         // (rule 404.1).
