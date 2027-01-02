@@ -76,6 +76,7 @@ pub(super) use state_access::{
     players_are_opponents,
 };
 pub(super) use target_helpers::permanent_characteristics_match;
+pub(super) use target_helpers::reference_characteristics;
 use target_helpers::{
     active_player_continuous_creature_without_subtypes, controlled_type_matches,
     permanent_colors_match, permanent_not_enchanted_match, permanent_type_matches,
