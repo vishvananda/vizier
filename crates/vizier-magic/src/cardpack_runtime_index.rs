@@ -11,7 +11,7 @@ use vizier_content_magic::{
 };
 use vizier_rules::{
     ActionKind, Capability, CapturedRuleKind, Operation, Program, ProgramKind, ProhibitedAct,
-    ResolvingSpellExit, ValueType,
+    ResolvingSpellExit, SpellAbility, SpellChange, ValueType,
 };
 
 /// Whether the program makes a rule that goads.
@@ -31,6 +31,38 @@ fn goads(program: &Program) -> bool {
         }
     }
     false
+}
+
+/// The payment switches of the spell abilities that a change gives (rules
+/// 702.51, 702.66 and 702.126). A card that gives such an ability does not
+/// register its keyword.
+fn granted_spell_flags(changes: &[SpellChange]) -> u64 {
+    let mut flags = 0;
+    if changes.contains(&SpellChange::GrantAbility(SpellAbility::Convoke)) {
+        flags |= HAS_CONVOKE;
+    }
+    if changes.contains(&SpellChange::GrantAbility(SpellAbility::Delve)) {
+        flags |= HAS_DELVE;
+    }
+    if changes.contains(&SpellChange::GrantAbility(SpellAbility::Improvise)) {
+        flags |= HAS_IMPROVISE;
+    }
+    flags
+}
+
+/// The switches of the changes that a resolving program gives to spells.
+fn program_grant_flags(program: &Program) -> u64 {
+    let mut flags = 0;
+    let mut blocks = vec![program.operations.as_slice()];
+    while let Some(block) = blocks.pop() {
+        for operation in block {
+            if let Operation::ChangeSpell { changes, .. } = operation {
+                flags |= granted_spell_flags(changes);
+            }
+            blocks.extend(vizier_rules::register_flow::blocks(operation));
+        }
+    }
+    flags
 }
 
 const HAS_EVENT_BODIES: u64 = 1 << 0;
@@ -1016,8 +1048,6 @@ fn scan_ability_trigger(
 fn scan_static_restrictions(
     static_restrictions: &CatalogTable<Option<StaticRestriction>>,
 ) -> (u64, bool, bool) {
-    use vizier_rules::{SpellAbility, SpellChange};
-
     let mut grants_prowl = false;
     let mut grants_freerunning = false;
     let mut flags = 0_u64;
@@ -1032,6 +1062,7 @@ fn scan_static_restrictions(
             } => flags |= HAS_INFECT_RECIPIENTS,
             StaticRestriction::SpellRule { changes, .. } => {
                 flags |= HAS_STANDING_SPELL_RULES;
+                flags |= granted_spell_flags(changes);
                 for change in changes {
                     grants_prowl |=
                         matches!(change, SpellChange::GrantAbility(SpellAbility::Prowl(_)));
@@ -1162,6 +1193,7 @@ fn scan_programs(catalog: &DefinitionCatalog, activation_spending: &mut bool) ->
         if flags & HAS_TOP_EXILE_GRANT == 0 && vizier_rules::is_top_exile_grant(program) {
             flags |= HAS_TOP_EXILE_GRANT;
         }
+        flags |= program_grant_flags(program);
         if flags & HAS_SPELL_EXIT_SHUFFLE == 0
             && vizier_rules::resolving_spell_exit(program)
                 == Ok(Some(ResolvingSpellExit::LibraryShuffle))
