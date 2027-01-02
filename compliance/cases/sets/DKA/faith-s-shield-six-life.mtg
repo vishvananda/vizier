@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.DKA.faith-s-shield-six-life";
+case = "At six life only the target is protected";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Faith's Shield"];
+covers = ["608.2c"];
+
+state {
+  player A { life = 6; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1 };
+  mana B = { red: 3, colorless: 2 };
+  card oracle "dd3cc9e5-b99a-429c-baeb-663a7af70081" as $shield { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "28479aa8-d1cd-421a-8bbb-0594bb4dd410" as $rift { owner = B; zone = hand; }
+  card oracle "e4bcd4ea-e7cd-4471-8f3b-18bb51d3d70c" as $clasm { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  B cast $shock hold targeting $bear;
+  B pass priority;
+  A cast $shield hold targeting $bear;
+  A pass priority;
+  B pass priority;
+  A choose for $shield choice 0 = 4;
+  B pass priority;
+  A pass priority;
+  B cast $rift;
+  B cast $clasm;
+}

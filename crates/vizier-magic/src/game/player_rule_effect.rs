@@ -16,12 +16,13 @@ use super::evaluator::{ProgramCapture, ProgramCaptureValue};
 use super::query::RulesQuery;
 use super::turn::LiveStaticRestriction;
 use crate::state::{
-    Duration, EffectId, EffectKind, EffectState, MagicEventKind, ObjectReference, RuleQueryEffect,
-    RuleQueryKind, RuleTag, RulesSource, TargetRef, TypedValue,
+    Color, Duration, EffectId, EffectKind, EffectState, MagicEventKind, ObjectReference,
+    RuleQueryEffect, RuleQueryKind, RuleTag, RulesSource, TargetRef, TypedValue,
 };
 use vizier_content_magic::{
-    PlayerRuleContribution, ProgramId, SeatDirection, StaticLandPlayPermission, StaticRestriction,
-    card_name_semantic_hash, decode_player_rule_contribution,
+    PlayerProtectionQuality, PlayerRuleContribution, ProgramId, SeatDirection,
+    StaticLandPlayPermission, StaticRestriction, card_name_semantic_hash,
+    decode_player_rule_contribution,
 };
 use vizier_core::{Hash256, PlayerId};
 use vizier_rules::ObjectPredicate;
@@ -88,6 +89,20 @@ pub(super) fn effect(
         && engine.pack.runtime_index.offering(contribution).is_none()
     {
         return Err(EngineFault::AbilityDefinition);
+    }
+    if let Some((_, PlayerRuleContribution::ChosenColorProtection(color_capture))) = stated {
+        let color = captures
+            .iter()
+            .find(|capture| capture.tag == color_capture)
+            .and_then(|capture| {
+                if let ProgramCaptureValue::Color(color) = capture.value {
+                    Some(color)
+                } else {
+                    None
+                }
+            })
+            .ok_or(EngineFault::Characteristics)?;
+        values.push(TypedValue::Color(color));
     }
     Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
@@ -173,9 +188,14 @@ fn active(
             } else {
                 None
             };
+            let color = if let [TypedValue::Color(color)] = kept {
+                Some(*color)
+            } else {
+                None
+            };
             let name = if let [TypedValue::CardName(name)] = kept {
                 Some(*name)
-            } else if kept.is_empty() || direction.is_some() {
+            } else if kept.is_empty() || direction.is_some() || color.is_some() {
                 None
             } else {
                 return None;
@@ -196,7 +216,10 @@ fn active(
                             StaticRestriction::AttackInChosenDirection(Some(direction?)),
                         ));
                     }
-                    if direction.is_some() {
+                    if let PlayerRuleContribution::ChosenColorProtection(_) = rule {
+                        return color.map(protection_from);
+                    }
+                    if direction.is_some() || color.is_some() {
                         return None;
                     }
                     stating(rule, name)
@@ -204,6 +227,40 @@ fn active(
                 .ok_or(EngineFault::Characteristics);
             Some((effect, *player, stated))
         })
+}
+
+/// Protection from the color that an effect keeps (rule 702.16a).
+fn protection_from(color: Color) -> PlayerRuleContribution {
+    PlayerRuleContribution::Restriction(StaticRestriction::ControllerHasProtection(Box::new(
+        PlayerProtectionQuality::Objects {
+            quality: ObjectPredicate::Colors(1 << (color as u8)),
+            operands: Vec::new(),
+        },
+    )))
+}
+
+/// The qualities that an effect gives `player` protection from (rule 702.16).
+pub(super) fn protections(
+    query: RulesQuery<'_>,
+    player: PlayerId,
+) -> Result<Vec<PlayerProtectionQuality>, EngineFault> {
+    let mut qualities = Vec::new();
+    if !query.has_effects() {
+        return Ok(qualities);
+    }
+    for (_, named, stated) in active(query) {
+        if named != player {
+            continue;
+        }
+        let PlayerRuleContribution::Restriction(StaticRestriction::ControllerHasProtection(
+            quality,
+        )) = stated?
+        else {
+            continue;
+        };
+        qualities.push(*quality);
+    }
+    Ok(qualities)
 }
 
 /// The rule of an effect, with the card name that it keeps stated in the
@@ -233,6 +290,7 @@ pub(super) fn restrictions(
             PlayerRuleContribution::Restriction(restriction) => restriction,
             // `stating` turns it into a restriction with its name.
             PlayerRuleContribution::NamedProhibition(..)
+            | PlayerRuleContribution::ChosenColorProtection(_)
             | PlayerRuleContribution::AttackDirection(_)
             | PlayerRuleContribution::LandPlays(_)
             | PlayerRuleContribution::Play
@@ -276,6 +334,7 @@ pub(super) fn land_plays(
                 PlayerRuleContribution::LandPlays(permission) => Some(permission),
                 PlayerRuleContribution::Restriction(_)
                 | PlayerRuleContribution::NamedProhibition(..)
+                | PlayerRuleContribution::ChosenColorProtection(_)
                 | PlayerRuleContribution::AttackDirection(_)
                 | PlayerRuleContribution::Play
                 | PlayerRuleContribution::CostOffer

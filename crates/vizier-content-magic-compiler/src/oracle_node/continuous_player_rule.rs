@@ -365,6 +365,20 @@ fn creatures_of(
 
 /// The capture of the card name that the rules of an effect are about.
 const NAME_CAPTURE: u16 = 65_454;
+const COLOR_CAPTURE: u16 = 65_230;
+
+/// "You gain protection from the color of your choice."
+fn of_chosen_color(rule: &ir::PlayerRule) -> bool {
+    if let ir::PlayerRule::GrantKeyword(ir::PlayerKeyword::Protection(protection)) = rule
+        && let ir::Protection::Objects {
+            kind: ir::ObjectKind::Any,
+            filter: ir::ObjectFilter::Chosen(ir::ValueKind::Color),
+        } = protection.as_ref()
+    {
+        return true;
+    }
+    false
+}
 
 /// The same prohibition about every card, for a rule about the chosen card
 /// name: "spells with the chosen name can't be cast".
@@ -447,23 +461,45 @@ fn create(
             relative(lowering, scope, affected, rules[0])
         })?
     };
+    // `None` is protection from the color that the resolution chose.
     let mut programs = Vec::with_capacity(rules.len());
     if let Some(program) = stated {
-        programs.push((program, false));
+        programs.push(Some((program, false)));
     } else {
         let this_turn = matches!(effect.duration, ir::Duration::EndOfTurn);
         for rule in rules {
+            if of_chosen_color(rule) {
+                programs.push(None);
+                continue;
+            }
             let of_name = of_chosen_name(rule);
             let stated = of_name.as_ref().unwrap_or(rule);
             let program = rule_change::resolved(lowering, &named, stated, this_turn)?;
-            programs.push((program, of_name.is_some()));
+            programs.push(Some((program, of_name.is_some())));
         }
     }
     // The name that the resolution chose, which the effect keeps.
-    let card_name = if programs.iter().any(|(_, of_name)| *of_name) {
+    let card_name = if programs
+        .iter()
+        .any(|program| matches!(program, Some((_, true))))
+    {
         let chosen = super::super::chosen_filter::card_name(scope)
             .ok_or_else(|| refuse(lowering, rules[0], "card name chosen for a filter"))?;
         Some(chosen)
+    } else {
+        None
+    };
+    // The color, likewise.
+    let color = if programs.iter().any(Option::is_none) {
+        if scope.chosen_color.is_none()
+            && !matches!(
+                scope.choice,
+                Some(crate::oracle_node::chosen::Choice::Color)
+            )
+        {
+            return Err(refuse(lowering, rules[0], "color chosen for a player rule"));
+        }
+        Some(super::super::chosen_filter::color(scope))
     } else {
         None
     };
@@ -474,38 +510,18 @@ fn create(
     };
     let mut direction = None;
     let mut contributions = Vec::with_capacity(rules.len());
-    for (rule, (program, of_name)) in rules.iter().zip(programs) {
-        let contribution = if rule_change::directional_attack(affected, rule) {
-            if !matches!(
-                effect.duration,
-                ir::Duration::UntilNextTurn(ir::PlayerRef::AbilityController)
-            ) || rules.len() != 1
-                || !scope.emitter.capture_available(DIRECTION_CAPTURE.tag)
-            {
-                return Err(refuse(
-                    lowering,
-                    rule,
-                    "duration or scope of the chosen direction",
-                ));
-            }
-            let value = scope
-                .chosen_direction
-                .take()
-                .ok_or_else(|| refuse(lowering, rule, "direction chosen by this resolution"))?;
-            super::super::listed_choice::read(scope, value);
-            direction = Some(value);
-            vizier_content_magic::directional_player_rule_contribution(tag)
-        } else if of_name {
-            vizier_content_magic::named_player_rule_contribution(&program, tag, NAME_CAPTURE)
-        } else {
-            vizier_content_magic::player_rule_contribution(&program, tag)
-        };
-        let Some(contribution) = contribution else {
-            return Err(refuse(
+    for (rule, program) in rules.iter().zip(programs) {
+        let contribution = if let Some((program, of_name)) = program {
+            stated_contribution(
                 lowering,
-                rule,
-                "no timed effect states a rule that is read only from its permanent",
-            ));
+                scope,
+                (affected, rule, effect, rules.len()),
+                (&program, of_name, tag),
+                &mut direction,
+            )?
+        } else {
+            vizier_content_magic::chosen_color_protection_contribution(tag, COLOR_CAPTURE)
+                .ok_or_else(|| refuse(lowering, rule, "protection from a chosen color"))?
         };
         contributions.push(contribution);
     }
@@ -536,6 +552,17 @@ fn create(
         scope.emitter.capture(DIRECTION_CAPTURE);
         scope.emitter.push(Operation::Capture {
             capture_tag: DIRECTION_CAPTURE.tag,
+            value,
+        });
+    }
+    if let Some(value) = color {
+        scope.emitter.capture(CaptureSpec {
+            tag: COLOR_CAPTURE,
+            kind: CaptureKind::ChosenValue,
+            value_type: ValueType::Color,
+        });
+        scope.emitter.push(Operation::Capture {
+            capture_tag: COLOR_CAPTURE,
             value,
         });
     }
@@ -583,6 +610,48 @@ fn create(
         });
     }
     Ok(())
+}
+
+/// The contribution of a rule that a static program states.
+fn stated_contribution(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    (affected, rule, effect, count): (&ir::PlayerSet, &ir::PlayerRule, &Effect<'_>, usize),
+    (program, of_name, tag): (&vizier_rules::Program, bool, u16),
+    direction: &mut Option<Register>,
+) -> Lowered<vizier_rules::Program> {
+    let contribution = if rule_change::directional_attack(affected, rule) {
+        if !matches!(
+            effect.duration,
+            ir::Duration::UntilNextTurn(ir::PlayerRef::AbilityController)
+        ) || count != 1
+            || !scope.emitter.capture_available(DIRECTION_CAPTURE.tag)
+        {
+            return Err(refuse(
+                lowering,
+                rule,
+                "duration or scope of the chosen direction",
+            ));
+        }
+        let value = scope
+            .chosen_direction
+            .take()
+            .ok_or_else(|| refuse(lowering, rule, "direction chosen by this resolution"))?;
+        super::super::listed_choice::read(scope, value);
+        *direction = Some(value);
+        vizier_content_magic::directional_player_rule_contribution(tag)
+    } else if of_name {
+        vizier_content_magic::named_player_rule_contribution(program, tag, NAME_CAPTURE)
+    } else {
+        vizier_content_magic::player_rule_contribution(program, tag)
+    };
+    contribution.ok_or_else(|| {
+        refuse(
+            lowering,
+            rule,
+            "no timed effect states a rule that is read only from its permanent",
+        )
+    })
 }
 
 /// The affected players as a relation to one player, whom the effect fixes.

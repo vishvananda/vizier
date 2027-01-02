@@ -40,6 +40,8 @@ pub enum CaptureSlot {
     LiveOperand,
     /// A card name that a resolving player chose.
     CardName,
+    /// A color that a resolving player chose.
+    Color,
 }
 
 impl CaptureSlot {
@@ -50,6 +52,7 @@ impl CaptureSlot {
             (Self::Player | Self::Recipient, TypedValue::Player(_))
                 | (Self::Object | Self::Recipient, TypedValue::Object(_))
                 | (Self::Integer, TypedValue::Integer(_))
+                | (Self::Color, TypedValue::Color(_))
                 | (
                     Self::Operand | Self::LiveOperand,
                     TypedValue::Player(_) | TypedValue::Object(_) | TypedValue::Integer(_)

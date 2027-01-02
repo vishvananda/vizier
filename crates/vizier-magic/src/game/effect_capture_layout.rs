@@ -18,7 +18,7 @@ pub(super) use scheduled::fired_boundary as scheduled_capture_boundary;
 /// ignore each other's shape.
 pub(crate) fn query_layouts(query: &RuleQueryEffect) -> Option<&'static [CaptureLayout]> {
     use CaptureSlot::{
-        AbilityDefinition, Bool, CardName, Integer, LiveOperand, Object, Player, Recipient,
+        AbilityDefinition, Bool, CardName, Color, Integer, LiveOperand, Object, Player, Recipient,
     };
     use RuleQueryKind::{Permission, Requirement, Restriction};
     if query.query == super::loss_replacement::NEXT_LOSS {
@@ -218,6 +218,7 @@ pub(crate) fn query_layouts(query: &RuleQueryEffect) -> Option<&'static [Capture
             &[
                 CaptureLayout::Fixed(&[Player]),
                 CaptureLayout::Fixed(&[Player, CardName]),
+                CaptureLayout::Fixed(&[Player, Color]),
                 CaptureLayout::Fixed(&[Player, Bool]),
             ]
         }
