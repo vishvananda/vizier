@@ -1525,3 +1525,46 @@ fn runesword_damage_history_departure_program_and_catalog() {
         }
     )));
 }
+
+#[test]
+fn a_ban_on_attacking_described_planeswalkers_keeps_both_descriptions() {
+    use super::super::CompilePath;
+    let source: crate::CardSource = serde_json::from_str(r#"{"oracle_id":"3321c134-bf5b-4f63-8035-fca0bbdfa86b","name":"Jace, Multiverse Architect","layout":"normal","mana_cost":"{1}{W}{U}{B}{R}","type_line":"Legendary Planeswalker — Jace","oracle_text":"At the beginning of combat on each opponent's turn, they may pay {2}. If they don't, creatures they control can't attack Jaces you control this turn.","loyalty":"5","colors":["W","U","B","R"],"keywords":[]}"#).unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let (path, result) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(
+        path,
+        CompilePath::Node,
+        "{:?}",
+        compiler.audit_nodes(&source)
+    );
+    let card = result.unwrap();
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+}
+
+/// The rule is read for a described set of attackers alone.
+#[test]
+fn a_ban_on_described_defenders_refuses_one_named_attacker() {
+    let mut scope = Scope {
+        resolution: Resolution::Spell,
+        whole_step: true,
+        final_step: true,
+        ..Scope::default()
+    };
+    scope.emitter.begin_body();
+    let one_attacker = serde_json::json!({"kind":"CreateContinuousEffect","args":{
+        "source":{"kind":"Source"},
+        "affected":{"Objects":{"kind":"One","args":{"kind":"Source"}}},
+        "changes":[{"kind":"Rule","args":{"Prohibit":{"Attack":{"Objects":{"kind":"ControlledBy","args":{"kind":"One","args":{"kind":"AbilityController"}}}}}}}],
+        "duration":"EndOfTurn",
+        "evaluation":"LiveObjects"
+    }});
+    let operation = serde_json::from_value(one_attacker).expect("one named attacker");
+    assert!(
+        super::super::operation::lower_operation(&mut Lowering::default(), &mut scope, &operation)
+            .is_err()
+    );
+}

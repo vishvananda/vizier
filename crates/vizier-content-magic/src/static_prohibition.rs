@@ -567,11 +567,16 @@ pub(crate) fn captured_matching_rule(
         return Ok(None);
     };
     // "Creatures that match can't be blocked by creatures that match" is two
-    // statements: the attackers, then the blockers.
+    // statements: the attackers, then the blockers. "Can't attack permanents
+    // that match" has the same form: the attackers, then the attacked.
     let (statements, blockers) = if let [
         rest @ ..,
         Operation::EmitProhibition {
-            act: ProhibitedAct::Live(LiveRule::CantBeBlockedByDescribed, LiveWindow::Lasting),
+            act:
+                ProhibitedAct::Live(
+                    LiveRule::CantBeBlockedByDescribed | LiveRule::CantAttackDescribed,
+                    LiveWindow::Lasting,
+                ),
             ..
         },
         Operation::EmitProhibition {
@@ -602,7 +607,10 @@ pub(crate) fn captured_matching_rule(
     };
     let pairwise = matches!(
         act,
-        ProhibitedAct::Live(LiveRule::CantBeBlockedByDescribed, _)
+        ProhibitedAct::Live(
+            LiveRule::CantBeBlockedByDescribed | LiveRule::CantAttackDescribed,
+            _
+        )
     );
     if pairwise != blockers.is_some() {
         return Err(StaticProgramError);

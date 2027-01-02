@@ -469,6 +469,25 @@ pub(super) fn create_block_restriction(
     )
 }
 
+/// "Creatures that match can't attack planeswalkers that match" (rules
+/// 508.1c and 611.2c): each set is described, and neither is fixed.
+pub(super) fn create_described_attack_ban(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    effect: &Effect<'_>,
+    attacked: &ir::ObjectFilter,
+) -> Lowered<()> {
+    state(
+        lowering,
+        scope,
+        operation,
+        effect,
+        Stated::Rule(LiveRule::CantAttackDescribed),
+        Second::Blockers(attacked),
+    )
+}
+
 /// "Creatures can't attack unless their controller pays {N} for each of
 /// those creatures": the effect captures the amount as it begins (rules
 /// 508.1h and 608.2h).
@@ -552,6 +571,7 @@ fn state(
                         | LiveRule::AssignsDamageAsUnblocked
                         | LiveRule::CantBeTargetedByOpponents
                         | LiveRule::CantBeBlockedByDescribed
+                        | LiveRule::CantAttackDescribed
                 )
             ) =>
         {

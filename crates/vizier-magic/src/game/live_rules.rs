@@ -416,13 +416,29 @@ pub(super) fn prohibits_pair<'a>(
     blocker: ObjectId,
     attacker: ObjectId,
 ) -> bool {
-    let engine = engine.into();
-    binding_acts(engine, attacker, None, |act| {
-        matches!(
-            act,
-            ProhibitedAct::Live(LiveRule::CantBeBlockedByDescribed, _)
-        )
-    })
+    second_set_holds(
+        engine.into(),
+        LiveRule::CantBeBlockedByDescribed,
+        attacker,
+        blocker,
+    )
+}
+
+/// Whether the second set of a binding rule between two described sets holds
+/// `other`. Both permanents are read now. A predicate that cannot be read
+/// forbids the act.
+fn second_set_holds(
+    engine: RulesQuery<'_>,
+    rule: LiveRule,
+    member: ObjectId,
+    other: ObjectId,
+) -> bool {
+    binding_acts(
+        engine,
+        member,
+        None,
+        move |act| matches!(act, ProhibitedAct::Live(found, _) if found == rule),
+    )
     .any(|(_, effect)| {
         let operation = engine
             .pack
@@ -430,7 +446,7 @@ pub(super) fn prohibits_pair<'a>(
             .program(effect.program)
             .and_then(|program| decode_static_operation(program).ok());
         let Some(StaticOperation::RuleMatching {
-            blockers: Some(blockers),
+            blockers: Some(second),
             ..
         }) = operation
         else {
@@ -438,10 +454,10 @@ pub(super) fn prohibits_pair<'a>(
         };
         describes(
             engine,
-            &blockers.members,
-            &blockers.operands,
+            &second.members,
+            &second.operands,
             &effect.captured,
-            blocker,
+            other,
         )
     })
 }
@@ -467,6 +483,12 @@ pub(super) fn prohibits_defender<'a>(
     if matches!(target, DefenderRef::Player(_))
         && captured_players(engine, attacker, LiveRule::CantAttackCapturedPlayer)
             .any(|barred| barred == defender)
+    {
+        return true;
+    }
+    if let DefenderRef::Planeswalker(ObjectReference::Live(object))
+    | DefenderRef::Battle(ObjectReference::Live(object)) = target
+        && second_set_holds(engine, LiveRule::CantAttackDescribed, attacker, *object)
     {
         return true;
     }

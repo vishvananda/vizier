@@ -554,7 +554,8 @@ fn requirements(
                     | LiveRule::AssignsDamageAsUnblocked
                     | LiveRule::CantBeTargetedByOpponents
                     | LiveRule::CantAttackCapturedPlayer
-                    | LiveRule::CantBeSacrificedByCapturedPlayer,
+                    | LiveRule::CantBeSacrificedByCapturedPlayer
+                    | LiveRule::CantAttackDescribed,
                     _,
                 )
                 | (
