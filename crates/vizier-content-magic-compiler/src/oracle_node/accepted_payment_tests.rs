@@ -276,5 +276,8 @@ fn one_counter_removal_names_permanents_and_suspended_cards() {
         none
     );
     // A payment of two kinds admits every permanent that you control.
-    assert_ne!(pays("a creature you control or suspended card you own"), none);
+    assert_ne!(
+        pays("a creature you control or suspended card you own"),
+        none
+    );
 }
