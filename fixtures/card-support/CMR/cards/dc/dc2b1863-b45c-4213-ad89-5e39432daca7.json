@@ -5,8 +5,23 @@
   "collector_numbers": [
     "366"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.room_second_door_static_ability",
+    "foundation.filter_facts.untap_a_permanent_with_another_name"
+  ],
+  "set_cases": [
+    "set.CMR.trench-behemoth",
+    "set.CMR.trench-behemoth-creature-enters",
+    "set.CMR.trench-behemoth-held-back",
+    "set.CMR.trench-behemoth-hexproof",
+    "set.CMR.trench-behemoth-hexproof-over",
+    "set.CMR.trench-behemoth-hexproof-response",
+    "set.CMR.trench-behemoth-later",
+    "set.CMR.trench-behemoth-other-land",
+    "set.CMR.trench-behemoth-own-target",
+    "set.CMR.trench-behemoth-targets",
+    "set.CMR.trench-behemoth-untap"
+  ]
 }

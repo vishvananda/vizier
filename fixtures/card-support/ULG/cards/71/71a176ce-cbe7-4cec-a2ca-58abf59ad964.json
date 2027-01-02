@@ -5,8 +5,16 @@
   "collector_numbers": [
     "88"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cast_mana_value.opponent",
+    "foundation.casting_cost.magmatic_insight"
+  ],
+  "set_cases": [
+    "set.ULG.pyromancy",
+    "set.ULG.pyromancy-creature",
+    "set.ULG.pyromancy-empty-hand",
+    "set.ULG.pyromancy-land"
+  ]
 }

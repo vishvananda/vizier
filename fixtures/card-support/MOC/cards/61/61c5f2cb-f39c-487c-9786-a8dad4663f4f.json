@@ -6,7 +6,15 @@
     "54"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.MOC.inys-haen",
+    "set.MOC.inys-haen-chaos",
+    "set.MOC.inys-haen-chaos-land",
+    "set.MOC.inys-haen-leave"
+  ]
 }

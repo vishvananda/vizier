@@ -5,8 +5,17 @@
   "collector_numbers": [
     "66"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.grouped_typecycling_mountain",
+    "foundation.library_choices.search_subtype"
+  ],
+  "set_cases": [
+    "set.MRD.grim-reminder",
+    "set.MRD.grim-reminder-draw-step",
+    "set.MRD.grim-reminder-land",
+    "set.MRD.grim-reminder-other",
+    "set.MRD.grim-reminder-return"
+  ]
 }

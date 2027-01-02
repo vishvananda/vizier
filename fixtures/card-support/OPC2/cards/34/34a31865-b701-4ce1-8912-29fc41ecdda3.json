@@ -5,8 +5,17 @@
   "collector_numbers": [
     "31"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_rules.flash_after_opponent_spell",
+    "foundation.timed_rules.silence_opponent"
+  ],
+  "set_cases": [
+    "set.OPC2.prahv-attack",
+    "set.OPC2.prahv-attack-cast",
+    "set.OPC2.prahv-cast",
+    "set.OPC2.prahv-cast-attack",
+    "set.OPC2.prahv-chaos"
+  ]
 }

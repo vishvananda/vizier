@@ -6,7 +6,16 @@
     "568"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.WHO.aplan-mortarium",
+    "set.WHO.aplan-mortarium-chaos",
+    "set.WHO.aplan-mortarium-creature-spell",
+    "set.WHO.aplan-mortarium-other-spell",
+    "set.WHO.aplan-mortarium-two-counters"
+  ]
 }

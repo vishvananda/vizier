@@ -5,8 +5,22 @@
   "collector_numbers": [
     "123"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.timed_sets.next_sorcery_flash_casts_in_upkeep"
+  ],
+  "set_cases": [
+    "set.SNC.sizzling-soloist",
+    "set.SNC.sizzling-soloist-block",
+    "set.SNC.sizzling-soloist-held-back",
+    "set.SNC.sizzling-soloist-itself",
+    "set.SNC.sizzling-soloist-later",
+    "set.SNC.sizzling-soloist-once",
+    "set.SNC.sizzling-soloist-other-block",
+    "set.SNC.sizzling-soloist-own-target",
+    "set.SNC.sizzling-soloist-target",
+    "set.SNC.sizzling-soloist-their-creature"
+  ]
 }
