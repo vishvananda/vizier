@@ -46,3 +46,18 @@ fn another_object_is_not_kept_after_an_earlier_move() {
         "delayed trigger of an object after a move",
     );
 }
+
+#[test]
+fn a_creature_that_a_payment_put_onto_the_battlefield_attacking_is_kept() {
+    for end in [
+        "Return that creature to your hand",
+        "Sacrifice that creature",
+    ] {
+        catalog(
+            "Creature — Boar",
+            &format!(
+                "Whenever this creature attacks, you may put a creature card from your hand onto the battlefield tapped and attacking. {end} at the beginning of the next end step."
+            ),
+        );
+    }
+}
