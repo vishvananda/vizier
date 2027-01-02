@@ -261,14 +261,11 @@ pub(super) fn plan(
         )
         | None => return Ok(Redirect::Complete),
     };
-    // A resolution by instructions asks before each move that it reaches.
-    // Here it can name a card that an answer of this resolution moved, so
-    // only a resolution that is planned at once asks about a hidden card.
-    let evaluated = engine
-        .in_flight
-        .as_ref()
-        .is_some_and(|cursor| cursor.evaluation.is_some());
-    Ok(match answers(engine, &initial.mutations, !evaluated)? {
+    // A resolution by instructions asks before each move that it reaches. A
+    // plan that is made at once can name a hidden card that an answer of this
+    // resolution chose, as a search does. That answer is not kept here, so
+    // there is no question about a card in a hidden zone.
+    Ok(match answers(engine, &initial.mutations, false)? {
         Some(Answers {
             ask: Some((player, spec)),
             ..
