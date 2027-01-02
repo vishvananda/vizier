@@ -62,14 +62,6 @@ fn places(program: &vizier_rules::Program) -> usize {
     })
 }
 
-fn refused_for(type_line: &str, text: &str, reason: &str) {
-    let refused = refusals(type_line, text);
-    assert!(
-        refused.iter().any(|refusal| refusal.contains(reason)),
-        "{text}: {refused:?}"
-    );
-}
-
 #[test]
 fn a_chosen_recipient_is_one_choice_and_one_batch() {
     for text in [

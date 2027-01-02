@@ -661,14 +661,11 @@ fn a_path_loads_the_same_pack_from_either_form() {
     std::fs::remove_dir_all(&directory).expect("remove the directory");
 }
 
+/// One object of a view, the recipe of its text and the formatted blocks.
+type FormattedText = (u64, VisibleTextRecipe, Vec<VisibleRulesTextBlock>, bool);
+
 /// The view of one player and the text that a client formats from it.
-fn presented(
-    game: &MagicEngine,
-    player: PlayerId,
-) -> (
-    MagicView,
-    Vec<(u64, VisibleTextRecipe, Vec<VisibleRulesTextBlock>, bool)>,
-) {
+fn presented(game: &MagicEngine, player: PlayerId) -> (MagicView, Vec<FormattedText>) {
     let cursor = ObservationCursor::new(
         StreamScope {
             session: game.match_id().0,
