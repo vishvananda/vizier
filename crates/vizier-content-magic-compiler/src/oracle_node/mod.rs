@@ -169,6 +169,8 @@ pub(crate) mod delayed_activation;
 mod delayed_captures;
 #[cfg(test)]
 mod delayed_created_tests;
+#[cfg(test)]
+mod delayed_held_tests;
 mod delayed_presence;
 #[cfg(test)]
 mod delayed_trigger_tests;
