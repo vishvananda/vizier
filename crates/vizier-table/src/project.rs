@@ -4,7 +4,7 @@
 //! Projects a Vizier `MagicEngine` + `MagicView` into a strictly redacted
 //! per-viewer `magic_table_proto::SeatObservation`.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use magic_table_catalog::CardCatalog;
 use magic_table_proto::{
@@ -15,6 +15,7 @@ use magic_table_proto::{
 };
 use vizier_content_magic::ManaColor;
 use vizier_core::{ObjectId, PlayerId};
+use vizier_magic::state::{PhaseKind as VPhase, StepKind as VStep};
 use vizier_magic::{
     CardPack, MagicEngine, MagicView, ViewerProjection, VisibleDefender, VisiblePermanent,
     VisiblePermanentDefinition, VisiblePermanentDetail, VisibleStackObjectKind, VisibleTarget,
@@ -109,11 +110,16 @@ pub fn project_observation(
             }
         }
     }
+    let shared = viewer
+        .is_none()
+        .then(|| cards_every_player_sees(engine, &view, &viz_proj));
     for zone in &view.zones {
         let z = map_zone_kind(zone.kind);
         if matches!(z, ZoneKind::Graveyard | ZoneKind::Exile | ZoneKind::Command) {
             for card in &zone.cards {
-                if let Some(oid) = viz_proj.resolve(card.handle) {
+                if let Some(oid) = viz_proj.resolve(card.handle)
+                    && shared.as_ref().is_none_or(|seen| seen.contains(&oid))
+                {
                     let h = mint_obj(viewer_state, oid, z, player_to_seat(card.owner));
                     viz_to_wire.insert(card.handle, h);
                     obj_to_wire.insert(oid, h);
@@ -172,19 +178,41 @@ pub fn project_observation(
     }
 }
 
+/// The opening procedure runs inside the untap step of turn one, before any
+/// player could have priority. Every viewer sees this alike, whoever decides.
 fn is_pregame(view: &MagicView) -> bool {
-    view.actions.iter().any(|a| {
-        matches!(
-            a.kind,
-            vizier_magic::VisibleActionKind::KeepOpeningHand
-                | vizier_magic::VisibleActionKind::Mulligan
-                | vizier_magic::VisibleActionKind::PlayFirst
-                | vizier_magic::VisibleActionKind::DrawFirst
-        )
-    }) || view
-        .object_group
-        .as_ref()
-        .is_some_and(|og| og.kind == vizier_magic::ObjectGroupChoiceKind::OpeningHandBottom)
+    view.turn.ordinal == 1
+        && view.turn.phase == VPhase::Beginning
+        && view.turn.step == Some(VStep::Untap)
+        && view.priority.holder.is_none()
+}
+
+/// The zone cards whose faces every player sees. A spectator borrows the view
+/// of one player, and this keeps that player's private knowledge, such as a
+/// card that only they may look at in exile, out of the public view.
+fn cards_every_player_sees(
+    engine: &MagicEngine,
+    view: &MagicView,
+    projection: &ViewerProjection,
+) -> BTreeSet<ObjectId> {
+    let mut shared = visible_zone_cards(view, projection);
+    for player in &view.players {
+        if player.id != view.viewer {
+            let mut other = ViewerProjection::new(player.id, 1);
+            let other_view = engine.project_with(&mut other);
+            let seen = visible_zone_cards(&other_view, &other);
+            shared.retain(|object| seen.contains(object));
+        }
+    }
+    shared
+}
+
+fn visible_zone_cards(view: &MagicView, projection: &ViewerProjection) -> BTreeSet<ObjectId> {
+    view.zones
+        .iter()
+        .flat_map(|zone| &zone.cards)
+        .filter_map(|card| projection.resolve(card.handle))
+        .collect()
 }
 
 fn mint_obj(
@@ -193,12 +221,8 @@ fn mint_obj(
     zone: ZoneKind,
     owner: SeatId,
 ) -> ObjHandle {
-    let ep = if matches!(zone, ZoneKind::Hand | ZoneKind::Library) {
-        viewer_state.shuffle_epoch(owner)
-    } else {
-        0
-    };
-    viewer_state.handle_for(ObjKey::new(oid, zone, ep))
+    let key = viewer_state.key_for(oid, zone, owner);
+    viewer_state.handle_for(key)
 }
 
 fn build_combat_maps(

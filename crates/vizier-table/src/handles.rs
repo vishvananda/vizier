@@ -114,6 +114,19 @@ impl ViewerStreamState {
             .unwrap_or(0)
     }
 
+    /// The key of an object that this viewer sees in `zone`. Only a library
+    /// shuffle ends what was known of a place, so only a library key has the
+    /// shuffle epoch: a card in hand keeps its handle.
+    #[must_use]
+    pub fn key_for(&self, object: ObjectId, zone: ZoneKind, owner: SeatId) -> ObjKey {
+        let epoch = if zone == ZoneKind::Library {
+            self.shuffle_epoch(owner)
+        } else {
+            0
+        };
+        ObjKey::new(object, zone, epoch)
+    }
+
     pub fn handle_for(&mut self, key: ObjKey) -> ObjHandle {
         if let Some(&existing) = self.key_to_handle.get(&key) {
             return existing;

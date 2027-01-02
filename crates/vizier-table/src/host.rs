@@ -597,7 +597,6 @@ impl VizierGame {
             Ok(c) => c,
             Err(rej) => return *rej,
         };
-        let is_mulligan = matches!(cmd, MagicCommand::Mulligan);
         let meta = self.make_meta(mapping.subject, mapping.authority);
         let mut outcome = self.engine.submit(meta, cmd.clone());
         while matches!(outcome, MagicOutcome::WorkYield(_)) {
@@ -636,15 +635,6 @@ impl VizierGame {
             | MagicOutcome::SuspendedComponent(_)
             | MagicOutcome::SuspendedDiscardPlacement(_)
             | MagicOutcome::SuspendedPayment(_) => {}
-        }
-
-        if is_mulligan {
-            for vs in &mut self.viewer_states {
-                vs.on_shuffle(actor_seat);
-            }
-            if let Some(ps) = self.public_state.as_mut() {
-                ps.on_shuffle(actor_seat);
-            }
         }
 
         self.sync_terminal();

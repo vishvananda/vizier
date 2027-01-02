@@ -23,7 +23,7 @@ use vizier_magic::{
 };
 
 use crate::events::card_ref_for_def;
-use crate::handles::{ObjKey, ViewerStreamState, player_to_seat, seat_to_player};
+use crate::handles::{ViewerStreamState, player_to_seat, seat_to_player};
 
 #[derive(Clone, Debug)]
 pub struct ActivePromptMapping {
@@ -176,12 +176,8 @@ fn wire_handle(
 ) -> Option<(ObjectId, ObjHandle)> {
     let oid = proj.resolve(viz_handle)?;
     let (z, owner) = object_zone_owner(engine, oid);
-    let ep = if matches!(z, ZoneKind::Hand | ZoneKind::Library) {
-        vs.shuffle_epoch(owner)
-    } else {
-        0
-    };
-    Some((oid, vs.handle_for(ObjKey::new(oid, z, ep))))
+    let key = vs.key_for(oid, z, owner);
+    Some((oid, vs.handle_for(key)))
 }
 
 fn object_zone_owner(engine: &MagicEngine, oid: ObjectId) -> (ZoneKind, SeatId) {
@@ -1288,7 +1284,7 @@ fn build_attackers_prompt(
     decision_seq: u64,
 ) -> ActivePromptMapping {
     let mut handle_to_obj = BTreeMap::new();
-    let mut attackers = Vec::new();
+    let mut attackers: Vec<AttackerSpec> = Vec::new();
     let default_defender = offer.player_candidates.first().copied().unwrap_or_else(|| {
         if subject == PlayerId(1) {
             PlayerId(2)
@@ -1339,6 +1335,16 @@ fn build_attackers_prompt(
                     },
                     must_attack_target: false,
                 });
+            }
+            // The engine offers an attacker once for each defending player.
+            if let Some(known) = attackers.iter_mut().find(|known| known.attacker == ah) {
+                known.must_attack |= opt.required;
+                for target in targets {
+                    if !known.targets.contains(&target) {
+                        known.targets.push(target);
+                    }
+                }
+                continue;
             }
             attackers.push(AttackerSpec {
                 attacker: ah,

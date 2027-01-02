@@ -19,7 +19,7 @@ use vizier_magic::state::{
 };
 use vizier_magic::{CardPack, MagicEngine};
 
-use crate::handles::{ObjKey, ViewerStreamState, player_to_seat, seat_to_player};
+use crate::handles::{ViewerStreamState, player_to_seat, seat_to_player};
 
 #[must_use]
 pub const fn map_phase_step(
@@ -213,31 +213,23 @@ fn emit_zone_transitions(
         let (from_z, from_owner) = zone_for_location(engine, tr.from.location);
         let owner_seat = player_to_seat(tr.last_known.effective_owner);
         let from_visible = viewer_can_see_zone(viewer, from_z, from_owner.or(Some(owner_seat)));
-        let from_handle = if from_visible {
-            let ep = if matches!(from_z, ZoneKind::Hand | ZoneKind::Library) {
-                viewer_state.shuffle_epoch(owner_seat)
-            } else {
-                0
-            };
-            Some(viewer_state.handle_for(ObjKey::new(tr.old_object, from_z, ep)))
-        } else {
-            None
-        };
+        let from_face = from_visible && !is_face_down(&tr.last_known.object.representation);
+        let from_handle = from_visible.then(|| {
+            let key = viewer_state.key_for(tr.old_object, from_z, owner_seat);
+            viewer_state.handle_for(key)
+        });
 
         for succ in &tr.successors {
             let (to_z, to_owner) = zone_for_location(engine, succ.to.location);
             let to_visible = viewer_can_see_zone(viewer, to_z, to_owner.or(Some(owner_seat)));
-            let to_handle = if to_visible {
-                let ep = if matches!(to_z, ZoneKind::Hand | ZoneKind::Library) {
-                    viewer_state.shuffle_epoch(owner_seat)
-                } else {
-                    0
-                };
-                Some(viewer_state.handle_for(ObjKey::new(succ.object.id, to_z, ep)))
-            } else {
-                None
-            };
-            let card = if from_visible || to_visible {
+            let to_face = to_visible && !is_face_down(&succ.object.representation);
+            let to_handle = to_visible.then(|| {
+                let key = viewer_state.key_for(succ.object.id, to_z, owner_seat);
+                viewer_state.handle_for(key)
+            });
+            // A face that is down at both visible ends stays unnamed, even to
+            // its owner: the observation names it for a viewer who may look.
+            let card = if from_face || to_face {
                 card_ref_from_representation(&succ.object.representation, pack, catalog)
             } else {
                 None
@@ -266,6 +258,12 @@ fn emit_zone_transitions(
             });
         }
     }
+}
+
+fn is_face_down(representation: &Representation) -> bool {
+    representation
+        .card_like()
+        .is_some_and(|card| card.face.face_down.is_some())
 }
 
 fn card_ref_from_representation(
@@ -493,10 +491,6 @@ fn handle_for_live(
     if !viewer_can_see_zone(viewer_state.viewer(), z, owner) {
         return None;
     }
-    let ep = if matches!(z, ZoneKind::Hand | ZoneKind::Library) {
-        owner.map_or(0, |s| viewer_state.shuffle_epoch(s))
-    } else {
-        0
-    };
-    Some(viewer_state.handle_for(ObjKey::new(oid, z, ep)))
+    let key = viewer_state.key_for(oid, z, owner.unwrap_or(SeatId(0)));
+    Some(viewer_state.handle_for(key))
 }
