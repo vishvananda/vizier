@@ -1,0 +1,81 @@
+name: Full tests
+
+# Every Rust test, without a stop at the first failure, and the lints. Verify
+# stops early, so one failure there hides the others. A push to a full/
+# branch starts this for a landing that is not on main yet.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'full/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: full-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lints:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: dtolnay/rust-toolchain@1.98.0
+        with:
+          components: clippy,rustfmt
+          targets: wasm32-unknown-unknown
+      - name: Restore pinned research snapshots
+        run: python3 scripts/sync_research.py restore comprehensive_rules oracle_grammar_faces oracle_grammar_source
+      - name: Check the format
+        run: python3 scripts/check-rust-format.py
+      - name: Check the lints
+        if: always()
+        run: cargo clippy --locked --keep-going --workspace --all-targets --all-features -- -D warnings
+
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      CARGO_PROFILE_TEST_OPT_LEVEL: '1'
+      RUST_MIN_STACK: '33554432'
+      MANIFEST: target/verify/rust-test-binaries.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: dtolnay/rust-toolchain@1.98.0
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Restore pinned research snapshots
+        run: python3 scripts/sync_research.py restore comprehensive_rules oracle_grammar_faces oracle_grammar_source
+      - name: Build the tests
+        run: |
+          mkdir -p target/verify
+          python3 scripts/run-rust-tests.py --compile-only "$MANIFEST"
+      - name: Run the primary lane
+        run: |
+          set -o pipefail
+          python3 scripts/run-rust-tests.py --run-only "$MANIFEST" --lane primary --keep-going 2>&1 | tee target/verify/primary.log
+      - name: Run the analysis lane
+        if: always()
+        run: |
+          set -o pipefail
+          python3 scripts/run-rust-tests.py --run-only "$MANIFEST" --lane analysis --process-mode isolated 2>&1 | tee target/verify/analysis.log
+      - name: Name the failed tests
+        if: always()
+        run: grep -hE '^FAILED ' target/verify/primary.log target/verify/analysis.log | sort -u || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-logs
+          path: target/verify/*.log
+          retention-days: 7
