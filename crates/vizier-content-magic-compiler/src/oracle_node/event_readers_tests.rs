@@ -111,3 +111,14 @@ fn a_cast_trigger_can_read_the_spell_beside_its_payment() {
 
 /// Rule 605.1b: a trigger on a tap for mana is a mana ability only when it
 /// could add mana, and only then its choice has no time.
+#[test]
+fn a_trigger_on_mana_can_offer_a_choice_when_it_adds_none() {
+    admitted(
+        "Enchantment",
+        "Whenever an opponent taps a Mountain for mana, you may gain 1 life.",
+    );
+    refused(
+        "Whenever a player taps a Mountain for mana, that player may add {R}.",
+        "decision in a triggered mana ability",
+    );
+}

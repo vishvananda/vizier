@@ -1943,7 +1943,8 @@ fn ability_programs(
 
 /// Whether the program of a triggered ability adds mana, of a fixed kind or of
 /// a color that the player names.
-fn adds_mana_immediately(program: &vizier_rules::Program) -> bool {
+/// Only a trigger that could add mana is a mana ability (rule 605.1b).
+pub(crate) fn adds_mana_immediately(program: &vizier_rules::Program) -> bool {
     [
         vizier_rules::ActionKind::AddResource,
         vizier_rules::ActionKind::ProduceColoredMana,
