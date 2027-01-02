@@ -400,6 +400,27 @@ fn devoured_quality(filter: &ir::ObjectFilter) -> Option<vizier_content_magic::D
 }
 
 /// Whether a card prints casualty more than once.
+/// Whether an optional cost of the spell gives up an object (rules 702.153a
+/// and 702.166a).
+pub(super) fn takes_optional_object(abilities: &[ir::Ability]) -> bool {
+    abilities.iter().any(|ability| {
+        let ability = if let ir::Ability::WithPresentation { ability, .. } = ability {
+            ability.as_ref()
+        } else {
+            ability
+        };
+        matches!(
+            ability,
+            ir::Ability::Mechanic {
+                mechanic: ir::Mechanic::Bargain
+                    | ir::Mechanic::Casualty
+                    | ir::Mechanic::CasualtyX,
+                ..
+            }
+        )
+    })
+}
+
 pub(super) fn repeats_casualty(abilities: &[ir::Ability]) -> bool {
     abilities
         .iter()

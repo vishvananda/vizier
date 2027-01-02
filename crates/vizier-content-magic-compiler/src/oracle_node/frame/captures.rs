@@ -2094,6 +2094,18 @@ pub(super) fn capture_resolution_source(
         }
         return Ok(());
     }
+    // An optional cost of a spell leaves its object with the announced
+    // choices, where an unmarked source would take it (rule 113.7a).
+    if frame == Frame::Spell
+        && lowering.optional_object_cost
+        && lowering.casting_input.is_none()
+        && scope
+            .emitter
+            .capture_available(super::super::emit::EXPLICIT_SOURCE.tag)
+        && let Some(source) = scope.bindings.bound_source_object()
+    {
+        scope.emitter.capture_source(source);
+    }
     // Unmarked object parameters consume objects chosen for costs or
     // observed by the trigger. A source read must retain the ability's
     // own source, including last known information (113.7a and 608.2h).

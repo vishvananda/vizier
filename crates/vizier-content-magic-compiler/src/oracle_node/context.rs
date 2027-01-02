@@ -416,6 +416,8 @@ pub struct Lowering<'a> {
     /// the caster elects (rule 702.153b), which the catalog cannot yet
     /// elect independently.
     pub repeated_casualty: bool,
+    /// An optional cost of the spell takes an object: bargain or casualty.
+    pub(super) optional_object_cost: bool,
     /// Exactly one Emerge declaration can supply the sacrifice receipt.
     pub(super) emerge: Option<usize>,
     /// The mana of each kicker that the card prints, for a condition that

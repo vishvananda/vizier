@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WOE.torch-the-tower-later-death";
+case = "A creature damaged by Torch the Tower that Murder destroys later in the turn is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Torch the Tower"];
+covers = ["614.6", "702.166b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "10d33e95-3e5d-447e-ba4a-acd3c33b4045" as $tt { owner = A; zone = hand; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $s { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $mu { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ib1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ib2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ib3 { owner = B; } }
+}
+
+actions {
+  A cast $tt choosing { target_group 1 = [$s]; choice 0 = false; };
+  A cast $mu targeting $s;
+}
