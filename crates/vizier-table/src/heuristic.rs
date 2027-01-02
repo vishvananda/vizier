@@ -161,7 +161,7 @@ impl HeuristicBot {
         let open = |answer: &DecisionAnswer| !self.rejected.contains(&answer_digest(answer));
         let legal = |shift| submit(legal::answer(prompt, observation, shift));
 
-        if (prompt.cancel_only || cannot_pay(prompt))
+        if (prompt.cancel_only || is_hopeless(prompt))
             && let Some(cancel) = cancel().filter(open)
         {
             return cancel;
@@ -176,9 +176,13 @@ impl HeuristicBot {
             seed: self.seed,
             tired: self.offers_taken >= MAX_OFFERS,
         };
+        // A prompt can offer modes that turn out to have no target. Others may
+        // have one, so the bot tries them once before it gives up.
+        let other_modes = matches!(prompt.spec, PromptSpec::SelectModes { .. }).then(|| legal(0));
         policy::answer(&view, prompt, &blocked)
             .map_or_else(|| Some(legal(0)), |payload| Some(submit(payload)))
             .into_iter()
+            .chain(other_modes)
             .chain(cancel())
             .chain((0..MAX_ALTERNATIVES).map(legal))
             .find(open)
@@ -283,14 +287,29 @@ fn option_of<'a>(prompt: &'a DecisionPrompt, choice: &ChoiceId) -> Option<&'a Ac
 }
 
 /// Whether the prompt asks for mana that the seat does not have.
-const fn cannot_pay(prompt: &DecisionPrompt) -> bool {
-    matches!(
-        prompt.spec,
+/// Whether an announcement is not worth to go on with: the seat cannot pay
+/// its cost, or only for an X of zero.
+fn is_hopeless(prompt: &DecisionPrompt) -> bool {
+    match &prompt.spec {
         PromptSpec::PayMana {
-            can_confirm_auto: false,
-            ..
+            can_confirm_auto, ..
+        } => !can_confirm_auto,
+        PromptSpec::ChooseNumber { variables } => {
+            !variables.is_empty() && variables.iter().all(|variable| variable.max <= 0)
         }
-    )
+        PromptSpec::SelectAction { .. }
+        | PromptSpec::SelectModes { .. }
+        | PromptSpec::SelectTargets { .. }
+        | PromptSpec::AssignAmounts { .. }
+        | PromptSpec::SelectObjects { .. }
+        | PromptSpec::ArrangeCards { .. }
+        | PromptSpec::OrderObjects { .. }
+        | PromptSpec::DeclareAttackers { .. }
+        | PromptSpec::DeclareBlockers { .. }
+        | PromptSpec::AssignCombatDamage { .. }
+        | PromptSpec::ChooseValue { .. }
+        | PromptSpec::MatchControl { .. } => false,
+    }
 }
 
 /// Tells offers apart by what they do. The choice ID will not do: it is only

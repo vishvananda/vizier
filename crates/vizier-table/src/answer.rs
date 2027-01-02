@@ -7,13 +7,18 @@ use std::collections::BTreeMap;
 use std::fmt::Display;
 
 use magic_table_proto::decision::{AttackPick, BlockPick, TargetSlotPick};
-use magic_table_proto::{AnswerSpec, ChoiceId, ObjHandle, RejectionReasonCode};
-use vizier_core::{ObjectId, PlayerId};
-use vizier_magic::{BlockAssignment, MagicCommand, ManaPaymentChoice};
+use magic_table_proto::{
+    AnswerSpec, ChoiceId, ManaAnswer, ObjHandle, RejectionReasonCode, ValuePick,
+};
+use vizier_core::{CheckedI64, ObjectId, PlayerId};
+use vizier_magic::{
+    BlockAssignment, MagicCommand, ManaPaymentChoice, PendingVariable, VariableSelection,
+    VisibleModeDecision, VisibleVariableDecision,
+};
 
 use crate::prompt::{
     DecisionRef, MappingKind, ObjectSelectionMode, TargetSlotMapping, build_attacker_defender,
-    build_target_selection,
+    build_target_selection, mode_choice,
 };
 
 /// Why an answer is none to its prompt. The detail repeats only what the
@@ -57,6 +62,19 @@ pub(crate) fn command_for(
             .get(choice_id)
             .cloned()
             .ok_or_else(|| Refusal::unknown("choice_id", &choice_id.0)),
+        (
+            MappingKind::Values(commands),
+            AnswerSpec::Value {
+                choice: ValuePick::ChoiceId { choice_id },
+            },
+        ) => commands
+            .get(choice_id)
+            .cloned()
+            .ok_or_else(|| Refusal::unknown("choice_id", &choice_id.0)),
+        (MappingKind::Modes(decision), AnswerSpec::Modes { picks }) => modes(decision, picks),
+        (MappingKind::Numbers(decision), AnswerSpec::Numbers { values }) => {
+            numbers(decision, values)
+        }
         (MappingKind::Targets { decision, slots }, AnswerSpec::Targets { slots: picks }) => {
             targets(*decision, slots, picks)
         }
@@ -81,16 +99,20 @@ pub(crate) fn command_for(
                 decision,
                 auto_pay_available,
             },
-            AnswerSpec::Mana(_),
-        ) => Ok(MagicCommand::ChoosePayment {
-            decision_id: decision.id,
-            decision_revision: decision.revision,
-            choice: if *auto_pay_available {
-                ManaPaymentChoice::auto_pay()
-            } else {
-                ManaPaymentChoice::Cancel
-            },
-        }),
+            AnswerSpec::Mana(ManaAnswer::ConfirmAuto),
+        ) => {
+            if !auto_pay_available {
+                return Err(Refusal::new(
+                    RejectionReasonCode::ConstraintUnsatisfied,
+                    "automatic payment unavailable",
+                ));
+            }
+            Ok(MagicCommand::ChoosePayment {
+                decision_id: decision.id,
+                decision_revision: decision.revision,
+                choice: ManaPaymentChoice::auto_pay(),
+            })
+        }
         (
             MappingKind::Attackers {
                 handle_to_obj,
@@ -120,6 +142,9 @@ pub(crate) fn command_for(
         }
         (
             MappingKind::Discrete(_)
+            | MappingKind::Values(_)
+            | MappingKind::Modes(_)
+            | MappingKind::Numbers(_)
             | MappingKind::Targets { .. }
             | MappingKind::Objects { .. }
             | MappingKind::PayMana { .. }
@@ -161,6 +186,83 @@ fn look_up<T: Copy>(
                 .ok_or_else(|| Refusal::unknown(what, &choice.0))
         })
         .collect()
+}
+
+fn modes(decision: &VisibleModeDecision, picks: &[ChoiceId]) -> Result<MagicCommand, Refusal> {
+    let by_choice = (0..).map(mode_choice).zip(decision.modes.iter().copied());
+    let modes = look_up(&by_choice.collect(), picks, "mode choice_id")?;
+    let (min, max) = (decision.minimum as usize, decision.maximum as usize);
+    if !(min..=max).contains(&modes.len()) {
+        return Err(Refusal::count("the prompt", min, max, modes.len()));
+    }
+    let unmet = |detail| Refusal::new(RejectionReasonCode::ConstraintUnsatisfied, detail);
+    let twice = (1..modes.len()).any(|at| modes[..at].contains(&modes[at]));
+    if twice && !decision.allow_repetition {
+        return Err(unmet("a mode is chosen twice"));
+    }
+    let budget = decision.budget.as_ref();
+    if budget.is_some_and(|budget| !budget.accepts(&decision.modes, &modes)) {
+        return Err(unmet("the modes weigh more than the budget"));
+    }
+    Ok(MagicCommand::ChooseModes {
+        decision_id: decision.id,
+        decision_revision: decision.revision,
+        modes,
+    })
+}
+
+fn numbers(decision: &VisibleVariableDecision, values: &[i32]) -> Result<MagicCommand, Refusal> {
+    let count = decision.variables.len();
+    if values.len() != count {
+        return Err(Refusal::count("the prompt", count, count, values.len()));
+    }
+    let variables = decision
+        .variables
+        .iter()
+        .zip(values)
+        .enumerate()
+        .map(|(index, (variable, &value))| {
+            let value = CheckedI64::from(i64::from(value));
+            let listed = &variable.allowed_values;
+            let allowed = (variable.minimum..=variable.maximum).contains(&value)
+                && (listed.is_empty() || listed.contains(&value));
+            if !allowed {
+                return Err(Refusal::new(
+                    RejectionReasonCode::ConstraintUnsatisfied,
+                    illegal_number(index, variable, value),
+                ));
+            }
+            Ok(VariableSelection {
+                variable: variable.id,
+                value,
+            })
+        })
+        .collect::<Result<_, _>>()?;
+    Ok(MagicCommand::ChooseVariables {
+        decision_id: decision.id,
+        decision_revision: decision.revision,
+        variables,
+    })
+}
+
+/// Says what the prompt cannot: which values there are between the limits.
+fn illegal_number(index: usize, variable: &PendingVariable, value: CheckedI64) -> String {
+    const LISTED: usize = 32;
+    let (min, max) = (variable.minimum.get(), variable.maximum.get());
+    let values = &variable.allowed_values;
+    if values.is_empty() {
+        return format!("number {index} takes {min} to {max}, got {}", value.get());
+    }
+    let mut listed: Vec<_> = values
+        .iter()
+        .take(LISTED)
+        .map(|value| value.get().to_string())
+        .collect();
+    if values.len() > LISTED {
+        listed.push(format!("... up to {max}"));
+    }
+    let listed = listed.join(", ");
+    format!("number {index} takes one of {listed}, got {}", value.get())
 }
 
 fn targets(

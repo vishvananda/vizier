@@ -7,8 +7,8 @@ use magic_table_proto::decision::{AttackPick, TargetRelationRule};
 use magic_table_proto::{
     ActionCode, ActionOption, AnswerSpec, AttackTargetRef, AttackerConstraint, AttackerSpec,
     BlockerSpec, CardRef, ChoiceId, DecisionPrompt, DecisionPurpose, KeywordInstance, ManaAnswer,
-    ObjHandle, PermanentView, PhaseKind, PromptSpec, SeatId, SeatObservation, SelectionConstraint,
-    TargetOption, TargetRef, TargetSlotSpec,
+    NumberVarSpec, ObjHandle, PermanentView, PhaseKind, PromptSpec, SeatId, SeatObservation,
+    SelectionConstraint, TargetOption, TargetRef, TargetSlotSpec,
 };
 
 use super::{legal, offer_key};
@@ -54,9 +54,31 @@ pub(super) fn answer(
                 .map(|candidate| candidate.choice_id.clone())
                 .collect(),
         }),
-        PromptSpec::SelectModes { .. }
-        | PromptSpec::ChooseNumber { .. }
-        | PromptSpec::AssignAmounts { .. }
+        PromptSpec::SelectModes {
+            modes,
+            min_total,
+            max_total,
+            budget,
+        } => {
+            // Modes that share a budget are all paid for. Any other mode can
+            // cost more, which the prompt does not always tell.
+            let wanted = if budget.is_some() {
+                *max_total
+            } else {
+                (*min_total).max(1).min(*max_total)
+            };
+            let draw = splitmix64(view.seed ^ prompt.decision_seq) % 64;
+            let first = usize::try_from(draw).unwrap_or(0);
+            let picks = legal::modes_within(modes, wanted as usize, *budget, first);
+            (picks.len() >= *min_total as usize).then_some(AnswerSpec::Modes { picks })
+        }
+        PromptSpec::ChooseNumber { variables } => Some(AnswerSpec::Numbers {
+            values: variables
+                .iter()
+                .map(|variable| view.number(variable, prompt.can_cancel))
+                .collect(),
+        }),
+        PromptSpec::AssignAmounts { .. }
         | PromptSpec::SelectObjects { .. }
         | PromptSpec::ArrangeCards { .. }
         | PromptSpec::OrderObjects { .. }
@@ -179,6 +201,20 @@ impl View<'_> {
         self.observation
             .and_then(|observation| observation.players.iter().find(|p| p.seat == seat))
             .map_or(20, |player| player.life)
+    }
+
+    /// As much as the seat can pay for a spell or ability that it announces,
+    /// but not with its life, and otherwise as little as it must. A suggested
+    /// value can mean that not all the values between the limits are legal.
+    fn number(&self, variable: &NumberVarSpec, announces: bool) -> i32 {
+        let most = variable.max.max(variable.min);
+        let value = match variable.suggested {
+            Some(value) => value,
+            None if !announces => variable.min,
+            None if most < self.life(self.seat) => most,
+            None => (self.life(self.seat) - 1) / 2,
+        };
+        value.clamp(variable.min, most)
     }
 
     fn targets(&self, slots: &[TargetSlotSpec], relations: &[TargetRelationRule]) -> AnswerSpec {

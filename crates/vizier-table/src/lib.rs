@@ -14,6 +14,7 @@
 mod answer;
 pub mod bot;
 pub mod cards;
+mod decision_kind;
 mod events;
 mod handles;
 pub mod heuristic;
