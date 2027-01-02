@@ -403,6 +403,8 @@ fn program_event_with_cancellation(
     };
     let event_kind = schedule_event_kind(boundary);
     let captures = &creator_captures(engine, ability, linked, captures)[..];
+    let (turn_player, captures) = named_turn_player(boundary, captures)?;
+    let captures = &captures[..];
     // A scheduled set supplies the payload. The player that gates the turn
     // belongs only to the waiting registration.
     let set = captures.iter().find_map(|capture| {
@@ -443,6 +445,7 @@ fn program_event_with_cancellation(
     if registered_turn::is_ability(engine.pack.catalog(), linked) {
         registered_turn::capture_start(engine, &mut typed_captures)?;
     }
+    typed_captures.extend(turn_player.map(TypedValue::Player));
     let cancellation_cost = cancellation.map(|cancellation| {
         // The payer can also supply the turn scope and a resolution operand.
         typed_captures.push(TypedValue::Player(cancellation.payer));
@@ -463,6 +466,41 @@ fn program_event_with_cancellation(
             duration,
         },
     ))
+}
+
+/// The player whose step this boundary names, apart from the values that the
+/// payload reads. The registration keeps the player last.
+fn named_turn_player(
+    boundary: ScheduleBoundaryKind,
+    captures: &[ProgramCapture],
+) -> Result<(Option<PlayerId>, Cow<'_, [ProgramCapture]>), EngineFault> {
+    if boundary.player != Some(DurationPlayer::PermittedPlayer) {
+        return Ok((None, Cow::Borrowed(captures)));
+    }
+    let tag = vizier_rules::SCHEDULED_TURN_PLAYER_CAPTURE;
+    let player = captures
+        .iter()
+        .find_map(|capture| match &capture.value {
+            ProgramCaptureValue::Target(TargetRef::Player(player)) if capture.tag == tag => {
+                Some(*player)
+            }
+            ProgramCaptureValue::Target(_)
+            | ProgramCaptureValue::Ability(_)
+            | ProgramCaptureValue::Color(_)
+            | ProgramCaptureValue::CardName(_)
+            | ProgramCaptureValue::CreatureType(_)
+            | ProgramCaptureValue::BasicLandType(_)
+            | ProgramCaptureValue::Int(_)
+            | ProgramCaptureValue::Object(_)
+            | ProgramCaptureValue::ObjectSet(_) => None,
+        })
+        .ok_or(EngineFault::InvalidResolutionEffect)?;
+    let rest = captures
+        .iter()
+        .filter(|capture| capture.tag != tag)
+        .cloned()
+        .collect();
+    Ok((Some(player), Cow::Owned(rest)))
 }
 
 /// A registration offers every capture of its creator, such as the objects
@@ -924,12 +962,13 @@ pub(super) const fn schedule_event_kind(boundary: ScheduleBoundaryKind) -> RuleT
         (ScheduleStep::ThisTurnMainPhase, Some(DurationPlayer::EffectController)) => {
             CONTROLLER_THIS_TURN_MAIN_PHASE_SCHEDULE
         }
+        (ScheduleStep::Upkeep | ScheduleStep::End, Some(DurationPlayer::PermittedPlayer)) => {
+            object_controller_schedule_event_kind(boundary)
+        }
         // No such schedule decodes: its tag is zero.
         (
-            ScheduleStep::Upkeep
-            | ScheduleStep::EndOfCombat
+            ScheduleStep::EndOfCombat
             | ScheduleStep::ThisTurnEndOfCombat
-            | ScheduleStep::End
             | ScheduleStep::Draw
             | ScheduleStep::Cleanup
             | ScheduleStep::ThatTurnEnd
@@ -946,6 +985,7 @@ pub(super) const fn schedule_event_kind(boundary: ScheduleBoundaryKind) -> RuleT
     }
 }
 
+/// The kind of a schedule for the step of one player that it keeps last.
 const fn object_controller_schedule_event_kind(boundary: ScheduleBoundaryKind) -> RuleTag {
     match boundary.step {
         ScheduleStep::Upkeep => NEXT_CAPTURED_CONTROLLER_UPKEEP_SCHEDULE,

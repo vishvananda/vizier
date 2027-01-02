@@ -4,7 +4,9 @@ use std::collections::BTreeMap;
 
 use crate::game::evaluator::{RuntimeValue, literal_value};
 use crate::state::TypedValue;
-use vizier_rules::{ActionKind, Operation, Program, ScheduleBoundaryKind, ValueType};
+use vizier_rules::{
+    ActionKind, DurationPlayer, Operation, Program, ScheduleBoundaryKind, ValueType,
+};
 
 enum Capture {
     Object,
@@ -41,6 +43,23 @@ pub(in crate::game) fn retained_boundary<O, C>(
     program: &Program,
     values: &[TypedValue<O, C>],
 ) -> Option<ScheduleBoundaryKind> {
+    written_boundary(program, values, false)
+}
+
+/// The boundary whose producer wrote the values of a fired ability. The
+/// player who only gated the waiting registration is not among them.
+pub(in crate::game) fn fired_boundary<O, C>(
+    program: &Program,
+    values: &[TypedValue<O, C>],
+) -> Option<ScheduleBoundaryKind> {
+    written_boundary(program, values, true)
+}
+
+fn written_boundary<O, C>(
+    program: &Program,
+    values: &[TypedValue<O, C>],
+    fired: bool,
+) -> Option<ScheduleBoundaryKind> {
     if let Some(boundary) = super::chosen_pump::boundary(program, values) {
         return Some(boundary);
     }
@@ -69,6 +88,12 @@ pub(in crate::game) fn retained_boundary<O, C>(
             | Operation::ConstBool { out, .. }
             | Operation::ConstCapturedRule { out, .. }
             | Operation::AsTarget { out, .. } => {
+                integers.remove(&out.index);
+                boundaries.remove(&out.index);
+            }
+            // The owner or the controller of an object is public, and a player
+            // is no scalar that a constant could stand for.
+            Operation::Query { out, .. } if out.value_type == ValueType::Player => {
                 integers.remove(&out.index);
                 boundaries.remove(&out.index);
             }
@@ -127,7 +152,20 @@ pub(in crate::game) fn retained_boundary<O, C>(
                     || ability.value_type != ValueType::Ability
                     || !program.parameters.contains(ability)
                     || boundary.value_type != ValueType::ScheduleBoundary
-                    || captures.len() != values.len()
+                {
+                    return None;
+                }
+                let boundary = boundaries.get(&boundary.index).copied()?;
+                if boundary.player == Some(DurationPlayer::PermittedPlayer) {
+                    let gate = captures.get(&vizier_rules::SCHEDULED_TURN_PLAYER_CAPTURE)?;
+                    if !matches!(gate, Capture::Target) {
+                        return None;
+                    }
+                    if fired {
+                        captures.remove(&vizier_rules::SCHEDULED_TURN_PLAYER_CAPTURE);
+                    }
+                }
+                if captures.len() != values.len()
                     || !captures
                         .values()
                         .zip(values)
@@ -135,7 +173,7 @@ pub(in crate::game) fn retained_boundary<O, C>(
                 {
                     return None;
                 }
-                return boundaries.get(&boundary.index).copied();
+                return Some(boundary);
             }
             Operation::ValidateTarget { .. }
             | Operation::ApplyAction {

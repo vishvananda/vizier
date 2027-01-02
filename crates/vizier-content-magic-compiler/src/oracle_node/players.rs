@@ -718,8 +718,9 @@ fn owner_of(
         return lower_player(lowering, scope, &owner);
     }
     // Ownership is a property of the source's last-known incarnation,
-    // including when the source itself caused a departure trigger.
-    if matches!(object, ir::ObjectRef::Source)
+    // including when the source itself caused a departure trigger. The object
+    // of that event is then the source.
+    if matches!(object, ir::ObjectRef::Source | ir::ObjectRef::EventSubject)
         && scope.bindings.source_departed()
         && let Some(source) = scope.bindings.source_characteristics(&mut scope.emitter)
     {
