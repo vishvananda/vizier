@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MOC.grove-of-the-dreampods";
+case = "The upkeep puts the first creature card of the library onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Grove of the Dreampods"];
+covers = ["503.1a", "701.20a"];
+
+state {
+  turn { number = 3; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3e553881-bac7-4830-b739-3b8c6aa0ded6" as $p { owner = A; zone = command; }
+  zone A.planar_deck bottom_to_top { card oracle "208c0d17-de21-4441-bdf0-0c4554db02c7" as $q { owner = A; } }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $k { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $j { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m3 { owner = B; } }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}
