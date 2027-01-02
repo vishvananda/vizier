@@ -107,9 +107,26 @@ fn guarded(
     value.map(|value| (value, accepted))
 }
 
+/// The target of a declined move keeps its facts. Only a conjunction can add
+/// the answer to the offer, and it takes the entry out for its part.
+pub(super) fn refuse_declined(
+    lowering: &mut Lowering,
+    scope: &Scope,
+    condition: &ir::Condition,
+) -> Lowered<()> {
+    if declinable(scope, condition).is_none() {
+        return Ok(());
+    }
+    Err(lowering.refuse(
+        "Condition",
+        condition,
+        NodeCapability::Engine("\"this way\" of a declined move outside a conjunction"),
+    ))
+}
+
 /// "Exiled this way" of an offered move also needs that the offer was taken
 /// (rule 608.2d).
-pub(super) fn declinable(scope: &Scope, condition: &ir::Condition) -> Option<Register> {
+fn declinable(scope: &Scope, condition: &ir::Condition) -> Option<Register> {
     let ir::Condition::ObjectMatches {
         object: ir::ObjectRef::Result { result, .. },
         ..
