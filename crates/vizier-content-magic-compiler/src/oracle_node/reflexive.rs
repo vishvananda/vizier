@@ -587,8 +587,23 @@ fn created(
     } else {
         None
     };
+    // A creation for each player, and a further one, make the same ability.
+    // Each must be free of values that only one of them has.
+    let plain = tokens.is_none()
+        && (object, x, event, player) == (None, None, None, None)
+        && numbers.is_empty();
+    if scope.loop_player.is_some() && !plain {
+        return Err(refuse(
+            lowering,
+            operation,
+            "reflexive trigger for each player",
+        ));
+    }
+    if scope.scheduled.is_some() && !plain {
+        return Err(refuse(lowering, operation, "second created ability"));
+    }
     scope.keyword_actions.extend(child.keyword_actions.clone());
-    scope.scheduled = Some(Box::new(group::part(
+    let part = group::part(
         NodeAbility::Triggered(Box::new(NodeTriggered {
             condition: clause,
             trigger,
@@ -596,7 +611,13 @@ fn created(
             zones: None,
         })),
         group::PartRole::CreatedWatch(vizier_content_magic::REFLEXIVE_LINK_ROLE),
-    )));
+    );
+    // "Whenever a card is drawn this way" triggers once for each such event
+    // (rule 603.12a), and one definition serves all of them. The creation
+    // names no second payload.
+    if group::share(&mut scope.scheduled, part) != Ok(false) {
+        return Err(refuse(lowering, operation, "second created ability"));
+    }
     if let Some(tokens) = tokens {
         return token_receipt::each(scope, tokens, |scope, token| {
             let event = if reads_object { Some(token) } else { event };
@@ -810,8 +831,7 @@ fn guarded(
     Ok(())
 }
 
-/// The ability has one controller and one set of values when it creates the
-/// trigger, and the program creates it once.
+/// The ability has one controller when it creates the trigger.
 fn check_creator(
     lowering: &mut Lowering,
     scope: &Scope,
@@ -828,9 +848,7 @@ fn check_creator(
         "reflexive trigger of this resolution"
     } else if scope.mana_productions != 0 {
         "reflexive trigger in a mana ability"
-    } else if scope.scheduled.is_some() {
-        "second created ability"
-    } else if scope.loop_player.is_some() || scope.acting_player.is_some() {
+    } else if scope.acting_player.is_some() {
         "reflexive trigger for each player"
     } else if !several && scope.bindings.announces() && scope.bindings.single_target().is_none() {
         // One illegal target among several stops a delayed creation.
