@@ -1161,6 +1161,9 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
             targets: Some(targets),
             count: None,
         } => spell::spell_that_targets(lowering, players, spells, targets),
+        ir::EventSpec::ControlChanges { from, to, objects } => {
+            control_change::lower(lowering, event, (from, to), objects)
+        }
         ir::EventSpec::AttackUnblocked {
             attackers,
             defenders,
@@ -1181,7 +1184,6 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
         | ir::EventSpec::TappedForManaOf { .. }
         | ir::EventSpec::ManaAdded { .. }
         | ir::EventSpec::TargetsChosen { .. }
-        | ir::EventSpec::ControlChanges { .. }
         | ir::EventSpec::CountersOnPlayer { .. }
         | ir::EventSpec::AttacksAsGroup { .. }
         | ir::EventSpec::SpellTargeting { .. }
@@ -2784,6 +2786,9 @@ pub(super) fn once_each_turn_group(
     batch::once_each_turn_group(lowering, event)
 }
 
+mod control_change;
+#[cfg(test)]
+mod control_change_tests;
 mod copied_spell;
 use copied_spell::{cast_or_copy, copy_alone};
 
