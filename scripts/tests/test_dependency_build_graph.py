@@ -190,5 +190,57 @@ class KernelBuildGraphTests(unittest.TestCase):
         ])
 
 
+class PackageSourceTests(unittest.TestCase):
+    REGISTRY = "registry+https://github.com/rust-lang/crates.io-index"
+    COMMIT = "0123456789abcdef0123456789abcdef01234567"
+    GIT = f"git+https://example.test/protocol?rev={COMMIT}#{COMMIT}"
+
+    def failures(self, source: str | None, license: str = "Apache-2.0", git: list[str] | None = None) -> list[str]:
+        graph = {
+            "workspace_members": ["own"],
+            "packages": [
+                {"id": "own", "name": "own", "version": "0.1.0", "source": None, "license": "Apache-2.0"},
+                {"id": "other", "name": "other", "version": "1.0.0", "source": source, "license": license},
+            ],
+        }
+        return policy.package_failures(graph, {
+            "allowed_git_sources": [self.GIT] if git is None else git,
+            "allowed_license_identifiers": ["Apache-2.0", "MIT"],
+            "allowed_registry_sources": [self.REGISTRY],
+        })
+
+    def test_the_named_sources_pass(self) -> None:
+        self.assertEqual(self.failures(self.REGISTRY), [])
+        self.assertEqual(self.failures(self.GIT), [])
+
+    def test_any_other_form_of_a_named_git_source_fails(self) -> None:
+        other = "f" * 40
+        for source in [
+            f"git+https://example.test/protocol?rev={other}#{other}",
+            f"git+https://example.test/protocol?rev={self.COMMIT}#{other}",
+            f"git+https://example.test/protocol?branch=main#{self.COMMIT}",
+            f"git+https://example.test/protocol#{self.COMMIT}",
+            f"git+https://example.test/other?rev={self.COMMIT}#{self.COMMIT}",
+            None,
+        ]:
+            self.assertEqual(self.failures(source), [f"other@1.0.0: source {source!r} is not allowed"])
+
+    def test_a_git_source_needs_a_policy_entry_and_a_license(self) -> None:
+        self.assertEqual(len(self.failures(self.GIT, git=[])), 1)
+        self.assertEqual(
+            self.failures(self.GIT, license="GPL-3.0-only"),
+            ["other@1.0.0: disallowed license identifiers ['GPL-3.0-only']"],
+        )
+
+    def test_the_policy_cannot_allow_a_moving_git_source(self) -> None:
+        for source in [
+            f"git+https://example.test/protocol?branch=main#{self.COMMIT}",
+            "git+https://example.test/protocol?rev=0123456#0123456",
+            "git+https://example.test/protocol",
+        ]:
+            failures = self.failures(source, git=[source])
+            self.assertEqual(failures, [f"allowed Git source {source!r} is not pinned to a full commit"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,25 @@
+#![forbid(unsafe_code)]
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+//! Vizier at a `magic-table/v1` table.
+//!
+//! [`session::TableSession`] puts a table on top of an engine that the caller
+//! owns. [`host::VizierTableHost`] is a whole host engine made of it. Neither
+//! does input or output, or reads a clock. The `native` feature, on by
+//! default, adds the transports, a guest bot and the two binaries.
+
+mod answer;
+#[cfg(feature = "native")]
+pub mod bot;
+pub mod cards;
+mod events;
+mod handles;
+pub mod heuristic;
+pub mod host;
+#[cfg(feature = "native")]
+pub mod native;
+mod project;
+mod prompt;
+pub mod session;
+#[cfg(feature = "native")]
+pub mod shadow;

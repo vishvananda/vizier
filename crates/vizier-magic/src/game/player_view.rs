@@ -21,6 +21,9 @@ use vizier_core::{ClientCommandId, DecisionId, MatchId, PlayerId, StateRevision}
 mod bindings;
 #[path = "player_view_fence.rs"]
 mod fence;
+#[cfg(test)]
+#[path = "player_view_fence_tests.rs"]
+mod fence_tests;
 #[path = "player_view_recipe_check.rs"]
 mod recipe_check;
 pub use fence::PlayerViewFence;

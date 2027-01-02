@@ -91,4 +91,15 @@ impl MagicEngine {
             }),
         }
     }
+
+    /// The digest of the suspended command and its open choice, or `None`
+    /// when no choice is open. Each accepted answer changes it, also one that
+    /// commits no event. Unlike a fence it survives a checkpoint, so a host
+    /// can save it next to one. It covers hidden state: keep it at the host.
+    #[must_use]
+    pub fn open_choice_digest(&self) -> Option<Hash256> {
+        self.in_flight
+            .as_ref()
+            .map(crate::InFlightAction::resolved_resume_hash)
+    }
 }
