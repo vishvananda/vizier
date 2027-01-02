@@ -2678,6 +2678,72 @@ pub fn walk_after_shuffle(program: &Program) -> bool {
         && !program.operations.iter().any(bypasses_cursor)
 }
 
+/// Whether the operation is a change of a library that
+/// [`reads_library_after_change`] sees.
+#[must_use]
+pub fn changes_library(operation: &Operation) -> bool {
+    if let Operation::ForEach { operations, .. } | Operation::Simultaneous { operations, .. } =
+        operation
+    {
+        return operations.iter().any(changes_library);
+    }
+    matches!(
+        operation,
+        Operation::ApplyAction {
+            kind: ActionKind::OfferPlays
+                | ActionKind::ShuffleLibrary
+                | ActionKind::PlaceTargetAtLibraryBottom,
+            ..
+        } | Operation::ProposeEvent {
+            kind: ProposalKind::ZoneMove,
+            ..
+        } | Operation::ProposeEventWithResult {
+            kind: ProposalKind::ZoneMove,
+            ..
+        }
+    )
+}
+
+/// Whether an end of a library is selected after an offer of plays, a shuffle
+/// or a move. Only the instruction evaluator reads the library as those left
+/// it (rule 608.2c). A loop that moves a card is a change for the reads after
+/// it. A read inside a loop is not seen. The work is linear in the program.
+#[must_use]
+pub fn reads_library_after_change(program: &Program) -> bool {
+    fn follows(operations: &[Operation], changed: &mut bool) -> bool {
+        for operation in operations {
+            if let Operation::If {
+                then_operations,
+                else_operations,
+                ..
+            } = operation
+            {
+                let mut other = *changed;
+                if follows(then_operations, changed) || follows(else_operations, &mut other) {
+                    return true;
+                }
+                *changed |= other;
+            } else if *changed
+                && matches!(
+                    operation,
+                    Operation::Select {
+                        selector: SelectorKind::TopObjectsInRegion
+                            | SelectorKind::BottomObjectsInRegion,
+                        ..
+                    }
+                )
+            {
+                return true;
+            } else if changes_library(operation) {
+                *changed = true;
+            }
+        }
+        false
+    }
+
+    !program.operations.iter().any(bypasses_cursor) && follows(&program.operations, &mut false)
+}
+
 /// Whether a private look, or a reveal of the top cards of a library, follows
 /// an operation that can change those zones: earlier in the same block, in a
 /// block around it, or anywhere in a repetition that holds it. Only the

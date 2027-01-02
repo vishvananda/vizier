@@ -5,7 +5,7 @@ use super::library_top;
 use super::objects::Objects;
 use super::tests::probe_source;
 use oracle_ir_grammar::model::ir;
-use vizier_rules::{ActionKind, Operation, ProposalKind};
+use vizier_rules::{ActionKind, Operation, ProposalKind, Register};
 
 fn top() -> ir::ObjectSet {
     ir::ObjectSet::Take {
@@ -102,12 +102,25 @@ fn other_moves_of_the_top_card_keep_their_forms() {
     };
     // A move that is the whole step stays the plain move.
     assert!(none(&mut Scope::default(), &hand()));
-    // Another place in a library keeps the refusal of a later step.
+    // Another place in a library is the plain move of the committed top
+    // card, and a loop over players has none.
     assert!(none(&mut a_step(), &bottom()));
-    assert!(matches!(
-        library_top::moved(&mut Lowering::default(), &mut a_step(), &top(), &bottom()),
-        Some(Err(_))
+    let moved =
+        |scope: &mut Scope| library_top::moved(&mut Lowering::default(), scope, &top(), &bottom());
+    assert!(matches!(moved(&mut a_step()), Some(Ok(_))));
+    let mut loop_scope = a_step();
+    loop_scope.loop_player = Some((
+        0,
+        Register {
+            index: 0,
+            value_type: vizier_rules::ValueType::Player,
+        },
     ));
+    assert!(matches!(moved(&mut loop_scope), Some(Err(_))));
+    // After an offer the top card can be another card.
+    let mut offered = a_step();
+    acts(&mut offered, ActionKind::OfferPlays);
+    assert!(matches!(moved(&mut offered), Some(Err(_))));
     // A mana ability resolves at once.
     assert!(none(
         &mut Scope {
@@ -314,4 +327,69 @@ fn an_observer_of_another_player_captures_you_with_or_without_a_target() {
             "{payoff}: {program:?}"
         );
     }
+}
+
+fn program_of(type_line: &str, text: &str) -> vizier_rules::Program {
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let source = probe_source(type_line, text);
+    let (_, card) = compiler.compile_with_path(&source, &rules);
+    let card =
+        card.unwrap_or_else(|error| panic!("{error:?}: {:?}", compiler.audit_nodes(&source)));
+    card.abilities[0].program.clone()
+}
+
+#[test]
+fn a_library_end_is_read_again_after_a_shuffle() {
+    let program = program_of(
+        "Sorcery",
+        "Shuffle your library, then reveal the top card of your library. You may cast it without paying its mana cost.",
+    );
+    assert!(
+        program.operations.iter().any(|operation| matches!(
+            operation,
+            Operation::ApplyAction {
+                kind: ActionKind::OfferPlays,
+                ..
+            }
+        )),
+        "{:?}",
+        program.operations
+    );
+}
+
+/// Rules 608.2g and 608.2h. The countered spell is gone when the offer is
+/// made, so its controller is the player of the event and not a query.
+#[test]
+fn the_caster_of_a_countered_spell_is_read_from_the_event() {
+    let program = program_of(
+        "Enchantment",
+        "Whenever an opponent casts a spell from their hand, you may reveal the top card of your library. If it shares a card type with that spell, counter that spell and that opponent may cast the revealed card without paying its mana cost.",
+    );
+    let text = format!("{:?}", program.operations);
+    assert!(text.contains("OfferPlays"), "{text}");
+    assert!(!text.contains("TargetController"), "{text}");
+    assert_eq!(
+        program
+            .parameters
+            .iter()
+            .filter(|parameter| parameter.value_type == vizier_rules::ValueType::Player)
+            .count(),
+        2,
+        "{:?}",
+        program.parameters
+    );
+}
+
+/// A mana ability resolves at once (rule 605.3b), so no cursor commits the
+/// move before the count.
+#[test]
+fn a_mana_ability_does_not_choose_after_it_moves_a_card() {
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let source = probe_source(
+        "Artifact",
+        "{T}: Put the top card of your library into your graveyard. Add one mana of any color for each card in your graveyard.",
+    );
+    assert!(compiler.compile_with_path(&source, &rules).1.is_err());
 }

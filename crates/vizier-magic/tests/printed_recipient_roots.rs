@@ -50,6 +50,8 @@ mod obosh;
 mod specimen;
 #[path = "printed_recipient_roots/sporeweb.rs"]
 mod sporeweb;
+#[path = "printed_recipient_roots/swindlers_scheme.rs"]
+mod swindlers_scheme;
 #[path = "printed_recipient_roots/tithing.rs"]
 mod tithing;
 #[path = "printed_recipient_roots/training.rs"]
