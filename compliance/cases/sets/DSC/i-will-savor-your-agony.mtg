@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DSC.i-will-savor-your-agony";
+case = "I Will Savor Your Agony destroys a creature, draws a card and gains 5 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "I Will Savor Your Agony"];
+covers = ["904.9", "700.2d"];
+
+state {
+  turn { number = 3; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.scheme_deck bottom_to_top { card oracle "d218019c-b4e9-42d2-b060-a57ae4da7aa5" as $n { owner = A; } card oracle "354d3f60-15f7-4fea-ac3f-836b1e7d11d4" as $s { owner = A; } }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m3 { owner = B; } }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $s choice 0 = [1, 2, 3];
+  A choose for $s choice 0 = $b;
+  A choose for $s choice 1 = A;
+  A choose for $s choice 2 = A;
+  A pass priority;
+  B pass priority;
+}
