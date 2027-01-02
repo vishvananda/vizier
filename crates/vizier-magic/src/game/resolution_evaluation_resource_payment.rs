@@ -301,18 +301,17 @@ pub(in crate::game) mod draw_cast {
     };
     use vizier_core::{ObjectId, PlayerId};
 
+    /// Add the cards that one step of the draw gave. An instruction that draws
+    /// one card at a time (rule 121.2) keeps its other draws before the offer.
     pub(in crate::game) fn record_drawn(
         evaluation: &mut ProgramEvaluation,
         events: &[CommittedEvent],
         player: PlayerId,
     ) -> Result<(), EngineFault> {
-        let Some(EvaluationRequest::DrawCast(request)) = evaluation.requests.front_mut() else {
-            return Err(EngineFault::InvalidResolutionEffect);
-        };
-        if request.player != player || !request.drawn.is_empty() {
-            return Err(EngineFault::InvalidResolutionEffect);
-        }
-        request.drawn = events
+        let request = offer_of(evaluation)
+            .filter(|request| request.player == player)
+            .ok_or(EngineFault::InvalidResolutionEffect)?;
+        let drawn = events
             .iter()
             .filter_map(|event| match &event.kind {
                 MagicEventKind::CardsDrawn {
@@ -324,10 +323,49 @@ pub(in crate::game) mod draw_cast {
             })
             .flat_map(|cards| &cards.transitions)
             .flat_map(|transition| &transition.successors)
-            .map(|card| card.object.id)
-            .collect();
+            .map(|card| card.object.id);
+        request.drawn.extend(drawn);
         if request.drawn.len() > usize::from(request.count) {
             return Err(EngineFault::InvalidResolutionEffect);
+        }
+        Ok(())
+    }
+
+    /// The offer that waits behind the draw of the same instruction.
+    fn offer_of(evaluation: &mut ProgramEvaluation) -> Option<&mut DrawCastInstruction> {
+        evaluation.requests.iter_mut().find_map(|request| {
+            if let EvaluationRequest::DrawCast(request) = request {
+                Some(request)
+            } else {
+                None
+            }
+        })
+    }
+
+    /// Name again the cards that this instruction drew before it asked about
+    /// its next draw. The history of the turn names each drawn card, and the
+    /// resolution began after the draws up to its floor.
+    pub(in crate::game) fn restore_drawn(
+        engine: &MagicEngine,
+        evaluation: &mut ProgramEvaluation,
+        player: PlayerId,
+    ) -> Result<(), EngineFault> {
+        let Some(request) = offer_of(evaluation) else {
+            return Ok(());
+        };
+        let floor = engine
+            .active_flow()
+            .stack
+            .resolving_draw_floor
+            .ok_or(EngineFault::InvalidInFlightCursor)?;
+        let mut drawn: Vec<_> =
+            crate::game::turn_history::drawn_this_turn(engine.rules_query(), player)
+                .filter(|(ordinal, _)| *ordinal > floor)
+                .collect();
+        drawn.sort_unstable();
+        request.drawn = drawn.into_iter().map(|(_, card)| card).collect();
+        if request.player != player || request.drawn.len() > usize::from(request.count) {
+            return Err(EngineFault::InvalidInFlightCursor);
         }
         Ok(())
     }
