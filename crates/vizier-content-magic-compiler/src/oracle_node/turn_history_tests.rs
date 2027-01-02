@@ -229,3 +229,22 @@ fn a_cast_of_a_named_spell_is_read_from_the_turn() {
         "If a creature named Grizzly Bears died this turn, draw a card."
     ));
 }
+
+/// A cast ordinal whose spells take a test that no count holds is read as the
+/// place of the cast spell (rule 601.2i). The casts of another player are not
+/// counted that way.
+#[test]
+fn a_first_cast_of_tested_spells_is_the_condition_of_the_cast() {
+    let rules = crate::default_ruleset().unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let lowered = |text| {
+        let source = probe_source("Enchantment", text);
+        compiler.compile_with_path(&source, &rules).1.is_ok()
+    };
+    assert!(lowered(
+        "Whenever you cast your first outlaw spell each turn, you draw a card."
+    ));
+    assert!(!lowered(
+        "Whenever an opponent casts their first outlaw spell each turn, you draw a card."
+    ));
+}

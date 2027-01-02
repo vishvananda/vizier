@@ -659,7 +659,8 @@ fn ability_frame(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<Node
             Ok(super::group::printed_parts(parts))
         }
         ir::Ability::Triggered { .. } => {
-            let first = super::command_card::first_upkeep(lowering, ability);
+            let first = super::command_card::first_upkeep(lowering, ability)
+                .or_else(|| super::trigger::cast_place(ability));
             let ability = first.as_ref().unwrap_or(ability);
             lowering.or_by_role(|lowering, by_role| {
                 captures::with_spell_measure(lowering, |lowering| {

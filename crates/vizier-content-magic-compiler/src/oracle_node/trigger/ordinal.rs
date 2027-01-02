@@ -108,6 +108,59 @@ pub(super) fn first_for_object(
     Ok(trigger)
 }
 
+/// "Your first outlaw spell each turn" where the spells take a test that no
+/// count of casts holds. The trigger watches each such cast and asks, as its
+/// condition, for the place of that spell among the casts of the turn
+/// (rules 601.2i and 603.2). A later cast does not change the place, so the
+/// condition holds again as the ability resolves. `None` is another ability.
+pub(in crate::oracle_node) fn cast_place(ability: &ir::Ability) -> Option<ir::Ability> {
+    let mut rewritten = ability.clone();
+    let ir::Ability::Triggered {
+        event,
+        intervening_if: intervening_if @ None,
+        ..
+    } = &mut rewritten
+    else {
+        return None;
+    };
+    let ir::EventSpec::NthEachTurn {
+        event: counted,
+        test:
+            ir::NumberTest::Compare {
+                comparison: ir::Comparison::Equal,
+                value: ir::Expr::Constant(nth @ 1..),
+            },
+        count: ir::NthCount::PerPlayer,
+    } = event
+    else {
+        return None;
+    };
+    let ir::EventSpec::Spell {
+        event: ir::SpellEvent::Cast,
+        players: players @ ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+        spells,
+    } = counted.as_ref()
+    else {
+        return None;
+    };
+    if matches!(spells, ir::ObjectFilter::Any)
+        || super::super::filter::cast_qualifier(spells).is_some()
+    {
+        return None;
+    }
+    *intervening_if = Some(ir::Condition::ObjectMatches {
+        object: ir::ObjectRef::EventSubject,
+        filter: ir::ObjectFilter::NthCast {
+            ordinal: ir::Expr::Constant(*nth),
+            spells: Box::new(spells.clone()),
+            by: Some(players.clone()),
+            scope: ir::CastScope::Turn,
+        },
+    });
+    *event = (**counted).clone();
+    Some(rewritten)
+}
+
 /// The event that brings a player's count this turn to a number: the
 /// "second spell each turn" (rule 603.2).
 pub(super) fn ordinal(
