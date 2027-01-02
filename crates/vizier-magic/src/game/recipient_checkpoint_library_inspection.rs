@@ -35,16 +35,19 @@ pub(super) fn permitted_positions(
                 .map(|card| (card.handle, card.owner, card.depth)),
         );
     }
-    positions.extend(graph.announced_library_casts().into_iter().filter_map(
-        |(handle, _, _)| {
-            // The caster can differ from the owner of the library.
-            graph
-                .visible_library
-                .iter()
-                .find(|card| card.handle == handle)
-                .map(|card| (handle, card.owner, card.depth))
-        },
-    ));
+    positions.extend(
+        graph
+            .announced_library_casts()
+            .into_iter()
+            .filter_map(|(handle, _, _)| {
+                // The caster can differ from the owner of the library.
+                graph
+                    .visible_library
+                    .iter()
+                    .find(|card| card.handle == handle)
+                    .map(|card| (handle, card.owner, card.depth))
+            }),
+    );
     positions
 }
 
