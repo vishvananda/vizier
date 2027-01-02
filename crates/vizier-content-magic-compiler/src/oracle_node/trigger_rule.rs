@@ -91,10 +91,7 @@ fn own_room_abilities(abilities: &ir::ObjectFilter) -> bool {
         return false;
     };
     let room = |part: &ir::ObjectFilter| {
-        matches!(
-            part,
-            ir::ObjectFilter::OnStack(ir::StackTrait::DungeonRoom)
-        )
+        matches!(part, ir::ObjectFilter::OnStack(ir::StackTrait::DungeonRoom))
     };
     let yours = |part: &ir::ObjectFilter| {
         matches!(
