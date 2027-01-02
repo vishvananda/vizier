@@ -4,7 +4,7 @@ case = "Chaos pumps a green creature for each land you control";
 rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
-seed = 5;
+seed = 29;
 tags = ["set:OHOP", "Naya"];
 covers = ["311.7", "613.4c"];
 
@@ -19,6 +19,7 @@ state {
   card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $y { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $o { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ob { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3 { owner = A; } }
   zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m3 { owner = B; } }
 }
