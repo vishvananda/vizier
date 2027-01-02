@@ -3,7 +3,7 @@ use crate::common::{issued, issued_payment, pass, wire_pack};
 use crate::knight::{object_in, root};
 use vizier_core::{ClientCommandId, MatchId, PlayerId};
 use vizier_magic_wire::state::{
-    PhaseKind, PlayerTopology, RegionPlacement, SeatId, TopologyDescriptor, ZoneKind,
+    PlayerTopology, RegionPlacement, SeatId, TopologyDescriptor, ZoneKind,
 };
 use vizier_magic_wire::{
     EditorTurnBoundary, EditorTurnHistory, EditorZone, MagicCommand, MagicEngine, MagicOutcome,
