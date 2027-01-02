@@ -351,11 +351,14 @@ fn listed_event_values(
             }
             _ => NONE,
         },
-        // Numbers of a cast are counts.
+        // Numbers of a cast are counts, or a number of its payment.
         TriggerEventKind::SpellCast => match captures {
             [TriggerCapture::SpellCaster] => PLAYER,
             [] | [TriggerCapture::ActivatedStackAbility] => OBJECT,
-            [capture] if capture.is_spell_payment() => OBJECT,
+            [capture] if capture.is_spell_payment() => StoredEventValues {
+                amount: true,
+                ..OBJECT
+            },
             _ => NONE,
         },
         // The active player, then counts, then an attached permanent.

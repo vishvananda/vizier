@@ -781,8 +781,12 @@ pub(super) fn check_event(
         ));
     }
     // A program that reads event values by role takes no untagged number, so
-    // it cannot read the mana spent on the spell too.
-    if body.spell_payment.is_some() && EventRole::ALL.into_iter().any(named) {
+    // it names the mana spent on the spell by role too.
+    if body
+        .spell_payment
+        .is_some_and(|payment| event_parameter(&body.program, EventRole::Amount) != Some(payment))
+        && EventRole::ALL.into_iter().any(named)
+    {
         return Err(lowering.refuse(
             TYPE,
             ability,

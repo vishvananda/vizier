@@ -86,3 +86,28 @@ fn a_damage_watch_can_ask_about_the_damaged_player() {
 
 /// Rule 601.2h: the number of the payment does not take the place of the
 /// spell that it paid for.
+#[test]
+fn a_cast_trigger_can_read_the_spell_beside_its_payment() {
+    let text = "Whenever you cast a creature spell, that creature enters with X additional +1/+1 \
+                counters on it, where X is the amount of mana spent to cast it.";
+    let (card, catalog) = catalogued("Enchantment", text);
+    let stored = catalog
+        .abilities
+        .iter()
+        .find_map(|ability| ability.trigger.as_ref())
+        .expect("one trigger");
+    assert_eq!(stored.captures, [TriggerCapture::SpellManaSpent]);
+    let body = &card.abilities[0].program;
+    let spell = event_parameter(body, EventRole::Object).expect("the spell");
+    let paid = event_parameter(body, EventRole::Amount).expect("the payment");
+    assert_ne!(spell, paid);
+    // The event keeps no caster beside the payment.
+    refused(
+        "Whenever a player casts a spell, that player loses life equal to the amount of mana \
+         spent to cast that spell.",
+        "event player",
+    );
+}
+
+/// Rule 605.1b: a trigger on a tap for mana is a mana ability only when it
+/// could add mana, and only then its choice has no time.
