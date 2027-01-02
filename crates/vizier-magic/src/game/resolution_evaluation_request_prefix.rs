@@ -1032,7 +1032,8 @@ fn terminal_operation(family: Family, operation: &Operation) -> bool {
                     | ActionKind::Recruit
                     | ActionKind::Connive
                     | ActionKind::DrawThenDiscardChosen
-                    | ActionKind::LibraryTopChoiceAfterDraw,
+                    | ActionKind::LibraryTopChoiceAfterDraw
+                    | ActionKind::RevealedDraw,
                 ..
             }
         ),

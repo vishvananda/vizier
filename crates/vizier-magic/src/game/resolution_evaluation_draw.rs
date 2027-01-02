@@ -255,6 +255,7 @@ pub(in crate::game) fn rebuild_remaining_draws(
         return Err(EngineFault::InvalidInFlightCursor);
     }
     request.count = remaining;
+    super::draw_cast::restore_drawn(engine, &mut evaluation, player)?;
     Ok(evaluation)
 }
 
