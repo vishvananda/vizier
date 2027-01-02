@@ -43,15 +43,11 @@ fn attached_target(
             NodeCapability::Engine("attached permanent of this object"),
         ));
     };
-    if scope.extent != Extent::Whole
-        || slot.0 != 0
-        || *index != 0
-        || !scope.bindings.single_permanent_target()
-    {
+    if slot.0 != 0 || *index != 0 || !scope.bindings.single_permanent_target() {
         return Err(lowering.refuse(
             "ObjectRef",
             object,
-            NodeCapability::Engine("attached permanent of one of several targets or after a step"),
+            NodeCapability::Engine("attached permanent of one of several targets"),
         ));
     }
     let target = scope
@@ -62,7 +58,15 @@ fn attached_target(
             lowering.refuse("ObjectRef", object, gap)
         })?
         .register;
+    // The first effect moves the target. Its host is read before that effect,
+    // which is what its last known information holds (rule 608.2h).
+    let moved = scope.extent != Extent::Whole;
+    if moved && !scope.emitter.first_effect_moves(&[target]) {
+        let gap = NodeCapability::Engine("attached permanent after a step");
+        return Err(lowering.refuse("ObjectRef", object, gap));
+    }
     scope.emitter.require(Capability::StateQuery);
+    scope.emitter.open_block();
     let attachment = scope.emitter.register(ValueType::Object);
     scope.emitter.push(Operation::Query {
         out: attachment,
@@ -75,6 +79,13 @@ fn attached_target(
         kind: vizier_rules::QueryKind::AttachedObject,
         inputs: vec![attachment],
     });
+    for operation in scope.emitter.close_block() {
+        if moved {
+            scope.emitter.push_prelude(operation);
+        } else {
+            scope.emitter.push(operation);
+        }
+    }
     Ok(as_target(scope, host))
 }
 
