@@ -417,7 +417,10 @@ pub(super) fn subject_role(
         // object named: the cast spell, or the activated ability.
         || matches!(
             role,
-            Role::CastSpell | Role::ActivatedStackAbility | Role::AttachedActivatedStackAbility
+            Role::CastSpell
+                | Role::ActivatedStackAbility
+                | Role::AttachedActivatedStackAbility
+                | Role::StackObject
         )
             && trigger.spec.intervening_condition.is_none()
     {

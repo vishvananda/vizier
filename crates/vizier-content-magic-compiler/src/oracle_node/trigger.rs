@@ -1175,6 +1175,9 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
         ir::EventSpec::ExploresCard { objects, cards } => {
             object_act::explored_card(lowering, event, objects, cards)
         }
+        ir::EventSpec::SpellOrActivation { .. } => {
+            super::event_stack_object::cast_or_activation(lowering, event)
+        }
         ir::EventSpec::Primitive { .. }
         | ir::EventSpec::FirstEachGame(..)
         | ir::EventSpec::ZoneChangeFromElsewhere { .. }
@@ -1187,7 +1190,6 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
         | ir::EventSpec::CountersOnPlayer { .. }
         | ir::EventSpec::AttacksAsGroup { .. }
         | ir::EventSpec::SpellTargeting { .. }
-        | ir::EventSpec::SpellOrActivation { .. }
         | ir::EventSpec::PaysToActivate { .. }
         | ir::EventSpec::StateWithPlayer { .. }
         | ir::EventSpec::WithOtherObject { .. }

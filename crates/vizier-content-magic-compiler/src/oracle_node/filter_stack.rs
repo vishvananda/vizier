@@ -11,7 +11,7 @@ use crate::gather::Gather as _;
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
     CardProperty, CastZone, CastZoneOwner, KeywordFamilyFact, ObjectPredicate, ObjectStateFact,
-    StackFact, TargetedPlayers,
+    StackFact, StackManaAmount, TargetedPlayers,
 };
 
 use super::{Inputs, keywords};
@@ -433,6 +433,31 @@ pub(super) fn kind(
         T::ThisAbility => return refuse(lowering, filter, "identity of the reading ability"),
     };
     Ok(ObjectPredicate::OnStack(fact))
+}
+
+/// "By spending four or more mana": the payment that a spell or an ability on
+/// the stack keeps (rules 601.2h and 602.2b). Without the numbers that a fact
+/// keeps, or with a color, a source or a payer, the description is refused.
+pub(super) fn mana_spent(
+    lowering: &mut Lowering,
+    inputs: &Inputs,
+    filter: &ir::ObjectFilter,
+) -> Lowered<ObjectPredicate> {
+    if let ir::ObjectFilter::ManaSpent {
+        color: None,
+        sources: None,
+        payers: None,
+        comparison: ir::Comparison::GreaterOrEqual,
+        value: ir::Expr::Constant(amount),
+    } = filter
+        && inputs.reads.on_stack
+        && let Some(amount) = u8::try_from(*amount).ok().and_then(StackManaAmount::new)
+    {
+        return Ok(ObjectPredicate::OnStack(StackFact::ManaSpentAtLeast(
+            amount,
+        )));
+    }
+    refuse(lowering, filter, "record of the mana spent on an object")
 }
 
 /// "From an artifact, creature, enchantment or land": the source is one of

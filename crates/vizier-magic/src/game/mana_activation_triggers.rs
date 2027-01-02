@@ -54,6 +54,11 @@ pub(super) fn collect(
                     | crate::state::battlefield_trigger_bits::OTHER)
                     == 0
             })
+        && super::created_watchers::watching(
+            queries.query(state),
+            vizier_content_magic::TriggerEventKind::AbilityActivated,
+        )?
+        .is_empty()
     {
         return Ok(());
     }
@@ -295,30 +300,12 @@ fn collect_observation(
             .into_iter()
             .filter(|matched| !is_triggered_mana_ability(&matched.ability))
             .flat_map(|matched| {
-                let copy_stack = matched.ability.trigger.as_ref().is_some_and(|trigger| {
-                    trigger
-                        .captures
-                        .contains(&TriggerCapture::ActivatedStackAbility)
-                });
-                let captured = if copy_stack
-                    || matched.ability.trigger.as_ref().is_some_and(|trigger| {
-                        trigger.captures.contains(&TriggerCapture::ActivatedObject)
-                    }) {
-                    vec![
-                        TypedValue::Player(matched.captured_player),
-                        TypedValue::Object(if copy_stack {
-                            ObjectReference::Live(
-                                observation
-                                    .stack_object
-                                    .expect("a nonmana activation creates a stack object"),
-                            )
-                        } else {
-                            tapped.clone()
-                        }),
-                    ]
-                } else {
-                    vec![TypedValue::Player(matched.captured_player)]
-                };
+                let captured = activation_values(
+                    &matched.ability,
+                    matched.captured_player,
+                    observation,
+                    &tapped,
+                );
                 let trigger = ObservedTrigger {
                     address: query.address(),
                     ability: matched.ability,
@@ -330,7 +317,70 @@ fn collect_observation(
                 std::iter::repeat_n(trigger, matched.instances)
             }),
     );
+    // The created abilities of an activation (rule 603.7). A command activates
+    // one ability at most that uses the stack, so a watcher of the next one
+    // fires once here, and the boundary then removes it.
+    for created in super::created_watchers::watching(
+        query,
+        vizier_content_magic::TriggerEventKind::AbilityActivated,
+    )? {
+        let trigger = created
+            .ability
+            .trigger
+            .as_ref()
+            .ok_or(EngineFault::ZoneTriggerMissingMetadata)?;
+        if !matches_activation(
+            query,
+            created.ability,
+            trigger,
+            created.source,
+            created.controller,
+            observation,
+        )? {
+            continue;
+        }
+        output.push(ObservedTrigger {
+            address: query.address(),
+            ability: created.ability.clone(),
+            source: created.source.clone(),
+            controller: created.controller,
+            caused_by: observation.caused_by,
+            captured: activation_values(
+                created.ability,
+                observation.controller,
+                observation,
+                &tapped,
+            ),
+        });
+    }
     super::trigger_rule::apply_uncaused(query, output, first)
+}
+
+/// What the observer keeps of an activation: the player, then the ability on
+/// the stack or the permanent, for an ability that reads it.
+fn activation_values(
+    ability: &AbilityDefinition,
+    player: PlayerId,
+    observation: &ActivationObservation,
+    tapped: &ObjectReference,
+) -> Vec<TypedValue> {
+    let keeps = |capture: TriggerCapture| {
+        ability
+            .trigger
+            .as_ref()
+            .is_some_and(|trigger| trigger.captures.contains(&capture))
+    };
+    let mut values = vec![TypedValue::Player(player)];
+    if keeps(TriggerCapture::ActivatedStackAbility) {
+        values.push(TypedValue::Object(ObjectReference::Live(
+            observation
+                .stack_object
+                .expect("a nonmana activation creates a stack object"),
+        )));
+    } else if keeps(TriggerCapture::ActivatedObject) {
+        values.push(TypedValue::Object(tapped.clone()));
+    }
+    values
 }
 
 pub(super) fn additional_mana_units_for(
@@ -1192,7 +1242,8 @@ fn matching_activations(
         if !names_kind(query, trigger, source, observation, produced) {
             return Ok(None);
         }
-        if !matches_activation(query, ability, trigger, source, controller, observation)? {
+        let watcher = ObjectReference::Live(source);
+        if !matches_activation(query, ability, trigger, &watcher, controller, observation)? {
             return Ok(None);
         }
         let captured_player = match trigger.controller_scope {
@@ -1312,33 +1363,45 @@ fn matches_activation(
     query: RulesQuery<'_>,
     ability: &AbilityDefinition,
     trigger: &vizier_content_magic::TriggerDefinition,
-    source: ObjectId,
+    source: &ObjectReference,
     source_controller: PlayerId,
     observation: &ActivationObservation,
 ) -> Result<bool, EngineFault> {
     let filter = trigger.object_filter.as_ref().map(|predicate| {
-        super::text_words::ability_predicate(
-            query,
-            &ObjectReference::Live(source),
-            ability.id,
-            predicate,
-        )
+        // The test of a stack object reads the text of its source itself.
+        if matches!(predicate, TargetPredicate::StackObject(_)) {
+            std::borrow::Cow::Borrowed(predicate)
+        } else {
+            super::text_words::ability_predicate(query, source, ability.id, predicate)
+        }
     });
     let filter_matches = match filter.as_deref() {
         None => true,
+        // A mana ability has no object on the stack (rule 605.3b).
+        Some(predicate @ TargetPredicate::StackObject(_)) => {
+            observation.stack_object.is_some_and(|object| {
+                crate::game::query::target_matches_with_context(
+                    query,
+                    predicate,
+                    source_controller,
+                    source,
+                    None,
+                    &crate::state::TargetRef::Object(object),
+                    crate::game::query::TargetingContext::default(),
+                )
+            })
+        }
         Some(TargetPredicate::ObjectMatching {
             domain: TargetObjectDomain::Permanent,
             predicate,
             inputs,
         }) => {
             let observed = tapped_reference(query, observation.object)?;
-            let watcher = ObjectReference::Live(source);
-            let substitutions =
-                super::text_words::ability_substitutions(query, &watcher, ability.id);
+            let substitutions = super::text_words::ability_substitutions(query, source, ability.id);
             crate::game::query::bound_predicate_holds(
                 query,
                 source_controller,
-                Some(&watcher),
+                Some(source),
                 &observed,
                 (predicate, inputs),
                 &substitutions,
@@ -1410,8 +1473,9 @@ fn matches_activation(
     };
     let subject_matches = match trigger.subject {
         TriggerSubject::Any => true,
-        TriggerSubject::Source => source == observation.object,
-        TriggerSubject::AttachedObject => query.attached_object(source) == Some(observation.object),
+        TriggerSubject::Source => *source == ObjectReference::Live(observation.object),
+        TriggerSubject::AttachedObject => matches!(source, ObjectReference::Live(source)
+            if query.attached_object(*source) == Some(observation.object)),
         _ => unreachable!("validated activation-trigger subject"),
     };
     let zone_matches = observation

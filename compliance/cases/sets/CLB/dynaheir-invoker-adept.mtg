@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.CLB.dynaheir-invoker-adept";
+case = "An ability that costs three mana is not copied, the next one with eight mana is, and the one after it is not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Dynaheir, Invoker Adept"];
+covers = ["603.7b", "602.2b", "707.10c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "a968524a-3d2d-4c0c-8f66-bfbfb9ff3c36" as $dyna { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c29a04ab-4e14-45d8-a993-3fffd0e2f6eb" as $rod { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7810915f-df4d-445a-8ba8-fe6ed3abf1ae" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7810915f-df4d-445a-8ba8-fe6ed3abf1ae" as $ring2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $air { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 19 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib3 { owner = B; } }
+}
+
+actions {
+  A activate $dyna ability printed 3;
+  A activate $rod ability printed 1 targeting B;
+  A activate $ring ability printed 1 targeting B hold;
+  A pass priority; B pass priority;
+  A choose for $dyna choice 0 = $air;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $ring2 ability printed 1 targeting B;
+}

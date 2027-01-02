@@ -353,7 +353,7 @@ fn valid_once_each_turn(ability: &crate::AbilityDefinition) -> bool {
                     .shares_once_each_turn(&trigger.additional_events)
                 // A queued trigger passed its conditions before it takes a use,
                 // and the tap observer tests an event condition first.
-                && (trigger.event.admits_limit_when_queued()
+                && (trigger.event.queues_limit(&trigger.additional_events)
                     // The observer of an entry tests a cast fact before the
                     // trigger takes a use.
                     || matches!(

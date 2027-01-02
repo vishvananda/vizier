@@ -1651,6 +1651,7 @@ pub(super) fn trigger_inputs(
             ..
         }
     );
+    crate::oracle_node::event_stack_object::bind(trigger, body);
     bind_event_captures(lowering, ability, trigger, body, requested, attacked)?;
     // A later binding must not replace the capture of the card.
     if body.event_successor_read

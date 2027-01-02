@@ -291,6 +291,53 @@ fn copy_exceptions(
     })
 }
 
+/// "It" in the trigger on an activation or a cast that keeps the observed
+/// spell or ability, also after that left the stack (rule 608.2h).
+fn observed_on_stack(role: super::event_subject::Role, object: &ir::ObjectRef) -> bool {
+    role == super::event_subject::Role::StackObject
+        && matches!(
+            object,
+            ir::ObjectRef::EventStackObject | ir::ObjectRef::EventSubject
+        )
+}
+
+/// Copies of the observed spell with the exceptions `listed`, which apply
+/// only to a permanent spell where the second of `ways` says so.
+fn copy_with_exceptions(
+    lowering: &mut super::context::Lowering,
+    scope: &mut super::bindings::Scope,
+    observed: vizier_rules::Register,
+    (actor, times): (&ir::PlayerRef, &ir::Expr),
+    (may_retarget, permanent_only): (bool, bool),
+    listed: Option<crate::authoring::TokenSpec>,
+) -> super::context::Lowered<()> {
+    let count = super::values::nonnegative(lowering, scope, times)?;
+    let mut inputs = vec![observed, count];
+    let other = !matches!(actor, ir::PlayerRef::AbilityController);
+    let retarget = scope.emitter.register(vizier_rules::ValueType::Bool);
+    scope.emitter.push(vizier_rules::Operation::ConstBool {
+        out: retarget,
+        value: may_retarget,
+    });
+    inputs.push(retarget);
+    copy_options(lowering, scope, actor, other, listed, &mut inputs)?;
+    if permanent_only {
+        let guard = scope.emitter.register(vizier_rules::ValueType::Bool);
+        scope.emitter.push(vizier_rules::Operation::ConstBool {
+            out: guard,
+            value: true,
+        });
+        inputs.push(guard);
+    }
+    super::operation::apply(
+        scope,
+        vizier_rules::ActionKind::CopyStackObject,
+        inputs,
+        vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+    );
+    Ok(())
+}
+
 /// Lower one copy of a spell. A generic target register alone does not
 /// establish that the announced target is a spell on the stack.
 pub(super) fn copy_on_stack(
@@ -480,7 +527,8 @@ pub(super) fn copy_on_stack(
         scope.activated_stack_read = true;
         return Ok(());
     }
-    if names_cast_spell(scope.subject_role, object)
+    if (names_cast_spell(scope.subject_role, object)
+        || observed_on_stack(scope.subject_role, object) && listed.is_none())
         && !scope.bindings.announces()
         && colors.is_none()
     {
@@ -493,31 +541,8 @@ pub(super) fn copy_on_stack(
         // spell has its own, which must be read before any other object.
         let observed = observed_spell(scope);
         if listed.is_some() {
-            let count = super::values::nonnegative(lowering, scope, times)?;
-            let mut inputs = vec![observed, count];
-            let other = !matches!(actor, ir::PlayerRef::AbilityController);
-            let retarget = scope.emitter.register(ValueType::Bool);
-            scope.emitter.push(Operation::ConstBool {
-                out: retarget,
-                value: may_retarget,
-            });
-            inputs.push(retarget);
-            copy_options(lowering, scope, actor, other, listed, &mut inputs)?;
-            if permanent_only {
-                let guard = scope.emitter.register(ValueType::Bool);
-                scope.emitter.push(Operation::ConstBool {
-                    out: guard,
-                    value: true,
-                });
-                inputs.push(guard);
-            }
-            super::operation::apply(
-                scope,
-                ActionKind::CopyStackObject,
-                inputs,
-                vizier_rules::MAXIMUM_BOUNDED_ITEMS,
-            );
-            return Ok(());
+            let ways = (may_retarget, permanent_only);
+            return copy_with_exceptions(lowering, scope, observed, (actor, times), ways, listed);
         }
         return copy_object(
             lowering,

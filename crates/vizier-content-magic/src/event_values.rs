@@ -328,7 +328,7 @@ fn listed_event_values(
         // Numbers of a cast are counts.
         TriggerEventKind::SpellCast => match captures {
             [TriggerCapture::SpellCaster] => PLAYER,
-            [] => OBJECT,
+            [] | [TriggerCapture::ActivatedStackAbility] => OBJECT,
             [capture] if capture.is_spell_payment() => OBJECT,
             _ => NONE,
         },
