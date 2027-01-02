@@ -204,21 +204,8 @@ pub(super) fn lower_optional_keyword(
         return Some(Err(error));
     }
     Some({
-        if matches!(
-            object,
-            ir::ObjectRef::Target {
-                slot: ir::TargetSlot(0),
-                index: 0
-            }
-        ) && scope.bindings.single_permanent_target()
-            && let Some(binding) = scope.bindings.target(0, 0)
-        {
-            apply(
-                scope,
-                ActionKind::ChooseTappedState,
-                vec![binding.register],
-                1,
-            );
+        if let Some(target) = announced_permanent(scope, object) {
+            apply(scope, ActionKind::ChooseTappedState, vec![target], 1);
             Ok(())
         } else {
             Err(lowering.refuse(
@@ -230,61 +217,78 @@ pub(super) fn lower_optional_keyword(
     })
 }
 
-/// Lower a later optional tap-state action to the same scalar decisions used
-/// by the staged resolution cursor. Declining both decisions changes nothing.
-/// The program boundary verifies that every wait and its retained operands can
-/// be rebuilt before this instruction is admitted.
+/// The register of the one permanent that the ability announces, when
+/// `object` names it.
+pub(super) fn announced_permanent(scope: &Scope, object: &ir::ObjectRef) -> Option<Register> {
+    let ir::ObjectRef::Target {
+        slot: ir::TargetSlot(0),
+        index: 0,
+    } = object
+    else {
+        return None;
+    };
+    scope
+        .bindings
+        .single_permanent_target()
+        .then(|| scope.bindings.target(0, 0))
+        .flatten()
+        .map(|binding| binding.register)
+}
+
+/// Lower an optional tap-state action to the two scalar decisions used by the
+/// staged resolution cursor. Declining both decisions changes nothing. The
+/// program boundary verifies that every wait and its retained operands can be
+/// rebuilt before this instruction is admitted.
 pub(super) fn lower_staged_optional_tap_state(
     lowering: &mut Lowering,
     scope: &mut Scope,
-    operation: &ir::Operation,
-    actor: &ir::PlayerSet,
-    action: &ir::KeywordAction,
-) -> Option<Lowered<()>> {
-    let ir::KeywordAction::TapOrUntap { object } = action else {
-        return None;
+    decider: &ir::PlayerRef,
+    object: &ir::ObjectRef,
+) -> Lowered<()> {
+    let target = permanent_operand(lowering, scope, object, "tap-state target")?;
+    let player = if matches!(decider, ir::PlayerRef::AbilityController) {
+        scope.controller()
+    } else {
+        lowering.field("decider", |lowering| {
+            super::players::lower_player(lowering, scope, decider)
+        })?
     };
-    Some((|| {
-        controller_acts(lowering, operation, actor)?;
-        let target = permanent_operand(lowering, scope, object, "tap-state target")?;
-        let player = scope.controller();
-        let tapped = scope.emitter.register(ValueType::Bool);
-        let untapped = scope.emitter.register(ValueType::Bool);
-        scope.emitter.push(Operation::ConstBool {
-            out: tapped,
-            value: true,
-        });
-        scope.emitter.push(Operation::ConstBool {
-            out: untapped,
-            value: false,
-        });
-        let tap = tap_state_answer(scope, player);
-        scope.emitter.open_block();
-        apply(scope, ActionKind::SetObjectTapped, vec![target, tapped], 1);
-        let then_operations = scope.emitter.close_block();
-        scope.emitter.open_block();
-        let untap = tap_state_answer(scope, player);
-        scope.emitter.open_block();
-        apply(
-            scope,
-            ActionKind::SetObjectTapped,
-            vec![target, untapped],
-            1,
-        );
-        let untap_operations = scope.emitter.close_block();
-        scope.emitter.push(Operation::If {
-            condition: untap,
-            then_operations: untap_operations,
-            else_operations: Vec::new(),
-        });
-        let else_operations = scope.emitter.close_block();
-        scope.emitter.push(Operation::If {
-            condition: tap,
-            then_operations,
-            else_operations,
-        });
-        Ok(())
-    })())
+    let tapped = scope.emitter.register(ValueType::Bool);
+    let untapped = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::ConstBool {
+        out: tapped,
+        value: true,
+    });
+    scope.emitter.push(Operation::ConstBool {
+        out: untapped,
+        value: false,
+    });
+    let tap = tap_state_answer(scope, player);
+    scope.emitter.open_block();
+    apply(scope, ActionKind::SetObjectTapped, vec![target, tapped], 1);
+    let then_operations = scope.emitter.close_block();
+    scope.emitter.open_block();
+    let untap = tap_state_answer(scope, player);
+    scope.emitter.open_block();
+    apply(
+        scope,
+        ActionKind::SetObjectTapped,
+        vec![target, untapped],
+        1,
+    );
+    let untap_operations = scope.emitter.close_block();
+    scope.emitter.push(Operation::If {
+        condition: untap,
+        then_operations: untap_operations,
+        else_operations: Vec::new(),
+    });
+    let else_operations = scope.emitter.close_block();
+    scope.emitter.push(Operation::If {
+        condition: tap,
+        then_operations,
+        else_operations,
+    });
+    Ok(())
 }
 
 fn tap_state_answer(scope: &mut Scope, player: Register) -> Register {

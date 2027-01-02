@@ -160,25 +160,16 @@ fn staged_optional_tap_state_keeps_target_and_decline_paths() {
     let mut scope = Scope::default();
     let target = scope.emitter.target(ValueType::Target);
     scope.bindings.bind_target(0, 0, target, true);
-    let actor = ir::PlayerSet::One(ir::PlayerRef::AbilityController);
-    let action = ir::KeywordAction::TapOrUntap {
-        object: ir::ObjectRef::Target {
-            slot: ir::TargetSlot(0),
-            index: 0,
-        },
-    };
-    let operation = ir::Operation::Keyword {
-        actor: actor.clone(),
-        action: action.clone(),
+    let object = ir::ObjectRef::Target {
+        slot: ir::TargetSlot(0),
+        index: 0,
     };
     keyword_action::lower_staged_optional_tap_state(
         &mut Lowering::default(),
         &mut scope,
-        &operation,
-        &actor,
-        &action,
+        &ir::PlayerRef::AbilityController,
+        &object,
     )
-    .expect("tap-state action")
     .expect("supported target");
     let program = scope.emitter.finish(ProgramKind::Resolution);
     let [
@@ -232,26 +223,17 @@ fn staged_tap_state_rejects_an_unbound_or_nonpermanent_target() {
             let target = scope.emitter.target(ValueType::Target);
             scope.bindings.bind_target(0, 0, target, permanent);
         }
-        let actor = ir::PlayerSet::One(ir::PlayerRef::AbilityController);
-        let action = ir::KeywordAction::TapOrUntap {
-            object: ir::ObjectRef::Target {
-                slot: ir::TargetSlot(0),
-                index: 0,
-            },
-        };
-        let operation = ir::Operation::Keyword {
-            actor: actor.clone(),
-            action: action.clone(),
+        let object = ir::ObjectRef::Target {
+            slot: ir::TargetSlot(0),
+            index: 0,
         };
         assert!(
             keyword_action::lower_staged_optional_tap_state(
                 &mut Lowering::default(),
                 &mut scope,
-                &operation,
-                &actor,
-                &action,
+                &ir::PlayerRef::AbilityController,
+                &object,
             )
-            .expect("tap-state action")
             .is_err()
         );
     }
@@ -532,5 +514,37 @@ fn optional_fight_needs_a_single_permanent_group_in_the_right_slot() {
                 Operation::ApplyAction {kind: ActionKind::Fight, inputs, item_bound: 2, ..},
             ] if inputs.as_slice() == [first,*item])));
         }
+    }
+}
+
+#[test]
+fn a_tap_or_untap_beside_other_work_takes_two_questions() {
+    for (kind, text) in [
+        (
+            "Instant",
+            "You may tap or untap target creature. Then that creature's controller may pay {2}{U}. If the player does, they may copy this spell and may choose a new target for that copy.",
+        ),
+        (
+            "Enchantment",
+            "Whenever a player discards a card, you may pay {1}{U}. If you do, you may tap or untap target permanent.",
+        ),
+        (
+            "Artifact — Equipment",
+            "{3}: You may tap or untap equipped creature.\nEquip {3}",
+        ),
+        (
+            "Artifact — Equipment",
+            "As long as equipped creature is tapped, tapped creatures you control get +2/+0.\nEquip {3}",
+        ),
+        (
+            "Enchantment — Aura Curse",
+            "Enchant player\nWhenever a player attacks enchanted player with one or more creatures, that attacking player may tap or untap target permanent of their choice.",
+        ),
+    ] {
+        let audits = super::tests::audit(kind, text);
+        assert!(
+            audits.iter().all(super::AbilityAudit::admitted),
+            "{text}: {audits:?}"
+        );
     }
 }

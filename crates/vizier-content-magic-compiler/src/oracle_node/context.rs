@@ -416,6 +416,9 @@ pub struct Lowering<'a> {
     /// the caster elects (rule 702.153b), which the catalog cannot yet
     /// elect independently.
     pub repeated_casualty: bool,
+    /// The card has splice, so its spell text can follow the instructions of
+    /// another spell (rule 702.47a).
+    pub(super) spliced: bool,
     /// An optional cost of the spell takes an object: bargain or casualty.
     pub(super) optional_object_cost: bool,
     /// Exactly one Emerge declaration can supply the sacrifice receipt.

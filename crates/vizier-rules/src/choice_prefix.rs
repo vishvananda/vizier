@@ -1528,6 +1528,7 @@ fn keeps_controllers(operation: &Operation) -> bool {
                         | ActionKind::SacrificeObject
                         | ActionKind::SimultaneousSacrifice
                         | ActionKind::BatchSacrifice
+                        | ActionKind::SetObjectTapped
                         | ActionKind::CounterStackObject
                         | ActionKind::CounterStackObjectTo
                         | ActionKind::CounterTargetUnlessControllerPays

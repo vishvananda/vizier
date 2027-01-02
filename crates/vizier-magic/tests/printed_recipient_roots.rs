@@ -20,6 +20,8 @@ mod computed_color_split;
 mod crocodelf;
 #[path = "printed_recipient_roots/cry.rs"]
 mod cry;
+#[path = "printed_recipient_roots/curse_of_inertia.rs"]
+mod curse_of_inertia;
 #[path = "printed_recipient_roots/departed_name.rs"]
 mod departed_name;
 #[path = "printed_recipient_roots/destroyed_player_count.rs"]

@@ -1930,6 +1930,9 @@ fn lower_optional(
         }
         return Ok(());
     }
+    if let Some(result) = optional::staged_tap_state(lowering, scope, decider, body, sole) {
+        return result;
+    }
     if !matches!(decider, ir::PlayerRef::AbilityController) && !defender && !searcher_decides {
         return offered(lowering, scope, decider, body);
     }
@@ -1966,9 +1969,6 @@ fn lower_optional(
     }
     if let Some(cast) = super::play_cards::lower_optional(lowering, scope, decider, body) {
         return cast;
-    }
-    if let Some(result) = optional::staged_tap_state(lowering, scope, decider, body, sole) {
-        return result;
     }
     // A keyword with a built-in decline can start a spell. The frame
     // checks that the combined IR has a supported continuation before

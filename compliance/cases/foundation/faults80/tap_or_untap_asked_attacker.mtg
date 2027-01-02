@@ -1,0 +1,39 @@
+compliance = 5;
+id = "foundation.faults80.tap_or_untap_asked_attacker";
+case = "The attacking player answers both tap or untap questions while a third player watches";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:faults80-tap_or_untap_asked_attacker"];
+covers = ["608.2d", "701.26a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  mana C = {};
+  card oracle "0bbeb0ee-647b-43d3-91b3-6869d5ccb8b8" as $curse { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $r { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b3 { owner = B; } }
+  zone C.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c1 { owner = C; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c2 { owner = C; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c3 { owner = C; } }
+}
+
+actions {
+  A cast $curse targeting A;
+  A attack [] at B;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  B pass priority; C pass priority; A pass priority;
+  B pass priority; C pass priority; A pass priority;
+  B attack [$b -> A] at A hold;
+  B choose for $curse choice 0 = [$r];
+  B pass priority; C pass priority; A pass priority;
+  checkpoint;
+  B choose for $curse choice 0 = false;
+  B choose for $curse choice 0 = false;
+}

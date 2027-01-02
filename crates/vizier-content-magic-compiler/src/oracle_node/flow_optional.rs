@@ -3,9 +3,9 @@ use oracle_ir_grammar::model::ir;
 use vizier_rules::{ActionKind, Capability, Operation, ProposalKind, choice_prefix};
 
 use super::super::{
-    bindings::{Resolution, Scope},
+    bindings::{Extent, Resolution, Scope},
     body,
-    context::{Lowered, Lowering, NodeCapability},
+    context::{Lowered, Lowering, NodeCapability, same_ir},
     event_subject::Role,
     keyword_action, operation,
 };
@@ -17,23 +17,34 @@ pub(super) fn staged_tap_state(
     body: &ir::Program,
     sole: bool,
 ) -> Option<Lowered<()>> {
-    // An optional tap-state instruction can stand beside other instructions.
-    // Its two answers are scalar choices of the staged resolution cursor, which
-    // checks the complete program before admission.
-    if !sole
-        && matches!(decider, ir::PlayerRef::AbilityController)
-        && let [
-            ir::Instruction::Effect {
-                operation: operation @ ir::Operation::Keyword { actor, action },
-                ..
-            },
-        ] = body.instructions.as_slice()
-    {
-        return keyword_action::lower_staged_optional_tap_state(
-            lowering, scope, operation, actor, action,
-        );
+    // The two answers of a tap or untap are scalar choices of the staged
+    // resolution cursor, which checks the complete program before admission.
+    // The single tap-state question takes only one announced permanent, its
+    // controller's answer and a program that does nothing else.
+    let [
+        ir::Instruction::Effect {
+            operation:
+                ir::Operation::Keyword {
+                    actor: ir::PlayerSet::One(actor),
+                    action: ir::KeywordAction::TapOrUntap { object },
+                },
+            ..
+        },
+    ] = body.instructions.as_slice()
+    else {
+        return None;
+    };
+    if !same_ir(actor, decider) {
+        return None;
     }
-    None
+    let single = sole
+        && scope.extent == Extent::Whole
+        && matches!(decider, ir::PlayerRef::AbilityController)
+        // A spliced text follows the instructions of another spell.
+        && !lowering.spliced
+        && keyword_action::announced_permanent(scope, object).is_some();
+    (!single)
+        .then(|| keyword_action::lower_staged_optional_tap_state(lowering, scope, decider, object))
 }
 
 fn move_sequence(body: &ir::Program) -> bool {

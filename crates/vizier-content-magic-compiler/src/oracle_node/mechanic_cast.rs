@@ -340,6 +340,24 @@ pub(super) fn affinity(
     })))
 }
 
+/// Whether the card has splice.
+pub(super) fn splices(abilities: &[ir::Ability]) -> bool {
+    abilities.iter().any(|ability| {
+        let ability = if let ir::Ability::WithPresentation { ability, .. } = ability {
+            ability.as_ref()
+        } else {
+            ability
+        };
+        matches!(
+            ability,
+            ir::Ability::Mechanic {
+                mechanic: ir::Mechanic::SpliceOnto,
+                ..
+            }
+        )
+    })
+}
+
 /// Splice adds this card's spell text to a qualified spell (rule 702.47a).
 pub(super) fn splice(
     lowering: &mut Lowering,

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.HML.chain-stasis";
+case = "The controller of the tapped creature pays, copies Chain Stasis onto the caster's creature and untaps it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Chain Stasis"];
+covers = ["608.2c", "707.10c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "1ec365f8-bfb8-416f-b4db-868a8f5d042a" as $x { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $t { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b3 { owner = B; } }
+}
+
+actions {
+  A cast $x targeting $b;
+  A choose for $x choice 0 = true;
+  B payment auto;
+  B choose for $x choice 0 = true;
+  B choose for $x choice 0 = $t;
+  A pass priority;
+  B pass priority;
+  B choose for $x choice 0 = false;
+  B choose for $x choice 0 = true;
+}
