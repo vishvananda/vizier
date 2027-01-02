@@ -101,7 +101,11 @@ pub(super) fn mana_only_payer_matches(
     };
     matches!(
         payment.cost,
-        ResolutionPaymentCost::PerSourceCounter { .. } | ResolutionPaymentCost::DynamicGeneric(_)
+        ResolutionPaymentCost::PerSourceCounter { .. }
+            | ResolutionPaymentCost::DynamicGeneric(_)
+            // The payer announced the amount, so only its mana remains. What
+            // follows can read a zone that the payer cannot see.
+            | ResolutionPaymentCost::AnyAmount
     ) && super::triggers::resolution_trigger_player(query, ability, payment.payer) == Some(player)
         && valid_variables(query, object, choices)
 }
