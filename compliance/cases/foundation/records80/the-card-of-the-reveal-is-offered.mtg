@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.records80.the-card-of-the-reveal-is-offered";
+case = "The offer to cast names the card that this reveal exiled and no older card of exile, across its wait";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:records80-the_card_of_the_reveal_is_offered"];
+covers = ["400.7", "118.9", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "c336b735-3e6b-471e-be7a-84d7402ae2f5" as $card { owner = A; zone = hand; }
+  card oracle "4c9f5359-249e-488b-9a7e-db1a43c2b1f4" as $old { owner = A; zone = exile; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+}
