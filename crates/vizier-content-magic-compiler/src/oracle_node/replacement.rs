@@ -15,7 +15,6 @@
 //! damage dealt to a target (rule 615.7), and the prevention of all combat
 //! damage.
 
-use crate::gather::Gather as _;
 use oracle_ir_grammar::model::ir;
 use vizier_content_magic::{EntryPermanentCountBound, EntryPermanentThreshold, EntryTapException};
 use vizier_rules::{
@@ -61,9 +60,7 @@ mod entry_choices;
 mod entry_copy;
 mod entry_copy_changes;
 mod entry_hand_look;
-pub(super) use entry_choices::{
-    EntryChoice, entering_name_choice, entry_value, name_chosen_on_entering,
-};
+pub(super) use entry_choices::{EntryChoice, entry_value, name_chosen_on_entering};
 use entry_choices::{entry_choice, entry_choices};
 mod entry_program;
 mod entry_result;

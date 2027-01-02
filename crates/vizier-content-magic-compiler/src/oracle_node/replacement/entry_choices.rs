@@ -53,9 +53,7 @@ pub(in crate::oracle_node) fn name_chosen_on_entering(
 
 /// The names that the enters trigger of the source chooses from, when the
 /// choice is all that it does.
-pub(in crate::oracle_node) fn entering_name_choice(
-    ability: &ir::Ability,
-) -> Option<crate::NameRestriction> {
+fn entering_name_choice(ability: &ir::Ability) -> Option<crate::NameRestriction> {
     let mut ability = ability;
     while let ir::Ability::WithPresentation { ability: inner, .. } = ability {
         ability = inner;
