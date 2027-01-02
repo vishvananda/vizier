@@ -573,8 +573,12 @@ pub(super) fn can_be_copied(engine: &MagicEngine, source: &ObjectReference) -> O
     if !matches!(object.role, ObjectRole::Spell(_)) {
         return Some(true);
     }
-    let forbidden = super::spell_prohibition::spell_cant_be_copied(query, object.id).ok()?;
-    Some(!forbidden)
+    // The spell of an epic copy can have left the stack (rule 702.50a).
+    let characteristics = super::query::reference_characteristics(query, source)?;
+    Some(!super::spell_prohibition::spell_cant_be_copied(
+        query,
+        &characteristics,
+    ))
 }
 
 /// Whether a copy of `source` is a copy of a permanent spell, which becomes a

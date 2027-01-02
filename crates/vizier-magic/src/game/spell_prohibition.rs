@@ -10,12 +10,9 @@ use super::{EngineFault, MagicEngine, query::RulesQuery};
 /// the abilities of one object.
 pub(super) fn spell_cant_be_copied(
     query: RulesQuery<'_>,
-    spell: ObjectId,
-) -> Result<bool, EngineFault> {
-    let characteristics = query
-        .current_characteristics_shared(spell)
-        .map_err(|_| EngineFault::Characteristics)?;
-    Ok(characteristics
+    characteristics: &crate::state::CurrentCharacteristics,
+) -> bool {
+    characteristics
         .abilities
         .iter()
         .filter_map(|id| query.pack.catalog().ability(*id))
@@ -28,7 +25,7 @@ pub(super) fn spell_cant_be_copied(
                     ..
                 }
             )
-        }))
+        })
 }
 
 pub(super) fn spell_cant_be_countered(
