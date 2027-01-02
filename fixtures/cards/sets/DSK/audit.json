@@ -8,8 +8,8 @@
   },
   "card_count": 276,
   "status_counts": {
-    "parsed": 257,
-    "unsupported": 19
+    "parsed": 260,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -845,28 +845,9 @@
     {
       "name": "Growing Dread",
       "oracle_id": "aa1d8bfa-729a-4e10-8069-57a1d4f4392b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Hand That Feeds",
@@ -1016,19 +997,9 @@
     {
       "name": "Keys to the House",
       "oracle_id": "62320290-ac8e-4f92-bb06-3368f66ae0a9",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no action that locks a door]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Killer's Mask",
@@ -1131,19 +1102,9 @@
     {
       "name": "Marina Vendrell",
       "oracle_id": "5aafc6c3-14f2-45b1-bd5b-c27760d791dd",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no action that locks a door]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Marina Vendrell's Grimoire",
@@ -2230,42 +2191,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no action that locks a door]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 2195,
-      "blocked_cards": [
-        {
-          "name": "Keys to the House",
-          "oracle_id": "62320290-ac8e-4f92-bb06-3368f66ae0a9"
-        },
-        {
-          "name": "Marina Vendrell",
-          "oracle_id": "5aafc6c3-14f2-45b1-bd5b-c27760d791dd"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Keys to the House",
-          "oracle_id": "62320290-ac8e-4f92-bb06-3368f66ae0a9"
-        },
-        {
-          "name": "Marina Vendrell",
-          "oracle_id": "5aafc6c3-14f2-45b1-bd5b-c27760d791dd"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "battlefieldarrival at abilities[{number}].body.instructions[{number}].operation [engine:entry questions of a countered group with other changes]",
       "semantic_fragments": [
         "ability:activated"
@@ -2292,7 +2217,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::move at abilities[{number}].ability.cost.parts[{number}] [engine:an exile from a graveyard by more than card types]",
       "semantic_fragments": [
@@ -2325,7 +2250,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::untilnext at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration that ends at another point of a turn]",
       "semantic_fragments": [
@@ -2353,7 +2278,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countdistinct at abilities[{number}].body.instructions[{number}].condition.left [engine:distinct read of this set of types or names]",
       "semantic_fragments": [
@@ -2381,7 +2306,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::chooseone at abilities[{number}].body.instructions[{number}] [engine:no offer of only the possible options of a resolution choice]",
       "semantic_fragments": [
@@ -2412,7 +2337,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::library at abilities[{number}].body.instructions[{number}].operation [engine:attached library shuffle in this program]",
       "semantic_fragments": [
@@ -2440,7 +2365,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].power_toughness.countobjects.filter [engine:sticker or door]",
       "semantic_fragments": [
@@ -2468,7 +2393,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].condition.left.countobjects.filter [engine:sticker or door]",
       "semantic_fragments": [
@@ -2496,7 +2421,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.cost.allof[{number}].not [engine:the event's object as an operand of this test]",
       "semantic_fragments": [
@@ -2524,7 +2449,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no instruction that unlocks a door]",
       "semantic_fragments": [
@@ -2552,30 +2477,7 @@
       ]
     },
     {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Growing Dread",
-          "oracle_id": "aa1d8bfa-729a-4e10-8069-57a1d4f4392b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].abilities [engine:rule over abilities that no permanent predicate describes]",
       "semantic_fragments": [
@@ -2598,30 +2500,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Growing Dread",
-          "oracle_id": "aa1d8bfa-729a-4e10-8069-57a1d4f4392b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects.one [engine:arrival of a destroyed or library card]",
       "semantic_fragments": [
@@ -2649,7 +2528,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.recipients.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -2672,7 +2551,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:object that no operand of this test names]",
       "semantic_fragments": [
@@ -2695,7 +2574,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.player.controllerof [engine:one object of a group of targets]",
       "semantic_fragments": [
@@ -2721,7 +2600,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -2744,7 +2623,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -2767,7 +2646,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -2790,7 +2669,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:repeated exploration]",
       "semantic_fragments": [
@@ -2813,7 +2692,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2836,7 +2715,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:limited or unsupported play permission]",
       "semantic_fragments": [
@@ -2859,7 +2738,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}] [engine:no stored zone change replacement for this move]",
       "semantic_fragments": [
@@ -2882,7 +2761,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::targetabledespite at abilities[{number}].changes[{number}].rule [engine:targeting permission despite hexproof or shroud]",
       "semantic_fragments": [
@@ -2917,21 +2796,18 @@
       "ability_clauses": [
         "battlefieldarrival at abilities[{number}].body.instructions[{number}].operation [engine:entry questions of a countered group with other changes]",
         "duration::untilnext at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration that ends at another point of a turn]",
-        "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
         "expr::countdistinct at abilities[{number}].body.instructions[{number}].condition.left [engine:distinct read of this set of types or names]",
         "movementdestination::library at abilities[{number}].body.instructions[{number}].operation [engine:attached library shuffle in this program]",
         "objectfilter::allof at abilities[{number}].abilities [engine:rule over abilities that no permanent predicate describes]",
         "objectfilter::state at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].power_toughness.countobjects.filter [engine:sticker or door]",
         "objectfilter::state at abilities[{number}].condition.left.countobjects.filter [engine:sticker or door]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.cost.allof[{number}].not [engine:the event's object as an operand of this test]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.recipients.objects.one [engine:object of an instruction that records no receipt]",
         "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:object that no operand of this test names]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:looked-at cards that no register holds here]",
         "objectset::transition at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:move arrivals of an instruction that states no receipt]",
         "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:unchosen objects of this choice]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:repeated exploration]",
-        "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no action that locks a door]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no instruction that unlocks a door]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:limited or unsupported play permission]",
@@ -2939,9 +2815,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 17,
-      "complete_unlock_count": 14,
-      "score": 15721,
+      "blocked_count": 14,
+      "complete_unlock_count": 11,
+      "score": 12418,
       "blocked_cards": [
         {
           "name": "Central Elevator // Promising Stairs",
@@ -2964,23 +2840,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Growing Dread",
-          "oracle_id": "aa1d8bfa-729a-4e10-8069-57a1d4f4392b",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Hauntwoods Shrieker",
           "oracle_id": "09c275bd-8323-485e-81f6-aff1f99d0d03",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Keys to the House",
-          "oracle_id": "62320290-ac8e-4f92-bb06-3368f66ae0a9",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Marina Vendrell",
-          "oracle_id": "5aafc6c3-14f2-45b1-bd5b-c27760d791dd",
           "remaining_blocker_count": 0
         },
         {
@@ -3043,20 +2904,8 @@
           "oracle_id": "ec86a45f-046c-4aab-9b82-422c6f39142e"
         },
         {
-          "name": "Growing Dread",
-          "oracle_id": "aa1d8bfa-729a-4e10-8069-57a1d4f4392b"
-        },
-        {
           "name": "Hauntwoods Shrieker",
           "oracle_id": "09c275bd-8323-485e-81f6-aff1f99d0d03"
-        },
-        {
-          "name": "Keys to the House",
-          "oracle_id": "62320290-ac8e-4f92-bb06-3368f66ae0a9"
-        },
-        {
-          "name": "Marina Vendrell",
-          "oracle_id": "5aafc6c3-14f2-45b1-bd5b-c27760d791dd"
         },
         {
           "name": "Niko, Light of Hope",

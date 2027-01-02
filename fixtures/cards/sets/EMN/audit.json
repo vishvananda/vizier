@@ -8,8 +8,8 @@
   },
   "card_count": 208,
   "status_counts": {
-    "parsed": 203,
-    "unsupported": 5
+    "parsed": 204,
+    "unsupported": 4
   },
   "cards": [
     {
@@ -1311,28 +1311,9 @@
     {
       "name": "Tamiyo, Field Researcher",
       "oracle_id": "9cf99129-f51a-4418-a8cc-8ca2992b17fa",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.sources [engine:comparison with a set of an announcement or a rule]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.abilities[{number}].changes[{number}] [engine:offered cost of an ability outside the battlefield]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Tangleclaw Werewolf // Fibrous Entangler",
@@ -1660,52 +1641,6 @@
           "oracle_id": "3b7e7a11-bf59-413d-8796-640d17c2c1c6"
         }
       ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.sources [engine:comparison with a set of an announcement or a rule]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tamiyo, Field Researcher",
-          "oracle_id": "9cf99129-f51a-4418-a8cc-8ca2992b17fa"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.abilities[{number}].changes[{number}] [engine:offered cost of an ability outside the battlefield]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tamiyo, Field Researcher",
-          "oracle_id": "9cf99129-f51a-4418-a8cc-8ca2992b17fa"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -1716,15 +1651,13 @@
       ],
       "ability_clauses": [
         "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
-        "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.sources [engine:comparison with a set of an announcement or a rule]",
-        "objectset::costobjects at abilities[{number}].body.instructions[{number}].operation.amount.objects [engine:cost objects that the frame does not keep]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.abilities[{number}].changes[{number}] [engine:offered cost of an ability outside the battlefield]"
+        "objectset::costobjects at abilities[{number}].body.instructions[{number}].operation.amount.objects [engine:cost objects that the frame does not keep]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "score": 3304,
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2202,
       "blocked_cards": [
         {
           "name": "Foul Emissary",
@@ -1734,11 +1667,6 @@
         {
           "name": "Nahiri's Wrath",
           "oracle_id": "420091b5-b966-4233-877d-e9143481e97e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Tamiyo, Field Researcher",
-          "oracle_id": "9cf99129-f51a-4418-a8cc-8ca2992b17fa",
           "remaining_blocker_count": 0
         }
       ],
@@ -1750,10 +1678,6 @@
         {
           "name": "Nahiri's Wrath",
           "oracle_id": "420091b5-b966-4233-877d-e9143481e97e"
-        },
-        {
-          "name": "Tamiyo, Field Researcher",
-          "oracle_id": "9cf99129-f51a-4418-a8cc-8ca2992b17fa"
         }
       ]
     },

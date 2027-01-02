@@ -137,6 +137,13 @@
       "ruleset_hash": "de5da81396434261a2f44f8f33f702d5df11b29a75180dc65f0881988f65def7"
     },
     {
+      "oracle_id": "0ebe67ed-8a71-4bbc-8e58-cebbd7b2d83f",
+      "structured_import_hash": "a0cc70e1135563b19d0bc00f80bee56f2a599d06f276aa01bd079828ae6668b9",
+      "catalog_hash": "c263f7bbbec623d0d48fc71a8ddf8c227b3e262f2ed502ed0177973051dc77c8",
+      "semantic_catalog_hash": "9cb0838e7feabc2e1ab9a4b8b2f060aeea388fcf9f40937333192bb1df2514cd",
+      "ruleset_hash": "ab7c8ecc15edf323b327393fd32a98de298f83e08e1da43b1aba8061a90c3490"
+    },
+    {
       "oracle_id": "0fbe3805-b59b-47fc-ab21-f05a4aa4cfe0",
       "structured_import_hash": "40805835d2dbc5d6cf9666885fe236d6b1becd0417482a551ba6c52420a1ac79",
       "catalog_hash": "3d79815d38fa143ba4c2ab8910c2d745d748bd3449157c0f9ec78b7bcd5b3fd3",
@@ -767,6 +774,13 @@
       "ruleset_hash": "0fa8fe987f7e17e214d3e661323c05e8b983c39fc680ba8ec5f4fc45cd210aac"
     },
     {
+      "oracle_id": "5910ae7e-7a74-4296-9ae1-7fa093b4e640",
+      "structured_import_hash": "50dcb7c6b49e3d864a28e2f9d89261aaf05e74c3eb8fd275b5b046ab8602f7e1",
+      "catalog_hash": "1b05c57c1aed51d64934f98683f7ded5909ee1b5c26442dbdd710b489dd708f3",
+      "semantic_catalog_hash": "b9224cd8bc1c3866156c18e421d5f9cffc343167bd60bca6a034e084080349d5",
+      "ruleset_hash": "f5e162a30a5dbe321b83d4751ea5a497715bd86e313d9fa14b6bd4bc52f78896"
+    },
+    {
       "oracle_id": "5a970742-687f-49ed-8822-e2953f4530b6",
       "structured_import_hash": "4491cc8a96deef92cab9b95cbfe6c8a83373e9ba05d00502cfffa4b9bcf83e72",
       "catalog_hash": "672b5508dcc91eb0966a37faabec867b81d35e1fd31ab6c5a6939a2f0454cbf5",
@@ -1082,6 +1096,13 @@
       "ruleset_hash": "ec636419d28a09e3e724b7128bbc1b2eda348568a23788223af223adf985671e"
     },
     {
+      "oracle_id": "7c9d6193-1d50-4035-8c85-98c384f461be",
+      "structured_import_hash": "cfd0e731763106aaf3e708e224514fba3f54304295467748fe78a47fe4869d23",
+      "catalog_hash": "8cdc02ab9e902d8f6afa4f35de8f920dbd809e9cce829740d7a776190409d0a7",
+      "semantic_catalog_hash": "ae2304836cfbf263e819356304d18242a3f8efb538a677e02a54be036c2ea365",
+      "ruleset_hash": "4fbe40a4c85a69e9cb70c473fc3a5d1b1a42663dde6f826bd34b6b52090570cb"
+    },
+    {
       "oracle_id": "7e079dd3-3397-491f-a6c5-7be5ade687d3",
       "structured_import_hash": "e0979cf76570ed8e68aeedbdd0e6a2c3ba9d0f18d17000db71e4e4c047d1e628",
       "catalog_hash": "f8284279bc082425bd449db673bcc9820257214841466f4858f0b95432d5aa58",
@@ -1255,6 +1276,13 @@
       "catalog_hash": "da6b6ac155048a4fc427e9c9fa95adf04cec44c6f1833aa00ae0f382f1d481bd",
       "semantic_catalog_hash": "e86874fc37e51b9522c45bb9c8307534762dd1fcf1b6e6d7d77c774e0c7d7589",
       "ruleset_hash": "6fe6a4e0f50bb24344a9c8585e657ea87947c54a46d7be33f6d191148039ec3c"
+    },
+    {
+      "oracle_id": "94d5c904-6504-4df2-b242-daf88a988475",
+      "structured_import_hash": "b4b45ea0bd8e5cc87ad972d0cb4a575eed46c49d04ebde103787e77db611818c",
+      "catalog_hash": "2d4c6db1c69a312c767ba2346f6544eb71f23b5d2437b7f4769b4aa5e7cca175",
+      "semantic_catalog_hash": "aef5e85a795d77210fd1def8c61ea8efd090b5dfff809b8e59e622c72868c654",
+      "ruleset_hash": "3bfd2003b0ae8783bd938699f99ff2c0c78a54c0bd52774b496db69ba7d7b228"
     },
     {
       "oracle_id": "9516c4c1-d72d-434f-97e1-6a862434a169",
@@ -2231,6 +2259,27 @@
         "span": {
           "start": 273,
           "end": 291,
+          "text": "Doctor's companion"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "0ebe67ed-8a71-4bbc-8e58-cebbd7b2d83f",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.partner",
+        "carrier_hash": "c263f7bbbec623d0d48fc71a8ddf8c227b3e262f2ed502ed0177973051dc77c8",
+        "location": "deck-restriction.partner",
+        "span": {
+          "start": 240,
+          "end": 258,
           "text": "Doctor's companion"
         }
       },

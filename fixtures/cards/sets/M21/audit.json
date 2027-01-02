@@ -8,8 +8,8 @@
   },
   "card_count": 285,
   "status_counts": {
-    "parsed": 283,
-    "unsupported": 2
+    "parsed": 284,
+    "unsupported": 1
   },
   "cards": [
     {
@@ -281,19 +281,9 @@
     {
       "name": "Chandra, Flame's Catalyst",
       "oracle_id": "7721e800-fba6-4ae7-855e-631b2ecc8d6b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission to cast from the hand for a time]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Chandra, Heart of Fire",
@@ -2056,34 +2046,6 @@
           "oracle_id": "63f60dfc-2bc4-411f-ae53-504156fe0102"
         }
       ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission to cast from the hand for a time]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Chandra, Flame's Catalyst",
-          "oracle_id": "7721e800-fba6-4ae7-855e-631b2ecc8d6b"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Chandra, Flame's Catalyst",
-          "oracle_id": "7721e800-fba6-4ae7-855e-631b2ecc8d6b"
-        }
-      ]
     }
   ],
   "semantic_clusters": [
@@ -2093,20 +2055,14 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "instruction::optional at abilities[{number}].body.instructions[{number}] [engine:optional resolution]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission to cast from the hand for a time]"
+        "instruction::optional at abilities[{number}].body.instructions[{number}] [engine:optional resolution]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
       "blocked_cards": [
-        {
-          "name": "Chandra, Flame's Catalyst",
-          "oracle_id": "7721e800-fba6-4ae7-855e-631b2ecc8d6b",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Sanctum of All",
           "oracle_id": "63f60dfc-2bc4-411f-ae53-504156fe0102",
@@ -2114,10 +2070,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Chandra, Flame's Catalyst",
-          "oracle_id": "7721e800-fba6-4ae7-855e-631b2ecc8d6b"
-        },
         {
           "name": "Sanctum of All",
           "oracle_id": "63f60dfc-2bc4-411f-ae53-504156fe0102"

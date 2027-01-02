@@ -8,8 +8,8 @@
   },
   "card_count": 80,
   "status_counts": {
-    "parsed": 60,
-    "unsupported": 20
+    "parsed": 61,
+    "unsupported": 19
   },
   "cards": [
     {
@@ -270,7 +270,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::spelloractivation at abilities[{number}].event [engine:one observer of casts and activations]",
+          "ability_clause": "objectfilter::onstack at abilities[{number}].event.spells.anyof[{number}].allof[{number}].allof[{number}] [engine:{mana} in the cost of a stack object]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -298,19 +298,9 @@
     {
       "name": "Grandmother Goby",
       "oracle_id": "2d29c40a-4e13-4d99-bb5a-e991e385b8c2",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::triggered at abilities[{number}] [engine:the mana spent on a triggering spell beside another value of the event]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Greensleeves",
@@ -1094,34 +1084,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::triggered at abilities[{number}] [engine:the mana spent on a triggering spell beside another value of the event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Grandmother Goby",
-          "oracle_id": "2d29c40a-4e13-4d99-bb5a-e991e385b8c2"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Grandmother Goby",
-          "oracle_id": "2d29c40a-4e13-4d99-bb5a-e991e385b8c2"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::caused at abilities[{number}].event.events[{number}] [engine:cause of an event at observation]",
       "semantic_fragments": [
         "ability:activated"
@@ -1148,7 +1110,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::playernumber at abilities[{number}].limits.modifiers.condition.left [engine:starting deck size]",
       "semantic_fragments": [
@@ -1176,7 +1138,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -1204,7 +1166,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.cards [engine:cast from another player's hand]",
       "semantic_fragments": [
@@ -1232,7 +1194,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtokens at abilities[{number}].body.instructions[{number}].operation [engine:host of an aura token]",
       "semantic_fragments": [
@@ -1265,7 +1227,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::eachobject at abilities[{number}].body.instructions[{number}].operation [engine:no instruction repeated for each object of a set]",
       "semantic_fragments": [
@@ -1293,7 +1255,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -1321,7 +1283,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::tokens at abilities[{number}].ability.event [engine:no replacement of token creation]",
       "semantic_fragments": [
@@ -1349,7 +1311,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::choseextreme at abilities[{number}].body.instructions[{number}].operation.options.matching [engine:no record of an extreme choice]",
       "semantic_fragments": [
@@ -1372,7 +1334,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -1395,7 +1357,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
       "semantic_fragments": [
@@ -1418,7 +1380,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::damage at abilities[{number}].event [engine:this damaged player relation]",
       "semantic_fragments": [
@@ -1446,7 +1408,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event.events[{number}] [engine:coin flip event observer]",
       "semantic_fragments": [
@@ -1469,7 +1431,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event.events[{number}] [engine:observer of this player act]",
       "semantic_fragments": [
@@ -1492,7 +1454,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::amongplayers at abilities[{number}].body.instructions[{number}].operation.amount [engine:number that a player chose]",
       "semantic_fragments": [
@@ -1515,7 +1477,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].body [engine:no vote after another instruction of the program]",
       "semantic_fragments": [
@@ -1538,7 +1500,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::nthcast at abilities[{number}].ability.event.event.spells [engine:record of the qualities of each spell cast this turn]",
       "semantic_fragments": [
@@ -1556,6 +1518,29 @@
         {
           "name": "Yume, Chronicler of Valor",
           "oracle_id": "f6841a6f-7dd3-4976-9891-539189c0e148"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 20,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::onstack at abilities[{number}].event.spells.anyof[{number}].allof[{number}].allof[{number}] [engine:{mana} in the cost of a stack object]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Glava, Five-Advents Mage",
+          "oracle_id": "94d9a596-96b3-4fd6-b3f9-62920929c668"
         }
       ],
       "unlocked_cards": []
@@ -1861,29 +1846,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 34,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::spelloractivation at abilities[{number}].event [engine:one observer of casts and activations]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Glava, Five-Advents Mage",
-          "oracle_id": "94d9a596-96b3-4fd6-b3f9-62920929c668"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -1895,18 +1857,17 @@
       "ability_clauses": [
         "ability::conditional at abilities[{number}] [engine:rule that the engine asks without a condition]",
         "ability::static at abilities[{number}].abilities[{number}] [engine:a solved ability of another ability kind]",
-        "ability::triggered at abilities[{number}] [engine:the mana spent on a triggering spell beside another value of the event]",
         "condition::choseextreme at abilities[{number}].body.instructions[{number}].operation.options.matching [engine:no record of an extreme choice]",
         "condition::objectmatches at abilities[{number}].ability.intervening_if [engine:intervening condition of this observed event]",
         "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
         "eventspec::caused at abilities[{number}].event.events[{number}] [engine:cause of an event at observation]",
         "eventspec::player at abilities[{number}].event.events[{number}] [engine:coin flip event observer]",
         "eventspec::player at abilities[{number}].event.events[{number}] [engine:observer of this player act]",
-        "eventspec::spelloractivation at abilities[{number}].event [engine:one observer of casts and activations]",
         "expr::amongplayers at abilities[{number}].body.instructions[{number}].operation.amount [engine:number that a player chose]",
         "expr::playernumber at abilities[{number}].limits.modifiers.condition.left [engine:starting deck size]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].body [engine:no vote after another instruction of the program]",
         "objectfilter::nthcast at abilities[{number}].ability.event.event.spells [engine:record of the qualities of each spell cast this turn]",
+        "objectfilter::onstack at abilities[{number}].event.spells.anyof[{number}].allof[{number}].allof[{number}] [engine:{mana} in the cost of a stack object]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectset::anyzone at abilities[{number}].affected.objects [engine:cards in every zone]",
         "objectset::costobjects at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:paid objects that the payment did not record]",
@@ -1927,9 +1888,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 19,
-      "complete_unlock_count": 17,
-      "score": 18931,
+      "blocked_count": 18,
+      "complete_unlock_count": 16,
+      "score": 17830,
       "blocked_cards": [
         {
           "name": "Case of the Lost Witness",
@@ -1959,11 +1920,6 @@
         {
           "name": "Glava, Five-Advents Mage",
           "oracle_id": "94d9a596-96b3-4fd6-b3f9-62920929c668",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Grandmother Goby",
-          "oracle_id": "2d29c40a-4e13-4d99-bb5a-e991e385b8c2",
           "remaining_blocker_count": 0
         },
         {
@@ -2051,10 +2007,6 @@
         {
           "name": "Glava, Five-Advents Mage",
           "oracle_id": "94d9a596-96b3-4fd6-b3f9-62920929c668"
-        },
-        {
-          "name": "Grandmother Goby",
-          "oracle_id": "2d29c40a-4e13-4d99-bb5a-e991e385b8c2"
         },
         {
           "name": "Itazura, Lingering Wick",

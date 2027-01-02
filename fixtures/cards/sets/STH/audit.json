@@ -585,12 +585,15 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
+          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:several kept objects of a created trigger]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "action:create-token"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -1187,12 +1190,15 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
+      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:several kept objects of a created trigger]",
       "semantic_fragments": [
-        "ability:activated"
+        "ability:activated",
+        "action:create-token"
       ],
-      "likely_primitives": [],
-      "provisional_route": "B",
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
       "blocked_count": 1,
       "complete_unlock_count": 0,
       "prerequisite_reuse": 1,
@@ -1243,14 +1249,13 @@
       "ability_clauses": [
         "change::textof at abilities[{number}].ability.then[{number}].changes[{number}] [engine:rules text of another card]",
         "objectref::eventsubject at abilities[{number}].intervening_if.left.countobjects [engine:the object of this event at its observer]",
-        "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
         "spellcostmodifier::alternate at abilities[{number}].changes[{number}] [engine:offered cost of another player]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "score": 3304,
+      "complete_unlock_count": 2,
+      "score": 2303,
       "blocked_cards": [
         {
           "name": "Dream Halls",
@@ -1260,7 +1265,7 @@
         {
           "name": "Portcullis",
           "oracle_id": "6230c179-0263-4fa4-b0ff-f2cb621de147",
-          "remaining_blocker_count": 0
+          "remaining_blocker_count": 1
         },
         {
           "name": "Volrath's Shapeshifter",
@@ -1272,10 +1277,6 @@
         {
           "name": "Dream Halls",
           "oracle_id": "d901e17f-a5f4-49d9-8a6d-ab771949af24"
-        },
-        {
-          "name": "Portcullis",
-          "oracle_id": "6230c179-0263-4fa4-b0ff-f2cb621de147"
         },
         {
           "name": "Volrath's Shapeshifter",
@@ -1313,6 +1314,31 @@
           "oracle_id": "4baa8f05-1ef8-4770-8c66-ef5f0f02a717"
         }
       ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "ability_clauses": [
+        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:several kept objects of a created trigger]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Portcullis",
+          "oracle_id": "6230c179-0263-4fa4-b0ff-f2cb621de147",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
     }
   ]
 }

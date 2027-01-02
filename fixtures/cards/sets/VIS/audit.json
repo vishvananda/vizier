@@ -8,8 +8,8 @@
   },
   "card_count": 167,
   "status_counts": {
-    "parsed": 150,
-    "unsupported": 17
+    "parsed": 152,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -760,12 +760,15 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:object of an instruction that records no receipt]",
+          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger after a state change]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "action:create-token"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -1071,28 +1074,9 @@
     {
       "name": "Song of Blood",
       "oracle_id": "ab4b6524-3667-4db3-b5cb-1b02ee944906",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].power.countobjects [engine:action on move arrivals that no receipt holds]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}].countobjects [engine:action on move arrivals that no receipt holds]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Spider Climb",
@@ -1248,19 +1232,9 @@
     {
       "name": "Time and Tide",
       "oracle_id": "b6fee94a-30b8-415e-8567-ad03ccb1d658",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keywordeach at abilities[{number}].body.instructions[{number}].operation[{number}] [engine:phase in by effect]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Tin-Wing Chimera",
@@ -1616,34 +1590,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keywordeach at abilities[{number}].body.instructions[{number}].operation[{number}] [engine:phase in by effect]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Time and Tide",
-          "oracle_id": "b6fee94a-30b8-415e-8567-ad03ccb1d658"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Time and Tide",
-          "oracle_id": "b6fee94a-30b8-415e-8567-ad03ccb1d658"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
       "semantic_fragments": [
         "ability:activated"
@@ -1670,7 +1616,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of the untap step action]",
       "semantic_fragments": [
@@ -1704,7 +1650,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:lethal damage counted for each source]",
       "semantic_fragments": [
@@ -1737,7 +1683,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
       "semantic_fragments": [
@@ -1770,7 +1716,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::setlandtype at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:land type replacement from a chosen type]",
       "semantic_fragments": [
@@ -1793,7 +1739,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::throughnextturn at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration that ends at another point of a turn]",
       "semantic_fragments": [
@@ -1816,7 +1762,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.players.matching.left [engine:record of this event]",
       "semantic_fragments": [
@@ -1839,7 +1785,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosenfilter at abilities[{number}].ability.body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:filter that an earlier choice made]",
       "semantic_fragments": [
@@ -1862,7 +1808,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::madeby at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability.permanents.allof[{number}] [engine:record of the permanents that an ability made]",
       "semantic_fragments": [
@@ -1885,7 +1831,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::nthchosen at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:order of a choice]",
       "semantic_fragments": [
@@ -1908,30 +1854,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:object of an instruction that records no receipt]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Necromancy",
-          "oracle_id": "699b192c-f3f2-4ac5-9ca9-e35bcf08ad8a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::earlier at abilities[{number}].body.instructions[{number}].operation.objects.zone [engine:earlier objects that nothing keeps]",
       "semantic_fragments": [
@@ -1954,53 +1877,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].power.countobjects [engine:action on move arrivals that no receipt holds]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Song of Blood",
-          "oracle_id": "ab4b6524-3667-4db3-b5cb-1b02ee944906"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}].countobjects [engine:action on move arrivals that no receipt holds]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Song of Blood",
-          "oracle_id": "ab4b6524-3667-4db3-b5cb-1b02ee944906"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 21,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.recipients.players.matching.left.countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
@@ -2023,7 +1900,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseandpay at abilities[{number}].body.instructions[{number}] [engine:an untap payment of objects with this description]",
       "semantic_fragments": [
@@ -2053,7 +1930,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation[{number}] [engine:land type choice from this list]",
       "semantic_fragments": [
@@ -2079,7 +1956,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -2105,7 +1982,33 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 21,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger after a state change]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Necromancy",
+          "oracle_id": "699b192c-f3f2-4ac5-9ca9-e35bcf08ad8a"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].body.instructions[{number}].operation.changes [engine:targeting restriction for a duration]",
       "semantic_fragments": [
@@ -2146,20 +2049,16 @@
         "objectfilter::chosenfilter at abilities[{number}].ability.body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:filter that an earlier choice made]",
         "objectfilter::madeby at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability.permanents.allof[{number}] [engine:record of the permanents that an ability made]",
         "objectfilter::nthchosen at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:order of a choice]",
-        "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:object of an instruction that records no receipt]",
         "objectset::earlier at abilities[{number}].body.instructions[{number}].operation.objects.zone [engine:earlier objects that nothing keeps]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].power.countobjects [engine:action on move arrivals that no receipt holds]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}].countobjects [engine:action on move arrivals that no receipt holds]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.recipients.players.matching.left.countobjects [engine:share of one player in this action]",
         "operation::counter at abilities[{number}].body.instructions[{number}].operation [engine:a destination that depends on the countered spell]",
-        "operation::keywordeach at abilities[{number}].body.instructions[{number}].operation[{number}] [engine:phase in by effect]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 12,
-      "complete_unlock_count": 8,
-      "score": 9216,
+      "blocked_count": 10,
+      "complete_unlock_count": 5,
+      "score": 6012,
       "blocked_cards": [
         {
           "name": "Corrosion",
@@ -2184,7 +2083,7 @@
         {
           "name": "Necromancy",
           "oracle_id": "699b192c-f3f2-4ac5-9ca9-e35bcf08ad8a",
-          "remaining_blocker_count": 0
+          "remaining_blocker_count": 1
         },
         {
           "name": "Peace Talks",
@@ -2197,11 +2096,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Song of Blood",
-          "oracle_id": "ab4b6524-3667-4db3-b5cb-1b02ee944906",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Squandered Resources",
           "oracle_id": "620d0572-6d22-43e2-83a9-000e605c8a2b",
           "remaining_blocker_count": 0
@@ -2210,11 +2104,6 @@
           "name": "Teferi's Realm",
           "oracle_id": "9851d934-2e07-49c8-b08b-15f96d0f3f0c",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Time and Tide",
-          "oracle_id": "b6fee94a-30b8-415e-8567-ad03ccb1d658",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Vision Charm",
@@ -2236,24 +2125,12 @@
           "oracle_id": "a80c3af8-470e-4e95-9579-cfdf18fbdbfa"
         },
         {
-          "name": "Necromancy",
-          "oracle_id": "699b192c-f3f2-4ac5-9ca9-e35bcf08ad8a"
-        },
-        {
           "name": "Pygmy Hippo",
           "oracle_id": "0d39513a-1f05-4d9a-a772-745f4f1a3471"
         },
         {
-          "name": "Song of Blood",
-          "oracle_id": "ab4b6524-3667-4db3-b5cb-1b02ee944906"
-        },
-        {
           "name": "Squandered Resources",
           "oracle_id": "620d0572-6d22-43e2-83a9-000e605c8a2b"
-        },
-        {
-          "name": "Time and Tide",
-          "oracle_id": "b6fee94a-30b8-415e-8567-ad03ccb1d658"
         }
       ]
     },
@@ -2264,20 +2141,26 @@
         "action:create-token"
       ],
       "ability_clauses": [
+        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger after a state change]",
         "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger after an event value]"
       ],
       "likely_primitives": [
         "EffectSpec::CreateToken"
       ],
       "provisional_route": "A",
-      "blocked_count": 1,
+      "blocked_count": 2,
       "complete_unlock_count": 1,
-      "score": 1101,
+      "score": 1202,
       "blocked_cards": [
         {
           "name": "Elkin Lair",
           "oracle_id": "b3488947-7142-4e6c-9c92-2728469b3ad9",
           "remaining_blocker_count": 0
+        },
+        {
+          "name": "Necromancy",
+          "oracle_id": "699b192c-f3f2-4ac5-9ca9-e35bcf08ad8a",
+          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": [

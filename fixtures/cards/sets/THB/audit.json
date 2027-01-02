@@ -8,8 +8,8 @@
   },
   "card_count": 273,
   "status_counts": {
-    "parsed": 266,
-    "unsupported": 7
+    "parsed": 267,
+    "unsupported": 6
   },
   "cards": [
     {
@@ -771,22 +771,9 @@
     {
       "name": "Ilysian Caryatid",
       "oracle_id": "5f2be3c2-060a-43e1-b63b-9cd3c78ffcb0",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "manaproduction::chooseone at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.mana [engine:mana choice kinds]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Impending Doom",
@@ -2041,37 +2028,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "manaproduction::chooseone at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.mana [engine:mana choice kinds]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Ilysian Caryatid",
-          "oracle_id": "5f2be3c2-060a-43e1-b63b-9cd3c78ffcb0"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ilysian Caryatid",
-          "oracle_id": "5f2be3c2-060a-43e1-b63b-9cd3c78ffcb0"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::returnafter at abilities[{number}].body.instructions[{number}].operation [engine:temporary exile that is not a face-up exile until the source leaves]",
       "semantic_fragments": [
         "ability:activated",
@@ -2105,7 +2061,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::performer at abilities[{number}].body.instructions[{number}].body.actor [engine:record of the player who performed a choice]",
       "semantic_fragments": [
@@ -2133,7 +2089,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -2161,7 +2117,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no random number as a permanent enters]",
       "semantic_fragments": [
@@ -2187,7 +2143,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].changes[{number}].grantkeyword.protection.filter.test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
@@ -2210,7 +2166,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.event.spells [engine:card name chosen for a filter]",
       "semantic_fragments": [
@@ -2233,7 +2189,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -2256,7 +2212,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
       "semantic_fragments": [
@@ -2282,7 +2238,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::object at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.event [engine:no replacement of leaving the battlefield]",
       "semantic_fragments": [
@@ -2370,42 +2326,6 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "manaproduction::chooseone at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.mana [engine:mana choice kinds]",
-        "operation::choosevalue at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "score": 1202,
-      "blocked_cards": [
-        {
-          "name": "Ilysian Caryatid",
-          "oracle_id": "5f2be3c2-060a-43e1-b63b-9cd3c78ffcb0",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Medomai's Prophecy",
-          "oracle_id": "e2ea1901-68ac-4afc-adc2-ac6bc7465311",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ilysian Caryatid",
-          "oracle_id": "5f2be3c2-060a-43e1-b63b-9cd3c78ffcb0"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "action:exile",
         "action:return"
       ],
@@ -2434,6 +2354,31 @@
           "oracle_id": "d9f01177-2237-475e-ad91-114bfae077ce"
         }
       ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "ability_clauses": [
+        "operation::choosevalue at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Medomai's Prophecy",
+          "oracle_id": "e2ea1901-68ac-4afc-adc2-ac6bc7465311",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
     },
     {
       "rank": 4,

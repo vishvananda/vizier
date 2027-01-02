@@ -1373,15 +1373,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -2519,6 +2510,34 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Legion's Initiative",
+          "oracle_id": "7b23bceb-1b82-4c9c-b7c1-8e8ef4643fb0"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Legion's Initiative",
+          "oracle_id": "7b23bceb-1b82-4c9c-b7c1-8e8ef4643fb0"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
         "ability:activated"
@@ -2545,7 +2564,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::inchosendirection at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}].controlledby [engine:seating order between players]",
       "semantic_fragments": [
@@ -2573,7 +2592,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer that moves cards and reads them as the permanent enters]",
       "semantic_fragments": [
@@ -2604,7 +2623,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::beforegame at abilities[{number}] [engine:action before the game]",
       "semantic_fragments": [
@@ -2627,7 +2646,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manacolor::chosen at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana of a chosen color that nothing records]",
       "semantic_fragments": [
@@ -2645,29 +2664,6 @@
         {
           "name": "Cryptic Spires",
           "oracle_id": "6d6a25fb-0432-4c7d-b0e6-e787ddc71218"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Legion's Initiative",
-          "oracle_id": "7b23bceb-1b82-4c9c-b7c1-8e8ef4643fb0"
         }
       ],
       "unlocked_cards": []
@@ -2724,29 +2720,6 @@
     {
       "rank": 11,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Legion's Initiative",
-          "oracle_id": "7b23bceb-1b82-4c9c-b7c1-8e8ef4643fb0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
         "ability:activated"
@@ -2781,7 +2754,6 @@
         "manacolor::chosen at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana of a chosen color that nothing records]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "playerref::inchosendirection at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}].controlledby [engine:seating order between players]"
@@ -2790,7 +2762,7 @@
       "provisional_route": "B",
       "blocked_count": 7,
       "complete_unlock_count": 6,
-      "score": 6710,
+      "score": 6709,
       "blocked_cards": [
         {
           "name": "Aminatou, the Fateshifter",

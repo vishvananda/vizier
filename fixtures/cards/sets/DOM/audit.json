@@ -8,8 +8,8 @@
   },
   "card_count": 265,
   "status_counts": {
-    "parsed": 261,
-    "unsupported": 4
+    "parsed": 262,
+    "unsupported": 3
   },
   "cards": [
     {
@@ -414,28 +414,9 @@
     {
       "name": "Demonlord Belzenlok",
       "oracle_id": "667ece0e-a474-4e11-8ac4-6c8fc354457c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].instructions[{number}].condition.left.countobjects [engine:cards that a scan matched without an arrival record]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::transitionwhere at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}].countobjects [engine:action on move arrivals that no receipt holds]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Diligent Excavator",
@@ -2013,52 +1994,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].instructions[{number}].condition.left.countobjects [engine:cards that a scan matched without an arrival record]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Demonlord Belzenlok",
-          "oracle_id": "667ece0e-a474-4e11-8ac4-6c8fc354457c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::transitionwhere at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}].countobjects [engine:action on move arrivals that no receipt holds]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Demonlord Belzenlok",
-          "oracle_id": "667ece0e-a474-4e11-8ac4-6c8fc354457c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
         "ability:activated"
@@ -2080,7 +2015,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::measured at abilities[{number}].event [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -2103,7 +2038,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::scaled at abilities[{number}].changes[{number}] [engine:no multiplied spell cost]",
       "semantic_fragments": [
@@ -2134,26 +2069,19 @@
       ],
       "ability_clauses": [
         "expr::countobjects at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of a computed amount]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].instructions[{number}].condition.left.countobjects [engine:cards that a scan matched without an arrival record]",
-        "objectset::transitionwhere at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}].countobjects [engine:action on move arrivals that no receipt holds]",
         "replacementactive::battlefield at abilities[{number}].active [engine:no replacement that reads the pending amount]",
         "replacementevent::measured at abilities[{number}].event [engine:no replacement that reads the pending amount]",
         "spellcostmodifier::scaled at abilities[{number}].changes[{number}] [engine:no multiplied spell cost]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "score": 3306,
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2204,
       "blocked_cards": [
         {
           "name": "Damping Sphere",
           "oracle_id": "fd50d76c-7654-47b9-a5b6-d075874e4357",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Demonlord Belzenlok",
-          "oracle_id": "667ece0e-a474-4e11-8ac4-6c8fc354457c",
           "remaining_blocker_count": 0
         },
         {
@@ -2166,10 +2094,6 @@
         {
           "name": "Damping Sphere",
           "oracle_id": "fd50d76c-7654-47b9-a5b6-d075874e4357"
-        },
-        {
-          "name": "Demonlord Belzenlok",
-          "oracle_id": "667ece0e-a474-4e11-8ac4-6c8fc354457c"
         },
         {
           "name": "Grand Warlord Radha",

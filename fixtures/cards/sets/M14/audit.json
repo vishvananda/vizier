@@ -8,8 +8,7 @@
   },
   "card_count": 234,
   "status_counts": {
-    "parsed": 233,
-    "unsupported": 1
+    "parsed": 234
   },
   "cards": [
     {
@@ -1590,22 +1589,9 @@
     {
       "name": "Wild Ricochet",
       "oracle_id": "8c35fd11-be45-4984-bd83-6e4f3fbc47a9",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:new targets within a sequence]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Windreader Sphinx",
@@ -1664,69 +1650,6 @@
       "blockers": []
     }
   ],
-  "ranked_gaps": [
-    {
-      "rank": 1,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body [engine:new targets within a sequence]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Wild Ricochet",
-          "oracle_id": "8c35fd11-be45-4984-bd83-6e4f3fbc47a9"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Wild Ricochet",
-          "oracle_id": "8c35fd11-be45-4984-bd83-6e4f3fbc47a9"
-        }
-      ]
-    }
-  ],
-  "semantic_clusters": [
-    {
-      "rank": 1,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "program at abilities[{number}].body [engine:new targets within a sequence]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Wild Ricochet",
-          "oracle_id": "8c35fd11-be45-4984-bd83-6e4f3fbc47a9",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Wild Ricochet",
-          "oracle_id": "8c35fd11-be45-4984-bd83-6e4f3fbc47a9"
-        }
-      ]
-    }
-  ]
+  "ranked_gaps": [],
+  "semantic_clusters": []
 }

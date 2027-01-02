@@ -20,7 +20,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]",
+          "ability_clause": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger watched object]",
           "semantic_fragments": [
             "ability:activated",
             "action:create-token"
@@ -654,7 +654,7 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]",
+      "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger watched object]",
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"
@@ -1050,7 +1050,7 @@
         "action:create-token"
       ],
       "ability_clauses": [
-        "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]"
+        "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger watched object]"
       ],
       "likely_primitives": [
         "EffectSpec::CreateToken"

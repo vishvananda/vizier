@@ -1352,12 +1352,15 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:object of an instruction that records no receipt]",
+          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger after a state change]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "action:create-token"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -3335,29 +3338,6 @@
     {
       "rank": 29,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:object of an instruction that records no receipt]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Necromancy",
-          "oracle_id": "699b192c-f3f2-4ac5-9ca9-e35bcf08ad8a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 30,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not.inset [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
         "ability:activated"
@@ -3379,7 +3359,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}] [engine:temporary exile of objects that may not be permanents]",
       "semantic_fragments": [
@@ -3407,7 +3387,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3430,7 +3410,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:secret choice of a value]",
       "semantic_fragments": [
@@ -3451,6 +3431,32 @@
         {
           "name": "Stalking Leonin",
           "oracle_id": "6ec98a34-5c04-423c-98e5-8cf3047135c1"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 33,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger after a state change]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Necromancy",
+          "oracle_id": "699b192c-f3f2-4ac5-9ca9-e35bcf08ad8a"
         }
       ],
       "unlocked_cards": []
@@ -3626,7 +3632,6 @@
         "objectfilter::history at abilities[{number}].changes[{number}].filter [engine:surveil record of a card]",
         "objectfilter::madeby at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability.permanents.allof[{number}] [engine:record of the permanents that an ability made]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
-        "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:object of an instruction that records no receipt]",
         "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not.inset [engine:record of the objects that an earlier instruction affected]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:players' own objects beyond one card pile or permanent group]",
@@ -3645,8 +3650,8 @@
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 22,
-      "complete_unlock_count": 18,
-      "score": 20228,
+      "complete_unlock_count": 17,
+      "score": 19227,
       "blocked_cards": [
         {
           "name": "Aerial Extortionist",
@@ -3696,7 +3701,7 @@
         {
           "name": "Necromancy",
           "oracle_id": "699b192c-f3f2-4ac5-9ca9-e35bcf08ad8a",
-          "remaining_blocker_count": 0
+          "remaining_blocker_count": 1
         },
         {
           "name": "Nelly Borca, Impulsive Accuser",
@@ -3795,10 +3800,6 @@
         {
           "name": "Myriad Landscape",
           "oracle_id": "2549bc57-9ffb-4053-9f10-f2a5f792b845"
-        },
-        {
-          "name": "Necromancy",
-          "oracle_id": "699b192c-f3f2-4ac5-9ca9-e35bcf08ad8a"
         },
         {
           "name": "Orzhov Advokist",
@@ -3995,6 +3996,31 @@
       "rank": 7,
       "semantic_fragments": [
         "ability:activated",
+        "action:create-token"
+      ],
+      "ability_clauses": [
+        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger after a state change]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Necromancy",
+          "oracle_id": "699b192c-f3f2-4ac5-9ca9-e35bcf08ad8a",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 8,
+      "semantic_fragments": [
+        "ability:activated",
         "action:damage"
       ],
       "ability_clauses": [
@@ -4018,7 +4044,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 9,
       "semantic_fragments": [
         "ability:activated",
         "action:damage",
@@ -4046,7 +4072,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 10,
       "semantic_fragments": [
         "ability:activated",
         "action:exile",
@@ -4074,7 +4100,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 11,
       "semantic_fragments": [
         "ability:activated",
         "action:tap"

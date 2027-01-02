@@ -6,8 +6,18 @@
     "151",
     "510"
   ],
-  "import_status": "unsupported",
+  "import_status": "compiled",
   "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.damage_trigger.dies_in_damage",
+    "foundation.flow53.undying_flames_deals_the_mana_value_of_the_exiled_card"
+  ],
+  "set_cases": [
+    "set.DOM.demonlord-belzenlok",
+    "set.DOM.demonlord-belzenlok-flying",
+    "set.DOM.demonlord-belzenlok-flying-legal",
+    "set.DOM.demonlord-belzenlok-lands-only",
+    "set.DOM.demonlord-belzenlok-three",
+    "set.DOM.demonlord-belzenlok-trample"
+  ]
 }

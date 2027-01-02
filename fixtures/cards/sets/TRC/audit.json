@@ -8,8 +8,8 @@
   },
   "card_count": 336,
   "status_counts": {
-    "parsed": 317,
-    "unsupported": 19
+    "parsed": 319,
+    "unsupported": 17
   },
   "cards": [
     {
@@ -123,19 +123,9 @@
     {
       "name": "Assimilate the Wounded",
       "oracle_id": "2147101f-d24a-45bb-a141-b69ef7841f53",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::query at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.instructions[{number}].operation.objects.one [engine:no operand for the one matching card of an earlier instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Assimilation Assessor",
@@ -1339,19 +1329,9 @@
     {
       "name": "Merciful Mandate",
       "oracle_id": "201269a1-8f11-485a-a9be-6447b189b4df",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation [engine:no procedure that ends the combat phase]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mind Stone",
@@ -2863,34 +2843,6 @@
     {
       "rank": 10,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::query at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.instructions[{number}].operation.objects.one [engine:no operand for the one matching card of an earlier instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Assimilate the Wounded",
-          "oracle_id": "2147101f-d24a-45bb-a141-b69ef7841f53"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Assimilate the Wounded",
-          "oracle_id": "2147101f-d24a-45bb-a141-b69ef7841f53"
-        }
-      ]
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:new object that a cost payment made]",
       "semantic_fragments": [
         "ability:activated"
@@ -2917,7 +2869,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addphases at abilities[{number}].body.instructions[{number}].operation [engine:effect at the start of an added phase]",
       "semantic_fragments": [
@@ -2945,35 +2897,7 @@
       ]
     },
     {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation [engine:no procedure that ends the combat phase]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Merciful Mandate",
-          "oracle_id": "201269a1-8f11-485a-a9be-6447b189b4df"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Merciful Mandate",
-          "oracle_id": "201269a1-8f11-485a-a9be-6447b189b4df"
-        }
-      ]
-    },
-    {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation [engine:reflexive performed result]",
       "semantic_fragments": [
@@ -3001,7 +2925,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::tappowermultiplier at abilities[{number}].changes[{number}].rule [engine:tap cost paid with another value than power plus a bonus]",
       "semantic_fragments": [
@@ -3033,7 +2957,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "effectsubjects::objects at abilities[{number}].body.instructions[{number}].operation.affected [engine:timed rule over a set that no predicate describes]",
       "semantic_fragments": [
@@ -3056,7 +2980,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::assimilatedwith at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:assimilation record]",
       "semantic_fragments": [
@@ -3079,7 +3003,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -3102,7 +3026,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not.inset [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -3125,7 +3049,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::observed at abilities[{number}].body.instructions[{number}].operation.amount.objects [engine:looked-at cards after a move]",
       "semantic_fragments": [
@@ -3148,7 +3072,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3171,7 +3095,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:record of the objects that this instruction changed]",
       "semantic_fragments": [
@@ -3194,7 +3118,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:random choice of a value]",
       "semantic_fragments": [
@@ -3220,7 +3144,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::named at abilities[{number}].body.instructions[{number}].operation.recipients.players.one [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -3261,7 +3185,6 @@
         "objectfilter::condition at abilities[{number}].ability.condition.filter.not [engine:candidate history of another event]",
         "objectfilter::inset at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.event.zonechange.objects [engine:comparison with a set of an announcement or a rule]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
-        "objectref::query at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.instructions[{number}].operation.objects.one [engine:no operand for the one matching card of an earlier instruction]",
         "objectref::query at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:new object that a cost payment made]",
         "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not.inset [engine:record of the objects that an earlier instruction affected]",
@@ -3269,25 +3192,19 @@
         "objectset::transition at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:record of the objects that this instruction changed]",
         "operation::addphases at abilities[{number}].body.instructions[{number}].operation [engine:effect at the start of an added phase]",
-        "operation::keyword at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation [engine:no procedure that ends the combat phase]",
         "operation::reflexivetrigger at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation [engine:reflexive performed result]",
         "playerref::named at abilities[{number}].body.instructions[{number}].operation.recipients.players.one [engine:memory of a player that an earlier part named]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 18,
-      "complete_unlock_count": 17,
-      "score": 18822,
+      "blocked_count": 16,
+      "complete_unlock_count": 15,
+      "score": 16620,
       "blocked_cards": [
         {
           "name": "Alexander, Ship's Fool",
           "oracle_id": "d629311f-a7fc-4af5-91ce-5bf506a3cdb3",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Assimilate the Wounded",
-          "oracle_id": "2147101f-d24a-45bb-a141-b69ef7841f53",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Augur of Autumn",
@@ -3322,11 +3239,6 @@
         {
           "name": "Kang, Suspicious Captain",
           "oracle_id": "1ce8bc83-3cda-4ac5-ad9a-2a2a327c5193",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Merciful Mandate",
-          "oracle_id": "201269a1-8f11-485a-a9be-6447b189b4df",
           "remaining_blocker_count": 0
         },
         {
@@ -3372,10 +3284,6 @@
       ],
       "unlocked_cards": [
         {
-          "name": "Assimilate the Wounded",
-          "oracle_id": "2147101f-d24a-45bb-a141-b69ef7841f53"
-        },
-        {
           "name": "Augur of Autumn",
           "oracle_id": "9e774188-caa1-4b62-b9cc-547f8e444b7f"
         },
@@ -3402,10 +3310,6 @@
         {
           "name": "Kang, Suspicious Captain",
           "oracle_id": "1ce8bc83-3cda-4ac5-ad9a-2a2a327c5193"
-        },
-        {
-          "name": "Merciful Mandate",
-          "oracle_id": "201269a1-8f11-485a-a9be-6447b189b4df"
         },
         {
           "name": "Path of Ancestry",

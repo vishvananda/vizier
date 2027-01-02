@@ -8,8 +8,8 @@
   },
   "card_count": 40,
   "status_counts": {
-    "parsed": 29,
-    "unsupported": 11
+    "parsed": 30,
+    "unsupported": 10
   },
   "cards": [
     {
@@ -310,19 +310,9 @@
     {
       "name": "Prahv",
       "oracle_id": "34a31865-b701-4ce1-8912-29fc41ecdda3",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::prohibit at abilities[{number}].then[{number}].changes[{number}] [engine:no attack prohibition of a player]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Quicksilver Sea",
@@ -346,7 +336,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]",
+          "ability_clause": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger watched object]",
           "semantic_fragments": [
             "ability:activated",
             "action:create-token"
@@ -550,7 +540,7 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]",
+      "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger watched object]",
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"
@@ -637,34 +627,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::prohibit at abilities[{number}].then[{number}].changes[{number}] [engine:no attack prohibition of a player]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Prahv",
-          "oracle_id": "34a31865-b701-4ce1-8912-29fc41ecdda3"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Prahv",
-          "oracle_id": "34a31865-b701-4ce1-8912-29fc41ecdda3"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::object at abilities[{number}] [engine:no replacement of this untap]",
       "semantic_fragments": [
         "ability:activated",
@@ -696,7 +658,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firstforobjecteachturn at abilities[{number}].event [engine:turn history of the events of one object]",
       "semantic_fragments": [
@@ -719,7 +681,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation.placements[{number}] [binding:counter division]",
       "semantic_fragments": [
@@ -742,7 +704,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:history of a combat or of the game]",
       "semantic_fragments": [
@@ -768,7 +730,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -791,7 +753,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]",
       "semantic_fragments": [
@@ -817,7 +779,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordaccess at abilities[{number}].ability.changes[{number}] [engine:keyword action from another zone]",
       "semantic_fragments": [
@@ -840,7 +802,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -866,7 +828,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
       "semantic_fragments": [
@@ -894,7 +856,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.recipients.objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -930,24 +892,18 @@
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no reversal of the turn order]",
         "playerrule::keywordaccess at abilities[{number}].ability.changes[{number}] [engine:keyword action from another zone]",
         "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
-        "playerrule::prohibit at abilities[{number}].then[{number}].changes[{number}] [engine:no attack prohibition of a player]",
         "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.recipients.objects.zone.scope [engine:objects of another zone for this instruction]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 6,
-      "complete_unlock_count": 5,
-      "score": 5608,
+      "blocked_count": 5,
+      "complete_unlock_count": 4,
+      "score": 4507,
       "blocked_cards": [
         {
           "name": "Grand Ossuary",
           "oracle_id": "fb9651f5-1aec-4812-a044-3c1b60e6651f",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Prahv",
-          "oracle_id": "34a31865-b701-4ce1-8912-29fc41ecdda3",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Stensia",
@@ -971,10 +927,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Prahv",
-          "oracle_id": "34a31865-b701-4ce1-8912-29fc41ecdda3"
-        },
         {
           "name": "Stensia",
           "oracle_id": "38bdd034-0375-403c-97ca-6f93a5e12e54"
@@ -1032,7 +984,7 @@
         "action:create-token"
       ],
       "ability_clauses": [
-        "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]"
+        "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger watched object]"
       ],
       "likely_primitives": [
         "EffectSpec::CreateToken"

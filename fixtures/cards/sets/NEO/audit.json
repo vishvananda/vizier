@@ -1206,17 +1206,12 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "costpart::move at abilities[{number}].cost.parts[{number}] [engine:an exile cost of a permanent by more than its types]",
+          "ability_clause": "costpart::move at abilities[{number}].cost.parts[{number}] [slot:casting movement destination]",
           "semantic_fragments": [
-            "ability:activated",
-            "action:exile",
-            "proposal:zone-move"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "ProposalKind::ZoneMove",
-            "RegionKind::Exile"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         },
         {
           "gap_kind": "unsupported_syntax",
@@ -2564,17 +2559,12 @@
     {
       "rank": 13,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "costpart::move at abilities[{number}].cost.parts[{number}] [engine:an exile cost of a permanent by more than its types]",
+      "normalized_template": "costpart::move at abilities[{number}].cost.parts[{number}] [slot:casting movement destination]",
       "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "proposal:zone-move"
+        "ability:activated"
       ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
+      "likely_primitives": [],
+      "provisional_route": "B",
       "blocked_count": 1,
       "complete_unlock_count": 0,
       "prerequisite_reuse": 1,
@@ -2718,6 +2708,7 @@
       ],
       "ability_clauses": [
         "activationcostchange::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
+        "costpart::move at abilities[{number}].cost.parts[{number}] [slot:casting movement destination]",
         "eventspec::firsteachturn at abilities[{number}].event [engine:turn history of object events]",
         "expr::asof at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].power.multiply[{number}] [engine:number at an earlier moment]",
         "expr::asof at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:number at an earlier moment]",
@@ -2734,8 +2725,8 @@
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 12,
-      "complete_unlock_count": 9,
-      "score": 10213,
+      "complete_unlock_count": 10,
+      "score": 11214,
       "blocked_cards": [
         {
           "name": "Cloudsteel Kirin",
@@ -2775,7 +2766,7 @@
         {
           "name": "Mechtitan Core",
           "oracle_id": "f1eb489d-104c-4801-b6d2-3f1a7ee73a75",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Mindlink Mech",
@@ -2826,6 +2817,10 @@
         {
           "name": "Lethal Exploit",
           "oracle_id": "61dfb656-1cdd-4ab3-b533-93718cc66b15"
+        },
+        {
+          "name": "Mechtitan Core",
+          "oracle_id": "f1eb489d-104c-4801-b6d2-3f1a7ee73a75"
         },
         {
           "name": "Mindlink Mech",
@@ -2905,7 +2900,6 @@
         "action:exile"
       ],
       "ability_clauses": [
-        "costpart::move at abilities[{number}].cost.parts[{number}] [engine:an exile cost of a permanent by more than its types]",
         "movementdestination::exile at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.destination [engine:face down exile by a resolving move]"
       ],
       "likely_primitives": [
@@ -2913,15 +2907,10 @@
         "RegionKind::Exile"
       ],
       "provisional_route": "D",
-      "blocked_count": 2,
+      "blocked_count": 1,
       "complete_unlock_count": 0,
-      "score": 202,
+      "score": 101,
       "blocked_cards": [
-        {
-          "name": "Mechtitan Core",
-          "oracle_id": "f1eb489d-104c-4801-b6d2-3f1a7ee73a75",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "The Dragon-Kami Reborn // Dragon-Kami's Egg",
           "oracle_id": "c3a46eb3-38d9-4f47-9b71-26c9ea7ef1ce",

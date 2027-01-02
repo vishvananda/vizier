@@ -5,8 +5,17 @@
   "collector_numbers": [
     "162"
   ],
-  "import_status": "unsupported",
+  "import_status": "compiled",
   "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.stack_copies.retarget_spell_to_chosen",
+    "foundation.targeted-spell-copy.twincast-opponents-spell"
+  ],
+  "set_cases": [
+    "set.LRW.wild-ricochet",
+    "set.LRW.wild-ricochet-creature",
+    "set.LRW.wild-ricochet-instant",
+    "set.LRW.wild-ricochet-keep",
+    "set.LRW.wild-ricochet-sorcery"
+  ]
 }

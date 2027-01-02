@@ -2441,15 +2441,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:permission to cast from the hand for a time]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -3145,29 +3136,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 28,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:permission to cast from the hand for a time]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Yusri, Fortune's Flame",
-          "oracle_id": "2c0a0a7d-b12f-47c8-a6a6-d046f999ec6b"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -3195,14 +3163,13 @@
         "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:a payment inside another payment decision]",
         "operation::reorderlibrary at abilities[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
         "operation::takespell at abilities[{number}].body.instructions[{number}].operation [engine:no control change of a spell on the stack]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:permission to cast from the hand for a time]",
         "program at abilities[{number}].body [engine:shuffle within a sequence]"
       ],
       "likely_primitives": [],
       "provisional_route": "E",
       "blocked_count": 12,
       "complete_unlock_count": 7,
-      "score": 8220,
+      "score": 8219,
       "blocked_cards": [
         {
           "name": "Abundant Harvest",
@@ -3440,7 +3407,7 @@
         {
           "name": "Yusri, Fortune's Flame",
           "oracle_id": "2c0a0a7d-b12f-47c8-a6a6-d046f999ec6b",
-          "remaining_blocker_count": 4
+          "remaining_blocker_count": 3
         }
       ],
       "unlocked_cards": []

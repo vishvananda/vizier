@@ -8,8 +8,8 @@
   },
   "card_count": 272,
   "status_counts": {
-    "parsed": 258,
-    "unsupported": 14
+    "parsed": 259,
+    "unsupported": 13
   },
   "cards": [
     {
@@ -1993,19 +1993,9 @@
     {
       "name": "Voldaren Bloodcaster // Bloodbat Summoner",
       "oracle_id": "a720f3d3-c2d7-4e50-8cc6-600120380e9c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::player at abilities[{number}].event [engine:object of this player act at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Voldaren Epicure",
@@ -2215,34 +2205,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::player at abilities[{number}].event [engine:object of this player act at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Voldaren Bloodcaster // Bloodbat Summoner",
-          "oracle_id": "a720f3d3-c2d7-4e50-8cc6-600120380e9c"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Voldaren Bloodcaster // Bloodbat Summoner",
-          "oracle_id": "a720f3d3-c2d7-4e50-8cc6-600120380e9c"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::sharedvalues at abilities[{number}].amount [engine:values that objects share]",
       "semantic_fragments": [
         "ability:activated"
@@ -2269,7 +2231,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].affected.objects.zone.filter.enchantedby [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -2297,7 +2259,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].then[{number}].body.body.instructions[{number}].operation [engine:reflexive performed result]",
       "semantic_fragments": [
@@ -2325,7 +2287,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:no play permission has these operands]",
       "semantic_fragments": [
@@ -2353,7 +2315,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}].body.instructions[{number}].operation.abilities[{number}] [engine:emblem trigger capture]",
       "semantic_fragments": [
@@ -2376,7 +2338,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "distinctproperty::landtypes at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.allof[{number}].not [engine:shared land type]",
       "semantic_fragments": [
@@ -2399,7 +2361,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::attackswith at abilities[{number}].event [engine:declaration that relates one attacker to the others]",
       "semantic_fragments": [
@@ -2422,7 +2384,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.objects [engine:entry restriction by this fact of the entering permanent]",
       "semantic_fragments": [
@@ -2445,7 +2407,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
       "semantic_fragments": [
@@ -2468,7 +2430,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventother at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
       "semantic_fragments": [
@@ -2491,7 +2453,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].operation.objects [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -2514,7 +2476,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].unpaid.body.instructions[{number}].operation.objects.one [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -2537,7 +2499,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2560,7 +2522,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2583,7 +2545,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::gameeffect at abilities[{number}].unpaid.body.instructions[{number}].operation [engine:unpreventable damage for another time than this turn]",
       "semantic_fragments": [
@@ -2613,7 +2575,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:value of the first ability]",
       "semantic_fragments": [
@@ -2636,7 +2598,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2659,7 +2621,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -2685,7 +2647,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]",
       "semantic_fragments": [
@@ -2723,7 +2685,6 @@
         "distinctproperty::landtypes at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.allof[{number}].not [engine:shared land type]",
         "eventspec::attackswith at abilities[{number}].event [engine:declaration that relates one attacker to the others]",
         "eventspec::player at abilities[{number}].event [engine:land that a play observation does not name]",
-        "eventspec::player at abilities[{number}].event [engine:object of this player act at its observer]",
         "expr::sharedvalues at abilities[{number}].amount [engine:values that objects share]",
         "objectfilter::allof at abilities[{number}].event.objects [engine:entry restriction by this fact of the entering permanent]",
         "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
@@ -2740,9 +2701,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 14,
-      "complete_unlock_count": 12,
-      "score": 13419,
+      "blocked_count": 13,
+      "complete_unlock_count": 11,
+      "score": 12318,
       "blocked_cards": [
         {
           "name": "Alchemist's Gambit",
@@ -2805,11 +2766,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Voldaren Bloodcaster // Bloodbat Summoner",
-          "oracle_id": "a720f3d3-c2d7-4e50-8cc6-600120380e9c",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Voltaic Visionary // Volt-Charged Berserker",
           "oracle_id": "8ffe9e3f-fd9f-4d8b-9467-4cd301e3c8b4",
           "remaining_blocker_count": 0
@@ -2855,10 +2811,6 @@
         {
           "name": "Radiant Grace // Radiant Restraints",
           "oracle_id": "93cddbad-92ef-4b30-a0e7-981aee714bce"
-        },
-        {
-          "name": "Voldaren Bloodcaster // Bloodbat Summoner",
-          "oracle_id": "a720f3d3-c2d7-4e50-8cc6-600120380e9c"
         },
         {
           "name": "Voltaic Visionary // Volt-Charged Berserker",

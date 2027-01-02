@@ -8,8 +8,8 @@
   },
   "card_count": 286,
   "status_counts": {
-    "parsed": 273,
-    "unsupported": 13
+    "parsed": 274,
+    "unsupported": 12
   },
   "cards": [
     {
@@ -1068,19 +1068,9 @@
     {
       "name": "Lucius the Eternal",
       "oracle_id": "fa726aac-f4ae-4e34-ac08-36c1f50215f3",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::transition at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Lychguard",
@@ -1104,7 +1094,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::spelloractivation at abilities[{number}].ability.body.instructions[{number}].operation.event [engine:one observer of casts and activations]",
+          "ability_clause": "objectfilter::onstack at abilities[{number}].ability.body.instructions[{number}].operation.event.abilities [engine:an observed activation that can be of a mana ability]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2258,34 +2248,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::transition at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Lucius the Eternal",
-          "oracle_id": "fa726aac-f4ae-4e34-ac08-36c1f50215f3"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Lucius the Eternal",
-          "oracle_id": "fa726aac-f4ae-4e34-ac08-36c1f50215f3"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
         "ability:activated"
@@ -2312,7 +2274,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:a payment that moves these objects]",
       "semantic_fragments": [
@@ -2340,7 +2302,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
       "semantic_fragments": [
@@ -2368,7 +2330,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability [engine:no event body of this shape]",
       "semantic_fragments": [
@@ -2396,7 +2358,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body [engine:shuffle within a sequence]",
       "semantic_fragments": [
@@ -2424,7 +2386,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::damagedbyevent at abilities[{number}].ability.body.instructions[{number}].operation.recipients [engine:permanent or player that the event damaged]",
       "semantic_fragments": [
@@ -2457,7 +2419,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatgroup at abilities[{number}].ability.changes[{number}].rule [engine:blocker count limit of this number]",
       "semantic_fragments": [
@@ -2483,6 +2445,29 @@
           "oracle_id": "b3329240-c812-45ea-a7f8-4d79cd4ed515"
         }
       ]
+    },
+    {
+      "rank": 11,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::onstack at abilities[{number}].ability.body.instructions[{number}].operation.event.abilities [engine:an observed activation that can be of a mana ability]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Magus Lucea Kane",
+          "oracle_id": "ae9f5c80-bc96-4ab3-bb5b-e8bd470e9eab"
+        }
+      ],
+      "unlocked_cards": []
     },
     {
       "rank": 12,
@@ -2552,29 +2537,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::spelloractivation at abilities[{number}].ability.body.instructions[{number}].operation.event [engine:one observer of casts and activations]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Magus Lucea Kane",
-          "oracle_id": "ae9f5c80-bc96-4ab3-bb5b-e8bd470e9eab"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2584,12 +2546,11 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "eventspec::spelloractivation at abilities[{number}].ability.body.instructions[{number}].operation.event [engine:one observer of casts and activations]",
         "eventspec::zonechangefromelsewhere at abilities[{number}].event.events[{number}] [engine:zone change observer with excluded origin zones]",
+        "objectfilter::onstack at abilities[{number}].ability.body.instructions[{number}].operation.event.abilities [engine:an observed activation that can be of a mana ability]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectref::eventstackobject at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "objectset::transition at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:a payment that moves these objects]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
@@ -2600,9 +2561,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 11,
-      "complete_unlock_count": 11,
-      "score": 12113,
+      "blocked_count": 10,
+      "complete_unlock_count": 10,
+      "score": 11012,
       "blocked_cards": [
         {
           "name": "Aspiring Champion",
@@ -2622,11 +2583,6 @@
         {
           "name": "Khârn the Betrayer",
           "oracle_id": "3246eff5-8739-469f-a401-e5de927dd6bb",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Lucius the Eternal",
-          "oracle_id": "fa726aac-f4ae-4e34-ac08-36c1f50215f3",
           "remaining_blocker_count": 0
         },
         {
@@ -2676,10 +2632,6 @@
         {
           "name": "Khârn the Betrayer",
           "oracle_id": "3246eff5-8739-469f-a401-e5de927dd6bb"
-        },
-        {
-          "name": "Lucius the Eternal",
-          "oracle_id": "fa726aac-f4ae-4e34-ac08-36c1f50215f3"
         },
         {
           "name": "Magus Lucea Kane",
