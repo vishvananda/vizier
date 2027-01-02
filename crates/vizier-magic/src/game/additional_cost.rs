@@ -1558,7 +1558,19 @@ impl MagicEngine {
                 | TargetPredicate::PermanentSubtypes(_)
                 | TargetPredicate::PermanentWithoutSubtypes(_)
         );
-        let role_matches = if expects_permanent {
+        // A predicate of an exile cost can describe a permanent. The payer
+        // controls it (rule 602.2).
+        let described_permanent = expected_location == battlefield
+            && matches!(predicate, TargetPredicate::ObjectMatching { .. });
+        if described_permanent
+            && !self
+                .rules_query()
+                .current_characteristics_shared(object)
+                .is_ok_and(|current| current.controller == Some(player))
+        {
+            return false;
+        }
+        let role_matches = if expects_permanent || described_permanent {
             matches!(
                 &state.role,
                 ObjectRole::Permanent(permanent) if !permanent.phased_out
