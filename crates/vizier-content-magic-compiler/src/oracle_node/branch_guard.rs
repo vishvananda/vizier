@@ -56,9 +56,9 @@ pub(super) fn lower(
     {
         ("AnyOf", parts, true)
     } else {
-        return flow::lower_condition(lowering, scope, condition).map(|value| {
+        return guarded(lowering, scope, condition).map(|(value, accepted)| {
             let mut tests = vec![(value, false)];
-            tests.extend(declinable(scope, condition).map(|accepted| (accepted, false)));
+            tests.extend(accepted.map(|accepted| (accepted, false)));
             Tests::Flat { tests, any: false }
         });
     };
@@ -69,17 +69,47 @@ pub(super) fn lower(
             NodeCapability::Slot("bounded combination"),
         ));
     }
-    lowering
-        .each(name, parts, |lowering, part| {
-            let (part, inverted) = flow::polarity(part);
-            flow::lower_condition(lowering, scope, part).map(|value| (value, inverted))
-        })
-        .map(|tests| Tests::Flat { tests, any })
+    let lowered = lowering.each(name, parts, |lowering, part| {
+        let (part, inverted) = flow::polarity(part);
+        if any || inverted {
+            flow::lower_condition(lowering, scope, part).map(|value| (value, inverted, None))
+        } else {
+            guarded(lowering, scope, part).map(|(value, accepted)| (value, false, accepted))
+        }
+    })?;
+    let mut tests = Vec::new();
+    for (value, inverted, accepted) in lowered {
+        tests.push((value, inverted));
+        tests.extend(accepted.map(|accepted| (accepted, false)));
+    }
+    Ok(Tests::Flat { tests, any })
+}
+
+/// A condition that must hold, with the answer to the offer that it also
+/// needs. Every other place refuses such a condition.
+fn guarded(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    condition: &ir::Condition,
+) -> Lowered<(Register, Option<Register>)> {
+    let ir::Condition::ObjectMatches {
+        object: ir::ObjectRef::Result { result, .. },
+        ..
+    } = condition
+    else {
+        return flow::lower_condition(lowering, scope, condition).map(|value| (value, None));
+    };
+    let accepted = scope.declinable_moves.remove(&result.0);
+    let value = flow::lower_condition(lowering, scope, condition);
+    if let Some(accepted) = accepted {
+        scope.declinable_moves.insert(result.0, accepted);
+    }
+    value.map(|value| (value, accepted))
 }
 
 /// "Exiled this way" of an offered move also needs that the offer was taken
 /// (rule 608.2d).
-fn declinable(scope: &Scope, condition: &ir::Condition) -> Option<Register> {
+pub(super) fn declinable(scope: &Scope, condition: &ir::Condition) -> Option<Register> {
     let ir::Condition::ObjectMatches {
         object: ir::ObjectRef::Result { result, .. },
         ..
@@ -464,5 +494,77 @@ mod grouped_tests {
             ]
         );
         assert!(has_destroy(operations));
+    }
+}
+
+#[cfg(test)]
+mod declinable_tests {
+    use super::*;
+    use crate::oracle_node::object_condition::Moved;
+    use vizier_rules::ValueType;
+
+    /// A scope after an offered exile of a target card, and "a creature card
+    /// is exiled this way".
+    fn declined() -> (Scope, ir::Condition, Register) {
+        let mut scope = Scope::default();
+        let target = scope.emitter.parameter(ValueType::Target);
+        scope.bindings.card_targets.insert(target);
+        scope.moved_targets.insert(0, Moved::Target(target));
+        let accepted = scope.emitter.register(ValueType::Bool);
+        scope.declinable_moves.insert(0, accepted);
+        let condition = ir::Condition::ObjectMatches {
+            object: ir::ObjectRef::Result {
+                result: ir::ResultId(0),
+                phase: ir::ObjectPhase::After,
+                index: 0,
+            },
+            filter: serde_json::from_value(serde_json::json!({
+                "kind": "CardType", "args": "Creature"
+            }))
+            .unwrap(),
+        };
+        (scope, condition, accepted)
+    }
+
+    fn held() -> ir::Condition {
+        ir::Condition::Compare {
+            left: ir::Expr::Constant(1),
+            test: ir::NumberTest::Compare {
+                comparison: ir::Comparison::GreaterOrEqual,
+                value: ir::Expr::Constant(1),
+            },
+        }
+    }
+
+    fn accepted_is_tested(condition: &ir::Condition, mut scope: Scope, accepted: Register) {
+        let tests = lower(&mut Lowering::default(), &mut scope, condition).unwrap();
+        let Tests::Flat { tests, any: false } = tests else {
+            panic!("a conjunction");
+        };
+        assert!(tests.contains(&(accepted, false)));
+        assert_eq!(scope.declinable_moves.get(&0), Some(&accepted));
+    }
+
+    #[test]
+    fn a_part_of_a_conjunction_also_needs_the_taken_offer() {
+        let (scope, condition, accepted) = declined();
+        accepted_is_tested(&condition, scope, accepted);
+        let (scope, condition, accepted) = declined();
+        accepted_is_tested(
+            &ir::Condition::AllOf(vec![condition, held()]),
+            scope,
+            accepted,
+        );
+    }
+
+    #[test]
+    fn a_part_of_an_alternative_is_refused() {
+        let (mut scope, condition, _) = declined();
+        let either = ir::Condition::AnyOf(vec![condition, held()]);
+        assert!(lower(&mut Lowering::default(), &mut scope, &either).is_err());
+        let (mut scope, condition, _) = declined();
+        scope.declinable_moves.clear();
+        let either = ir::Condition::AnyOf(vec![condition, held()]);
+        assert!(lower(&mut Lowering::default(), &mut scope, &either).is_ok());
     }
 }
