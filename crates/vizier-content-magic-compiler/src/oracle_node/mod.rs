@@ -962,6 +962,7 @@ pub fn lower(
     lowering.host = static_ability::enchant_host(card);
     lowering.enchanted_controller = static_ability::enchanted_controller(card);
     lowering.repeated_casualty = mechanic_trigger::repeats_casualty(card);
+    lowering.optional_object_cost = mechanic_trigger::takes_optional_object(card);
     lowering.emerge = mechanic_cast::emerge_declaration(card);
     lowering.kicker_costs = kicker::printed_costs(card);
     lowering.alternative_cost = kicker::printed_alternative(card);
@@ -1107,6 +1108,7 @@ pub(crate) fn lower_printed<'a>(
     lowering.enchanted_controller = static_ability::enchanted_controller(&card.abilities);
     lowering.enchanted_land = aura_return::enchanted_land(&card.abilities);
     lowering.repeated_casualty = mechanic_trigger::repeats_casualty(&card.abilities);
+    lowering.optional_object_cost = mechanic_trigger::takes_optional_object(&card.abilities);
     lowering.emerge = mechanic_cast::emerge_declaration(&card.abilities);
     lowering.kicker_costs = kicker::printed_costs(&card.abilities);
     lowering.multikicker = kicker::multikicker(&card.abilities);

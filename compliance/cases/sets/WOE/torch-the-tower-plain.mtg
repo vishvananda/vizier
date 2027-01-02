@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WOE.torch-the-tower-plain";
+case = "Without bargain Torch the Tower deals 2 damage, keeps the sacrifice and does not scry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Torch the Tower"];
+covers = ["702.166b", "120.6"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "10d33e95-3e5d-447e-ba4a-acd3c33b4045" as $tt { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $sr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ib1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ib2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ib3 { owner = B; } }
+}
+
+actions {
+  A cast $tt choosing { target_group 1 = [$g]; choice 0 = false; };
+}
