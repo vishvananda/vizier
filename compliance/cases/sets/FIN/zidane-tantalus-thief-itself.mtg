@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FIN.zidane-tantalus-thief-itself";
+case = "An opponent who steals the thief gives its old controller a Treasure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Zidane, Tantalus Thief"];
+covers = ["603.10d", "603.3a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B, A]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "f267fb54-1881-464c-81af-9e03c3f3b41d" as $zidane { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $act { owner = B; zone = hand; }
+  mana A = {};
+  mana B = { red: 1, colorless: 2 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib3 { owner = B; } }
+}
+
+actions {
+  B cast $act targeting $zidane;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

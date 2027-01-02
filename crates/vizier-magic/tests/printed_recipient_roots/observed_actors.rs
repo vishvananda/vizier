@@ -1,18 +1,21 @@
-//! An ability of an unblocked attack keeps its player and its object in the
-//! view of each player.
+//! An ability of an unblocked attack or of a change of control keeps its
+//! player and its object in the view of each player.
 use crate::common::view_roundtrip_and_root;
-use crate::common::{advance_quietly, pass, submit, wire_pack};
+use crate::common::{advance_quietly, issued, issued_payment, pass, submit, wire_pack};
 use crate::knight::{object_in, root};
-use vizier_core::{MatchId, PlayerId};
+use vizier_core::{ClientCommandId, MatchId, PlayerId};
 use vizier_magic_wire::state::{GameInt, PhaseKind, StepKind, ZoneKind};
-use vizier_magic_wire::{MagicCommand, MagicEngine, MagicOutcome, PuzzleCard, PuzzleSetup};
+use vizier_magic_wire::{MagicCommand, MagicEngine, MagicOutcome, PuzzleCard, PuzzleSetup, Target};
 
 const SOURCE: &str = include_str!("observed_actors.jsonl");
 const JEWEL: &str = "98492d7d-3b9e-4ae1-ac45-1b508d6d2670";
 const BANDIT: &str = "dadae60e-b91e-435f-85e0-518dfa419530";
+const ZIDANE: &str = "f267fb54-1881-464c-81af-9e03c3f3b41d";
+const TREASON: &str = "9d08af23-9f4a-4097-9abc-3b17475ab744";
 const BOGGART: &str = "fa110e05-6759-4eeb-96eb-9b7a8e4a94c3";
 const BEAR: &str = "14c8f55d-d177-4c25-a931-ebeb9e6062a0";
 const SWAMP: &str = "56719f6a-1a6c-4c0a-8d21-18f7d7350b68";
+const MOUNTAIN: &str = "a3fb7228-e76b-4e96-a40e-20b5fed75685";
 const A: PlayerId = PlayerId(1);
 const B: PlayerId = PlayerId(2);
 
@@ -130,5 +133,49 @@ fn an_unblocked_attacker_stays_in_both_recipient_roots() {
         };
         assert_eq!(power(BOGGART), Some(3), "{viewer:?}");
         assert_eq!(power(BANDIT), Some(2), "{viewer:?}");
+    }
+}
+
+#[test]
+fn a_change_of_control_has_its_ability_in_both_recipient_roots() {
+    let mut rows = vec![
+        (ZIDANE, B, ZoneKind::Battlefield),
+        (BEAR, B, ZoneKind::Battlefield),
+        (TREASON, A, ZoneKind::Hand),
+    ];
+    rows.extend([(MOUNTAIN, A, ZoneKind::Battlefield); 3]);
+    let (mut game, mut id) = open(&rows, None);
+    let object = object_in(&game, Some(A), ZoneKind::Hand, TREASON);
+    let MagicOutcome::Suspended(choice) =
+        issued(&mut game, &mut id, A, &MagicCommand::CastSpell { object })
+    else {
+        panic!("expected a spell target")
+    };
+    id = game.pending_command_id().unwrap().0;
+    let bear = Target::Object(object_in(&game, None, ZoneKind::Battlefield, BEAR));
+    let answer = choice.choose_single(bear).unwrap();
+    let mut result = issued(&mut game, &mut id, A, &answer);
+    if let MagicOutcome::SuspendedPayment(payment) = result {
+        id = game.pending_command_id().unwrap().0;
+        result = issued_payment(&mut game, &payment, ClientCommandId(id));
+        id += 1;
+    }
+    assert!(matches!(result, MagicOutcome::Committed(_)), "{result:?}");
+    // Each root compares the controllers as the spell resolves.
+    for viewer in [A, B] {
+        let mut copied = root(&game, viewer).unwrap();
+        let mut local = 9000;
+        passes(&mut copied, &mut local, 2);
+        assert_eq!(cards(&copied, ZoneKind::Stack, None), 1, "{viewer:?}");
+    }
+    passes(&mut game, &mut id, 2);
+    let permanents = cards(&game, ZoneKind::Battlefield, None);
+    for viewer in [A, B] {
+        view_roundtrip_and_root(&game, viewer, "gained permanent", "public record");
+        let mut copied = root(&game, viewer).unwrap();
+        let mut local = 9000;
+        passes(&mut copied, &mut local, 2);
+        let now = cards(&copied, ZoneKind::Battlefield, None);
+        assert_eq!(now, permanents + 1, "{viewer:?}");
     }
 }

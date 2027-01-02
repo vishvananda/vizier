@@ -304,6 +304,32 @@ pub(super) fn valid_trigger_subject(
             && trigger.additional_events.is_empty()
             && trigger.controller_scope == crate::TriggerControllerScope::Any;
     }
+    // A change of control names its permanent and the player who gains it:
+    // the source for anyone, or for the controller of the ability, and a
+    // described permanent for an opponent.
+    if trigger.event == crate::TriggerEventKind::ControllerChanged
+        && trigger.from_zone == Some(AbilityZone::Battlefield)
+    {
+        let scope = trigger.controller_scope;
+        let source = trigger.subject == crate::TriggerSubject::Source
+            && trigger.object_filter.is_none()
+            && matches!(
+                scope,
+                crate::TriggerControllerScope::Any
+                    | crate::TriggerControllerScope::SourceController
+            );
+        let described = trigger.subject == crate::TriggerSubject::Any
+            && scope == crate::TriggerControllerScope::OpponentOfSourceController
+            && trigger.captures.is_empty()
+            && matches!(
+                trigger.object_filter,
+                Some(crate::TargetPredicate::ObjectMatching {
+                    domain: crate::TargetObjectDomain::Permanent,
+                    ..
+                })
+            );
+        return source || described;
+    }
     plain_subject(ability, trigger)
 }
 
