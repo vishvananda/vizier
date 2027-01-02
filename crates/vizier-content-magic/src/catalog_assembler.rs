@@ -99,6 +99,7 @@ impl CatalogAssembler {
                 components: crate::CatalogTable::default(),
                 printings: crate::CatalogTable::default(),
                 by_card_name_hash: crate::card_name_hash::index(&registries.card_names),
+                card_name_shapes: None,
                 registries,
                 indexes: std::sync::Arc::new(crate::catalog_indexes::CatalogIndexes::default()),
             },
