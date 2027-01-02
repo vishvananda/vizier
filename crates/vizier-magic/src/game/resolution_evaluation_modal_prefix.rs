@@ -12,7 +12,7 @@ fn retained(engine: &MagicEngine, object: ObjectId) -> Option<&ProgramEvaluation
     engine
         .in_flight
         .as_ref()
-        .filter(|cursor| cursor.subject.object() == object)
+        .filter(|cursor| cursor.subject.object_opt() == Some(object))
         .and_then(|cursor| cursor.evaluation.as_ref())
 }
 

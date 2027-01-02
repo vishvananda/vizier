@@ -39,9 +39,12 @@ fn names(set: &ObjectSet, result: u32) -> bool {
 }
 
 fn maximum(limit: &Expr) -> Option<u16> {
-    let constant = |expr: &Expr| match expr {
-        Expr::Constant(value) => u16::try_from(*value).ok(),
-        _ => None,
+    let constant = |expr: &Expr| {
+        if let Expr::Constant(value) = expr {
+            u16::try_from(*value).ok()
+        } else {
+            None
+        }
     };
     if let Expr::Conditional {
         then, otherwise, ..
@@ -112,16 +115,16 @@ pub(super) fn bind<'a>(
             });
         } else {
             let (cards, to, _) = movement(step)?;
-            let (source, mask) = match library(cards)? {
-                ObjectSet::Matching { objects, filter } => {
-                    if matches!(to, Destination::Battlefield { .. })
-                        && !inspection_filter::selection_filter(filter)?.requires_permanent_type()
-                    {
-                        return None;
-                    }
-                    (objects.as_ref(), Some(vocabulary::type_mask(filter)?))
+            let moved = library(cards)?;
+            let (source, mask) = if let ObjectSet::Matching { objects, filter } = moved {
+                if matches!(to, Destination::Battlefield { .. })
+                    && !inspection_filter::selection_filter(filter)?.requires_permanent_type()
+                {
+                    return None;
                 }
-                source => (source, None),
+                (objects.as_ref(), Some(vocabulary::type_mask(filter)?))
+            } else {
+                (moved, None)
             };
             if !names(source, shown)
                 || (hand_eligibility && (mask.is_some() || to != Destination::OwnersHand))

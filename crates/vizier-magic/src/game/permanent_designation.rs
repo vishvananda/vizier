@@ -8,6 +8,7 @@ use crate::state::{
 use vizier_engine::designation_unique::{DesignationAccess, plan_unique};
 pub(super) const HARNESS_RULE: RuleTag = RuleTag(70_558);
 
+#[derive(Clone, Copy)]
 pub(super) enum Mark {
     Solved,
     Harnessed,

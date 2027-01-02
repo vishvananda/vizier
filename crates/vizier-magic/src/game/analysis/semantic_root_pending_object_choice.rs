@@ -133,14 +133,14 @@ pub(super) fn restore(
 
     let (candidates, chosen) = bind_choice_objects(engine, subject.object(), choice, bindings)?;
     if crate::game::soulbond::public_choice(engine, object) {
-        let (controller, mut eligible, true) =
+        let (holder, mut eligible, true) =
             crate::game::resolution_object_choice::current_object_choice(engine, object)
                 .ok_or(Error::InvalidObservation)?
         else {
             return Err(Error::InvalidObservation);
         };
         eligible.sort_unstable();
-        if choice.decision_player != controller
+        if choice.decision_player != holder
             || eligible.is_empty()
             || eligible != candidates
             || !chosen.is_empty()
@@ -444,7 +444,7 @@ fn restore_draw_cast(
         .get(&source.source)
         .ok_or(Error::InvalidObservation)?;
     let subject = restore_subject(engine, graph, bindings, choice.subject)?;
-    if subject.object() != object
+    if subject.object_opt() != Some(object)
         || !matches!(
             choice.subject,
             SemanticPendingSubject::ResolutionSpell(_)

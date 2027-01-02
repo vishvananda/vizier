@@ -17,7 +17,7 @@ pub(crate) const CROWN: &str = "353db389-b829-4e66-85d5-6018bc87c3e0";
 pub(crate) const AURA: &str = "df702b0c-e011-497f-ae29-9876efac4a4c";
 pub(crate) const PROCESSION: &str = "7246d45b-2185-4cdd-981b-5419b7d52bce";
 const ALARM: &str = "5b2364d7-a811-4595-a1b4-224c70555ffa";
-const PLAINS: &str = "bc71ebf6-2056-41f7-be35-b2e5c34afa99";
+pub(crate) const PLAINS: &str = "bc71ebf6-2056-41f7-be35-b2e5c34afa99";
 const ISLAND: &str = "b2c6aa39-2d2a-459c-a555-fb48ba993373";
 
 pub(crate) fn game(source: &str, rule: &str, doubled: bool) -> MagicEngine {

@@ -41,9 +41,18 @@ fn illusionary_mask_reveals_for_combat_calculation_and_damage() {
         .power,
         Some(3_i64.into())
     );
+    // The card came from its player's hand, and the pack has a card that
+    // reads the acts of a player. So the turn-up is also that player's act.
     assert!(matches!(
         reveal_events.as_slice(),
-        [MagicEventKind::FaceStateChanged { object, .. }] if *object == permanent
+        [
+            MagicEventKind::FaceStateChanged { object, .. },
+            MagicEventKind::KeywordActionPerformed {
+                player: PlayerId(1),
+                action: crate::state::PerformedKeywordAction::TurnPermanentFaceUp,
+                ..
+            },
+        ] if *object == permanent
     ));
 
     assert!(matches!(combat_calculation, std::borrow::Cow::Owned(_)));

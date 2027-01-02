@@ -212,7 +212,7 @@ pub(super) fn plan(
             super::conjured_card::plan_double_team(engine, source, sink.mutations)?;
         }
         CoreActionEffect::ConjureDuplicate { .. } => {
-            plan_conjured_duplicates(engine, action, sink)?
+            plan_conjured_duplicates(engine, action, sink)?;
         }
         CoreActionEffect::EmblemCreation { player, ability } => {
             emblem::plan(engine, *player, *ability, sink.mutations)?;
@@ -370,7 +370,7 @@ pub(super) fn plan(
             plan_regeneration(engine, source, target, sink)?;
         }
         CoreActionEffect::ArmDelayedTriggerAfterTargetDestruction { .. } => {
-            plan_destroy_then_arm(engine, source, action, sink)?
+            plan_destroy_then_arm(engine, source, action, sink)?;
         }
         CoreActionEffect::AttachmentTapState { tapped } => {
             attached_tapped::plan(engine, &query, source, *tapped, sink)?;

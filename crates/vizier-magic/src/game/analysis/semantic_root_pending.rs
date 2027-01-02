@@ -663,7 +663,7 @@ fn restore_object_group(
         {
             return Ok(());
         }
-        if choice.ordered
+        if (choice.ordered || players_selection::public_graveyard(engine, bindings, choice))
             && players_selection::restore(engine, graph, bindings, choice, subject, hypothesis)?
         {
             return Ok(());

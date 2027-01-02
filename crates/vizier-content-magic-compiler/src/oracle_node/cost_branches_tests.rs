@@ -184,10 +184,49 @@ fn a_cost_rule_counts_the_casts_that_its_filter_names() {
     }
 }
 
+/// "An opponent controls" applies to the spell and to the permanent, so one
+/// predicate holds both: a spell, or a permanent that is no land.
+#[test]
+fn a_controller_of_a_spell_or_a_permanent_applies_to_both() {
+    use crate::{TargetObjectDomain, TargetSpecPredicate};
+    use vizier_rules::{ObjectPredicate, StackFact};
+    let card = admit(
+        "Return target spell or nonland permanent an opponent controls to its owner's hand.",
+        &[],
+    );
+    let TargetSpecPredicate::ObjectMatching {
+        domain: TargetObjectDomain::SpellOrPermanent,
+        predicate: ObjectPredicate::All(parts),
+        ..
+    } = &card.abilities[0].spec.targets[0].predicate
+    else {
+        panic!("{:?}", card.abilities[0].spec.targets);
+    };
+    let spell = ObjectPredicate::OnStack(StackFact::Spell);
+    let [
+        ObjectPredicate::Any(kinds),
+        ObjectPredicate::ControlledByOpponentOf(0),
+    ] = parts.as_slice()
+    else {
+        panic!("{parts:?}");
+    };
+    assert_eq!(
+        kinds.as_slice(),
+        [
+            spell.clone(),
+            ObjectPredicate::All(vec![
+                ObjectPredicate::Not(Box::new(spell)),
+                ObjectPredicate::Not(Box::new(ObjectPredicate::CardTypes(
+                    crate::PermanentType::Land.runtime_bit()
+                ))),
+            ]),
+        ]
+    );
+}
+
 #[test]
 fn one_slot_over_a_spell_and_a_permanent_keeps_a_predicate_for_each() {
     for text in [
-        "Return target spell or nonland permanent an opponent controls to its owner's hand.",
         "Choose target spell or permanent that's red or green. Its owner puts it on their choice of the top or bottom of their library.",
         "The owner of target spell or creature puts it on their choice of the top or bottom of their library.",
     ] {

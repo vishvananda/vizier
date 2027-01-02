@@ -4,7 +4,10 @@
 
 use crate::MagicEngine;
 use crate::state::{ObjectRole, StackAbilityState, TargetRef};
-use vizier_content_magic::{AbilityDefinition, AbilityKind, AbilityTrait, TargetChooser};
+use vizier_content_magic::{
+    AbilityDefinition, AbilityKind, AbilityTrait, TargetChooser, TargetObjectDomain,
+    TargetPredicate,
+};
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{Operation, Program, ProgramKind, ProposalKind, RegionKind, ValueType};
 
@@ -12,7 +15,18 @@ pub(in crate::game) fn supports(definition: &AbilityDefinition, program: &Progra
     let [group] = definition.targets.as_slice() else {
         return false;
     };
+    // A card in another zone is not an announced permanent. Its optional
+    // exile is the instruction of its own program.
     if definition.kind != AbilityKind::Triggered
+        || !matches!(
+            &group.predicate,
+            TargetPredicate::Permanent
+                | TargetPredicate::PermanentTypes(_)
+                | TargetPredicate::ObjectMatching {
+                    domain: TargetObjectDomain::Permanent,
+                    ..
+                }
+        )
         || !definition
             .traits
             .contains(&AbilityTrait::OptionalResolution)

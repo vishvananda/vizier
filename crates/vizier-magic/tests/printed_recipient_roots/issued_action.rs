@@ -69,6 +69,7 @@ pub(crate) fn issued(
                     | MagicCommand::DeclareAttackers { .. }
                     | MagicCommand::DeclareBlockers { .. }
                     | MagicCommand::ChooseValue { .. }
+                    | MagicCommand::ChooseTargets { .. }
                     | MagicCommand::CastSpell { .. }
             ));
             if let (
@@ -86,6 +87,22 @@ pub(crate) fn issued(
             {
                 assert_ne!((decision_id, decision_revision), (next, revision));
                 assert_eq!(value, choice);
+            } else if let (
+                MagicCommand::ChooseTargets {
+                    decision_id,
+                    decision_revision,
+                    groups,
+                },
+                MagicCommand::ChooseTargets {
+                    decision_id: next,
+                    decision_revision: revision,
+                    groups: choices,
+                },
+            ) = (command, &repeated)
+            {
+                // A second trigger can ask for the same target at once.
+                assert_ne!((decision_id, decision_revision), (next, revision));
+                assert_eq!(groups, choices);
             } else {
                 assert_eq!(&repeated, command);
             }
@@ -95,7 +112,10 @@ pub(crate) fn issued(
             stale.command_id = ClientCommandId(*id + 1);
             // A decision resumes its original transaction. A fresh command
             // ID has no suspended command, even with the earlier revision.
-            let expected = if matches!(command, MagicCommand::ChooseValue { .. }) {
+            let expected = if matches!(
+                command,
+                MagicCommand::ChooseValue { .. } | MagicCommand::ChooseTargets { .. }
+            ) {
                 vizier_magic_wire::CommandRejection::NoPendingCommand
             } else {
                 vizier_magic_wire::CommandRejection::StaleRevision

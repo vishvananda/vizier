@@ -82,10 +82,12 @@ pub(super) fn open(printed: &str, observers: &[(&str, PlayerId)]) -> (MagicEngin
         pass(&mut game, &mut id),
         MagicOutcome::Committed(_)
     ));
+    // The start of the resolution is committed with the first question.
     assert!(matches!(
         pass(&mut game, &mut id),
-        MagicOutcome::SuspendedObjectGroup(_)
+        MagicOutcome::Committed(_)
     ));
+    assert!(game.pending_object_group_decision().is_some());
     (game, id)
 }
 

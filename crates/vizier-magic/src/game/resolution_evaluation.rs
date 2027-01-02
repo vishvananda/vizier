@@ -1064,7 +1064,10 @@ pub(super) fn validate(engine: &MagicEngine, cursor: &InFlightAction) -> Result<
                 && discard::valid_revealed_spell_choice(engine, object, cursor))
                 || (matches!(cursor.stage, InFlightStage::DiscardPlacementChoice { .. })
                     && request.is_none()
-                    && discard::valid_spell_placement_cursor(engine, object, cursor));
+                    && discard::valid_spell_placement_cursor(engine, object, cursor))
+                // A replacement of the token that the spell creates asks
+                // before the resolution ends.
+                || token_order::active(cursor);
             if !supported {
                 return Err(EngineFault::InvalidInFlightCursor);
             }

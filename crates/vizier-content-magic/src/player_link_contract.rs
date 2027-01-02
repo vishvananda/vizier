@@ -130,9 +130,9 @@ pub(crate) fn valid(catalog: &DefinitionCatalog, ability: &AbilityDefinition) ->
         if peer.owner == ability.owner
             && let Some(program) = peer.programs.resolution.and_then(|id| catalog.program(id))
         {
-            let (writes, reads) = roles(program);
-            writers += usize::from(writes);
-            readers += usize::from(reads);
+            let (peer_writes, peer_reads) = roles(program);
+            writers += usize::from(peer_writes);
+            readers += usize::from(peer_reads);
         }
     }
     writers == 1 && readers == 1

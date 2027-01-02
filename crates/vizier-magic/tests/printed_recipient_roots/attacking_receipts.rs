@@ -2,7 +2,9 @@
 use crate::common::{issued, issued_payment, pass, wire_pack};
 use crate::knight::{object_in, root, root_with_graph};
 use vizier_core::{MatchId, ObjectId, PlayerId};
-use vizier_magic_wire::state::{ObjectRole, PhaseKind, PriorityState, StepKind, ZoneKind};
+use vizier_magic_wire::state::{
+    EffectKind, ObjectRole, PhaseKind, PriorityState, StepKind, ZoneKind,
+};
 use vizier_magic_wire::{MagicCommand, MagicEngine, MagicOutcome, PuzzleCard, PuzzleSetup};
 
 pub(super) const A: PlayerId = PlayerId(1);
@@ -181,7 +183,9 @@ pub(super) fn reject_duplicates(game: &MagicEngine, viewer: PlayerId) {
         let receipt = graph
             .effects
             .iter_mut()
-            .find(|effect| effect.captured.len() == 2)
+            .find(|effect| {
+                matches!(effect.kind, EffectKind::DelayedTrigger(_)) && effect.captured.len() == 2
+            })
             .unwrap();
         receipt.captured[1] = receipt.captured[0].clone();
     });
@@ -203,7 +207,9 @@ pub(super) fn reject_duplicates(game: &MagicEngine, viewer: PlayerId) {
         let receipt = graph
             .effects
             .iter_mut()
-            .find(|effect| effect.captured.len() == 2)
+            .find(|effect| {
+                matches!(effect.kind, EffectKind::DelayedTrigger(_)) && effect.captured.len() == 2
+            })
             .unwrap();
         receipt.captured[0] = TypedValue::Object(SemanticObjectReference::Present(original.handle));
     });

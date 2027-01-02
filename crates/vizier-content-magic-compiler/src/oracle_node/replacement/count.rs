@@ -23,6 +23,7 @@ use crate::oracle_node::{
     vocabulary,
 };
 
+#[derive(Clone, Copy)]
 pub(in crate::oracle_node) enum FirstGuard {
     Always,
     AttachedToCreature,

@@ -58,7 +58,7 @@ pub(in crate::game) fn supports(engine: &MagicEngine, object: ObjectId) -> bool 
     let waiting = engine
         .in_flight
         .as_ref()
-        .filter(|cursor| cursor.subject.object() == object)
+        .filter(|cursor| cursor.subject.object_opt() == Some(object))
         .and_then(|cursor| cursor.evaluation.as_ref())
         .and_then(|evaluation| evaluation.requests.front());
     if let Some(request) = waiting {

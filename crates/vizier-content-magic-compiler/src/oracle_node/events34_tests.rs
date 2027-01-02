@@ -166,7 +166,17 @@ fn crew_and_saddle_keep_the_object_beside_the_event_condition() {
                     })
                     .unwrap();
             let trigger = ability.spec.trigger.as_ref().unwrap();
-            assert_eq!(trigger.subject, TriggerSubject::Source);
+            // The source is the actor filter; the subject is the other
+            // permanent.
+            assert_eq!(trigger.subject, TriggerSubject::Any);
+            assert!(matches!(
+                &trigger.object_filter,
+                Some(crate::TargetSpecPredicate::ObjectMatching {
+                    predicate: vizier_rules::ObjectPredicate::SameObject(0),
+                    inputs,
+                    ..
+                }) if matches!(inputs.as_slice(), [crate::TargetSpecPredicateInput::Source])
+            ));
             let guard = trigger.observation_condition.as_ref().unwrap();
             assert!(matches!(
                 guard.observation(),

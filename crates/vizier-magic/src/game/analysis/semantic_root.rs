@@ -690,6 +690,15 @@ fn validate_spell_divisions(
         {
             return Err(SimulationError::InvalidObservation);
         }
+        // The root takes the announcement from the card row. The stack row
+        // must state the same one.
+        if entry
+            .spell
+            .as_ref()
+            .is_some_and(|card| card.references.choices != entry.references.choices)
+        {
+            return Err(SimulationError::InvalidObservation);
+        }
         engine
             .validate_retained_announcement(object, spell)
             .map_err(|_| SimulationError::InvalidObservation)?;

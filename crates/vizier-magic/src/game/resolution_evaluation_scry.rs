@@ -61,6 +61,9 @@ pub(in crate::game) fn visible_library_objects(
     if let Some(window) = super::entry_recorded::visible_library_objects(engine, viewer) {
         return Some(window);
     }
+    if let Some(window) = super::object_selection::looked_at_window(engine, viewer) {
+        return Some(window);
+    }
     let cursor = engine.in_flight.as_ref()?;
     if !matches!(cursor.stage, InFlightStage::ObjectGroupChoice { .. })
         || engine.decision_authority(cursor.decision_player) != Some(viewer)
@@ -173,7 +176,7 @@ pub(in crate::game) fn current_choice(
     object: ObjectId,
 ) -> Option<(PlayerId, ObjectGroupChoiceSpec)> {
     let cursor = engine.in_flight.as_ref()?;
-    (cursor.subject.object() == object).then_some(())?;
+    (cursor.subject.object_opt() == Some(object)).then_some(())?;
     let request = instruction(cursor)?;
     let owner = window_owner(engine, cursor, request)?;
     Some((request.player, choice(engine, object, request, owner).ok()?))

@@ -46,7 +46,7 @@ pub(super) fn load(engine: &MagicEngine, object: ObjectId) -> Option<Context<'_>
             || engine
                 .in_flight
                 .as_ref()
-                .is_some_and(|cursor| cursor.subject.object() == object))
+                .is_some_and(|cursor| cursor.subject.object_opt() == Some(object)))
     {
         context.controller = request.player;
     }

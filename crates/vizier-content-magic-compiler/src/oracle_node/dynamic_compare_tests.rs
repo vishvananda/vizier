@@ -209,13 +209,21 @@ fn other_frames_refuse_a_computed_bound() {
         )
         .is_some()
     );
-    for (type_line, cost, text) in [
-        // Such a program has no candidate, so it cannot read the graveyard of
-        // the candidate's controller.
-        (
+    // The graveyard of the candidate's controller is a fact of the target.
+    assert!(
+        compiled(
             "Instant",
             "{1}{B}",
             "Destroy target creature with mana value less than or equal to the number of cards in its controller's graveyard.",
+        )
+        .is_some()
+    );
+    for (type_line, cost, text) in [
+        // The target holds no such number of the hand of that player.
+        (
+            "Instant",
+            "{1}{B}",
+            "Destroy target creature with mana value less than or equal to the number of cards in its controller's hand.",
         ),
         // A trigger subject is tested as the event happens.
         (

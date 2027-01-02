@@ -157,7 +157,7 @@ fn valid_subject(
             .iter()
             .any(|kind| known.characteristics.type_line.card_types.contains(kind))
     });
-    let controlled = crate::game::triggers::trigger_controller::observation_matches_in(
+    let in_scope = crate::game::triggers::trigger_controller::observation_matches_in(
         query.active_game(),
         trigger.controller_scope,
         controller,
@@ -167,6 +167,6 @@ fn valid_subject(
         trigger.subject,
         same,
         matching,
-        controlled,
+        in_scope,
     )
 }

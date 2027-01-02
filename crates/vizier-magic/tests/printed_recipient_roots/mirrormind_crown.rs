@@ -90,7 +90,8 @@ fn earlier_creation_before_equip_and_a_later_turn() {
                     .get()
             })
             .collect::<Vec<_>>();
-        assert_eq!(copies, [5, 5]);
+        // Fortress Crab is 1/6.
+        assert_eq!(copies, [6, 6]);
     }
 }
 

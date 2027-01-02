@@ -11,7 +11,7 @@ fn fixture() -> (MagicState, CardPack, Vec<ObjectId>) {
     let card = serde_json::json!({
         "oracle_id": "00000000-0000-4000-8000-000000009033",
         "name": "Generic Designated Creature", "layout": "normal",
-        "type_line": "Legendary Creature", "power": "2", "toughness": "3",
+        "type_line": "Creature", "power": "2", "toughness": "3",
         "oracle_text": ""
     });
     let pack = CardPack::from_json_lines(&format!("{card}\n")).unwrap();

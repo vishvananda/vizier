@@ -76,9 +76,13 @@ fn an_optional_part_creates_the_delayed_trigger() {
 
 #[test]
 fn a_step_without_a_schedule_names_the_engine_gap() {
-    refused(
+    accepted(
         "Sorcery",
         "Target player exiles all cards from their hand face down. At the beginning of the end step of that player's next turn, that player returns those cards to their hand.",
+    );
+    refused(
+        "Creature — Turtle",
+        "Whenever this creature attacks, exile it. Return it to the battlefield under your control tapped and attacking at the beginning of the declare attackers step on your next turn.",
         "schedule at that step or turn",
     );
 }

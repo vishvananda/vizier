@@ -277,12 +277,20 @@ fn visible_hand(engine: &MagicEngine, viewer: PlayerId, owner: PlayerId) -> Vec<
 pub(crate) fn wandering_eye_reveals_every_hand_and_new_cards_only_while_a_source_is_present() {
     let source = EYE.replace("mana A = { green: 2, colorless: 1 }", "mana A = { blue: 1, black: 1, colorless: 1 }")
         .replace("state {", "state { card \"Island\" as $a_draw { owner = A; zone = library; } card \"Island\" as $b_draw { owner = B; zone = library; } player C { life = 20; } card \"Island\" as $c_known { owner = C; zone = hand; }");
-    for (actions, revealed, count) in [
-        ("A pass priority;", true, 1),
-        ("A cast \"Reach Through Mists\" as $draw;", true, 2),
+    // A card that was revealed stays known while it stays in the hand. A
+    // card that arrives after the source left is hidden from the others.
+    for (actions, own, others) in [
+        ("A pass priority;", 1, 1),
+        ("A cast \"Reach Through Mists\" as $draw;", 2, 2),
         (
             "A cast \"Go for the Throat\" as $destroy targeting $eye;",
-            false,
+            1,
+            1,
+        ),
+        (
+            "A cast \"Go for the Throat\" as $destroy targeting $eye; \
+             A cast \"Reach Through Mists\" as $draw;",
+            2,
             1,
         ),
     ] {
@@ -294,10 +302,10 @@ pub(crate) fn wandering_eye_reveals_every_hand_and_new_cards_only_while_a_source
                     result.fixture.players[viewer],
                     result.fixture.players[owner],
                 );
-                let expected = if viewer == owner || revealed {
-                    if owner == "A" { count } else { 1 }
-                } else {
-                    0
+                let expected = match (owner, viewer == owner) {
+                    ("A", true) => own,
+                    ("A", false) => others,
+                    _ => 1,
                 };
                 assert_eq!(
                     hand.len(),

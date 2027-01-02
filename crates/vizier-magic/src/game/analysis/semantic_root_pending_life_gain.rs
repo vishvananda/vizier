@@ -93,10 +93,18 @@ pub(super) fn restore(
         }
         // Reissue the selected request using a fresh cursor. No proposed
         // options or earlier answers are accepted before the planner runs.
+        let subject = match role {
+            ObjectRole::Spell(_) => InFlightSubject::ResolutionSpell(object),
+            ObjectRole::StackAbility(_) => InFlightSubject::ResolutionAbility(object),
+            ObjectRole::ZoneCard
+            | ObjectRole::Permanent(_)
+            | ObjectRole::Emblem { .. }
+            | ObjectRole::InherentAbility(_) => return Err(invalid),
+        };
         let mut cursor = InFlightAction::after_boundary(
             &engine.state,
             meta,
-            InFlightSubject::ResolutionAbility(object),
+            subject,
             choice.decision_player,
             InFlightStage::ReplacementChoice {
                 proposal: RuleReplacementProposal::TokenCreation {

@@ -120,7 +120,10 @@ fn blockers_of_a_chosen_player_are_a_live_rule() {
 fn a_timed_block_rule_names_players_but_no_number_of_the_attacker() {
     let players = "Whenever you put one or more counters on a creature, until end of turn, that creature can't be blocked by creatures your opponents control.";
     compile("Creature — Elf", players).unwrap_or_else(|error| panic!("{error}"));
-    let number = "Whenever a creature you control with reach attacks, untap it and it can't be blocked by creatures with greater power this combat.";
+    // The power of the blocked attacker itself is a live comparison.
+    let own = "Whenever a creature you control with reach attacks, untap it and it can't be blocked by creatures with greater power this combat.";
+    compile("Creature — Elf", own).unwrap_or_else(|error| panic!("{error}"));
+    let number = "Whenever you put one or more counters on a creature, until end of turn, that creature can't be blocked by creatures with power less than its power.";
     assert!(compile("Creature — Elf", number).is_err());
 }
 

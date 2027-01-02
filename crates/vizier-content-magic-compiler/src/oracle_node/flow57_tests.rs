@@ -64,7 +64,10 @@ fn the_creature_that_an_instruction_took() {
     ] {
         compile(type_line, text).unwrap_or_else(|error| panic!("{text}: {error}"));
     }
-    let text = "Each player sacrifices a creature or planeswalker of their choice. If you sacrificed a permanent this way, you may return another permanent card from your graveyard to your hand.";
+    // One permanent of your own sacrifice can be told from the others.
+    let own = "Each player sacrifices a creature or planeswalker of their choice. If you sacrificed a permanent this way, you may return another permanent card from your graveyard to your hand.";
+    compile("Sorcery", own).unwrap_or_else(|error| panic!("{own}: {error}"));
+    let text = "Each player sacrifices a creature of their choice. You draw cards equal to that creature's power.";
     assert!(compile("Sorcery", text).is_err(), "{text}");
 }
 

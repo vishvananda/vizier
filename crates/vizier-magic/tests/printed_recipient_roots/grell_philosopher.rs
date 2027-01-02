@@ -25,6 +25,8 @@ fn philosopher_grants_each_horror_its_own_payment_permission() {
     ];
     cards.extend([(ISLAND, A, Battlefield); 5]);
     let (mut game, mut id) = setup(SOURCE, &cards);
+    // Phyrexian Rager enters with the puzzle, so its trigger resolves first.
+    resolve(&mut game, &mut id);
     let object = object_in(&game, Some(A), Hand, PHILOSOPHER);
     let announced = issued(&mut game, &mut id, A, &MagicCommand::CastSpell { object });
     pay(&mut game, &mut id, &announced);

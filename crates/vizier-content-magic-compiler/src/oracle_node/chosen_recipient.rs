@@ -13,6 +13,8 @@ use super::{
 };
 
 fn domain(options: &[ir::Operand]) -> Option<(&ir::PlayerRef, &ir::ObjectSet)> {
+    use ir::ObjectFilter::{CardType as Type, ControlledBy};
+
     let [ir::Operand::Recipients(ir::Recipients::Union(parts))] = options else {
         return None;
     };
@@ -35,7 +37,6 @@ fn domain(options: &[ir::Operand]) -> Option<(&ir::PlayerRef, &ir::ObjectSet)> {
     else {
         return None;
     };
-    use ir::ObjectFilter::{CardType as Type, ControlledBy};
     let ([
         Type(CardType::Planeswalker),
         ControlledBy(ir::PlayerSet::One(controller)),

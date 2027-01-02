@@ -689,7 +689,7 @@ pub(super) fn declined(engine: &MagicEngine, object: ObjectId) -> bool {
         matches!(
             cursor.subject,
             InFlightSubject::Cast(_) | InFlightSubject::CastBack(_)
-        ) && cursor.subject.object() == object
+        ) && cursor.subject.object_opt() == Some(object)
     }) else {
         return false;
     };
@@ -708,7 +708,7 @@ fn decline(engine: &mut MagicEngine, object: ObjectId) {
     if let Some(cursor) = engine
         .in_flight
         .as_mut()
-        .filter(|cursor| cursor.subject.object() == object)
+        .filter(|cursor| cursor.subject.object_opt() == Some(object))
     {
         cursor.cast_choices.waiver_declined = true;
         cursor.refresh_hash();
@@ -889,7 +889,7 @@ pub(super) fn elected(engine: &MagicEngine, object: ObjectId) -> Option<AbilityD
         matches!(
             cursor.subject,
             InFlightSubject::Cast(_) | InFlightSubject::CastBack(_)
-        ) && cursor.subject.object() == object
+        ) && cursor.subject.object_opt() == Some(object)
     })?;
     if let InFlightStage::Payment(choices)
     | InFlightStage::Variables { choices, .. }

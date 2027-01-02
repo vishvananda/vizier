@@ -153,6 +153,8 @@ fn private_choice_and_later_reduced_cast_survive_both_roots() {
                 submit(&mut local, &mut id, A, MagicCommand::CastSpell { object }),
                 MagicOutcome::Rejected(_)
             ));
+            // The refused command keeps its identity.
+            id += 1;
             enter_main(&mut local, &mut id, B);
             enter_main(&mut local, &mut id, A);
             tap_mana(&mut local, &mut id, A, FOREST, 1);

@@ -61,8 +61,8 @@ fn newt_selects_own_mana_or_zero_from_saddle() {
         grant(&mut game, &mut id, BOLT);
         let lands = usize::from(!saddled);
         for mut local in roots(&game) {
-            let mut next = id;
-            cast_bolt(&mut local, &mut next, lands);
+            let mut local_id = id;
+            cast_bolt(&mut local, &mut local_id, lands);
         }
         cast_bolt(&mut game, &mut id, lands);
         assert_eq!(tapped(&game, rider), saddled);

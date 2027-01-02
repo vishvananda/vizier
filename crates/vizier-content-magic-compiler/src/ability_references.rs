@@ -1996,6 +1996,14 @@ impl crate::CompiledAbility {
     /// catalog whose printed faces do not include that card type.
     pub(crate) fn needs_implicit_creature_type(&self) -> bool {
         use vizier_rules::{ActionKind, Capability};
+        // An animation makes creatures in a game with no creature card. Its
+        // static program may come without an effect that names the type.
+        if matches!(
+            crate::decode_static_operation(&self.program),
+            Ok(crate::StaticOperation::AnimateNoncreatureArtifactManaValue { .. })
+        ) {
+            return true;
+        }
         std::iter::once(&self.program)
             .chain(self.modes.iter().map(|mode| &mode.program))
             .any(|program| {

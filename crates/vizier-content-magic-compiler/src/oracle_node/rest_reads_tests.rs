@@ -44,9 +44,15 @@ fn the_rest_of_looked_at_cards_leaves_out_the_placed_ones() {
 /// A player or recipient that the engine does not keep is refused by name.
 #[test]
 fn an_absent_player_or_recipient_is_named() {
-    names(
+    // "That player or a planeswalker that player controls" is a choice the
+    // engine asks; a creature among the recipients is not.
+    lowers(&[(
         "Enchantment — Aura Curse",
         "Enchant player\nAt the beginning of enchanted player's upkeep, this Aura deals 1 damage to that player or a planeswalker that player controls.",
+    )]);
+    names(
+        "Enchantment — Aura Curse",
+        "Enchant player\nAt the beginning of enchanted player's upkeep, this Aura deals 1 damage to that player or a creature that player controls.",
         "recipient chosen on resolution",
     );
 }
