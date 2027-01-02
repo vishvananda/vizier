@@ -362,6 +362,14 @@ pub(super) fn plan_evaluated<'a>(
     engine: impl Into<RulesQuery<'a>>,
     movement: &EvaluatedZoneMove,
 ) -> Result<Option<ZoneChangeRequest>, EngineFault> {
+    let engine = engine.into();
+    // An object that would enter under the control of a player who has left
+    // the game stays where it is (rule 800.4b).
+    if movement.destination == engine.location(ZoneKind::Battlefield, None)
+        && !engine.player_is_playing(movement.controller)
+    {
+        return Ok(None);
+    }
     plan_with_tapped(
         engine,
         &movement.target,
