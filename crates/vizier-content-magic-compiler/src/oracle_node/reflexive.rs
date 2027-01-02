@@ -400,6 +400,22 @@ fn paid_mode_count(
     Ok(())
 }
 
+/// "When damage is prevented this way" in the body of a prevention: the body
+/// runs only for a prevention, which is the event (rules 603.12 and 615.5).
+fn prevention(scope: &Scope, named: Option<u32>) -> Option<u32> {
+    match scope.damage_amount {
+        EventAmount::Prevented { result, .. } if named == Some(result) => Some(result),
+        EventAmount::Prevented { .. }
+        | EventAmount::Unavailable
+        | EventAmount::Available
+        | EventAmount::Counted
+        | EventAmount::SeveralPlayers
+        | EventAmount::PlayerCount(_)
+        | EventAmount::Unstored(_)
+        | EventAmount::Read(_) => None,
+    }
+}
+
 /// `given` shows an event that no instruction result names. Such a creator of
 /// a set can have several targets, because the event cannot happen unless each
 /// of them is legal.
@@ -431,20 +447,8 @@ fn created(
         .as_ref()
         .map(|result| result.0)
         .filter(|named| !scope.die_rolls.results().any(|(id, _)| id == *named));
-    // "When damage is prevented this way" in the body of a prevention: the
-    // body runs only for a prevention, which is the event (rules 603.12 and
-    // 615.5). What the text says of that damage is tested once, here.
-    let prevented = match scope.damage_amount {
-        EventAmount::Prevented { result, .. } if named == Some(result) => Some(result),
-        EventAmount::Prevented { .. }
-        | EventAmount::Unavailable
-        | EventAmount::Available
-        | EventAmount::Counted
-        | EventAmount::SeveralPlayers
-        | EventAmount::PlayerCount(_)
-        | EventAmount::Unstored(_)
-        | EventAmount::Read(_) => None,
-    };
+    // What the text says of prevented damage is tested once, here.
+    let prevented = prevention(scope, named);
     if let Some(result) = prevented {
         let amount = super::values::prevented_amount(scope, result);
         scope.paid_amounts.insert(result, amount);
