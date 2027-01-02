@@ -22,6 +22,7 @@ use vizier_rules::{
 use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::operation::apply;
+use super::phase_in::one as phase_in;
 use super::{game_action, objects, planar_deck, players, vocabulary};
 
 /// The damage removal belongs to the event subject, not the source.
@@ -550,6 +551,7 @@ pub fn lower_keyword(
             super::earthbend::lower(lowering, scope, action)
         }
         ir::KeywordAction::PhaseOut { object } => phase_out(lowering, scope, action, actor, object),
+        ir::KeywordAction::PhaseIn { object } => phase_in(lowering, scope, action, actor, object),
         // Energy is a counter on the player (rule 107.14).
         ir::KeywordAction::GainEnergy { amount } => gain_energy(lowering, scope, actor, amount),
         // Learn has its own decision sequence: a Lesson from outside
@@ -842,7 +844,6 @@ pub fn lower_keyword(
         | ir::KeywordAction::Unsuspect { .. }
         | ir::KeywordAction::Paradigm { .. }
         | ir::KeywordAction::CollectEvidence { .. }
-        | ir::KeywordAction::PhaseIn { .. }
         | ir::KeywordAction::Ungoad { .. }
         | ir::KeywordAction::UnlockDoor { .. }
         | ir::KeywordAction::ReverseTurnOrder

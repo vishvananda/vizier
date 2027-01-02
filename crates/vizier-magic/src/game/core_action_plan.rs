@@ -394,6 +394,13 @@ pub(super) fn plan(
         CoreActionEffect::PhaseOutObjects { objects } => {
             plan_phase_out_objects(engine, source, objects, sink)?;
         }
+        CoreActionEffect::PhaseInObjects { objects } => {
+            let staged = super::phasing::state_after(engine, &source.source, sink.mutations)?;
+            sink.mutations
+                .extend(super::phasing::phase_in_objects_for_state(
+                    engine, &staged, objects,
+                )?);
+        }
         CoreActionEffect::GainSuspend {
             objects,
             only_if_lacking,

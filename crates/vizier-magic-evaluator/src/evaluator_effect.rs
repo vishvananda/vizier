@@ -500,6 +500,9 @@ pub enum CoreActionEffect {
     PhaseOutObjects {
         objects: Vec<ObjectReference>,
     },
+    PhaseInObjects {
+        objects: Vec<ObjectReference>,
+    },
     TurnExiledCardsFaceUp {
         objects: Vec<ObjectReference>,
     },

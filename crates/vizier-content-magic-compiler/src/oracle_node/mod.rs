@@ -654,6 +654,7 @@ mod payment_input;
 #[cfg(test)]
 mod payments_tests;
 mod perpetual;
+mod phase_in;
 mod planar_deck;
 #[cfg(test)]
 mod planes34_tests;

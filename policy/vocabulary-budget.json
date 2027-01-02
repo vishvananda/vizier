@@ -1890,6 +1890,15 @@
         "Time and Tide phases in all phased-out creatures while those with phasing phase out.",
         "The phase out actions take permanents that a selection sees, and no selection sees a phased-out permanent."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "PhaseInObjects",
+      "operation": "Phase in each phased-out permanent of a set with what phased out because of it (rules 702.26c and 702.26g).",
+      "consumers": [
+        "The Pandorica: \"When The Pandorica becomes untapped or leaves the battlefield, that permanent phases in\" (`oracle_node/phase_in.rs`).",
+        "The turn-based phase in of an untap step takes a player, and the return of `SOURCE_BOUND_PHASING_OPERATION` follows only the departure of its source. Neither takes an object that a trigger names."
+      ]
     }
   ]
 }

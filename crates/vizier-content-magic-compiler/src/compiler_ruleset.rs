@@ -324,6 +324,7 @@ fn register_profile_capabilities(builder: &mut RulesetBuilder, profile: RulesetP
             ActionKind::PhaseOutControlledPermanents,
         ));
         builder.provide_capability(Capability::CoreAction(ActionKind::PhaseOutObjects));
+        builder.provide_capability(Capability::CoreAction(ActionKind::PhaseInObjects));
         builder.provide_capability(Capability::CoreAction(ActionKind::TurnExiledCardsFaceUp));
         builder.provide_capability(Capability::CoreAction(ActionKind::GainSuspend));
         builder.provide_capability(Capability::CoreAction(ActionKind::PlotExiledCards));
