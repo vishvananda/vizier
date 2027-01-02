@@ -1034,7 +1034,10 @@ fn matches_event(
         // The printed words of a permanent keep no value of the event.
         TriggerEventKind::ControllerChanged => {
             trigger.from_zone == Some(vizier_content_magic::AbilityZone::Battlefield)
-                && trigger.subject == TriggerSubject::Source
+                && matches!(
+                    trigger.subject,
+                    TriggerSubject::Source | TriggerSubject::Any
+                )
                 && values.is_empty()
         }
         TriggerEventKind::BecomesUntapped if trigger.subject == TriggerSubject::Source => {

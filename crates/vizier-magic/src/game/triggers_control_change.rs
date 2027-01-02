@@ -3,7 +3,12 @@
 //! The condition is a comparison, not an event, so the caller records the
 //! watched controllers before it stages an event and compares them afterwards.
 
-use vizier_content_magic::{AbilityDefId, AbilityZone, TriggerEventKind};
+use std::collections::BTreeMap;
+
+use vizier_content_magic::{
+    AbilityDefId, AbilityDefinition, AbilityZone, TargetObjectDomain, TargetPredicate,
+    TriggerControllerScope, TriggerEventKind, TriggerSubject,
+};
 use vizier_core::{EventSeq, ObjectId, PlayerId};
 
 use super::{EngineFault, ObservedTrigger};
@@ -20,9 +25,53 @@ use crate::state::{
 #[derive(Debug, Clone, Default)]
 pub(in crate::game) struct ControllerChangeSnapshot {
     entries: std::collections::HashMap<(FlowAddress, EffectId), PlayerId>,
-    /// The permanents with a printed "when you lose control of this", in the
+    /// The permanents with a printed ability of a change of control, in the
     /// order of the battlefield.
     printed: Vec<(FlowAddress, PrintedWatcher)>,
+    /// Who controlled each permanent, only beside a watcher that compares
+    /// more than the loss of its own source.
+    controllers: BTreeMap<FlowAddress, BTreeMap<ObjectId, PlayerId>>,
+}
+
+/// What a printed ability observes. Its scope is that of the player who gains
+/// control, as its controller or an opponent of that player. The player who
+/// had control before is the other side of the printed words.
+enum Printed<'a> {
+    /// "When you lose control of this": anyone else gains it.
+    LosesSource,
+    /// "When you gain control of this from another player."
+    GainsSource,
+    /// "Whenever an opponent gains control of a permanent from you."
+    OpponentGains(&'a TargetPredicate),
+}
+
+impl<'a> Printed<'a> {
+    fn of(ability: &'a AbilityDefinition) -> Result<Self, EngineFault> {
+        let trigger = ability
+            .trigger
+            .as_ref()
+            .ok_or(EngineFault::ZoneTriggerMissingMetadata)?;
+        let scope = trigger.controller_scope;
+        match &trigger.object_filter {
+            None if trigger.subject == TriggerSubject::Source
+                && scope == TriggerControllerScope::Any =>
+            {
+                Ok(Self::LosesSource)
+            }
+            None if trigger.subject == TriggerSubject::Source
+                && scope == TriggerControllerScope::SourceController =>
+            {
+                Ok(Self::GainsSource)
+            }
+            Some(filter)
+                if trigger.subject == TriggerSubject::Any
+                    && scope == TriggerControllerScope::OpponentOfSourceController =>
+            {
+                Ok(Self::OpponentGains(filter))
+            }
+            None | Some(_) => Err(EngineFault::TriggerConditionProgramUnhandled),
+        }
+    }
 }
 
 /// One permanent as it was before an event. The ability looks back in time
@@ -81,8 +130,20 @@ pub(in crate::game) fn snapshot_controller_changes(
                 .insert((query.address(), watcher.id), controller);
         }
         if printed {
+            let mut compares = false;
             for watcher in printed_watchers(&query)? {
+                for ability in &watcher.abilities {
+                    compares |= !matches!(
+                        Printed::of(definition(&query, *ability)?)?,
+                        Printed::LosesSource
+                    );
+                }
                 snapshot.printed.push((query.address(), watcher));
+            }
+            if compares {
+                snapshot
+                    .controllers
+                    .insert(query.address(), permanents(&query));
             }
         }
         Ok(())
@@ -214,42 +275,131 @@ fn printed_watchers(query: &RulesQuery<'_>) -> Result<Vec<PrintedWatcher>, Engin
     Ok(found)
 }
 
-/// Queue the printed abilities of each permanent that changed its controller.
-/// The player who lost it controls them (rule 603.3a). A departure is the
-/// other event of the printed words, which its own observer reads.
+/// The controller of each permanent that is not phased out.
+fn permanents(query: &RulesQuery<'_>) -> BTreeMap<ObjectId, PlayerId> {
+    query
+        .optional_location(ZoneKind::Battlefield, None)
+        .map(|battlefield| query.objects_in(battlefield))
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|object| {
+            if let SubjectState::Controlled(controller) = subject_state(query, *object) {
+                Some((*object, controller))
+            } else {
+                None
+            }
+        })
+        .collect()
+}
+
+fn definition<'a>(
+    query: &RulesQuery<'a>,
+    ability: AbilityDefId,
+) -> Result<&'a AbilityDefinition, EngineFault> {
+    query
+        .pack
+        .catalog()
+        .ability(ability)
+        .ok_or(EngineFault::AbilityDefinition)
+}
+
+/// Queue the printed abilities that observe this change of control. A
+/// departure is the other event of "when you lose control", which its own
+/// observer reads. The work is linear in the watchers, and for each one that
+/// describes permanents in the battlefield.
 fn collect_printed(
     query: &RulesQuery<'_>,
     snapshot: &ControllerChangeSnapshot,
     caused_by: EventSeq,
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<(), EngineFault> {
+    let none = BTreeMap::new();
+    let before = snapshot.controllers.get(&query.address()).unwrap_or(&none);
     for (address, watcher) in &snapshot.printed {
         if *address != query.address() {
             continue;
         }
-        let SubjectState::Controlled(controller) = subject_state(query, watcher.object) else {
-            continue;
+        let now = match subject_state(query, watcher.object) {
+            SubjectState::Controlled(controller) => Some(controller),
+            SubjectState::Phased | SubjectState::Departed => None,
         };
-        if controller == watcher.controller {
-            continue;
-        }
+        // The watcher itself can leave in the same event, which its ability
+        // still observes (rule 603.10d).
+        let source = if query.object(watcher.object).is_some() {
+            ObjectReference::Live(watcher.object)
+        } else {
+            ObjectReference::LastKnown(
+                query
+                    .latest_last_known(watcher.object)
+                    .ok_or(EngineFault::Characteristics)?,
+            )
+        };
         for ability in &watcher.abilities {
-            let definition = query
-                .pack
-                .catalog()
-                .ability(*ability)
-                .ok_or(EngineFault::AbilityDefinition)?;
-            output.push(ObservedTrigger {
-                address: query.address(),
-                ability: definition.clone(),
-                source: ObjectReference::Live(watcher.object),
-                controller: watcher.controller,
-                caused_by,
-                captured: Vec::new(),
-            });
+            let ability = definition(query, *ability)?;
+            let (times, controller) = match Printed::of(ability)? {
+                Printed::LosesSource => (
+                    usize::from(now.is_some_and(|now| now != watcher.controller)),
+                    // The player who lost it controls the ability (603.3a).
+                    watcher.controller,
+                ),
+                Printed::GainsSource => {
+                    // This event does not look back: the ability belongs to
+                    // the player who has the permanent now.
+                    let Some(now) = now.filter(|now| {
+                        *now != watcher.controller
+                            && query
+                                .current_characteristics(watcher.object)
+                                .is_ok_and(|current| current.abilities.contains(&ability.id))
+                    }) else {
+                        continue;
+                    };
+                    (1, now)
+                }
+                Printed::OpponentGains(filter) => {
+                    let lost = before.iter().filter(|(object, previous)| {
+                        **previous == watcher.controller
+                            && matches!(subject_state(query, **object),
+                                SubjectState::Controlled(now)
+                                    if query.players_are_opponents(watcher.controller, now))
+                            && describes(query, (&source, watcher.controller), filter, **object)
+                    });
+                    (lost.count(), watcher.controller)
+                }
+            };
+            for _ in 0..times {
+                output.push(ObservedTrigger {
+                    address: query.address(),
+                    ability: ability.clone(),
+                    source: source.clone(),
+                    controller,
+                    caused_by,
+                    captured: Vec::new(),
+                });
+            }
         }
     }
     Ok(())
+}
+
+/// Whether the filter of the watcher describes the permanent.
+fn describes(
+    query: &RulesQuery<'_>,
+    (source, controller): (&ObjectReference, PlayerId),
+    filter: &TargetPredicate,
+    object: ObjectId,
+) -> bool {
+    matches!(filter, TargetPredicate::ObjectMatching {
+        domain: TargetObjectDomain::Permanent,
+        predicate,
+        inputs,
+    } if crate::game::query::bound_predicate_holds(
+        *query,
+        controller,
+        Some(source),
+        &ObjectReference::Live(object),
+        (predicate, inputs),
+        &[],
+    ))
 }
 
 /// Walks the active flow and its ancestors, which share this permanent's rules.

@@ -87,7 +87,6 @@ pub(super) fn unobserved_event(event: &ir::EventSpec) -> &'static str {
         ir::EventSpec::TappedForManaOf { .. } => "mana kind in the mana event",
         ir::EventSpec::ManaAdded { .. } => "mana addition event observer",
         ir::EventSpec::TargetsChosen { .. } => "target choice event observer",
-        ir::EventSpec::ControlChanges { .. } => "former controller at the control observer",
         ir::EventSpec::CountersOnPlayer { .. } => "player counter event observer",
         ir::EventSpec::AttacksWith { .. } => "declaration that relates one attacker to the others",
         ir::EventSpec::AttacksAsGroup { .. } => "group test of the declared attackers",
@@ -101,6 +100,7 @@ pub(super) fn unobserved_event(event: &ir::EventSpec) -> &'static str {
         // Another owner lowers or refuses each of these.
         ir::EventSpec::Activated { .. }
         | ir::EventSpec::AttackUnblocked { .. }
+        | ir::EventSpec::ControlChanges { .. }
         | ir::EventSpec::Discard { .. }
         | ir::EventSpec::ZoneChange { .. }
         | ir::EventSpec::Object { .. }
