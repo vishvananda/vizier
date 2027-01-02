@@ -32,5 +32,6 @@ pub(in crate::game) fn rebuild(
                 ..draw
             }),
         });
+    crate::game::resolution_evaluation::draw_cast::restore_drawn(engine, &mut evaluation, chooser)?;
     Ok(evaluation)
 }
