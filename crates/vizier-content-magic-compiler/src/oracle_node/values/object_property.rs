@@ -120,6 +120,10 @@ pub(in crate::oracle_node) fn lower(
         && let Some(card) = scope.paid_revealed_top
     {
         card
+    } else if matches!(property, ir::Property::ManaValue)
+        && let Some(card) = super::super::payment_input::random_discard_card(scope, object)
+    {
+        card
     } else {
         bind(lowering, scope, expr, object, read)?
     };
