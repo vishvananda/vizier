@@ -1,7 +1,7 @@
 //! Alternate costs choose a second spell program at announcement (601.2b).
 use oracle_ir_grammar::model::{ir, mtg_types::CardType};
 
-use super::context::{Lowered, Lowering, NodeCapability};
+use super::context::{Lowered, Lowering, NodeCapability, same_ir};
 use super::frame::{self, CastingForm, NodeAbility};
 use super::group::{GroupKind, NodeGroup, NodePart};
 use super::mechanic::Parameters;
@@ -258,13 +258,6 @@ fn variable_cleave_forms(unpaid: &ir::Ability, paid: &ir::Ability) -> bool {
         *amount = ir::Expr::AnnouncedX;
     }
     same_ir(&expected_damage, paid_damage) && same_ir(&expected_life, paid_life)
-}
-
-fn same_ir<T: serde::Serialize>(left: &T, right: &T) -> bool {
-    serde_json::to_vec(left)
-        .ok()
-        .zip(serde_json::to_vec(right).ok())
-        .is_some_and(|(left, right)| left == right)
 }
 
 fn controlled_creature_count(amount: &ir::Expr) -> bool {

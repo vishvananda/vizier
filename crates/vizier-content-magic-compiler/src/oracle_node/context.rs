@@ -818,3 +818,12 @@ fn collect_variants(value: &serde_json::Value, out: &mut Vec<String>) {
         | serde_json::Value::Number(_) => {}
     }
 }
+
+/// Whether two nodes of the syntax tree are written the same. The tree has no
+/// equality of its own, so the serialized forms are compared.
+pub(in crate::oracle_node) fn same_ir<T: serde::Serialize>(left: &T, right: &T) -> bool {
+    serde_json::to_vec(left)
+        .ok()
+        .zip(serde_json::to_vec(right).ok())
+        .is_some_and(|(left, right)| left == right)
+}

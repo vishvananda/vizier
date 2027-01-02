@@ -16,7 +16,7 @@ use vizier_rules::{
 };
 
 use super::bindings::Scope;
-use super::context::{Lowered, Lowering, NodeCapability};
+use super::context::{Lowered, Lowering, NodeCapability, same_ir};
 use super::player_facts;
 
 /// A test of an object that is one or more tests of its own: a choice that
@@ -1244,7 +1244,7 @@ fn attacked_player(
     let kind = match window {
         ir::HistoryWindow::ThisTurn => QueryKind::PlayerAttackedPlayerThisTurn,
         ir::HistoryWindow::LastTurn if batched => QueryKind::PlayerAttackedPlayerLastTurn,
-        ir::HistoryWindow::LastTurnOf(whose) if format!("{whose:?}") == format!("{attacker:?}") => {
+        ir::HistoryWindow::LastTurnOf(whose) if same_ir(whose, attacker) => {
             QueryKind::PlayerAttackedPlayerLastTurn
         }
         ir::HistoryWindow::LastTurnOf(_)

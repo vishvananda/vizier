@@ -11,7 +11,7 @@ use vizier_content_magic::{TriggerCauseEvent, TriggerRuleEffect};
 use vizier_rules::RestrictionKind;
 
 use super::bindings::Scope;
-use super::context::{Lowered, Lowering, NodeCapability};
+use super::context::{Lowered, Lowering, NodeCapability, same_ir};
 use super::filter::{self, Input, Reads};
 use super::frame::NodeAbility;
 use super::static_ability::NodeStatic;
@@ -292,8 +292,7 @@ fn cast_or_copy(event: &ir::EventSpec) -> Option<&ir::ObjectFilter> {
     else {
         return None;
     };
-    // The description has no equality, so its written form is compared.
-    (you(casters) && you(copiers) && format!("{cast:?}") == format!("{copied:?}")).then_some(cast)
+    (you(casters) && you(copiers) && same_ir(cast, copied)).then_some(cast)
 }
 
 fn caused(

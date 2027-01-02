@@ -12,7 +12,7 @@ use oracle_ir_grammar::model::ir;
 use vizier_rules::{Capability, Operation, QueryKind, Register, RestrictionKind, ValueType};
 
 use super::bindings::{Resolution, Scope};
-use super::context::{Lowered, Lowering};
+use super::context::{Lowered, Lowering, same_ir};
 use super::frame::NodeAbility;
 use super::group::{GroupKind, NodeGroup, NodePart, PartRole};
 use super::static_ability::NodeStatic;
@@ -45,7 +45,7 @@ pub(super) fn modes(
         || !body.instructions.is_empty()
         || held.weight != 1
         || other.weight != 1
-        || !same(&held.announcement, &other.announcement)
+        || !same_ir(&held.announcement, &other.announcement)
     {
         return None;
     }
@@ -53,7 +53,7 @@ pub(super) fn modes(
     let Some(ir::Condition::Not(negated)) = other.requires.as_ref() else {
         return None;
     };
-    if !same(negated.as_ref(), condition) {
+    if !same_ir(negated.as_ref(), condition) {
         return None;
     }
     let ir::Condition::Compare {
@@ -84,11 +84,6 @@ pub(super) fn modes(
         &held.announcement,
         &program,
     ))
-}
-
-/// The syntax tree has no equality of its own.
-fn same<T: serde::Serialize>(left: &T, right: &T) -> bool {
-    serde_json::to_value(left).ok() == serde_json::to_value(right).ok()
 }
 
 fn build(
