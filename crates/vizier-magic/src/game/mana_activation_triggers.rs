@@ -1,8 +1,9 @@
 use std::{collections::BTreeSet, num::NonZeroU32, sync::Arc};
 use vizier_content_magic::{
-    AbilityDefinition, AbilityKind, AbilityTrait, ActivationTracking, SourceTapCondition,
-    TargetObjectDomain, TargetPredicate, TriggerActivationCostFilter, TriggerActivationKindFilter,
-    TriggerCapture, TriggerControllerScope, TriggerSubject, activation_keyword,
+    AbilityDefinition, AbilityKind, AbilityTrait, AbilityZone, ActivationTracking,
+    SourceTapCondition, TargetObjectDomain, TargetPredicate, TriggerActivationCostFilter,
+    TriggerActivationKindFilter, TriggerCapture, TriggerControllerScope, TriggerSubject,
+    activation_keyword,
 };
 use vizier_core::{EventSeq, ObjectId, PlayerId};
 
@@ -54,6 +55,7 @@ pub(super) fn collect(
                     | crate::state::battlefield_trigger_bits::OTHER)
                     == 0
             })
+        && super::graveyard_watchers::none_waits(state, pack)
         && super::created_watchers::watching(
             queries.query(state),
             vizier_content_magic::TriggerEventKind::AbilityActivated,
@@ -317,6 +319,38 @@ fn collect_observation(
                 std::iter::repeat_n(trigger, matched.instances)
             }),
     );
+    for waiting in super::graveyard_watchers::watching(
+        query,
+        vizier_content_magic::TriggerEventKind::AbilityActivated,
+    )? {
+        let trigger = waiting
+            .ability
+            .trigger
+            .as_ref()
+            .ok_or(EngineFault::ZoneTriggerMissingMetadata)?;
+        if matches_activation(
+            query,
+            waiting.ability,
+            trigger,
+            &waiting.source,
+            waiting.controller,
+            observation,
+        )? {
+            output.push(ObservedTrigger {
+                address: query.address(),
+                captured: activation_values(
+                    waiting.ability,
+                    observation.controller,
+                    observation,
+                    &tapped,
+                ),
+                ability: waiting.ability.clone(),
+                source: waiting.source,
+                controller: waiting.controller,
+                caused_by: observation.caused_by,
+            });
+        }
+    }
     // The created abilities of an activation (rule 603.7). A command activates
     // one ability at most that uses the stack, so a watcher of the next one
     // fires once here, and the boundary then removes it.
@@ -1298,6 +1332,8 @@ fn matching_sources(
             .filter_map(|id| query.pack.catalog().ability(*id))
             .filter(|ability| {
                 ability.kind == AbilityKind::Triggered
+                    // A permanent has no ability that waits in a graveyard.
+                    && ability.active_zones.zones != [AbilityZone::Graveyard]
                     && ability.trigger.as_ref().is_some_and(|trigger| {
                         trigger.observes(vizier_content_magic::TriggerEventKind::AbilityActivated)
                     })

@@ -9,11 +9,11 @@ use crate::{
 use oracle_ir_grammar::model::ir;
 
 pub(super) fn lower(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTrigger> {
-    if lowering
-        .zones
-        .as_deref()
-        .is_some_and(|zones| zones != [crate::AbilityZone::Battlefield])
-    {
+    // A card in a graveyard observes a count of activations, which needs no
+    // permanent as the observer (rule 113.6k).
+    let counted = matches!(event, ir::EventSpec::Activated { abilities, .. }
+        if named_kind(abilities).is_some());
+    if !lowering.battlefield_only() && !(counted && lowering.graveyard_only()) {
         return Err(lowering.refuse(
             "EventSpec",
             event,
@@ -891,6 +891,17 @@ mod tests {
         let mut hand = Lowering::default();
         let _ = hand.zones.replace(vec![crate::AbilityZone::Hand]);
         assert!(lower(&mut hand, &event(ir::PlayerSet::All, ir::ObjectFilter::Any)).is_err());
+        // A card in a graveyard observes only the kinds that an activation
+        // states by itself.
+        let exhaust =
+            ir::ObjectFilter::OnStack(ir::StackTrait::Keyword(ir::AbilityKeyword::Exhaust));
+        for (abilities, observed) in [(exhaust, true), (ir::ObjectFilter::Any, false)] {
+            let mut graveyard = Lowering::default();
+            let _ = graveyard.zones.replace(vec![crate::AbilityZone::Graveyard]);
+            let you = ir::PlayerSet::One(ir::PlayerRef::AbilityController);
+            let lowered = lower(&mut graveyard, &event(you, abilities));
+            assert_eq!(lowered.is_ok(), observed);
+        }
         let nonmana =
             || ir::ObjectFilter::Not(Box::new(ir::ObjectFilter::OnStack(ir::StackTrait::Mana)));
         let alternatives = ir::EventSpec::AnyOf(vec![
