@@ -53,6 +53,7 @@ pub(in crate::game) type RecordedValue = SemanticRecordedValue<ObjectReference>;
 /// of a ballot keeps the completed ballots and rebuilds its own waits.
 pub(super) fn rebuilds(program: &Program) -> bool {
     staged_sequence(program)
+        && !super::retarget::alone(program)
         && vizier_content_magic::voting_payoff_program::decode(program).is_none()
 }
 

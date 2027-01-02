@@ -18,16 +18,26 @@ use crate::game::{
 };
 use crate::state::{CauseRef, EvaluationRequest, ProgramEvaluation, RetargetInstruction};
 
-/// Whether new targets are one instruction of a sequence that a rebuild can
-/// pause at: something else happens before or after them, such as a payment or
-/// a change of control. The whole-list owner keeps the other programs (rules
-/// 115.7 and 608.2c).
-pub(in crate::game) fn sequenced(program: &Program) -> bool {
-    // Every resolution asks this, so a program without a change stops here.
+fn changes_targets(program: &Program) -> bool {
     program
         .required_capabilities
         .contains(&Capability::CoreAction(ActionKind::RetargetStackObject))
-        && !vizier_rules::inspect_invocations(program).actions_are_isolated
+}
+
+/// Whether new targets are the one effect of the program, also where a branch
+/// holds them. The whole-list owner keeps such a program, and a rebuild must
+/// not take it (rules 115.7 and 608.2c).
+pub(in crate::game) fn alone(program: &Program) -> bool {
+    // Every resolution asks this, so a program without a change stops here.
+    changes_targets(program) && vizier_rules::inspect_invocations(program).actions_are_isolated
+}
+
+/// Whether new targets are one instruction of a sequence that a rebuild can
+/// pause at: something else happens before or after them, such as a payment or
+/// a change of control.
+pub(in crate::game) fn sequenced(program: &Program) -> bool {
+    changes_targets(program)
+        && !alone(program)
         && vizier_rules::choice_prefix::staged_gap(program).is_none()
 }
 
