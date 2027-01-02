@@ -381,6 +381,8 @@ mod licid_foundation_tests;
 #[cfg(test)]
 mod living_metal_tests;
 #[cfg(test)]
+mod look_and_reveal_tests;
+#[cfg(test)]
 mod lord_packet_tests;
 #[cfg(test)]
 mod lurrus_graveyard_tests;
