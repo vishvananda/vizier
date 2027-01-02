@@ -257,6 +257,17 @@ pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation, ma
     if unnamed(operation) {
         scope.unnamed.insert(result);
     }
+    // "That player exiles it": a set that names the stack as the origin of
+    // this move is of the event's spell.
+    if matches!(
+        operation,
+        ir::Operation::Move {
+            objects: ir::ObjectSet::One(ir::ObjectRef::EventSubject),
+            ..
+        }
+    ) {
+        scope.stack_movers.insert(result);
+    }
     let Some((total, one)) =
         total(scope, operation).or_else(|| moves(operation).then_some((MOVED, false)))
     else {

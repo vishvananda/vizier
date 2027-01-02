@@ -445,6 +445,9 @@ pub(super) fn lower(
     let predicate = predicate.as_ref();
     let from = match from {
         None => None,
+        // The record holds no stack origin; the move of the cast spell takes
+        // nothing from another zone.
+        Some(ir::EventZone::Stack) if scope.stack_movers.contains(&result) => None,
         Some(zone) => Some(region_of(&zone)?),
     };
     let region = match zone {
