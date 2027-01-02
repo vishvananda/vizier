@@ -24,6 +24,10 @@ pub use each::{
     writes_its_captures,
 };
 
+#[path = "choice_prefix_move.rs"]
+mod act;
+pub use act::{acting_positions, acts_first, staged_act};
+
 /// An operation that changes no state and offers no choice.
 #[must_use]
 pub fn read_only(operation: &Operation) -> bool {
@@ -453,6 +457,8 @@ enum Pause {
     /// A question about a permanent that the instruction puts onto the
     /// battlefield.
     Entry,
+    /// A question that comes before the instruction does anything.
+    Act,
 }
 
 impl Pause {
@@ -460,6 +466,7 @@ impl Pause {
         match self {
             Self::Choice => waits(operation),
             Self::Entry => enters(operation),
+            Self::Act => act::acts(operation),
         }
     }
 }

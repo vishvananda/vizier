@@ -1174,6 +1174,8 @@ mod observed_stack_objects;
 mod paid_search;
 #[path = "printed_recipient_roots/player_color_protection.rs"]
 mod player_color_protection;
+#[path = "printed_recipient_roots/recorded_hidden_card.rs"]
+mod recorded_hidden_card;
 #[path = "printed_recipient_roots/sequenced_retarget.rs"]
 mod sequenced_retarget;
 #[path = "printed_recipient_roots/tap_state_beside_draw.rs"]

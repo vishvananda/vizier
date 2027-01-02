@@ -2,8 +2,8 @@
 //! (rule 608.2c).
 use crate::{CardSource, OracleGrammarCompiler, default_ruleset};
 use vizier_rules::{
-    ActionKind, DISCARDED_CARDS_CAPTURE, Operation, Program, VOTE_FIRST_COUNT_CAPTURE,
-    VOTE_SECOND_COUNT_CAPTURE, ValueType, choice_prefix,
+    ActionKind, DISCARDED_CARDS_CAPTURE, Operation, Program, SelectorKind,
+    VOTE_FIRST_COUNT_CAPTURE, VOTE_SECOND_COUNT_CAPTURE, ValueType, choice_prefix,
 };
 
 fn source(type_line: &str, oracle_text: &str) -> CardSource {
@@ -132,6 +132,42 @@ fn a_search_that_reads_the_paid_objects_keeps_their_register() {
         blocks.iter().any(|block| block.iter().any(loads_paid)),
         "{program:?}"
     );
+}
+
+/// Rules 701.9c and 701.23c. The search looks at no card if the record of the
+/// discarded card is empty. A search by a printed number has no such test.
+#[test]
+fn a_search_by_an_undefined_value_looks_at_no_card() {
+    for (quality, tested) in [
+        ("equal to the discarded card's mana value", true),
+        ("2 or less", false),
+    ] {
+        let program = program(
+            "Creature — Elf",
+            &format!(
+                "When this creature enters, you may discard a card. If you do, search your library for a creature card with mana value {quality}, reveal it, put it into your hand, then shuffle."
+            ),
+        );
+        let positions = choice_prefix::waiting_positions(&program).unwrap();
+        let blocks = positions.last().unwrap().blocks(&program).unwrap();
+        let count = blocks.iter().flat_map(|block| block.iter()).find_map(|op| {
+            if let Operation::Select {
+                selector: SelectorKind::TopObjectsInRegion,
+                inputs,
+                ..
+            } = op
+            {
+                inputs.last().copied()
+            } else {
+                None
+            }
+        });
+        let multiplied = blocks
+            .iter()
+            .flat_map(|block| block.iter())
+            .any(|op| matches!(op, Operation::CheckedMultiply { out, .. } if Some(*out) == count));
+        assert_eq!(multiplied, tested, "{quality}: {program:?}");
+    }
 }
 
 /// Rules 608.2c and 701.38a. The second result of a vote compares the totals

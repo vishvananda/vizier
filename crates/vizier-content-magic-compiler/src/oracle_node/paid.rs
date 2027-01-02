@@ -275,6 +275,31 @@ pub(super) fn acted(
     Some(found(lowering, set, known).map(|members| members.set))
 }
 
+/// The one card that a payment discarded. The set is empty if the card went
+/// unseen to a hidden zone (rule 701.9c). `None` is another reference.
+pub(super) fn discarded_card(scope: &Scope, object: &ir::ObjectRef) -> Option<Register> {
+    let ir::ObjectRef::Query { objects, index: 0 } = object else {
+        return None;
+    };
+    let ir::ObjectSet::CostObjects {
+        payment: ir::PaymentRef::Resolution(result),
+        component,
+        phase: ir::ObjectPhase::Before,
+        view: ir::CostObjectView::Inputs | ir::CostObjectView::Performed,
+    } = objects.as_ref()
+    else {
+        return None;
+    };
+    let [part] = component.as_slice() else {
+        return None;
+    };
+    let paid = scope.paid.get(&(result.0, *part))?;
+    paid.before
+        .ok()
+        .filter(|members| paid.one && !paid.exiled && matches!(members.facts, Facts::Cards))
+        .map(|members| members.set)
+}
+
 /// "That creature": the one object of a part, as a set that is empty when the
 /// payment took nothing. `None` is another reference.
 pub(super) fn one(scope: &Scope, object: &ir::ObjectRef) -> Option<Register> {

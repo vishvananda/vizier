@@ -6,22 +6,24 @@
 //! instruction lowers the reveal, the move and the shuffle. The description
 //! is the one object predicate. With a stated quality the searcher can fail
 //! to find in a hidden zone (rule 701.23b) and not in a public one; a number
-//! alone must be found (rule 701.23d).
+//! alone must be found (rule 701.23d). No card of a hidden zone matches a
+//! quality that is not defined (rule 701.23c).
 //! Work: one scan of each searched zone, or of its top cards, for each
 //! description.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use oracle_ir_grammar::model::ir;
+use oracle_ir_grammar::model::visit::{Visitor, Walk as _};
 use vizier_rules::{
-    ActionKind, Capability, MAXIMUM_BOUNDED_ITEMS, Operation, RegionKind, Register, SelectorKind,
-    ValueType,
+    ActionKind, Capability, MAXIMUM_BOUNDED_ITEMS, Operation, QueryKind, RegionKind, Register,
+    SelectorKind, ValueType,
 };
 
 use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::flow::accepted_payment;
 use super::search::UNRESUMABLE;
-use super::{card_choice, card_sets, choose_domain, movement, objects, players, values};
+use super::{card_choice, card_sets, choose_domain, movement, objects, paid, players, values};
 
 /// Bind the found cards at this place. Returns the one consumed instruction.
 ///
@@ -199,6 +201,15 @@ fn selection(
     };
     // The cards of hidden zones, and of the others.
     // A search of the top cards looks through those alone.
+    let defined = defining_card(scope, &choice.filter);
+    if defined.is_some() && (top.is_some() || zones.is_some()) {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("search of this form by a number of a discarded card"),
+        ));
+    }
+    let top = top.or_else(|| defined.map(|card| all_or_none(scope, card)));
     let mut hidden = match top {
         Some(count) => {
             let library = movement::resolve_region(scope, RegionKind::Library, Some(owner));
@@ -325,6 +336,43 @@ fn count_of<'a>(
             Err(NodeCapability::Engine("search for this number of cards"))
         }
     }
+}
+
+/// The discarded card whose numbers the description reads, as a set. The set is
+/// empty if the card went unseen to a hidden zone, and then its values are not
+/// defined (rule 701.9c).
+fn defining_card(scope: &Scope, filter: &ir::ObjectFilter) -> Option<Register> {
+    struct Discarded<'a> {
+        scope: &'a Scope,
+        found: Option<Register>,
+    }
+    impl Visitor for Discarded<'_> {
+        fn expr(&mut self, value: &ir::Expr) -> bool {
+            if let ir::Expr::ObjectProperty { object, .. } = value {
+                self.found = self
+                    .found
+                    .or_else(|| paid::discarded_card(self.scope, object));
+            }
+            self.found.is_none()
+        }
+    }
+    let mut card = Discarded { scope, found: None };
+    filter.walk(&mut card);
+    card.found
+}
+
+/// The number of library cards that the search can match: none if the card
+/// that defines the quality is not in the set, and otherwise all of them.
+fn all_or_none(scope: &mut Scope, card: Register) -> Register {
+    let known = values::query_int(scope, QueryKind::ObjectSetSize, card);
+    let all = scope.emitter.constant(i64::from(MAXIMUM_BOUNDED_ITEMS));
+    let out = scope.emitter.register(ValueType::Int);
+    scope.emitter.push(Operation::CheckedMultiply {
+        out,
+        left: known,
+        right: all,
+    });
+    out
 }
 
 /// Every card of one zone of a player.

@@ -25,10 +25,14 @@ use crate::state::{
     EvaluationRequest, EvaluationValue, LastKnownId, ObjectReference, ProgramEvaluation, TargetRef,
 };
 
+#[path = "resolution_evaluation_staged_act.rs"]
+pub(super) mod act;
+
 /// Where a resolution waits, and what a rebuild cannot evaluate again.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(in crate::game) struct ResolutionRecord {
-    /// The number of the waiting instruction in [`waiting_positions`].
+    /// The number of the waiting instruction in [`waiting_positions`], or of
+    /// the instruction that waits for an answer before it acts.
     pub wait: u32,
     /// The visit that waits, if a loop over players holds the instruction.
     pub visit: Option<u32>,
@@ -75,13 +79,25 @@ fn only_position(
 
 /// The progress of the resolution that waits in the engine's cursor.
 pub(in crate::game) fn progress(engine: &MagicEngine) -> Option<ResolutionRecord> {
-    let evaluation = engine.in_flight.as_ref()?.evaluation.as_ref()?;
-    // A held discard is rebuilt from the state alone, and the work slices
-    // decide where its cursor stands, so it records no progress.
-    if evaluation.awaits_discard_placement {
+    let cursor = engine.in_flight.as_ref()?;
+    // The state alone can rebuild a held discard that nothing precedes.
+    if super::held_discard::from_state(engine, cursor) {
         return None;
     }
-    evaluated_progress(engine, evaluation)
+    waiting_progress(engine, cursor.evaluation.as_ref()?)
+}
+
+/// The progress of an evaluation that waits after a choice, or before an
+/// instruction whose discard is held.
+fn waiting_progress(
+    engine: &MagicEngine,
+    evaluation: &ProgramEvaluation,
+) -> Option<ResolutionRecord> {
+    if evaluation.awaits_discard_placement {
+        act::progress(engine, evaluation)
+    } else {
+        evaluated_progress(engine, evaluation)
+    }
 }
 
 fn evaluated_progress(
@@ -233,17 +249,20 @@ fn recorded(engine: &MagicEngine, evaluation: &ProgramEvaluation) -> Option<Reso
         .filter(|waiting| waiting.program == evaluation.program)
         .map_or_else(
             || engine.resolution_progress.as_deref().cloned(),
-            |waiting| evaluated_progress(engine, waiting),
+            |waiting| waiting_progress(engine, waiting),
         )
 }
 
 /// The position just before the cursor, or of the loop or group that holds
 /// the cursor.
 pub(super) fn waiting_position(cursor: &EvaluationCursor) -> Option<ChoicePosition> {
-    let next = cursor
-        .frames
-        .last()
-        .map_or(cursor.root_next, |frame| frame.next);
+    let (_, next) = place(cursor);
+    position_at(cursor, next.checked_sub(1))
+}
+
+/// The position with this index in the block of the cursor, or of the group
+/// that holds the cursor.
+fn position_at(cursor: &EvaluationCursor, index: Option<u32>) -> Option<ChoicePosition> {
     let mut branches = Vec::new();
     for step in cursor.frames.last().map_or(&[][..], |frame| &frame.path) {
         let at = usize::try_from(step.instruction).ok()?;
@@ -261,7 +280,7 @@ pub(super) fn waiting_position(cursor: &EvaluationCursor) -> Option<ChoicePositi
     }
     Some(ChoicePosition {
         branches,
-        at: usize::try_from(next.checked_sub(1)?).ok()?,
+        at: usize::try_from(index?).ok()?,
     })
 }
 
@@ -888,8 +907,18 @@ pub(in crate::game) fn equivalent(
     let Some(staged) = staged_choice(program, &position) else {
         return false;
     };
-    let mut first = canonical(engine, left, &staged);
-    let mut second = canonical(engine, right, &staged);
+    equivalent_at(engine, left, right, (program, &position, &staged))
+}
+
+/// `equivalent` for two evaluations that stand at this position.
+fn equivalent_at(
+    engine: &MagicEngine,
+    left: &ProgramEvaluation,
+    right: &ProgramEvaluation,
+    (program, position, staged): (&Program, &ChoicePosition, &StagedChoice),
+) -> bool {
+    let mut first = canonical(engine, left, staged);
+    let mut second = canonical(engine, right, staged);
     // The engine writes the result of every flip and roll. The record of the
     // pause holds it only if a later instruction reads it.
     let die = vizier_rules::DIE_RESULT_CAPTURE;
@@ -901,7 +930,7 @@ pub(in crate::game) fn equivalent(
     }
     // Each visit writes these again, so a value of a finished visit that the
     // rebuild does not have is dead.
-    for tag in visit_captures(program, &position) {
+    for tag in visit_captures(program, position) {
         let (first, second) = (
             &mut first.continuation.state,
             &mut second.continuation.state,
