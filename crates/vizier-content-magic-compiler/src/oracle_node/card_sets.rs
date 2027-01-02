@@ -52,7 +52,7 @@ pub(super) struct CardSets {
     choice_branch: Option<usize>,
     /// The result of a search of several zones, and whether it went through
     /// the library.
-    looked_in_library: Option<(u32, Option<Register>)>,
+    looked_in_library: Option<(u32, ThroughLibrary)>,
     /// A move did not read the set that names its cards.
     unsure: bool,
     /// Sets of before a top card left its library. A read of "that card"
@@ -1593,17 +1593,26 @@ pub(super) fn searched_one_library(scope: &Scope) -> bool {
 
 /// Record whether the search of several zones went through the library.
 pub(super) fn searched_library(scope: &mut Scope, result: u32, asked: Option<Register>) {
-    scope.card_sets.looked_in_library = Some((result, asked));
+    let through = asked.map_or(ThroughLibrary::Unasked, ThroughLibrary::Asked);
+    scope.card_sets.looked_in_library = Some((result, through));
 }
 
-/// A search of several zones, and the searcher's answer to whether it goes
-/// through the library. `None` inside is a search that does so without asking.
-pub(super) fn library_receipt(scope: &Scope, result: u32) -> Option<Option<Register>> {
+/// How a search of several zones goes through the library.
+#[derive(Debug, Clone, Copy)]
+pub(super) enum ThroughLibrary {
+    /// The search does so without a question.
+    Unasked,
+    /// The searcher's answer to whether it does.
+    Asked(Register),
+}
+
+/// How the search of several zones with this result goes through the library.
+pub(super) fn library_receipt(scope: &Scope, result: u32) -> Option<ThroughLibrary> {
     scope
         .card_sets
         .looked_in_library
         .filter(|(found, _)| *found == result)
-        .map(|(_, asked)| asked)
+        .map(|(_, through)| through)
 }
 
 /// The result of the open search of this program that was bound last.

@@ -763,7 +763,7 @@ pub(super) fn read(
 /// program holds, made when no rule stops it (rules 101.2 and 701.23a).
 fn searched_this_way(scope: &mut Scope, result: u32) -> Option<Register> {
     let included = super::card_sets::library_receipt(scope, result);
-    if let Some(Some(asked)) = included {
+    if let Some(super::card_sets::ThroughLibrary::Asked(asked)) = included {
         return Some(asked);
     }
     // The block of a search takes its selection with it.
