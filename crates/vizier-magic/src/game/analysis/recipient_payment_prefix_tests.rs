@@ -9,7 +9,7 @@ use vizier_core::{Hash256, MatchId, PlayerId};
 pub(super) struct Fixture {
     pub(super) engine: MagicEngine,
     pub(super) decks: BTreeMap<PlayerId, Vec<vizier_content_magic::CardDefId>>,
-    driver: Driver,
+    pub(super) driver: Driver,
 }
 impl Fixture {
     pub(super) fn new(hand: &[&str], battlefield: &[&str]) -> Self {

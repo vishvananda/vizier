@@ -418,3 +418,76 @@ fn resolution_payment_search_charges_actual_work_and_keeps_source_orders() {
     }
     assert_eq!(fixture.engine.serialization_record(), before);
 }
+
+/// The search after the payment reads the library, so a payment plan must end
+/// at the mana.
+#[test]
+fn an_announced_amount_is_a_mana_only_resolution_payment() {
+    let pack = CardPack::from_json_lines(concat!(
+        r#"{"oracle_id":"00000000-0000-4000-8000-00000000a001","name":"Forest","layout":"normal","mana_cost":"","type_line":"Basic Land — Forest","oracle_text":"({T}: Add {G}.)"}"#,
+        "\n",
+        r#"{"oracle_id":"00000000-0000-4000-8000-00000000a002","name":"Amount Seeker","layout":"normal","mana_cost":"{G}","type_line":"Creature — Goblin","power":"1","toughness":"1","oracle_text":"When this creature enters, you may pay {X}. If you do, search your library for an artifact card with mana value X or less, put that card onto the battlefield, then shuffle."}"#,
+        "\n",
+    ))
+    .expect("amount payment pack");
+    let cards = [
+        ("Amount Seeker", ZoneKind::Hand),
+        ("Forest", ZoneKind::Battlefield),
+        ("Forest", ZoneKind::Battlefield),
+        ("Forest", ZoneKind::Library),
+    ]
+    .into_iter()
+    .map(|(name, zone)| crate::PuzzleCard {
+        definition: pack.id_for_name(name).unwrap(),
+        owner: PlayerId(1),
+        zone,
+        tapped: false,
+        plus_one_counters: 0,
+        attached_to: None,
+    })
+    .collect();
+    let mut fixture = Fixture::with_cards(pack, cards);
+    let payment = fixture.cast("Amount Seeker");
+    let Fixture {
+        mut engine,
+        mut driver,
+        ..
+    } = fixture;
+    let cast = driver.submit(
+        &mut engine,
+        PlayerId(1),
+        MagicCommand::ChoosePayment {
+            decision_id: payment.id,
+            decision_revision: payment.expected_revision,
+            choice: crate::ManaPaymentChoice::AutoPay {
+                sacrifices: Vec::new(),
+            },
+        },
+        String::new(),
+    );
+    assert!(matches!(cast, MagicOutcome::Committed(_)), "{cast:?}");
+    driver.next_command += 1;
+    let mut outcome = driver.pass_holder(&mut engine);
+    for _ in 0..12 {
+        outcome = match outcome {
+            MagicOutcome::SuspendedVariables(variable) => driver.submit(
+                &mut engine,
+                PlayerId(1),
+                MagicCommand::ChooseVariables {
+                    decision_id: variable.id,
+                    decision_revision: variable.expected_revision,
+                    variables: vec![crate::VariableSelection {
+                        variable: VariableId(0),
+                        value: 1.into(),
+                    }],
+                },
+                String::new(),
+            ),
+            MagicOutcome::Committed(_) => driver.pass_holder(&mut engine),
+            MagicOutcome::SuspendedPayment(_) => break,
+            other => panic!("amount payment: {other:?}"),
+        };
+    }
+    assert!(engine.pending_payment().is_some());
+    assert!(engine.has_mana_only_resolution_payment());
+}
