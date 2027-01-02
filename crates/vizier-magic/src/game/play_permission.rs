@@ -729,6 +729,33 @@ pub(super) fn added_costs(
         .map_or_else(Vec::new, |ability| ability.additional_costs.clone())
 }
 
+/// The costs that a card's own permission added to a cast of it from its
+/// owner's graveyard. The spell keeps no name of the permission, so the print
+/// of the card gives them (rule 113.6b).
+pub(super) fn own_graveyard_costs<'a>(
+    engine: &'a MagicEngine,
+    spell: &crate::state::SpellState,
+    face: FaceDefId,
+) -> &'a [AdditionalCostDefinition] {
+    if spell.cast_via != crate::state::CastMethod::Normal
+        || spell.cast_from
+            != engine.location(crate::state::ZoneKind::Graveyard, Some(spell.controller))
+    {
+        return &[];
+    }
+    engine
+        .pack
+        .catalog()
+        .face(face)
+        .into_iter()
+        .flat_map(|face| &face.abilities)
+        .filter_map(|id| engine.pack.catalog().ability(*id))
+        .find(|ability| {
+            !ability.additional_costs.is_empty() && rows(&engine.pack, ability).next().is_some()
+        })
+        .map_or(&[], |ability| &ability.additional_costs)
+}
+
 /// The mana that the permission of this cast asks instead of the mana cost.
 pub(super) fn price(
     engine: &MagicEngine,
