@@ -88,7 +88,7 @@ fn run(
     // A query in a branch keeps no historical answer. Without a committed
     // effect the state is the one that it read, so it answers the same again.
     let mut branch_query = false;
-    let mut available: u64 = 16_384;
+    let mut available: u64 = 65_536;
     // Each successful iteration consumes at least one instruction. Cap this
     // additional root/export traversal independently of a legal game's size.
     for _ in 0..1024 {
