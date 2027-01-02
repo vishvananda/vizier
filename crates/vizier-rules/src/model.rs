@@ -829,6 +829,9 @@ tagged_kinds! {
         FaceDownEntries = 217,
         /// Permanents this player turned face up this turn (rule 708).
         PermanentsTurnedFaceUp = 218,
+        /// One if no rule stops this player's searches of libraries now
+        /// (rules 101.2 and 701.23a).
+        MaySearchLibraries = 219,
     }
 }
 
