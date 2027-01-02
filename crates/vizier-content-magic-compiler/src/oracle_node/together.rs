@@ -47,11 +47,29 @@ pub(super) fn lower(
             NodeCapability::Engine("no simultaneous batch of these effects"),
         ));
     }
+    let block = capture_first(scope, block);
     scope.emitter.push(Operation::Simultaneous {
         maximum: MAXIMUM_BOUNDED_ITEMS,
         operations: block,
     });
     Ok(())
+}
+
+/// A batch holds no capture. The reads of the block itself change nothing and
+/// read no proposal, so they go before the batch when one of them captures.
+/// Work: the operations of the block.
+fn capture_first(scope: &mut Scope, block: Vec<Operation>) -> Vec<Operation> {
+    if !block
+        .iter()
+        .any(|operation| matches!(operation, Operation::Capture { .. }))
+    {
+        return block;
+    }
+    let (reads, batch): (Vec<_>, Vec<_>) = block.into_iter().partition(read_only);
+    for read in reads {
+        scope.emitter.push(read);
+    }
+    batch
 }
 
 /// "Untap all tapped creatures and tap all untapped creatures": each set is
