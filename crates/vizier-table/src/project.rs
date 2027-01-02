@@ -12,7 +12,7 @@ use magic_table_proto::{
     PlayerStatus, PlayerView, SeatId, SeatObservation, StackItemKind, StackItemView, TargetBinding,
     TargetRef, TurnHistoryFacts, ZoneKind, ZoneObjectView,
 };
-use vizier_content_magic::ManaColor;
+use vizier_content_magic::{CounterKind, ManaColor};
 use vizier_core::{ObjectId, PlayerId};
 use vizier_magic::state::{PhaseKind as VPhase, StepKind as VStep};
 use vizier_magic::{
@@ -34,6 +34,14 @@ const fn color_symbol(color: ManaColor) -> Option<&'static str> {
         ManaColor::Green => Some("G"),
         ManaColor::Colorless => None,
     }
+}
+
+/// What the rules call a kind of counter, such as "+1/+1" or "loyalty".
+fn counter_name(kind: u32) -> String {
+    CounterKind::from_runtime_tag(i64::from(kind)).map_or_else(
+        || format!("counter_{kind}"),
+        |kind| kind.source_name().to_owned(),
+    )
 }
 
 /// One view of the engine together with the names this viewer's wire has for
@@ -383,7 +391,7 @@ impl Scene<'_> {
             .flat_map(|detail| &detail.counters)
             .filter_map(|counter| {
                 let amount = u32::try_from(counter.amount).ok().filter(|&n| n > 0)?;
-                Some((format!("counter_{}", counter.kind), amount))
+                Some((counter_name(counter.kind), amount))
             })
             .collect();
         Some(PermanentView {

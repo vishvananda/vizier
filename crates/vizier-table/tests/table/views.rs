@@ -324,6 +324,29 @@ fn damage_names_the_spell_and_the_creature_that_are_gone() {
     assert!(to_creatures > 0 && to_creatures % 3 == 0, "{to_creatures}");
 }
 
+/// A Butcher Ghoul that is sacrificed comes back with a counter.
+#[test]
+fn a_counter_has_the_name_that_the_rules_give_it() {
+    const GHOULS: Deck = &[(28, "Swamp"), (20, "Butcher Ghoul"), (12, "Innocent Blood")];
+    let mut table = Table::new(engine(pack(), &[GHOULS, GHOULS], 7), 7, PUBLIC);
+    let mut viewers = BTreeSet::new();
+    while viewers.len() < 3 {
+        assert!(table.answers.len() < 500, "only {viewers:?} saw a counter");
+        table.advance();
+        let seats = table.step.seat_views.values();
+        for view in seats.chain(table.step.public_view.as_deref()) {
+            let view = &view.observation;
+            let permanents = view.players.iter().flat_map(|player| &player.battlefield);
+            for permanent in permanents.filter(|permanent| !permanent.counters.is_empty()) {
+                let counters: Vec<_> = permanent.counters.iter().collect();
+                assert_eq!(counters, [(&"+1/+1".to_owned(), &1)]);
+                assert_eq!(permanent.derived.power, Some(2));
+                viewers.insert(view.viewer);
+            }
+        }
+    }
+}
+
 #[test]
 fn a_card_has_the_oracle_id_of_its_pack() {
     let bears = "14c8f55d-d177-4c25-a931-ebeb9e6062a0";
