@@ -1056,42 +1056,80 @@ fn scan_static_restrictions(
             | StaticRestriction::CantBeBlockedExceptByThreeOrMore => {
                 flags |= HAS_BLOCKER_COUNT_RULES;
             }
-            StaticRestriction::DescribedBlock { act, .. } => match act {
-                ProhibitedAct::DragsAttackers | ProhibitedAct::AttackNeedsCompanion => {
-                    flags |= HAS_ATTACK_REQUIREMENTS;
-                }
-                ProhibitedAct::RequireBlockBy { .. } | ProhibitedAct::BlockNeedsCompanion => {
-                    flags |= HAS_FORCED_BLOCKING;
-                }
-                _ => {}
-            },
-            StaticRestriction::Prohibition { act, .. } => match act {
-                ProhibitedAct::MayExert => flags |= HAS_EXERT,
-                ProhibitedAct::GainLife(_)
-                | ProhibitedAct::LoseLife(_)
-                | ProhibitedAct::ChangeLife(_) => flags |= HAS_LIFE_REPLACEMENT,
-                ProhibitedAct::Draw(_) => flags |= HAS_DRAW_REPLACEMENT,
-                ProhibitedAct::EntersUncastExiled => flags |= HAS_UNCAST_ENTRY_EXILE,
-                ProhibitedAct::AttackedAtMost(_)
-                | ProhibitedAct::DemandsAttack { .. }
-                | ProhibitedAct::DragsAttackers
-                | ProhibitedAct::AttackNeedsCompanion => flags |= HAS_ATTACK_REQUIREMENTS,
-                ProhibitedAct::DeclaredAtMost(cap) => {
-                    if cap.blocking {
-                        flags |= HAS_FORCED_BLOCKING;
-                    } else {
-                        flags |= HAS_ATTACK_REQUIREMENTS;
-                    }
-                }
-                ProhibitedAct::RequireTwoBlockers
-                | ProhibitedAct::RequireBlockBy { .. }
-                | ProhibitedAct::BlockNeedsCompanion => flags |= HAS_FORCED_BLOCKING,
-                _ => {}
-            },
+            StaticRestriction::DescribedBlock { act, .. }
+            | StaticRestriction::Prohibition { act, .. } => flags |= act_flags(act),
             _ => {}
         }
     }
     (flags, grants_prowl, grants_freerunning)
+}
+
+/// The switches that a prohibited or required act needs, whether a
+/// restriction or a static operation states it.
+fn act_flags(act: &ProhibitedAct) -> u64 {
+    let mut flags = 0;
+    if matches!(act, ProhibitedAct::MayExert) {
+        flags |= HAS_EXERT;
+    }
+    if matches!(
+        act,
+        ProhibitedAct::GainLife(_) | ProhibitedAct::LoseLife(_) | ProhibitedAct::ChangeLife(_)
+    ) {
+        flags |= HAS_LIFE_REPLACEMENT;
+    }
+    if matches!(act, ProhibitedAct::Draw(_)) {
+        flags |= HAS_DRAW_REPLACEMENT;
+    }
+    if matches!(act, ProhibitedAct::EntersUncastExiled) {
+        flags |= HAS_UNCAST_ENTRY_EXILE;
+    }
+    if matches!(
+        act,
+        ProhibitedAct::AttackedAtMost(_)
+            | ProhibitedAct::DemandsAttack { .. }
+            | ProhibitedAct::DragsAttackers
+            | ProhibitedAct::AttackNeedsCompanion
+    ) || matches!(act, ProhibitedAct::DeclaredAtMost(cap) if !cap.blocking)
+    {
+        flags |= HAS_ATTACK_REQUIREMENTS;
+    }
+    if matches!(
+        act,
+        ProhibitedAct::RequireTwoBlockers
+            | ProhibitedAct::RequireBlockBy { .. }
+            | ProhibitedAct::BlockNeedsCompanion
+    ) || matches!(act, ProhibitedAct::DeclaredAtMost(cap) if cap.blocking)
+    {
+        flags |= HAS_FORCED_BLOCKING;
+    }
+    flags
+}
+
+/// The switches of an operation that becomes a restriction of a permanent at
+/// a declaration.
+fn restriction_operation_flags(operation: &StaticOperation) -> u64 {
+    let mut flags = 0;
+    if let StaticOperation::Prohibited(act) | StaticOperation::RequiredCompanion { act, .. } =
+        operation
+    {
+        flags |= act_flags(act);
+    }
+    if matches!(
+        operation,
+        StaticOperation::AttacksEachCombatIfAble
+            | StaticOperation::CantAttackUnlessOtherCreaturesAttack { .. }
+            | StaticOperation::DraggedAttackers { .. }
+    ) {
+        flags |= HAS_ATTACK_REQUIREMENTS;
+    }
+    if matches!(
+        operation,
+        StaticOperation::CantBlockUnlessOtherCreaturesBlock { .. }
+            | StaticOperation::RequiredBlockers { .. }
+    ) {
+        flags |= HAS_FORCED_BLOCKING;
+    }
+    flags
 }
 
 fn scan_programs(catalog: &DefinitionCatalog, activation_spending: &mut bool) -> u64 {
@@ -1117,6 +1155,7 @@ fn scan_programs(catalog: &DefinitionCatalog, activation_spending: &mut bool) ->
                 ) {
                     *activation_spending = true;
                 }
+                flags |= restriction_operation_flags(operation);
                 if matches!(operation, StaticOperation::Toxic { .. }) {
                     flags |= HAS_TOXIC;
                 }
