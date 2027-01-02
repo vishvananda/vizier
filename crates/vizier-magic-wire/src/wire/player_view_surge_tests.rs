@@ -130,6 +130,17 @@ pub(super) fn issued_surge_cast_election_payment_and_views_roundtrip() {
     let modes = decode_player_view(&encode_player_view(&modes).unwrap(), &pack).unwrap();
     assert_eq!(
         modes.view().mode.as_ref().unwrap().modes,
+        vec![vizier_magic::state::ModeId(2)],
+        "one land pays the surge cost alone"
+    );
+    assert_eq!(
+        modes
+            .recipient()
+            .graph()
+            .pending_modes
+            .as_ref()
+            .unwrap()
+            .modes,
         vec![
             vizier_magic::state::ModeId(1),
             vizier_magic::state::ModeId(2)

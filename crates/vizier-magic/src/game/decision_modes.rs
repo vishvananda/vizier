@@ -91,7 +91,8 @@ impl PendingModeDecision {
 }
 
 impl VisibleModeDecision {
-    /// Enumerates the same mode subsets as the production pending request.
+    /// Enumerates the mode subsets of the production pending request, without
+    /// those that name a mode the player cannot choose.
     ///
     /// # Errors
     /// Rejects duplicate mode IDs, inverted bounds and structural limits.

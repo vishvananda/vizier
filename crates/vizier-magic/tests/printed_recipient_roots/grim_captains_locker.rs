@@ -122,7 +122,9 @@ fn two_prices(others: &str) -> (vizier_magic_wire::MagicEngine, u64) {
     (game, id)
 }
 
-fn announce(game: &mut vizier_magic_wire::MagicEngine, id: &mut u64) {
+/// Announce the escape. The caster sees the printed price only when `printed`
+/// tells that it can be paid, and sees the granted price in every case.
+fn announce(game: &mut vizier_magic_wire::MagicEngine, id: &mut u64, printed: bool) {
     let object = object_in(game, Some(A), Graveyard, SUBJECT);
     let cast = MagicCommand::CastSpell { object };
     let outcome = common::issued(game, id, A, &cast);
@@ -131,7 +133,9 @@ fn announce(game: &mut vizier_magic_wire::MagicEngine, id: &mut u64) {
     assert_eq!(decision.authority, A);
     assert_eq!(decision.modes.len(), 2);
     let labels = game.project(A).mode.unwrap().labels;
-    assert!(labels[&decision.modes[0].0].contains("{1}"));
+    let price = labels.get(&decision.modes[0].0);
+    assert_eq!(price.is_some(), printed);
+    assert!(price.is_none_or(|label| label.contains("{1}")));
     assert!(labels[&decision.modes[1].0].contains("{3}{B}"));
     assert!(game.project(B).mode.is_none());
     views(game);
@@ -143,7 +147,7 @@ fn printed_and_granted_escape_keep_separate_payments() {
     for viewer in [A, B] {
         let mut branch = root(&game, viewer).unwrap();
         let mut step = id;
-        announce(&mut branch, &mut step);
+        announce(&mut branch, &mut step, true);
         let mut chooser = root(&branch, A).unwrap();
         let pending = chooser.pending_mode_decision().unwrap();
         let mut command_id = chooser.pending_command_id().unwrap().0;
@@ -211,7 +215,7 @@ fn printed_and_granted_escape_keep_separate_payments() {
 #[test]
 fn granted_escape_remains_available_when_printed_exile_count_is_too_high() {
     let (mut game, mut id) = two_prices("five other cards");
-    announce(&mut game, &mut id);
+    announce(&mut game, &mut id, false);
     let pending = game.pending_mode_decision().unwrap();
     id = game.pending_command_id().unwrap().0;
     let printed = pending.choose_modes(vec![pending.modes[0]]).unwrap();

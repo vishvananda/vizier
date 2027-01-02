@@ -64,6 +64,89 @@ fn pending_activation_modes_build_an_independent_recipient_root() {
 }
 
 #[test]
+fn modes_without_a_target_stay_hidden_in_an_independent_recipient_root() {
+    const CHARM: &str = "00000000-0000-4000-8000-000000007311";
+    const BEAST: &str = "00000000-0000-4000-8000-000000007312";
+    let pack = CardPack::from_json_lines(concat!(
+        r#"{"oracle_id":"00000000-0000-4000-8000-000000007311","name":"Generic Root Charm","layout":"normal","mana_cost":"{0}","type_line":"Instant","oracle_text":"Choose one —\n• Destroy target artifact.\n• Destroy target creature."}"#,
+        "\n",
+        r#"{"oracle_id":"00000000-0000-4000-8000-000000007312","name":"Generic Root Beast","layout":"normal","mana_cost":"{0}","type_line":"Creature — Beast","oracle_text":"","power":"2","toughness":"2"}"#,
+    ))
+    .expect("pack");
+    let place = |oracle, owner, zone| crate::PuzzleCard {
+        definition: pack.id_for_oracle(oracle).expect("card"),
+        owner: PlayerId(owner),
+        zone,
+        tapped: false,
+        plus_one_counters: 0,
+        attached_to: None,
+    };
+    let mut engine = MagicEngine::new_puzzle(
+        MatchId([77; 16]),
+        [77; 32],
+        pack.clone(),
+        &crate::PuzzleSetup {
+            life: [20, 20],
+            cards: vec![
+                place(CHARM, 1, ZoneKind::Hand),
+                place(BEAST, 2, ZoneKind::Battlefield),
+            ],
+        },
+    )
+    .expect("engine");
+    let charm = engine.objects_in(engine.location(ZoneKind::Hand, Some(PlayerId(1))))[0];
+    let outcome = engine.submit(
+        MagicCommandMeta {
+            match_id: engine.match_id(),
+            command_id: ClientCommandId(1),
+            actor: ActorId(1),
+            player: PlayerId(1),
+            base_revision: engine.state.revision,
+            origin: CommandOrigin::Player,
+        },
+        MagicCommand::CastSpell { object: charm },
+    );
+    assert!(
+        matches!(outcome, MagicOutcome::SuspendedModes(_)),
+        "{outcome:?}"
+    );
+    let shown = |engine: &MagicEngine| {
+        let view = projected_view(engine, PlayerId(1));
+        view.view().mode.as_ref().expect("the modes").modes.clone()
+    };
+    let only = [crate::state::ModeId(2)];
+    assert_eq!(shown(&engine), only, "no artifact to destroy");
+    let other = projected_view(&engine, PlayerId(2));
+    assert!(other.view().mode.is_none() && other.recipient().graph().pending_modes.is_none());
+
+    let graph = engine
+        .semantic_reference_graph(PlayerId(1))
+        .expect("caster graph");
+    let (root, _) = MagicEngine::from_semantic_graph_with_bindings(
+        MatchId([78; 16]),
+        [78; 32],
+        pack.clone(),
+        &graph,
+        &truth(&engine, &graph),
+    )
+    .expect("independent root");
+    assert_eq!(shown(&root), only);
+    for modes in [vec![1], vec![2, 1], vec![]] {
+        assert_changed_decision_rejected(
+            &pack,
+            &projected_view(&engine, PlayerId(1)),
+            "decision.mode.options",
+            |view| {
+                let decision = view.mode.as_mut().expect("mode choice");
+                decision.modes = modes.into_iter().map(crate::state::ModeId).collect();
+                decision.maximum += 1;
+            },
+        );
+    }
+    assert_mode_root(engine, pack, PlayerId(1), MatchId([79; 16]), [79; 32]);
+}
+
+#[test]
 fn pending_resolution_ability_modes_build_an_independent_recipient_root() {
     let pack = crate::game::test_support::supported_playtest_pack();
     let relic = pack.id_for_oracle(RELIC_BIND).expect("Relic Bind");
@@ -245,8 +328,10 @@ fn assert_mode_root(
                     .any(|row| row.object == handle && row.spell.is_none())
             );
         }
-        crate::SemanticPendingSubject::Cast(_)
-        | crate::SemanticPendingSubject::CastBack(_)
+        crate::SemanticPendingSubject::Cast(handle) => {
+            assert!(graph.recipient_hand.iter().any(|row| row.handle == handle));
+        }
+        crate::SemanticPendingSubject::CastBack(_)
         | crate::SemanticPendingSubject::CastFace { .. }
         | crate::SemanticPendingSubject::ResolutionSpell(_)
         | crate::SemanticPendingSubject::ReturnEntry(_)

@@ -5,7 +5,7 @@ use crate::game::resolution_evaluation::exile_play::faces;
 use crate::game::{
     cascade, casualty, dash, entry_values, evoke, freerunning,
     in_flight::{InFlightAction, InFlightStage, InFlightSubject},
-    mutate, offspring, sneak, split_cast, warp,
+    mode_offers, mutate, offspring, sneak, split_cast, warp,
 };
 use vizier_core::PlayerId;
 
@@ -328,7 +328,7 @@ impl MagicEngine {
             | InFlightStage::Variables { .. } => return None,
         };
         let authority = self.decision_authority(in_flight.decision_player)?;
-        (authority == viewer).then(|| VisibleModeDecision {
+        let mut decision = (authority == viewer).then(|| VisibleModeDecision {
             allow_repetition: self.mode_subject_allows_repetition(in_flight.subject),
             budget: self.mode_subject_budget(in_flight.subject, &modes),
             id: in_flight.decision,
@@ -341,7 +341,11 @@ impl MagicEngine {
             maximum,
             modes,
             labels,
-        })
+        })?;
+        if matches!(in_flight.stage, InFlightStage::Modes { .. }) {
+            mode_offers::narrow(self, in_flight, &mut decision);
+        }
+        Some(decision)
     }
 }
 

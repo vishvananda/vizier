@@ -618,6 +618,7 @@ mod megamorph_tests;
 mod meld;
 mod milled_card_selection;
 mod mode_chooser;
+mod mode_offers;
 mod modes_chosen;
 mod object_change;
 mod open_decision;

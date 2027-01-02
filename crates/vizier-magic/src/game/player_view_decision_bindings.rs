@@ -12,7 +12,7 @@ mod voting;
 use std::collections::BTreeSet;
 
 use crate::game::resolution_evaluation::creature_types;
-use crate::game::{TargetGroupRelation, draw_return_choice};
+use crate::game::{TargetGroupRelation, draw_return_choice, mode_offers};
 use crate::{
     MagicView, ObjectGroupChoiceKind, PlayerViewError, ReplacementChoiceKind,
     SemanticDamageOrderSubject, SemanticDecisionControl, SemanticObjectReference,
@@ -664,10 +664,7 @@ fn validate_announcement_options(
     }
     if let Some(decision) = &view.mode {
         if let Some(pending) = &graph.pending_modes {
-            if decision.subject != pending.decision_player
-                || decision.minimum != pending.minimum
-                || decision.maximum != pending.maximum
-                || decision.modes != pending.modes
+            if decision.subject != pending.decision_player || !mode_offers::shows(decision, pending)
             {
                 return Err(Wrong("decision.mode.options"));
             }
