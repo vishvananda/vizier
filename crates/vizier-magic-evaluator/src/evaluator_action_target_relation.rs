@@ -28,7 +28,14 @@ pub(super) fn evaluate_target_relation(
         {
             let operand = super::int_value(registers, rule.index)?;
             let rule = RetargetRule::from_operand(operand)
-                .filter(|rule| (rule.change == RetargetChange::One) != named.is_empty())
+                // One target changes to the named object (rule 115.7b).
+                // "Another creature" names the object to leave out.
+                .filter(|rule| match rule.change {
+                    RetargetChange::One => !named.is_empty(),
+                    RetargetChange::MayKeep | RetargetChange::All => {
+                        named.is_empty() || rule.creatures_only
+                    }
+                })
                 .ok_or(EvaluationError::UnsupportedAction(kind))?;
             ProgramEffect::RetargetStackObject {
                 target: super::object_value(registers, object.index)?.clone(),
