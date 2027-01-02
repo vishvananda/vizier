@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.REX.swooping-pteranodon-another";
+case = "Another Dinosaur with flying that you control entering steals a creature, and the Pteranodon with it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:REX", "Swooping Pteranodon"];
+covers = ["603.2", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "0b1f6e77-55db-4638-9030-3f4e4d37eb1b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "747dbf0c-dcea-49d1-ab6c-d74016d580a4" as $other { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $other;
+  A choose for $card choice 0 = $wurm;
+  A pass priority;
+  B pass priority;
+}

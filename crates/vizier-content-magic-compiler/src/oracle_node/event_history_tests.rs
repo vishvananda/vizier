@@ -167,10 +167,15 @@ fn a_characteristic_a_move_does_not_keep_is_refused() {
     assert!(counts("Creature", text).is_none(), "lowered: {text}");
 }
 
-/// The private choice of a targeted player resumes with a printed number or
-/// a count of counters on the source only.
+/// The private choice of a targeted player resumes with any count that the
+/// game shows to all, one of past events too.
 #[test]
-fn a_targeted_discard_refuses_a_count_of_past_events() {
+fn a_targeted_discard_reads_a_count_of_past_events() {
     let text = "When this creature dies, target opponent discards a card for each Zubera that died this turn.";
-    assert!(counts("Creature", text).is_none(), "lowered: {text}");
+    let counted = counts("Creature", text).expect("lowers");
+    let expected = moves(Some(HistoryZone::Battlefield), Some(HistoryZone::Graveyard));
+    assert!(
+        counted.iter().any(|(found, _)| *found == expected),
+        "{counted:?}"
+    );
 }

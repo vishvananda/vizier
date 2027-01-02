@@ -459,6 +459,9 @@ mod hand_choice;
 pub(crate) mod hands;
 mod held_dealer;
 mod held_object_test;
+mod held_target;
+#[cfg(test)]
+mod held_target_tests;
 #[cfg(test)]
 mod history3_tests;
 mod individual_payment;

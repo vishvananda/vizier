@@ -136,6 +136,9 @@ pub fn lower_object(
             if let Some(target) = scope.bindings.target(slot.0, *index) {
                 return Ok(target.register);
             }
+            if let Some(held) = super::held_target::object(lowering, scope, slot.0, *index) {
+                return Ok(as_target(scope, held));
+            }
             // "Up to one target" is bound as a set of at most one. Its
             // member is a target value, so an instruction on an absent one
             // is skipped, and a departed one still has a controller and an

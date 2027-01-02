@@ -247,15 +247,17 @@ fn hand_search_preserves_alternative_permanent_subtypes() {
 }
 
 #[test]
-fn triggered_discard_needs_a_runtime_binding_for_the_battlefield_limit() {
-    let audit = super::tests::audit(
-        "Legendary Enchantment — Shrine",
+fn a_targeted_discard_reads_a_count_of_the_state_or_of_the_turn() {
+    for text in [
         "At the beginning of your upkeep, target opponent discards a card for each Shrine you control.",
-    );
-    assert!(
-        audit.iter().flat_map(|a| &a.refusals).any(|r| r.capability
-            == super::NodeCapability::Engine("battlefield count for targeted discard"))
-    );
+        "When this creature dies, target opponent discards a card for each Zubera that died this turn.",
+    ] {
+        let audit = super::tests::audit("Enchantment Creature — Zubera Shrine", text);
+        assert!(
+            audit.iter().all(|a| a.refusals.is_empty()),
+            "{text}: {audit:?}"
+        );
+    }
 }
 
 #[test]

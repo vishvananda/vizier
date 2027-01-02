@@ -658,13 +658,25 @@ pub(crate) fn delayed_registration_disclosable<O: Ord, C>(
             .program(program)
             .and_then(vizier_content_magic::opening_reveal);
         // The one value is the object that a watcher of one object records.
+        // A watcher whose body names a permanent of its creator keeps that
+        // permanent, with its marker, after its other values.
+        let names_a_permanent = payload
+            .programs
+            .resolution
+            .and_then(|id| catalog.program(id))
+            .is_some_and(|body| {
+                vizier_content_magic::event_parameter(body, vizier_content_magic::EventRole::Object)
+                    .is_some()
+            });
+        let kept = super::created_watchers::kept_values(captured).len();
+        let own = &captured[..captured.len() - if names_a_permanent { kept } else { 0 }];
         return match each_opponent {
-            Some(true) => matches!(captured, [TypedValue::Player(_)]),
-            Some(false) => captured.is_empty(),
+            Some(true) => matches!(own, [TypedValue::Player(_)]),
+            Some(false) => own.is_empty(),
             // Or the number that its body reads.
             None => {
-                matches!(captured, [] | [TypedValue::Object(_)])
-                    || matches!(captured, [TypedValue::Integer(_)])
+                matches!(own, [] | [TypedValue::Object(_)])
+                    || matches!(own, [TypedValue::Integer(_)])
                         && super::schedule::reads_number(catalog, payload.id)
             }
         } && trigger.event_kind == event_kind

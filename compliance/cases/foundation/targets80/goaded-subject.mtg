@@ -1,0 +1,41 @@
+compliance = 5;
+id = "foundation.targets80.goaded_event_subject";
+case = "The creature that got a counter is goaded and attacks the third player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:targets-goaded-event-subject"];
+covers = ["701.15a", "701.15b"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, C, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  mana C = {};
+  card oracle "debeb004-3157-43cf-95fd-220777417ff7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "650bf82e-7f83-470c-bf4a-34281bfe9341" as $grow { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lc; }
+}
+
+actions {
+  A cast $grow targeting $wurm;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B attack [$wurm] at C hold;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  C block [];
+  B pass priority;
+  C pass priority;
+  A pass priority;
+}

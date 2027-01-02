@@ -12,12 +12,13 @@ use vizier_core::{EventSeq, PlayerId};
 
 use super::EngineFault;
 use super::boundary::{BoundaryEdge, BoundaryTransition};
+use super::evaluator::{ProgramCapture, ProgramCaptureValue};
 use super::query::RulesQuery;
 use super::schedule::CREATED_NEXT_SCHEDULE;
 use super::triggers::ObservedTrigger;
 use crate::state::{
-    EffectId, EffectKind, EffectState, MagicEventKind, ObjectReference, RulesSource, ScheduledPart,
-    TypedValue,
+    EffectId, EffectKind, EffectState, MagicEventKind, ObjectReference, RuleTag, RulesSource,
+    ScheduledPart, TargetRef, TypedValue,
 };
 
 /// One armed created ability that observes an event of the asked kind.
@@ -132,8 +133,41 @@ pub(in crate::game) fn step_trigger(
             .map(TypedValue::Player)
             .into_iter()
             .chain(kept_number(created.state))
+            .chain(kept_values(&created.state.captured).iter().cloned())
             .collect(),
     }))
+}
+
+/// Marks the permanent that a watcher keeps. A rule value is public, so the
+/// record keeps its shape in a player's view.
+pub(in crate::game) const KEPT_PERMANENT: RuleTag = RuleTag(70650);
+
+/// A permanent that the creator targeted and the body names (rule 603.7c).
+/// The marker keeps it apart from the object that a watcher observes alone,
+/// which is the first value of its record.
+pub(in crate::game) fn kept_permanent(capture: &ProgramCapture) -> Option<[TypedValue; 2]> {
+    if capture.tag != vizier_rules::SCHEDULED_REFERENCE_CAPTURE {
+        return None;
+    }
+    let ProgramCaptureValue::Target(TargetRef::Object(object)) = &capture.value else {
+        return None;
+    };
+    Some([
+        TypedValue::Rule(KEPT_PERMANENT),
+        TypedValue::Object(ObjectReference::Live(*object)),
+    ])
+}
+
+/// The permanent that a watcher keeps for its body, with its marker.
+pub(in crate::game) fn kept_values<O, C>(captured: &[TypedValue<O, C>]) -> &[TypedValue<O, C>] {
+    if matches!(
+        captured,
+        [.., TypedValue::Rule(KEPT_PERMANENT), TypedValue::Object(_)]
+    ) {
+        &captured[captured.len() - 2..]
+    } else {
+        &[]
+    }
 }
 
 /// The number that the creator kept with a watcher of a step.

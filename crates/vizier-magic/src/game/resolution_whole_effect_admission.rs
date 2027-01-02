@@ -279,36 +279,66 @@ fn targeted_discard_ability(definition: &AbilityDefinition, program: &Program) -
     }
     // With no paid or attached objects, the object parameter of an activation
     // or a trigger is its source, also as the last known object after it left
-    // (rule 608.2h).
-    let source = match extra {
-        [] => None,
-        [object]
-            if plain
-                && (activated || triggered)
-                && object.value_type == ValueType::Object
-                && definition.additional_costs.is_empty()
-                && definition.link.is_none()
-                && !definition
-                    .traits
-                    .contains(&vizier_content_magic::AbilityTrait::UsesAttachedObject) =>
-        {
-            Some(*object)
-        }
-        _ => return false,
-    };
-    self_discard_inputs(&program.operations, player, source)
+    // (rule 608.2h). A player parameter is the controller or another player of
+    // the ability, which no answer changes.
+    let bare_source = plain
+        && definition.additional_costs.is_empty()
+        && definition.link.is_none()
+        && !definition
+            .traits
+            .contains(&vizier_content_magic::AbilityTrait::UsesAttachedObject);
+    let bound = extra.iter().all(|parameter| match parameter.value_type {
+        ValueType::Object => bare_source,
+        ValueType::Player => plain,
+        ValueType::Bool
+        | ValueType::Int
+        | ValueType::ObjectSet
+        | ValueType::Region
+        | ValueType::Definition
+        | ValueType::Ability
+        | ValueType::Target
+        | ValueType::TargetSet
+        | ValueType::Cost
+        | ValueType::Payment
+        | ValueType::Characteristics
+        | ValueType::Duration
+        | ValueType::ScheduleBoundary
+        | ValueType::EventProposal
+        | ValueType::EventSet
+        | ValueType::DecisionOptionSet
+        | ValueType::Visibility
+        | ValueType::Unit
+        | ValueType::PlayerSet
+        | ValueType::Subtype
+        | ValueType::DamageResult
+        | ValueType::EntryValueDomain
+        | ValueType::VoteDomain
+        | ValueType::CapturedRule
+        | ValueType::CombatMembership
+        | ValueType::CardName
+        | ValueType::Color
+        | ValueType::BasicLandType
+        | ValueType::CounterKind => false,
+    }) && extra
+        .iter()
+        .filter(|parameter| parameter.value_type == ValueType::Object)
+        .count()
+        <= 1;
+    bound
+        && (activated || triggered || extra.is_empty())
+        && self_discard_inputs(&program.operations, player, extra.iter().copied())
 }
 
 /// The private hand belongs to the validated target and that player alone
 /// chooses. The engine evaluates the whole program again at each answer, so
 /// the count can be any value that the program reads or computes from its
-/// player, its source and the state. A printed count has the hand selection's
+/// player, its other bound inputs and the state. A printed count has the hand selection's
 /// bound, and the selection limits the discard to the cards there are (609.3).
 /// Work is linear in the program.
 fn self_discard_inputs(
     operations: &[vizier_rules::Operation],
     player: vizier_rules::Register,
-    source: Option<vizier_rules::Register>,
+    bound: impl IntoIterator<Item = vizier_rules::Register>,
 ) -> bool {
     use vizier_rules::{CounterKind, Operation, QueryKind};
     let [
@@ -330,7 +360,7 @@ fn self_discard_inputs(
     let mut validated = false;
     let mut constants = BTreeMap::new();
     let mut known = BTreeSet::from([player.index]);
-    known.extend(source.map(|source| source.index));
+    known.extend(bound.into_iter().map(|register| register.index));
     for operation in instructions {
         if let Operation::ValidateTarget {
             target,

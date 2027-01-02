@@ -389,7 +389,7 @@ pub(super) fn lower(
             NodeCapability::Engine(missing_schedule(operation)),
         ));
     };
-    if scope.resolution == Resolution::Spell
+    if (scope.resolution == Resolution::Spell || scope.spell_mode)
         && scope.loop_player.is_none()
         && let Some(result) = players::lower(lowering, scope, operation, body, boundary)
     {

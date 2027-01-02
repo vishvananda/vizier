@@ -294,10 +294,13 @@ fn create(
     };
     // The created ability is not an object's ability, so the creator's zones
     // do not restrict what it observes.
+    let held = crate::oracle_node::held_target::of_creator(scope, &printed, named, kept);
     let zones = lowering.zones.take();
     let outer = std::mem::replace(&mut lowering.created_ability, true);
     let outer_kept = std::mem::replace(&mut lowering.kept_number, kept);
+    let outer_held = std::mem::replace(&mut lowering.held_target, held.map(|held| held.named));
     let created = frame::lower_ability(lowering, &printed);
+    lowering.held_target = outer_held;
     lowering.kept_number = outer_kept;
     lowering.created_ability = outer;
     lowering.zones = zones;
@@ -305,6 +308,9 @@ fn create(
         return Err(refuse(lowering, operation, "created trigger body ability"));
     };
     check_watcher(lowering, operation, &watcher)?;
+    if let Some(held) = held {
+        crate::oracle_node::held_target::capture(lowering, scope, operation, &watcher, held)?;
+    }
     // Nothing removes a once watcher of most events.
     if once
         && !matches!(
@@ -434,7 +440,7 @@ fn refuse(lowering: &mut Lowering, operation: &ir::Operation, gap: &'static str)
 
 /// The one object of the creator that an event names.
 #[derive(Clone, Copy)]
-enum Watched {
+pub(in crate::oracle_node) enum Watched {
     Source,
     Target(u16, u16),
 }

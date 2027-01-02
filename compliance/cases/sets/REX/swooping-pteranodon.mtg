@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.REX.swooping-pteranodon";
+case = "The stolen creature untaps, attacks with flying and haste, and a target land deals 3 damage to it at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:REX", "Swooping Pteranodon"];
+covers = ["603.2", "603.7c", "702.9b", "702.10b", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "0b1f6e77-55db-4638-9030-3f4e4d37eb1b" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $wurm;
+  A pass priority;
+  B pass priority;
+  A attack [$wurm, $card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $mtn;
+  A pass priority;
+  B pass priority;
+}

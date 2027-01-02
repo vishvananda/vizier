@@ -70,6 +70,28 @@ pub(super) fn valid(
     catalog: &DefinitionCatalog,
     values: &[TypedValue],
 ) -> bool {
+    // A created watcher keeps a permanent of its creator after the values of
+    // its event (rule 603.7c), and its program names it by role.
+    if super::schedule::created_watch_kind(ability).is_some()
+        && let [
+            rest @ ..,
+            TypedValue::Rule(super::created_watchers::KEPT_PERMANENT),
+            TypedValue::Object(_),
+        ] = values
+        && ability
+            .programs
+            .resolution
+            .and_then(|id| catalog.program(id))
+            .is_some_and(|program| {
+                vizier_content_magic::event_parameter(
+                    program,
+                    vizier_content_magic::EventRole::Object,
+                )
+                .is_some()
+            })
+    {
+        return rest.is_empty() || valid(ability, catalog, rest);
+    }
     if super::finished_vote::observes(ability) {
         return ability
             .programs

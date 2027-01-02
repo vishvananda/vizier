@@ -627,32 +627,6 @@ pub(super) fn discard(
         );
         return Ok(());
     }
-    // The runtime accepts a targeted ability's private discard choice
-    // with any count that its program reads from the target and the state. A
-    // battlefield query or a count of past events also needs the ability
-    // controller bound through the decision.
-    if !random
-        && matches!(
-            scope.resolution,
-            Resolution::Triggered | Resolution::Activated
-        )
-        && matches!(players, ir::PlayerSet::One(ir::PlayerRef::Target { .. }))
-    {
-        let battlefield = matches!(amount, ir::Expr::CountObjects(set)
-        if matches!(set.as_ref(), ir::ObjectSet::Zone {
-            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield), ..
-        }));
-        let count = if battlefield {
-            Some("battlefield count for targeted discard")
-        } else if matches!(amount, ir::Expr::EventHistory { .. }) {
-            Some("event count for targeted discard")
-        } else {
-            None
-        };
-        if let Some(count) = count {
-            return Err(lowering.refuse("Expr", amount, NodeCapability::Engine(count)));
-        }
-    }
     let single = !random && matches!(amount, ir::Expr::Constant(1));
     let count = (!single)
         .then(|| {

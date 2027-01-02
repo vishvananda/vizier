@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MIR.sapphire-charm-flying";
+case = "The second mode gives the creature flying, so a creature without flying cannot block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Sapphire Charm"];
+covers = ["700.2", "702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "2ea2bf6c-a427-4d0c-b447-159959327697" as $charm { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $charm choosing { mode_group 1 = [mode 2]; target_group 1 = [$wurm]; };
+  A attack [$wurm] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $wurm];
+}

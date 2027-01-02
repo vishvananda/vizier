@@ -18,6 +18,9 @@ pub(super) fn lower(
     if scope.scheduled.is_some() {
         return sibling(lowering, scope, operation, body, boundary);
     }
+    if let Some(result) = target_draws(lowering, scope, operation, body, boundary) {
+        return Some(result);
+    }
     let [
         ir::Instruction::Optional {
             decider,
@@ -87,6 +90,79 @@ pub(super) fn lower(
             awaits,
             NodeCapability::Engine("delayed decision by a captured player"),
         )?;
+        let step = crate::TriggerStep::from(boundary.step);
+        scope.scheduled = Some(Box::new(group::scheduled_part(step, program)));
+        super::register(scope, boundary);
+        Ok(())
+    })())
+}
+
+/// "Target player draws a card at the beginning of the next turn's upkeep."
+/// The creator keeps the player who is its target (rule 603.7c).
+fn target_draws(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    body: &ir::Program,
+    boundary: ScheduleBoundaryKind,
+) -> Option<Lowered<()>> {
+    let [
+        ir::Instruction::Effect {
+            operation:
+                ir::Operation::Draw {
+                    players: ir::PlayerSet::One(drawer @ ir::PlayerRef::Target { slot, index }),
+                    amount,
+                },
+            ..
+        },
+    ] = body.instructions.as_slice()
+    else {
+        return None;
+    };
+    let target = scope.bindings.target(slot.0, *index)?.register;
+    let waits = matches!(
+        operation,
+        ir::Operation::CreateDelayedTrigger {
+            start: ir::DelayedStart::NextTurn,
+            expires: None,
+            ..
+        }
+    );
+    if !waits
+        || target.value_type != ValueType::Player
+        || !scope.emitter.has_no_captures()
+        || scope.emitter.depth() != 0
+    {
+        return None;
+    }
+    Some((|| {
+        let player = players::lower_player(lowering, scope, drawer)?;
+        let value = objects::as_target(scope, player);
+        scope.emitter.capture(CaptureSpec {
+            tag: SCHEDULED_REFERENCE_CAPTURE,
+            kind: CaptureKind::ChosenValue,
+            value_type: ValueType::Target,
+        });
+        scope.emitter.push(Operation::Capture {
+            capture_tag: SCHEDULED_REFERENCE_CAPTURE,
+            value,
+        });
+        let mut later = Scope {
+            resolution: super::Resolution::Triggered,
+            ..Scope::default()
+        };
+        let drawer = later.emitter.parameter(ValueType::Player);
+        later.emitter.begin_body();
+        let amount = crate::oracle_node::values::nonnegative(lowering, &mut later, amount)?;
+        operation::propose(
+            &mut later,
+            vizier_rules::ProposalKind::Draw,
+            vizier_rules::Capability::DrawProposal,
+            &[drawer, amount],
+        );
+        let mut program = later.emitter.finish(ProgramKind::TriggerResolution);
+        tag_event_parameter(&mut program, EventRole::Player, drawer);
+        frame::ordered(lowering, body, &program)?;
         let step = crate::TriggerStep::from(boundary.step);
         scope.scheduled = Some(Box::new(group::scheduled_part(step, program)));
         super::register(scope, boundary);
