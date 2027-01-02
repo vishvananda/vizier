@@ -433,13 +433,15 @@ fn side<'a, 'q: 'a>(
 }
 
 /// The predicate input of a value that the effect keeps.
-fn kept_input<'a>(value: &TypedValue) -> Option<PredicateInput<'a>> {
+fn kept_input(value: &TypedValue) -> Option<PredicateInput<'_>> {
     match value {
         TypedValue::Player(player) => Some(PredicateInput::Player(*player)),
         TypedValue::Color(color) => Some(PredicateInput::Color(chosen_color(*color))),
+        // The object as it was chosen. A new object is not that one (rule
+        // 400.7).
+        TypedValue::Object(object) => Some(PredicateInput::Object(object)),
         TypedValue::Bool(_)
         | TypedValue::Integer(_)
-        | TypedValue::Object(_)
         | TypedValue::Component(_)
         | TypedValue::AbilityDefinition(_)
         | TypedValue::BasicLandType(_)

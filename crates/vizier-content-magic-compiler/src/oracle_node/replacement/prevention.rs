@@ -798,8 +798,12 @@ fn described_set(
     if scope.resolution == Resolution::Other && !(scope.spell_mode || scope.triggered_mode) {
         return Ok(None);
     }
+    // "Creatures other than target creature" keeps the target as it was
+    // chosen, which the program reads as the effect is made.
+    let names_target = names_object_target(filter);
     let reads = filter::Reads {
         source: true,
+        computed: names_target,
         ..filter::Reads::default()
     };
     let lowered = filter::lower_reading(lowering, scope, reads, filter)?;
@@ -820,13 +824,24 @@ fn described_set(
     });
     let kept = values.next();
     let kept_type = |register: Register| {
-        register.value_type == ValueType::Color || register.value_type == ValueType::Player
+        register.value_type == ValueType::Color
+            || register.value_type == ValueType::Player
+            || names_target && register.value_type == ValueType::Object
     };
     if values.next().is_some() || !kept.is_none_or(kept_type) {
         return Ok(None);
     }
     let set = objects::select_region(lowering, scope, objects::Region::Battlefield, lowered)?;
     Ok(Some((set, kept)))
+}
+
+/// Whether the description excepts one announced target.
+fn names_object_target(filter: &ir::ObjectFilter) -> bool {
+    if let ir::ObjectFilter::AllOf(parts) = filter {
+        return parts.iter().any(names_object_target);
+    }
+    matches!(filter, ir::ObjectFilter::Not(inner)
+        if matches!(inner.as_ref(), ir::ObjectFilter::SameObject(ir::ObjectRef::Target { .. })))
 }
 
 /// The operand of the sources that one effect names.
