@@ -387,8 +387,10 @@ impl Reference {
     ) -> Lowered<()> {
         // A move that the program has proposed would leave the capture with
         // the object that no longer exists when the trigger is created.
-        // The arrival of an earlier move is the object after that move.
-        if !matches!(self.named, Some(Named::Captured(_)))
+        // The arrival of an earlier move is the object after that move. The
+        // source is the one that had the ability, which a move of its own
+        // leaves without an object to find (rule 400.7).
+        if !matches!(self.named, None | Some(Named::Captured(_)))
             && self.returned.is_none()
             && moves_objects(scope.emitter.effects())
         {
