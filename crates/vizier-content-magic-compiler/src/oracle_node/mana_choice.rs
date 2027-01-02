@@ -9,6 +9,7 @@ use vizier_rules::{
 
 use super::super::bindings::{Extent, Resolution};
 use super::super::chosen::Choice;
+use super::super::context::same_ir;
 use super::super::filter;
 use super::super::operation::apply;
 use super::super::values;
@@ -398,6 +399,88 @@ pub(super) fn color_among(
         &ir::Expr::Constant(1),
     )?;
     scope.mana_colors_among = Some(predicate);
+    Ok(())
+}
+
+/// "Add one mana of any color. If [condition], add two mana of any one color
+/// instead." Both branches offer the same colors, so the activation names one
+/// and the condition decides the amount. `None` is an instruction of another
+/// shape. Work: the printed options.
+pub(in crate::oracle_node) fn conditional_amount(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    condition: &ir::Condition,
+    then: &ir::Program,
+    otherwise: &ir::Program,
+) -> Option<Lowered<()>> {
+    let ir::ManaProduction::Repeat {
+        amount: ir::Expr::Constant(more),
+        choice: ir::ManaChoiceTiming::Once,
+        production,
+    } = added(then)?
+    else {
+        return None;
+    };
+    let fewer = added(otherwise)?;
+    let ir::ManaProduction::ChooseOne(options) = fewer else {
+        return None;
+    };
+    if !mana_ability(lowering, scope)
+        || scope.choice.is_some()
+        || !same_ir(production.as_ref(), fewer)
+    {
+        return None;
+    }
+    let colors = colors(options)?;
+    let extent = std::mem::replace(&mut scope.extent, Extent::Whole);
+    let lowered = either_amount(lowering, scope, condition, (*more, fewer), colors);
+    scope.extent = extent;
+    Some(lowered)
+}
+
+/// The mana of a program that only adds mana for its controller.
+fn added(program: &ir::Program) -> Option<&ir::ManaProduction> {
+    let [instruction] = program.instructions.as_slice() else {
+        return None;
+    };
+    super::controller_production(instruction)
+}
+
+fn either_amount(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    condition: &ir::Condition,
+    (more, production): (i64, &ir::ManaProduction),
+    colors: Vec<ManaColor>,
+) -> Lowered<()> {
+    let player = scope.controller();
+    sole_choice(lowering, scope, player, production)?;
+    // The two branches are one production.
+    scope.mana_productions = scope.mana_productions.saturating_add(1);
+    scope.mana_choice = Some(colors);
+    let chosen = scope.emitter.parameter(ValueType::Int);
+    let holds = lowering.field("condition", |lowering| {
+        super::super::flow::lower_condition(lowering, scope, condition)
+    })?;
+    let more = scope.emitter.constant(more);
+    let one = scope.emitter.constant(1);
+    let validation = scope
+        .emitter
+        .constant(vizier_rules::RESOURCE_VALIDATION_NONE);
+    scope
+        .emitter
+        .require(Capability::CoreAction(ActionKind::AddValidatedResource));
+    let add = |count| Operation::ApplyAction {
+        kind: ActionKind::AddValidatedResource,
+        inputs: vec![player, chosen, count, validation],
+        continuation_slot: None,
+        item_bound: 1,
+    };
+    scope.emitter.push(Operation::If {
+        condition: holds,
+        then_operations: vec![add(more)],
+        else_operations: vec![add(one)],
+    });
     Ok(())
 }
 

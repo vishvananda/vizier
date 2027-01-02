@@ -694,6 +694,13 @@ pub(super) fn lower_instruction(
             {
                 return result;
             }
+            if sole
+                && let Some(result) = super::mana::mana_choice::conditional_amount(
+                    lowering, scope, condition, then, otherwise,
+                )
+            {
+                return result;
+            }
             if observed_snow_choice(scope, condition, then, otherwise, sole) {
                 return Ok(());
             }
