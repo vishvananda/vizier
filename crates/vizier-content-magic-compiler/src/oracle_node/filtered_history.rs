@@ -359,6 +359,9 @@ fn emit(
         event: counted.event,
         reduction,
     };
+    // The record of a cast and of a departure from the battlefield keeps the
+    // names of its object.
+    let names = casts || moves.leaves_battlefield();
     let lowered = lowering.field("event", |lowering| {
         filter::lower_reading(
             lowering,
@@ -368,8 +371,7 @@ fn emit(
                 card_subtypes: true,
                 zone: false,
                 exile: false,
-                // Only the record of a cast keeps the names of its object.
-                names: casts,
+                names,
                 // The program counts, so it can give the chosen target.
                 computed: true,
                 arrivals: false,
