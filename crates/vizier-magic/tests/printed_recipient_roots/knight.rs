@@ -45,7 +45,10 @@ const CASES: [Case; 2] = [
     },
 ];
 
-fn card_definition(engine: &MagicEngine, object: ObjectId) -> Option<vizier_core::CardDefId> {
+pub(crate) fn card_definition(
+    engine: &MagicEngine,
+    object: ObjectId,
+) -> Option<vizier_core::CardDefId> {
     let flow = engine.state().active_flow_context().ok()?;
     flow.objects()
         .find(|(id, _)| *id == object)?

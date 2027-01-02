@@ -10,11 +10,14 @@ covers = ["702.12b", "611.2c"];
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   mana A = { white: 1, colorless: 1 };
-  mana B = { black: 2, colorless: 1 };
+  mana B = {};
   card oracle "86c32a56-3272-4738-b0b3-a8aa49a17ce4" as $card { owner = A; zone = hand; }
   card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $myr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
 }
 
 actions {
