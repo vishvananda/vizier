@@ -8,8 +8,8 @@
   },
   "card_count": 234,
   "status_counts": {
-    "parsed": 230,
-    "unsupported": 4
+    "parsed": 231,
+    "unsupported": 3
   },
   "cards": [
     {
@@ -141,19 +141,9 @@
     {
       "name": "Bloodchief Ascension",
       "oracle_id": "d5ea905b-4bb6-48d0-9082-c472703db550",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.players.one.ownerof [engine:the object of this event in this frame]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Bloodghast",
@@ -1755,34 +1745,6 @@
           "oracle_id": "85845b6c-abb5-4591-b987-a375972cf25b"
         }
       ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.players.one.ownerof [engine:the object of this event in this frame]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Bloodchief Ascension",
-          "oracle_id": "d5ea905b-4bb6-48d0-9082-c472703db550"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Bloodchief Ascension",
-          "oracle_id": "d5ea905b-4bb6-48d0-9082-c472703db550"
-        }
-      ]
     }
   ],
   "semantic_clusters": [
@@ -1793,20 +1755,14 @@
       ],
       "ability_clauses": [
         "objectfilter::sharesnamewithany at abilities[{number}].event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.players.one.ownerof [engine:the object of this event in this frame]",
         "program at abilities[{number}].body.instructions[{number}].operation.cost [engine:chosen value that no instruction reads]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 4,
-      "complete_unlock_count": 4,
-      "score": 4403,
+      "blocked_count": 3,
+      "complete_unlock_count": 3,
+      "score": 3302,
       "blocked_cards": [
-        {
-          "name": "Bloodchief Ascension",
-          "oracle_id": "d5ea905b-4bb6-48d0-9082-c472703db550",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Kabira Evangel",
           "oracle_id": "83b480ea-77c5-4e00-99d0-bea2a60a1bfe",
@@ -1824,10 +1780,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Bloodchief Ascension",
-          "oracle_id": "d5ea905b-4bb6-48d0-9082-c472703db550"
-        },
         {
           "name": "Kabira Evangel",
           "oracle_id": "83b480ea-77c5-4e00-99d0-bea2a60a1bfe"

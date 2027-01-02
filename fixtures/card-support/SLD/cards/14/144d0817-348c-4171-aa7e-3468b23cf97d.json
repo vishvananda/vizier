@@ -5,8 +5,15 @@
   "collector_numbers": [
     "2869"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.conditional_enters_tapped_at_threshold",
+    "foundation.targeted-spell-copy.twincast-opponents-spell"
+  ],
+  "set_cases": [
+    "set.MOM.see-double",
+    "set.MOM.see-double-not-copied",
+    "set.MOM.see-double-second-mode"
+  ]
 }

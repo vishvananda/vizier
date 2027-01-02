@@ -424,6 +424,13 @@
       "ruleset_hash": "eeaf57a40c5997026b575784f77982ad183ff5ab4a005bbdafcc296509965d8b"
     },
     {
+      "oracle_id": "2a2376b8-6962-4f9e-ba36-fd7de87dc77d",
+      "structured_import_hash": "424c3f2b2de4b17db5488f6f6e9e6b6c225600b478d76618f65c4045c5cd4130",
+      "catalog_hash": "24c77a4cf03441030920ec17e00a174559dec4a3052df60cdbeaaa98445c0318",
+      "semantic_catalog_hash": "ec07b788efa6565b29aba59020ee18a25b5e8849132b5d15d67d7c4b8e320286",
+      "ruleset_hash": "d48f03dd7958cafa87a1016eb95f6bf6dcca41abc2a2de82b33c046f9b7e0926"
+    },
+    {
       "oracle_id": "2bc38f14-0314-4351-8138-e2b8bf041404",
       "structured_import_hash": "7416b47348d12c0dab4220f9ac14595dc5f9b9a785b29bd04dfe7b74c0d1be33",
       "catalog_hash": "c7f2f86f5610219367c646db0c2812fc5791e57ddd36cc63afd43ac9db211457",
@@ -1754,6 +1761,13 @@
       "ruleset_hash": "c47061fc25d50ca5e42b37748f74a24302a28558bed831b7d482979ea9792167"
     },
     {
+      "oracle_id": "cf8a0782-f545-445e-abac-d9063dad696b",
+      "structured_import_hash": "e2ca5b66c1a9cb8b29f6d83e826572b39ad2594fce7d50be09580fdcc1622e28",
+      "catalog_hash": "cb029fbe7891d942b3220cce56fc851ecc91230ee1fd28353ae4ed2d79fd5b2b",
+      "semantic_catalog_hash": "415f7e0c7048eb6a7b5520a04e464c54c866f9e1d830a54060f26d7337f0a886",
+      "ruleset_hash": "7a8851d271ad260c9b7166022802712f22b53978aaa0aea43a505ab370305a7d"
+    },
+    {
       "oracle_id": "cfdd5dc6-593e-495a-8cfe-3a56b3c4c7df",
       "structured_import_hash": "3cc3b725a1b913f1430295f82e69b28f48132ab41732b9379e3b3d38fb2f4e78",
       "catalog_hash": "e8dfe90c2567a8cabeba858f66fe5b1a8e1dda20e3ed3aa002692a86f2d61f90",
@@ -2463,6 +2477,27 @@
           "start": 50,
           "end": 62,
           "text": "Evoke {2}{U}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "2a2376b8-6962-4f9e-ba36-fd7de87dc77d",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.partner",
+        "carrier_hash": "24c77a4cf03441030920ec17e00a174559dec4a3052df60cdbeaaa98445c0318",
+        "location": "deck-restriction.partner-with",
+        "span": {
+          "start": 0,
+          "end": 40,
+          "text": "Partner with Yannik, Scavenging Sentinel"
         }
       },
       {

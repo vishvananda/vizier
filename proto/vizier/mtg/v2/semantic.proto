@@ -80,8 +80,7 @@ message HistoryMove {
   // The departure from the battlefield was a sacrifice.
   bool sacrificed = 16;
   // The facts of a cast alone: the spell was kicked, it was cast face down,
-  // and its keywords, ascending and each once. A permanent that arrives or
-  // leaves can keep its keywords too.
+  // and its keywords, ascending and each once.
   bool kicked = 17;
   bool face_down = 18;
   repeated uint32 keywords = 19;
@@ -91,8 +90,6 @@ message HistoryMove {
   repeated uint32 cast_names = 21;
   // Public payment fact on an actual cast arrival only.
   bool treasure_mana = 23;
-  // The permanent that left the battlefield was modified.
-  bool modified = 24;
 }
 message RecordedDamage {
   bool combat = 1;

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "95"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.replacement_bodies.coin_outcome_bodies",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.LGN.goblin-assassin",
+    "set.LGN.goblin-assassin-another",
+    "set.LGN.goblin-assassin-both",
+    "set.LGN.goblin-assassin-theirs"
+  ]
 }

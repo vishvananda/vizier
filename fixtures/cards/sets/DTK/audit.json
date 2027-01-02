@@ -1039,16 +1039,19 @@
       "name": "Narset Transcendent",
       "oracle_id": "e1de0c94-0ecc-425a-9b92-27c2745d07e7",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "change::grantability at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}] [engine:grant of a keyword that has several abilities]",
+          "ability_clause": "operation::createtrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:created trigger body ability]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "action:create-token"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -1873,34 +1876,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "change::grantability at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}] [engine:grant of a keyword that has several abilities]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Narset Transcendent",
-          "oracle_id": "e1de0c94-0ecc-425a-9b92-27c2745d07e7"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Narset Transcendent",
-          "oracle_id": "e1de0c94-0ecc-425a-9b92-27c2745d07e7"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::repeated at abilities[{number}].ability.changes[{number}] [engine:this component in an added cost of a permission]",
       "semantic_fragments": [
         "ability:activated"
@@ -1927,7 +1902,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::subtype at abilities[{number}].changes[{number}].rule.blocksdespite [engine:block permission against described attackers]",
       "semantic_fragments": [
@@ -1955,7 +1930,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:private look at these objects]",
       "semantic_fragments": [
@@ -1979,6 +1954,37 @@
         {
           "name": "Revealing Wind",
           "oracle_id": "905a6d6c-5ef8-4afa-89bb-9d85a854743f"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createtrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:created trigger body ability]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Narset Transcendent",
+          "oracle_id": "e1de0c94-0ecc-425a-9b92-27c2745d07e7"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Narset Transcendent",
+          "oracle_id": "e1de0c94-0ecc-425a-9b92-27c2745d07e7"
         }
       ]
     },
@@ -2082,7 +2088,6 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "change::grantability at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}] [engine:grant of a keyword that has several abilities]",
         "costpart::repeated at abilities[{number}].ability.changes[{number}] [engine:this component in an added cost of a permission]",
         "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.destination [engine:entry choice by a resolving move]",
         "objectfilter::controlledby at abilities[{number}].ability.event.object.objects [engine:trigger subscription that tests its subject with a predicate]",
@@ -2093,9 +2098,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 6,
-      "complete_unlock_count": 6,
-      "score": 6608,
+      "blocked_count": 5,
+      "complete_unlock_count": 5,
+      "score": 5507,
       "blocked_cards": [
         {
           "name": "Deathmist Raptor",
@@ -2105,11 +2110,6 @@
         {
           "name": "Dragon Hunter",
           "oracle_id": "11c8e218-0cd5-4356-89fd-f39f989e487b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Narset Transcendent",
-          "oracle_id": "e1de0c94-0ecc-425a-9b92-27c2745d07e7",
           "remaining_blocker_count": 0
         },
         {
@@ -2138,10 +2138,6 @@
           "oracle_id": "11c8e218-0cd5-4356-89fd-f39f989e487b"
         },
         {
-          "name": "Narset Transcendent",
-          "oracle_id": "e1de0c94-0ecc-425a-9b92-27c2745d07e7"
-        },
-        {
           "name": "Revealing Wind",
           "oracle_id": "905a6d6c-5ef8-4afa-89bb-9d85a854743f"
         },
@@ -2152,6 +2148,36 @@
         {
           "name": "Swift Warkite",
           "oracle_id": "0df3444c-ae29-4fcc-bf46-4edf52b90e30"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "ability_clauses": [
+        "operation::createtrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:created trigger body ability]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Narset Transcendent",
+          "oracle_id": "e1de0c94-0ecc-425a-9b92-27c2745d07e7",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Narset Transcendent",
+          "oracle_id": "e1de0c94-0ecc-425a-9b92-27c2745d07e7"
         }
       ]
     }
