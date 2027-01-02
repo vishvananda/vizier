@@ -1,17 +1,19 @@
-use crate::game::test_support::{BEARS, Driver, FOREST, engine_with_decks, patterned_deck};
-use crate::game::{MagicCommand, MagicEngine, MagicOutcome};
-use vizier_core::{MatchId, PlayerId, StateRevision};
+use crate::game::test_support::{
+    BEARS, Driver, FOREST, empty_board_command, engine_with_decks, patterned_deck,
+};
+use crate::game::{MagicEngine, MagicOutcome};
+use vizier_core::{MatchId, StateRevision};
 
-fn played(passes: usize) -> (MagicEngine, Driver) {
+/// A match in which nobody does anything, with one batch for each command.
+fn played(commands: usize) -> (MagicEngine, Driver) {
     let deck = patterned_deck(FOREST, BEARS);
     let mut engine = engine_with_decks(MatchId(*b"journal-window-1"), &deck, &deck);
     let mut driver = Driver::new();
-    for _ in 0..passes {
-        assert!(matches!(
-            driver.pass_holder(&mut engine),
-            MagicOutcome::Committed(_)
-        ));
+    for _ in 0..commands {
+        let (player, command) = empty_board_command(&engine);
+        driver.commit(&mut engine, player, command);
     }
+    assert_eq!(engine.batches().len(), commands);
     (engine, driver)
 }
 
@@ -27,11 +29,12 @@ fn a_match_goes_on_as_before_without_its_early_journal() {
     assert_eq!(tail.state(), whole.state());
     // The tail replays from its new base, as a restore demands.
     driver.checkpoint(&tail);
-    let holder = PlayerId(1);
     for _ in 0..4 {
-        let meta = driver.meta(&whole, holder);
-        let expected = whole.submit(meta, MagicCommand::PassPriority);
-        assert_eq!(tail.submit(meta, MagicCommand::PassPriority), expected);
+        let (player, command) = empty_board_command(&whole);
+        let meta = driver.meta(&whole, player);
+        let expected = whole.submit(meta, command.clone());
+        assert!(matches!(expected, MagicOutcome::Committed(_)));
+        assert_eq!(tail.submit(meta, command), expected);
         driver.next_command += 1;
     }
     assert_eq!(tail.state(), whole.state());

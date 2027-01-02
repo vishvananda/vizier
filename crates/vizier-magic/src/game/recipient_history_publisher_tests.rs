@@ -122,7 +122,12 @@ fn a_card_shown_in_a_hand_can_leave_it() {
             id: KnowledgeGrantId(engine.state.next_event.0 + 1),
             game,
             object: card,
-            facts: KnowledgeMask::ALL,
+            // Less than the whole record, which then stays with its owner.
+            facts: KnowledgeMask(
+                KnowledgeMask::EXISTENCE.0
+                    | KnowledgeMask::DEFINITION.0
+                    | KnowledgeMask::CHARACTERISTICS.0,
+            ),
             source: RulesSource::Rule(RuleTag(998)),
             created_at: engine.state.next_timestamp,
             duration: Duration::Permanent,
