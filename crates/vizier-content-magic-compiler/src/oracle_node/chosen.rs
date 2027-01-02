@@ -252,10 +252,10 @@ pub(super) fn bind(
         && scope.whole_step
         && scope.emitter.body_is_empty()
         && !scope.bindings.announces()
-        && matches!(
+        && (matches!(
             scope.resolution,
             Resolution::Triggered | Resolution::Activated
-        )
+        ) || scope.resolution == Resolution::Spell && !scope.final_step)
     {
         use vizier_rules::{ActionKind, DecisionKind, SelectorKind, ValueType};
         let count = scope.emitter.constant(2);

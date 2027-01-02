@@ -1786,6 +1786,10 @@ pub(super) fn lower_instruction(
                 lowered
             } else if let Some(lowered) = super::secret_choice::lower(lowering, scope, rest) {
                 lowered
+            } else if let Some(lowered) =
+                super::each_player_choice::lower_passed(lowering, scope, rest)
+            {
+                lowered
             } else {
                 for_each_player(lowering, scope, instruction).map(|()| 1)
             }
