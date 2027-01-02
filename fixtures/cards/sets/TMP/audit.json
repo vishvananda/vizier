@@ -736,7 +736,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger condition]",
+          "ability_clause": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger duration]",
           "semantic_fragments": [
             "ability:activated",
             "action:create-token"
@@ -3188,7 +3188,7 @@
     {
       "rank": 22,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger condition]",
+      "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger duration]",
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"
@@ -3477,7 +3477,7 @@
       "ability_clauses": [
         "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation [engine:keyword loss by an object that is not a permanent]",
         "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation.affected [engine:timed rule over a set that no predicate describes]",
-        "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger condition]"
+        "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger duration]"
       ],
       "likely_primitives": [
         "EffectSpec::CreateToken"
