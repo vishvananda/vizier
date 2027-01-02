@@ -88,7 +88,6 @@ fn cast(game: &mut MagicEngine, id: &mut u64, oracle: &str, target: Target) {
 #[test]
 fn the_new_target_of_a_returning_copy_waits_in_both_recipient_roots() {
     let (mut game, mut id) = open(&[REVERSAL, SHOCK]);
-    let bear = object_in(&game, None, ZoneKind::Battlefield, BEAR);
     cast(&mut game, &mut id, SHOCK, Target::Player(B));
     let shock = object_in(&game, None, ZoneKind::Stack, SHOCK);
     cast(&mut game, &mut id, REVERSAL, Target::Object(shock));
