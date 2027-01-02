@@ -466,7 +466,7 @@ fn selected_exile_return_payload(ability: &AbilityDefinition, catalog: &Definiti
             .and_then(|id| catalog.ability(id))
             .is_some_and(|source| {
                 source.owner == ability.owner
-                    && source.link.is_some_and(|other| other.group == link.group)
+                    && source.link.is_some_and(|other| other.creates(link))
                     && source
                         .programs
                         .resolution
@@ -496,10 +496,9 @@ fn linked_combat_pair(ability: &AbilityDefinition, catalog: &DefinitionCatalog) 
             .and_then(|id| catalog.ability(id))
             .is_some_and(|source| {
                 source.owner == ability.owner
-                    && source.link.is_some_and(|source_link| {
-                        source_link.group == link.group
-                            && source_link.role == AbilityLinkRole::LinkedReference
-                    })
+                    && source
+                        .link
+                        .is_some_and(|source_link| source_link.creates(link))
                     && source
                         .programs
                         .resolution
@@ -528,7 +527,7 @@ fn linked_scheduled_followup(ability: &AbilityDefinition, catalog: &DefinitionCa
                 source.owner == ability.owner
                     && source
                         .link
-                        .is_some_and(|source_link| source_link.group == link.group)
+                        .is_some_and(|source_link| source_link.creates(link))
                     && resolves_a_schedule(source, catalog)
             })
 }

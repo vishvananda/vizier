@@ -586,11 +586,17 @@ pub(super) fn triggered_definition_event<'a>(
         // captures of an earlier effect of the same resolution stay with
         // that effect. A watcher of one object is given that object and
         // records it (rule 603.7c); any other watcher is given a player.
+        // A watcher of one player records that player instead.
+        let player = captures
+            .iter()
+            .find_map(super::created_watchers::kept_player);
         let mut watched = match subject {
             crate::state::TargetRef::Object(object) => {
                 vec![TypedValue::Object(ObjectReference::Live(*object))]
             }
-            crate::state::TargetRef::Player(_) => Vec::new(),
+            crate::state::TargetRef::Player(_) => {
+                player.map(TypedValue::Player).into_iter().collect()
+            }
             crate::state::TargetRef::Team(_) => return Err(EngineFault::UnsupportedTeamTarget),
         };
         // The number that the creator kept for the body, such as the mana
@@ -616,11 +622,12 @@ pub(super) fn triggered_definition_event<'a>(
         }) {
             return Err(EngineFault::AbilityDefinition);
         }
-        let duration = super::effect_creation::effect_duration(
+        let duration = super::effect_creation::permission_duration(
             engine,
             duration,
             &context.source,
             context.controller,
+            player.unwrap_or(context.controller),
         );
         return Ok(effect_event(
             engine,

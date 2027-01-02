@@ -432,6 +432,11 @@ fn did(scope: &Scope, operation: &ir::Operation) -> Option<Did> {
         if matches!(action, ir::KeywordAction::Amass { .. }) {
             return you(actor).then_some(Did::Always);
         }
+        // An earthbend of an illegal land does nothing (rule 608.2b). Without
+        // another target the ability then does not resolve at all.
+        if matches!(action, ir::KeywordAction::Earthbend { .. }) {
+            return (you(actor) && scope.bindings.single_target().is_some()).then_some(Did::Always);
+        }
         if matches!(
             action,
             ir::KeywordAction::Connive {

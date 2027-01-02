@@ -158,6 +158,18 @@ pub(in crate::game) fn kept_permanent(capture: &ProgramCapture) -> Option<[Typed
     ])
 }
 
+/// The player of the creator that a watcher observes, which is the first
+/// value of its record (rule 603.7c).
+pub(in crate::game) fn kept_player(capture: &ProgramCapture) -> Option<PlayerId> {
+    if capture.tag != vizier_rules::SCHEDULED_REFERENCE_CAPTURE {
+        return None;
+    }
+    let ProgramCaptureValue::Target(TargetRef::Player(player)) = &capture.value else {
+        return None;
+    };
+    Some(*player)
+}
+
 /// The permanent that a watcher keeps for its body, with its marker.
 pub(in crate::game) fn kept_values<O, C>(captured: &[TypedValue<O, C>]) -> &[TypedValue<O, C>] {
     if matches!(

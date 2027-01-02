@@ -979,7 +979,8 @@ fn group_abilities(
     let ordinal = u32::try_from(printed.ordinal).expect("ability ordinal fits u32");
     // Several instances can share a printed line. Each creates a
     // separate delayed trigger and must link only its own payload.
-    let link_group = printed.link_group;
+    let mut link_group = printed.link_group;
+    let mut created = (0, None::<crate::AbilityLink>);
     let schedules = group.parts.iter().any(|part| {
         matches!(
             part.role,
@@ -1016,6 +1017,14 @@ fn group_abilities(
         .iter()
         .any(|part| part.role == PartRole::EntryGrant);
     for mut part in group.parts {
+        // What a created ability creates is a linked group of its own.
+        if part.depth > created.0 {
+            link_group = created
+                .1
+                .and_then(crate::AbilityLink::created_group)
+                .expect("bounded tree of created abilities");
+            created.0 = part.depth;
+        }
         let granted_before = grants_compiled;
         if part.role == PartRole::ContinuousGrantCompanion {
             grants_compiled += 1;
@@ -1299,6 +1308,9 @@ fn group_abilities(
                     };
                     ability.rampage = part.role == PartRole::RampageCompanion;
                 }
+            }
+            if position == 0 && ability.link.is_some_and(|link| link.role.is_created()) {
+                created.1 = ability.link;
             }
             compiled.push(ability);
         }

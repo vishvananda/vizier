@@ -79,20 +79,22 @@ impl DefinitionCatalog {
         }
     }
 
+    /// The scheduled ability that `ability` arms. A created ability arms one
+    /// of its own (rule 603.7).
     #[must_use]
     pub fn linked_ability_pair(&self, ability: AbilityDefId) -> Option<AbilityDefId> {
         let definition = self.ability(ability)?;
-        let link = definition.link?;
-        (link.role == AbilityLinkRole::LinkedReference)
-            .then(|| self.indexes.linked_pair(definition.owner, link.group))
-            .flatten()
+        let group = definition.link?.created_group()?;
+        self.indexes.linked_pair(definition.owner, group)
     }
 
     /// Finds the member of `ability`'s link group carrying `role`.
     ///
     /// A group holds at most one [`AbilityLinkRole::Pair`] payload, so a payload
     /// that has to arm a further delayed ability names it by a distinct custom
-    /// role instead of by a second link of its own.
+    /// role instead of by a second link of its own. A created ability that
+    /// creates abilities has a second group for them: it asks that group for
+    /// what it creates, and a member of that group finds it as the reference.
     #[must_use]
     pub fn linked_ability_with_role(
         &self,
@@ -101,15 +103,28 @@ impl DefinitionCatalog {
     ) -> Option<AbilityDefId> {
         let definition = self.ability(ability)?;
         let link = definition.link?;
-        self.indexes
-            .link_group(definition.owner, link.group)
-            .iter()
-            .copied()
-            .find(|id| {
+        let members = |group: u32| self.indexes.link_group(definition.owner, group);
+        let find = |group: u32, wanted: &dyn Fn(super::AbilityLink) -> bool| {
+            members(group).iter().copied().find(|id| {
                 self.ability(*id)
                     .and_then(|candidate| candidate.link)
-                    .is_some_and(|candidate| candidate.role == role)
+                    .is_some_and(wanted)
             })
+        };
+        if role == AbilityLinkRole::LinkedReference {
+            // Most creators are printed or granted abilities, which share
+            // the group of what they create.
+            return find(link.group, &|candidate| candidate.role == role).or_else(|| {
+                let (group, further) = link.created_creator()?;
+                find(group, &|candidate| candidate.is_creator_at(further))
+            });
+        }
+        let own = link
+            .created_group()
+            .filter(|group| role.is_created() && !members(*group).is_empty());
+        find(own.unwrap_or(link.group), &|candidate| {
+            candidate.role == role
+        })
     }
 
     #[must_use]
@@ -125,15 +140,10 @@ impl DefinitionCatalog {
         {
             return Some(definition);
         }
-        let group = definition
+        definition
             .link
-            .filter(|link| link.role == AbilityLinkRole::Pair)?
-            .group;
-        self.abilities.iter().find(|candidate| {
-            candidate.owner == definition.owner
-                && candidate.link.is_some_and(|link| {
-                    link.role == AbilityLinkRole::LinkedReference && link.group == group
-                })
-        })
+            .filter(|link| link.role == AbilityLinkRole::Pair)?;
+        self.linked_ability_with_role(ability, AbilityLinkRole::LinkedReference)
+            .and_then(|creator| self.ability(creator))
     }
 }
