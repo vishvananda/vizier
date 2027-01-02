@@ -20,11 +20,6 @@ impl MagicEngine {
         .then_some(VariableId(0))
     }
 
-    /// The number that the activation states, or one for an offer.
-    pub(in crate::game) fn stated_mana_number(&self, activation: ManaAbilityActivation) -> i64 {
-        mana_counters_removed(activation).map_or(1, i64::from)
-    }
-
     /// A present bound identifies an activation with a counter election. A
     /// division of the mana among colors states the number that it removes.
     pub(in crate::game) fn mana_counter_payment_limit(
@@ -140,6 +135,11 @@ fn divided_total(activation: ManaAbilityActivation) -> Option<u32> {
         Some(ManaPick::Combination(combination)) => Some(combination.total()),
         Some(ManaPick::Kind(_) | ManaPick::Replacement { .. }) | None => None,
     }
+}
+
+/// The number that the activation states, or one for an offer.
+pub(super) fn stated_mana_number(activation: ManaAbilityActivation) -> i64 {
+    mana_counters_removed(activation).map_or(1, i64::from)
 }
 
 /// The counters that this activation removes, when it states them.
