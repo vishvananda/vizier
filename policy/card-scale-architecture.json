@@ -1106,6 +1106,7 @@
         "id": "ActionKind::prefix:Apply",
         "members": [
           "ApplyObjectPowerDamageToSelf",
+          "ApplySourceAmountDamageToController",
           "ApplySourceAmountDamageToTarget",
           "ApplySourcePowerDamageToTarget"
         ],
@@ -1663,6 +1664,7 @@
     ],
     "single_consumer_variants": [
       "ActionKind::AdvanceClassLevel",
+      "ActionKind::ApplySourceAmountDamageToController",
       "ActionKind::ApplySourceAmountDamageToTarget",
       "ActionKind::ArmDelayedTriggerAfterTargetDestruction",
       "ActionKind::AttachAsTurnedFaceUp",

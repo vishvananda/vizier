@@ -177,7 +177,7 @@ mod tests {
             assert_eq!(selector.runtime_tag(), tag);
             assert_eq!(CharacteristicCount::from_runtime_tag(tag), Some(selector));
         }
-        for tag in [62, 64, 71, 255] {
+        for tag in [62, 71, 255] {
             assert_eq!(CharacteristicCount::from_runtime_tag(tag), None);
         }
     }
@@ -314,7 +314,7 @@ fn own_bushido_value_tag_round_trips_and_unknown_tags_are_refused() {
     let count = CharacteristicCount::OwnBushidoValue;
     assert_eq!(count.runtime_tag(), 63);
     assert_eq!(CharacteristicCount::from_runtime_tag(63), Some(count));
-    for tag in [i64::MIN, -1, 0, 62, 64, i64::MAX] {
+    for tag in [i64::MIN, -1, 0, 62, 71, i64::MAX] {
         assert_eq!(CharacteristicCount::from_runtime_tag(tag), None);
     }
 }

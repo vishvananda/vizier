@@ -216,7 +216,7 @@ mod tests {
                 Some(choice)
             );
         }
-        for bytes in [&[6][..], &[5, 255], &[4, 0], &[7, 62], &[7, 64], &[7, 255]] {
+        for bytes in [&[6][..], &[5, 255], &[4, 0], &[7, 62], &[7, 71], &[7, 255]] {
             assert!(decode_expression(&mut Decoder::new(bytes).expect("decoder")).is_err());
         }
     }

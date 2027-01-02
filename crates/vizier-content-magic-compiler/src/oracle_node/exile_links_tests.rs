@@ -340,11 +340,12 @@ fn a_card_in_exile_becomes_plotted() {
             "Enchantment",
             "When this enchantment enters, you may exile a nonland card with mana value 3 or less from your hand. If you do, it becomes plotted.",
         ),
+        // The printed suspend form asks the exiled card for the keyword.
+        (
+            "Instant",
+            "Exile target creature and put two time counters on it. If it doesn't have suspend, it gains suspend.",
+        ),
     ] {
         assert!(compiles(type_line, text).is_some(), "{text}");
     }
-    // The printed suspend form asks the exiled card for the keyword, which
-    // no read answers.
-    let text = "Exile target creature and put two time counters on it. If it doesn't have suspend, it gains suspend.";
-    assert!(compiles("Instant", text).is_none(), "{text}");
 }

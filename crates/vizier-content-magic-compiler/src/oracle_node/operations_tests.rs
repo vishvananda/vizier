@@ -231,11 +231,11 @@ fn each_dealer_reads_its_own_power_in_one_event() {
 }
 
 #[test]
-fn damage_from_each_to_its_own_controller_stays_refused() {
-    refused_for(
-        "Instant",
-        "Each creature deals 1 damage to its controller.",
-        "each affected object as an operand",
+fn damage_from_each_to_its_own_controller_is_one_action() {
+    let program = program("Instant", "Each creature deals 1 damage to its controller.");
+    assert_eq!(
+        applies(&program, ActionKind::ApplySourceAmountDamageToController),
+        1
     );
 }
 
