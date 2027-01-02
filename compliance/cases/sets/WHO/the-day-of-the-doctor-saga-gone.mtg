@@ -13,6 +13,7 @@ state {
   mana B = { white: 2 };
   card oracle "c2ee17b2-6119-4ade-b806-1add64513c3a" as $saga { owner = A; zone = hand; }
   card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $disenchant { owner = B; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   zone A.library bottom_to_top {
     card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom; card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $legend; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $skipped;
   }
@@ -20,8 +21,6 @@ state {
 
 actions {
   A cast $saga;
-  A pass priority;
-  B pass priority;
   A pass priority;
   B cast $disenchant targeting $saga;
   A cast $legend;
