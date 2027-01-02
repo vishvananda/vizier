@@ -8,14 +8,17 @@ use vizier_content_magic::content_parts::{
     FragmentInput, MatchParts, PartsError, ProducedRelease, ReleaseRoot, ShardInput,
     load_match_content, load_pack, produce_release, write_release_directory,
 };
-use vizier_content_magic::{CardDefId, LoadedCardPack};
+use vizier_content_magic::{CardDefId, LoadedCardPack, RulesTextCache};
 use vizier_core::{Hash256, MatchId, ObjectId, PlayerId};
 
 use super::test_support::{Driver, floating_step, object_in};
+use crate::recipient::{CURSOR_SCHEMA, ObservationCursor, Position, StreamScope};
 use crate::state::{DecisionValue, PriorityState, StateContentError, ZoneKind};
 use crate::{
-    CardPack, MagicCommand, MagicEngine, MagicOutcome, ManaAbilityActivation,
-    PendingCardNameDecision, SetupError, Target,
+    AbilityActivation, CardPack, MagicCommand, MagicEngine, MagicOutcome, MagicView,
+    ManaAbilityActivation, PendingCardNameDecision, PuzzleCard, PuzzleSetup, SemanticLocation,
+    SemanticRegionHandle, SetupError, Target, ViewerProjection, VisibleRulesTextBlock,
+    VisibleTextRecipe,
 };
 
 /// A double-faced card, a token maker, a modal spell and a spell that names a
@@ -59,7 +62,7 @@ fn named(name: &str) -> CardDefId {
         .pack
         .catalog
         .id_for_name(name)
-        .expect("released card")
+        .unwrap_or_else(|| panic!("released card {name}"))
 }
 
 /// Ten basic lands in the library, then the opening hand.
@@ -160,6 +163,8 @@ struct Pair {
     driver: Driver,
     /// The script's current step, for a failure message.
     step: String,
+    /// The object that the next spell with a target takes.
+    target: Option<ObjectId>,
 }
 
 impl Pair {
@@ -170,6 +175,7 @@ impl Pair {
             parts: engine(match_pack(&roots())).expect("match game"),
             driver: Driver::new(),
             step: "reach the first main phase".to_owned(),
+            target: None,
         };
         pair.assert_equal("setup");
         pair
@@ -296,8 +302,8 @@ impl Pair {
                 MagicOutcome::Suspended(pending) => (
                     pending.player,
                     pending
-                        .choose_single(Target::Player(P1))
-                        .expect("own player is a target"),
+                        .choose_single(self.target.map_or(Target::Player(P1), Target::Object))
+                        .expect("the script's target"),
                 ),
                 MagicOutcome::SuspendedValueChoice(pending) => {
                     let name = self
@@ -621,6 +627,7 @@ fn a_path_loads_the_same_pack_from_either_form() {
         parts,
         driver: Driver::new(),
         step: "reach the first main phase".to_owned(),
+        target: None,
     };
     pair.assert_equal("setup");
     for _ in 0..8 {
@@ -652,4 +659,229 @@ fn a_path_loads_the_same_pack_from_either_form() {
         17
     );
     std::fs::remove_dir_all(&directory).expect("remove the directory");
+}
+
+/// The view of one player and the text that a client formats from it.
+fn presented(
+    game: &MagicEngine,
+    player: PlayerId,
+) -> (
+    MagicView,
+    Vec<(u64, VisibleTextRecipe, Vec<VisibleRulesTextBlock>, bool)>,
+) {
+    let cursor = ObservationCursor::new(
+        StreamScope {
+            session: game.match_id().0,
+            recipient: player,
+            rules: game.card_pack().ruleset().hash(),
+            content: game.card_pack().canonical_hash(),
+            schema: CURSOR_SCHEMA,
+        },
+        Position {
+            sequence: 0,
+            digest: Hash256::ZERO,
+        },
+    )
+    .expect("cursor");
+    let mut projection = ViewerProjection::for_player_view(player, 1);
+    let view = game
+        .player_view(&mut projection, cursor, |owner, kind| {
+            Some(SemanticLocation {
+                region: SemanticRegionHandle(u64::from(owner.0) * 10 + kind as u64 + 1),
+                container: None,
+            })
+        })
+        .expect("player view");
+    let pack = game.card_pack();
+    let mut cache = RulesTextCache::default();
+    let texts = view
+        .text_recipes()
+        .iter()
+        .map(|(handle, recipe)| {
+            let (blocks, complete) =
+                recipe.render_with(pack.catalog(), pack.canonical_hash(), &mut cache);
+            (*handle, recipe.clone(), blocks, complete)
+        })
+        .collect();
+    (view.view().clone(), texts)
+}
+
+const ANGEL: &str = "Serra Angel";
+/// Elspeth, Sun's Champion.
+const ELSPETH: &str = "05e6b243-48a6-4a42-bc5f-413441de9c33";
+
+/// A token has no face row, so its text must not depend on the faces that a
+/// match loads (rule 111.1).
+#[test]
+fn a_match_pack_shows_tokens_and_emblems_like_the_whole_pack() {
+    let battlefield = [
+        "Island", "Island", "Island", "Island", "Island", "Island", "Island", "Island", "Island",
+        "Plains", "Plains", "Plains", "Plains", "Plains", "Plains", "Plains", "Plains", "Plains",
+        ANGEL,
+    ];
+    let hand = [
+        "Raise the Alarm",
+        "Norn's Inquisitor",
+        "Cackling Counterpart",
+    ];
+    let card = |name: &str, zone| PuzzleCard {
+        definition: named(name),
+        owner: P1,
+        zone,
+        tapped: false,
+        plus_one_counters: 0,
+        attached_to: None,
+    };
+    let cards: Vec<_> = battlefield
+        .iter()
+        .map(|name| card(name, ZoneKind::Battlefield))
+        .chain([PuzzleCard {
+            definition: definition(ELSPETH),
+            ..card("Island", ZoneKind::Hand)
+        }])
+        .chain(hand.iter().map(|name| card(name, ZoneKind::Hand)))
+        .chain((0..8).map(|_| card("Island", ZoneKind::Library)))
+        .chain((0..8).map(|_| PuzzleCard {
+            owner: P2,
+            ..card("Island", ZoneKind::Library)
+        }))
+        .collect();
+    let roots: BTreeSet<_> = cards.iter().map(|card| card.definition).collect();
+    let setup = PuzzleSetup {
+        life: [20, 20],
+        cards,
+    };
+    let [whole, parts] = [
+        super::test_support::supported_playtest_pack(),
+        match_pack(&roots),
+    ]
+    .map(|pack| {
+        MagicEngine::new_puzzle(MatchId(*b"content-parts-03"), [7; 32], pack, &setup)
+            .expect("puzzle")
+    });
+    let mut pair = Pair {
+        whole,
+        parts,
+        driver: Driver::new(),
+        step: "set up".to_owned(),
+        target: None,
+    };
+    let compare = |pair: &Pair| {
+        for player in [P1, P2] {
+            assert_eq!(
+                presented(&pair.whole, player),
+                presented(&pair.parts, player),
+                "player view of {player:?} after {}",
+                pair.step
+            );
+        }
+    };
+    let tokens = |pair: &Pair| -> Vec<ObjectId> {
+        pair.whole
+            .objects_in(pair.whole.location(ZoneKind::Battlefield, None))
+            .iter()
+            .copied()
+            .filter(|&object| pair.whole.card_definition(object).is_none())
+            .collect()
+    };
+    compare(&pair);
+
+    tap_all(&mut pair, "Island");
+    tap_all(&mut pair, "Plains");
+    pair.cast(oracle(named("Raise the Alarm")));
+    assert_eq!(tokens(&pair).len(), 2);
+    compare(&pair);
+    pair.target = Some(object_in(
+        &pair.whole,
+        None,
+        ZoneKind::Battlefield,
+        oracle(named(ANGEL)),
+    ));
+    pair.cast(oracle(named("Cackling Counterpart")));
+    pair.target = None;
+    assert_eq!(tokens(&pair).len(), 3, "a copy of a card");
+    compare(&pair);
+    pair.cast(oracle(named("Norn's Inquisitor")));
+    let incubator = *tokens(&pair).last().expect("Incubator");
+    assert_eq!(tokens(&pair).len(), 4);
+    compare(&pair);
+    pair.step = "transform the Incubator".to_owned();
+    pair.play(
+        P1,
+        MagicCommand::ActivateAbility {
+            activation: AbilityActivation {
+                source: incubator,
+                ability_ordinal: 0,
+            },
+        },
+    );
+    // The ability of a token is on the stack.
+    compare(&pair);
+    pair.resolve_stack();
+    compare(&pair);
+    assert!(
+        tokens(&pair).iter().any(|&token| pair
+            .whole
+            .state()
+            .objects()
+            .get(token)
+            .and_then(|state| state.representation.card_like())
+            .is_some_and(|card| card.face.face.index() == 1)),
+        "a token with its back face up"
+    );
+    pair.cast(ELSPETH);
+    let elspeth = object_in(&pair.whole, None, ZoneKind::Battlefield, ELSPETH);
+    // Three turns of loyalty pay for the emblem.
+    for ordinal in [0, 0, 0, 2] {
+        pair.step = "activate a loyalty ability".to_owned();
+        pair.play(
+            P1,
+            MagicCommand::ActivateAbility {
+                activation: AbilityActivation {
+                    source: elspeth,
+                    ability_ordinal: ordinal,
+                },
+            },
+        );
+        compare(&pair);
+        pair.resolve_stack();
+        compare(&pair);
+        if ordinal == 0 {
+            pair.next_main(P1);
+        }
+    }
+    assert!(
+        !pair
+            .whole
+            .objects_in(pair.whole.location(ZoneKind::Command, None))
+            .is_empty(),
+        "an emblem in the command zone"
+    );
+}
+
+/// Taps each land of the first player that has that name.
+fn tap_all(pair: &mut Pair, name: &str) {
+    pair.step = format!("tap each {name}");
+    let definition = Some(named(name));
+    let sources: Vec<_> = pair
+        .whole
+        .objects_in(pair.whole.location(ZoneKind::Battlefield, None))
+        .iter()
+        .copied()
+        .filter(|&object| pair.whole.card_definition(object) == definition)
+        .collect();
+    for source in sources {
+        pair.play(
+            P1,
+            MagicCommand::ActivateManaAbility {
+                activation: ManaAbilityActivation {
+                    source,
+                    ability_ordinal: 0,
+                    mana_kind: None,
+                    sacrifice: None,
+                    counters_removed: None,
+                },
+            },
+        );
+    }
 }

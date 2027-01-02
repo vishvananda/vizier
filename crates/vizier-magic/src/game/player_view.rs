@@ -21,6 +21,8 @@ use vizier_core::{ClientCommandId, DecisionId, MatchId, PlayerId, StateRevision}
 mod bindings;
 #[path = "player_view_fence.rs"]
 mod fence;
+#[path = "player_view_recipe_check.rs"]
+mod recipe_check;
 pub use fence::PlayerViewFence;
 #[path = "player_view_text.rs"]
 pub(in crate::game) mod text;
@@ -432,7 +434,11 @@ impl PlayerView {
             if *handle == 0 || !text_handles.contains(handle) {
                 return Err(PlayerViewError::TextRecipe(*handle));
             }
-            if !valid_text_recipe(catalog, recipe) {
+            if !recipe_check::valid_text_recipe(
+                catalog,
+                recipe,
+                recipe_check::shown(&view, *handle),
+            ) {
                 return Err(PlayerViewError::TextRecipe(*handle));
             }
         }
@@ -463,7 +469,15 @@ impl PlayerView {
             let recipe = &trigger_text_recipes[&candidate.id];
             if !candidate.rules_text.is_empty()
                 || candidate.rules_text_complete
-                || !valid_text_recipe(catalog, recipe)
+                || !recipe_check::valid_text_recipe(
+                    catalog,
+                    recipe,
+                    candidate
+                        .source
+                        .map_or(recipe_check::Shown::NoCard, |source| {
+                            recipe_check::shown(&view, source)
+                        }),
+                )
                 || recipe.abilities.len() != 1
                 || Some(recipe.abilities[0].ability) != candidate.ability
                 || !recipe.keywords.is_empty()
@@ -490,26 +504,6 @@ impl PlayerView {
             history_admission: None,
         })
     }
-}
-
-fn valid_text_recipe(
-    catalog: &vizier_content_magic::DefinitionCatalog,
-    recipe: &VisibleTextRecipe,
-) -> bool {
-    catalog.face(recipe.face).is_some()
-        && catalog
-            .registries
-            .card_names
-            .get(recipe.effective_name)
-            .is_some()
-        && recipe
-            .abilities
-            .iter()
-            .all(|item| catalog.ability(item.ability).is_some())
-        && recipe
-            .keywords
-            .iter()
-            .all(|item| catalog.registries.keywords.get(item.keyword).is_some())
 }
 
 fn needs_stack_text_recipe(visible: &crate::VisibleStackObject) -> bool {
