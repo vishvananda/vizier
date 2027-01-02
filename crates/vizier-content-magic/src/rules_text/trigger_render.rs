@@ -83,7 +83,7 @@ pub(super) fn render_cumulative_upkeep(
             | ResolutionPaymentCost::PerSourceCounterAndLife { .. }
             | ResolutionPaymentCost::PerSourceCounterPlacement { .. }
     );
-    let (sacrifice_land, payment_text) = match &payment.cost {
+    let (sacrificed, payment_text) = match &payment.cost {
         ResolutionPaymentCost::MoveSelectedPermanents {
             mandatory: false,
             destination,
@@ -96,8 +96,11 @@ pub(super) fn render_cumulative_upkeep(
             let land = catalog.registries.card_types.id_for("Land").ok_or(
                 RulesTextErrorKind::MissingSemanticToken(super::SemanticTokenKind::CardType),
             )?;
+            let creature = catalog.registries.card_types.id_for("Creature").ok_or(
+                RulesTextErrorKind::MissingSemanticToken(super::SemanticTokenKind::CardType),
+            )?;
             if *destination != AbilityZone::Graveyard
-                || selection.card_types != [land]
+                || (selection.card_types != [land] && selection.card_types != [creature])
                 || selection.color.is_some()
                 || selection.tapped.is_some()
                 || selection.controller != Some(TriggerPlayer::AbilityController)
@@ -109,21 +112,26 @@ pub(super) fn render_cumulative_upkeep(
                 || *exact_source_counter != Some(crate::CounterKind::Age)
             {
                 return Err(RulesTextErrorKind::InvalidProgramShape(
-                    "cumulative-upkeep land sacrifice cost",
+                    "cumulative-upkeep sacrifice cost",
                 ));
             }
-            (true, Vec::new())
+            let noun = if selection.card_types == [land] {
+                "land"
+            } else {
+                "creature"
+            };
+            (Some(noun), Vec::new())
         }
         ResolutionPaymentCost::PerSourceCounter { cost, .. } => {
             let mut text = TokenBuilder::default();
             text.extend(mana_cost_tokens(catalog, *cost)?);
-            (false, text.finish())
+            (None, text.finish())
         }
         ResolutionPaymentCost::PerSourceCounterLife {
             amount,
             counter: CounterKind::Age,
         } => (
-            false,
+            None,
             vec![RulesTextToken::Text(format!("—Pay {amount} life."))],
         ),
         ResolutionPaymentCost::PerSourceCounterPlacement {
@@ -146,7 +154,7 @@ pub(super) fn render_cumulative_upkeep(
             });
             text.extend(object_subject(catalog, face, false));
             text.text(".");
-            (false, text.finish())
+            (None, text.finish())
         }
         ResolutionPaymentCost::PerSourceCounterAndLife { cost, life, .. } => {
             let mut text = TokenBuilder::default();
@@ -158,7 +166,7 @@ pub(super) fn render_cumulative_upkeep(
                 style: NumberStyle::Digits,
             }));
             text.text(" life.");
-            (false, text.finish())
+            (None, text.finish())
         }
         _ => {
             return Err(RulesTextErrorKind::InvalidProgramShape(
@@ -184,7 +192,7 @@ pub(super) fn render_cumulative_upkeep(
         || !trigger.captures.is_empty()
         || payment.payer != TriggerPlayer::AbilityController
         || payment.effect_on
-            != if sacrifice_land {
+            != if sacrificed.is_some() {
                 ResolutionPaymentOutcome::Paid
             } else {
                 ResolutionPaymentOutcome::Declined
@@ -195,15 +203,15 @@ pub(super) fn render_cumulative_upkeep(
             "source-controller cumulative-upkeep trigger",
         ));
     }
-    if sacrifice_land {
+    if let Some(noun) = sacrificed {
         if payment.preparation_program.is_none() || payment.alternate_program.is_none() {
             return Err(RulesTextErrorKind::InvalidProgramShape(
-                "cumulative-upkeep land sacrifice follow-up",
+                "cumulative-upkeep sacrifice follow-up",
             ));
         }
-        return Ok(vec![RulesTextToken::Text(
-            "Cumulative upkeep—Sacrifice a land.".to_owned(),
-        )]);
+        return Ok(vec![RulesTextToken::Text(format!(
+            "Cumulative upkeep—Sacrifice a {noun}."
+        ))]);
     }
     let mut output = TokenBuilder::default();
     if uses_dash_wording {
