@@ -526,6 +526,8 @@ mod loop_flips;
 mod loop_flips_tests;
 mod loop_gather;
 mod loop_offers;
+#[cfg(test)]
+mod loop_own_cards_tests;
 mod loop_search;
 mod loop_takers;
 mod loop_unless;

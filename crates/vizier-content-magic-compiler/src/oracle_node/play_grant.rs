@@ -1112,6 +1112,14 @@ pub(super) fn domain_zone(scope: &Scope, objects: &ir::ObjectSet) -> Option<Play
         )
         .then_some(PlayZone::Graveyard);
     }
+    // "A card exiled this way": the text itself limits the set to exile.
+    if let ir::ObjectSet::InZone {
+        zone: ir::EventZone::Exile,
+        ..
+    } = objects
+    {
+        return Some(PlayZone::Exile);
+    }
     if let ir::ObjectSet::Matching { objects, .. } | ir::ObjectSet::Difference { objects, .. } =
         objects
     {
@@ -1606,10 +1614,9 @@ fn duration(
         }) if named.0 == result
     ) || matches!(
         duration,
-        ir::Duration::WhileAnyExiled(ir::ObjectSet::Transition {
-            result: named,
-            ..
-        }) if named.0 == result
+        ir::Duration::WhileAnyExiled(
+            ir::ObjectSet::Transition { result: named, .. } | ir::ObjectSet::Selected(named),
+        ) if named.0 == result
     );
     // "It remains exiled" can name the exile only by its act. The cards are
     // then the arrivals of that move.
