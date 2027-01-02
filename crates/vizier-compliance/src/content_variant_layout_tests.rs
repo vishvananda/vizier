@@ -2,8 +2,9 @@
 //! abilities are in force in the command zone.
 use crate::{CaseCategory, CasePackCompiler};
 
-/// Runs the case and finds each expected fact in the observation.
-fn run(source: &str, expected: &str) {
+/// Runs the case, finds each expected fact in the observation and returns the
+/// observation.
+pub(super) fn run(source: &str, expected: &str) -> String {
     let parsed = crate::parse_input(source, "local-layout.mtg").unwrap();
     let pack = CasePackCompiler::for_named_cards(&["Island"])
         .unwrap()
@@ -22,6 +23,7 @@ fn run(source: &str, expected: &str) {
             "missing {fact}\n{output}"
         );
     }
+    output
 }
 
 /// The face-up plane gives its bonus to each creature of its controller, and

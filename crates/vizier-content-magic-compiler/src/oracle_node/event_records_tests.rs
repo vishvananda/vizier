@@ -1,7 +1,7 @@
 //! What the record of an event keeps for a later question, and the near
 //! misses that stay refused.
-use super::event_readers_tests::{admitted, catalogued, refused};
-use crate::TriggerEventKind;
+use super::event_readers_tests::{admitted, catalogued, refused, triggers};
+use crate::{PlayerAction, TriggerEventKind};
 use vizier_content_magic::REFLEXIVE_LINK_ROLE;
 
 /// Rules 608.2i and 700.9: an arrival keeps the keywords of the permanent, and
@@ -58,4 +58,29 @@ fn the_activation_of_a_mana_ability_is_the_event_of_its_reflexive_trigger() {
         let trigger = linked.trigger.as_ref().expect("a trigger");
         assert_eq!(trigger.event, TriggerEventKind::Reflexive);
     }
+}
+
+/// The observer keeps the permanent that a player turned face up, and tests
+/// the token that a player created.
+#[test]
+fn an_act_of_a_player_names_its_permanent() {
+    let card = admitted(
+        "Enchantment",
+        "Whenever you turn a permanent face up, put a +1/+1 counter on it.",
+    );
+    assert_eq!(
+        triggers(&card)[0].event,
+        TriggerEventKind::PlayerAction(PlayerAction::TurnFaceUp)
+    );
+    let body = &card.abilities[0].program;
+    let objects = body
+        .parameters
+        .iter()
+        .filter(|parameter| parameter.value_type == vizier_rules::ValueType::Object);
+    assert_eq!(objects.count(), 1);
+    let card = admitted(
+        "Enchantment",
+        "Whenever you create a Blood token, draw a card.",
+    );
+    assert!(triggers(&card)[0].object_filter.is_some());
 }

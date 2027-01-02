@@ -2805,7 +2805,7 @@ use joined::{
 
 mod moves;
 
-mod object_act;
+pub(in crate::oracle_node) mod object_act;
 mod object_gap;
 use object_gap::{object_event_gap, unobserved_act, unobserved_event};
 

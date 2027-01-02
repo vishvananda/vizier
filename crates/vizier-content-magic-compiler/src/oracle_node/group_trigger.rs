@@ -65,26 +65,34 @@ pub(super) fn lower(
                 NodeCapability::Engine("block state during the declaration"),
             ));
         }
-        // "A permanent": every permanent has a permanent type (rule 110.4).
-        let mut filter = filter;
-        filter
-            .predicate
-            .get_or_insert(ObjectPredicate::CardTypes(RegionCardType::PERMANENT_MASK));
-        targets::matching(vizier_content_magic::TargetObjectDomain::Permanent, filter)
-            .map(|(_, predicate)| predicate)
-            .ok_or_else(|| {
-                lowering.refuse(
-                    "ObjectFilter",
-                    objects,
-                    NodeCapability::Engine(
-                        "trigger subscription that tests its subject with a predicate",
-                    ),
-                )
-            })
+        permanents(lowering, objects, filter)
     })?;
     let mut spec = trigger::spec(event, subject);
     spec.object_filter = Some(predicate);
     Ok(NodeTrigger::single(spec, true))
+}
+
+/// The test that an observer makes on each permanent. "A permanent" tests
+/// nothing else: every permanent has a permanent type (rule 110.4).
+pub(super) fn permanents(
+    lowering: &mut Lowering,
+    objects: &ir::ObjectFilter,
+    mut filter: filter::Filter,
+) -> Lowered<TargetSpecPredicate> {
+    filter
+        .predicate
+        .get_or_insert(ObjectPredicate::CardTypes(RegionCardType::PERMANENT_MASK));
+    targets::matching(vizier_content_magic::TargetObjectDomain::Permanent, filter)
+        .map(|(_, predicate)| predicate)
+        .ok_or_else(|| {
+            lowering.refuse(
+                "ObjectFilter",
+                objects,
+                NodeCapability::Engine(
+                    "trigger subscription that tests its subject with a predicate",
+                ),
+            )
+        })
 }
 
 pub(super) fn reads_block_state(predicate: &ObjectPredicate) -> bool {
@@ -117,7 +125,8 @@ pub(super) fn is_described(spec: &TriggerSpec) -> bool {
                 | TriggerEventKind::CounterPlaced(_)
                 | TriggerEventKind::CountersRemoved(_)
                 | TriggerEventKind::AnyCountersRemoved
-                | TriggerEventKind::CounterRemoved(_),
+                | TriggerEventKind::CounterRemoved(_)
+                | TriggerEventKind::PlayerAction(crate::PlayerAction::TurnFaceUp),
             TriggerSubject::Any
         ) | (
             TriggerEventKind::AttackersDeclared,

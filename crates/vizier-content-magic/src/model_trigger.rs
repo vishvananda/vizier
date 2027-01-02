@@ -386,6 +386,10 @@ pub enum PlayerAction {
     /// The source revealed the first card that its controller drew in a
     /// turn. Only the revealing permanent observes it (CR 607.2).
     RevealFirstDraw,
+    /// The player turned a permanent face up, by a special action or by the
+    /// instruction of a spell or ability (CR 708). The event object is the
+    /// permanent, which another player can control.
+    TurnFaceUp,
 }
 
 impl PlayerAction {
@@ -433,7 +437,8 @@ impl PlayerAction {
             | Self::UsePlayPermission
             | Self::RollPlanarDie
             | Self::RollPlanarBlank
-            | Self::RevealFirstDraw => false,
+            | Self::RevealFirstDraw
+            | Self::TurnFaceUp => false,
         }
     }
 
@@ -488,6 +493,7 @@ impl PlayerAction {
             Self::RollPlanarDie => 135,
             Self::RollPlanarBlank => 136,
             Self::RevealFirstDraw => 156,
+            Self::TurnFaceUp => 157,
         }
     }
 
@@ -534,6 +540,7 @@ impl PlayerAction {
             135 => Some(Self::RollPlanarDie),
             136 => Some(Self::RollPlanarBlank),
             156 => Some(Self::RevealFirstDraw),
+            157 => Some(Self::TurnFaceUp),
             _ => None,
         }
     }

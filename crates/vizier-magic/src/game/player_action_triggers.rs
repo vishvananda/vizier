@@ -82,6 +82,7 @@ pub(super) fn collect(
                 | PerformedKeywordAction::Counter
                 | PerformedKeywordAction::GiveGift
                 | PerformedKeywordAction::Discover
+                | PerformedKeywordAction::TurnPermanentFaceUp
         ),
         _ => false,
     };
@@ -256,6 +257,13 @@ fn observe(
     {
         captured.push(TypedValue::Integer(GameInt::new(amount)));
     }
+    // "Put a counter on it": the permanent that the player turned face up.
+    if action.action == PlayerAction::TurnFaceUp {
+        let object = action
+            .object
+            .ok_or(EngineFault::ZoneTriggerMissingMetadata)?;
+        captured.push(TypedValue::Object(ObjectReference::Live(object)));
+    }
     let watcher = ObjectReference::Live(source);
     if !super::trigger_once_each_turn::event_holds(query, &watcher, controller, ability)? {
         return Ok(());
@@ -325,6 +333,7 @@ fn performed(
                 PerformedKeywordAction::Counter => (PlayerAction::CounterSpell, None),
                 PerformedKeywordAction::GiveGift => (PlayerAction::GiveGift, None),
                 PerformedKeywordAction::Discover => (PlayerAction::Discover, count),
+                PerformedKeywordAction::TurnPermanentFaceUp => (PlayerAction::TurnFaceUp, None),
                 PerformedKeywordAction::BottomWhileScry => {
                     (PlayerAction::BottomWhileScrying, count)
                 }
@@ -342,7 +351,6 @@ fn performed(
                 | PerformedKeywordAction::VisitAttraction
                 | PerformedKeywordAction::PlayLandFromExile
                 | PerformedKeywordAction::PlayLandElsewhere
-                | PerformedKeywordAction::TurnPermanentFaceUp
                 | PerformedKeywordAction::LoseNoncreatureToOpponent
                 | PerformedKeywordAction::LoseCreatureSpellToOpponent
                 | PerformedKeywordAction::UsePlayPermission => return performed,
@@ -785,7 +793,8 @@ fn matches(
                     | PlayerAction::GiveGift
                     | PlayerAction::Discover
                     | PlayerAction::RollPlanarDie
-                    | PlayerAction::RollPlanarBlank,
+                    | PlayerAction::RollPlanarBlank
+                    | PlayerAction::TurnFaceUp,
                 None | Some(TriggerObservationCondition::OnlyOnceEachTurn)
             ) | (
                 PlayerAction::Expend,
