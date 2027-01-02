@@ -122,7 +122,8 @@ pub struct Emitter {
     /// Each operation that another one took the place of, with what took it,
     /// in the order of the changes.
     replaced: Vec<(Operation, Vec<Operation>)>,
-    /// The operations that replaced a remembered batch move.
+    /// The operations that replaced a remembered move of an earlier
+    /// instruction.
     batch_reads: Vec<Operation>,
 }
 
@@ -1870,6 +1871,7 @@ impl Emitter {
         .collect();
         self.replaced
             .push((self.operations[index].clone(), replacement.clone()));
+        self.batch_reads.extend(replacement.iter().cloned());
         self.operations.splice(index..=index, replacement);
         self.pending_moves.remove(&result);
         for position in self.pending_moves.values_mut() {

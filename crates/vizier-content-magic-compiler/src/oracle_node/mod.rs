@@ -293,6 +293,8 @@ mod player_rule;
 mod procedure_gaps;
 mod protection_choice;
 mod reinforce_x;
+#[cfg(test)]
+mod returned_object_tests;
 mod revealed_mana;
 #[cfg(test)]
 mod total_power_sacrifice_tests;

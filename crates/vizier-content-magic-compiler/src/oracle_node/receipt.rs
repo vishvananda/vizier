@@ -338,6 +338,12 @@ pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation, ma
             }
         ) && chosen_hand_cards(&made).is_some_and(|(_, maximum)| maximum == 1)
         || super::target_pair::one_left(scope, operation)
+        // "Return it": the move of one named object, or of what an earlier
+        // move of one object put into a zone.
+        || matches!(
+            operation,
+            ir::Operation::Move { objects, .. } if names_one(scope, objects)
+        )
         // "Up to one target" moves at most one object.
         || matches!(
             operation,
@@ -359,6 +365,23 @@ pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation, ma
             remainder: matches!(operation, ir::Operation::Move { objects, .. } if is_remainder(objects)),
         },
     );
+}
+
+/// Whether the words name at most one object.
+fn names_one(scope: &Scope, objects: &ir::ObjectSet) -> bool {
+    let objects = if let ir::ObjectSet::InZone { objects, .. } = objects {
+        objects.as_ref()
+    } else {
+        objects
+    };
+    if let ir::ObjectSet::Transition {
+        result,
+        phase: ir::ObjectPhase::After,
+    } = objects
+    {
+        return moved_at_most_one(scope, result.0);
+    }
+    matches!(objects, ir::ObjectSet::One(_))
 }
 
 /// "Exile the rest", or the last card of a set of which the text placed the
