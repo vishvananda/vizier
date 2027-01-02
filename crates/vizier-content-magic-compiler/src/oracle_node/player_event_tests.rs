@@ -133,11 +133,17 @@ fn an_act_supplies_that_player() {
     );
 }
 
+/// A trigger on a tap for mana that adds no mana uses the stack, so its
+/// controller can answer as it resolves (rules 605.1b and 603.3).
+#[test]
+fn a_tap_for_mana_can_ask_when_the_trigger_adds_no_mana() {
+    let text = "Whenever an opponent taps a Mountain for mana, you may gain 1 life.";
+    assert!(audit("Enchantment", text)[0].admitted(), "{text}");
+}
+
 #[test]
 fn near_misses_stay_refused() {
     for text in [
-        // The mana observer would give the body the wrong player.
-        "Whenever an opponent taps a Mountain for mana, you may gain 1 life.",
         // The observer reads the permanent after its tap, so it cannot test
         // that the permanent was untapped.
         "Whenever you tap an untapped land creature for mana, add an additional {G}.",
