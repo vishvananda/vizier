@@ -54,7 +54,6 @@ pub(super) enum ScopeKind {
     Timed,
 }
 
-/// Lower a permission, preserving who may use it.
 /// "During each of your turns, you may play ...": a permission that applies
 /// while its controller is the active player is the permission whose terms
 /// state those turns (rule 611.3a).
@@ -90,6 +89,7 @@ pub(in crate::oracle_node) fn during_own_turn(
     Some(stated)
 }
 
+/// Lower a permission, preserving who may use it.
 pub(super) fn lower(
     lowering: &mut Lowering,
     rule: &ir::PlayerRule,
