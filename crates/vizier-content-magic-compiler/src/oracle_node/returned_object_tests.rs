@@ -142,12 +142,12 @@ fn offer() -> serde_json::Value {
     serde_json::json!({"kind":"ForEachPlayer","args":{
         "players":{"kind":"All"}, "binding":0, "in_chosen_direction":false,
         "body":{"instructions":[{"kind":"Optional","args":{"decider":visited, "body":{"instructions":[
-            {"kind":"Effect","args":{"result":4294967295_u32,"operation":{"kind":"Move","args":{
+            {"kind":"Effect","args":{"result":4_294_967_295_u32,"operation":{"kind":"Move","args":{
                 "objects":{"kind":"Union","args":[zone("Hand"), zone("Graveyard")]},
                 "qualifiers":[],
                 "destination":{"Library":{"position":"Top","order":"DestinationDefault",
                     "arrival":{"counters":[],"states":[]}}}}}}},
-            {"kind":"Effect","args":{"result":4294967294_u32,"operation":{"kind":"Shuffle","args":{
+            {"kind":"Effect","args":{"result":4_294_967_294_u32,"operation":{"kind":"Shuffle","args":{
                 "players":{"kind":"One","args":visited}}}}}
         ]}}}]}
     }})
@@ -155,7 +155,7 @@ fn offer() -> serde_json::Value {
 
 /// "Each player who shuffled this way loses 2 life."
 fn those_who_shuffled_lose_life() -> serde_json::Value {
-    serde_json::json!({"kind":"Effect","args":{"result":4294967293_u32,"operation":{
+    serde_json::json!({"kind":"Effect","args":{"result":4_294_967_293_u32,"operation":{
         "kind":"LoseLife","args":{"amount":{"kind":"Constant","args":2},
         "players":{"kind":"Matching","args":{"binding":1,"condition":{"kind":"PlayerState",
             "args":{"player":{"kind":"Bound","args":1},"state":"ShuffledThisWay"}}}}}}}})
@@ -164,7 +164,7 @@ fn those_who_shuffled_lose_life() -> serde_json::Value {
 #[test]
 fn who_shuffled_is_read_wherever_it_stands_after_the_offer() {
     // Rule 608.2c: the players who accepted the offer are those who shuffled.
-    let gain = serde_json::json!({"kind":"Effect","args":{"result":4294967292_u32,"operation":{
+    let gain = serde_json::json!({"kind":"Effect","args":{"result":4_294_967_292_u32,"operation":{
         "kind":"GainLife","args":{"amount":{"kind":"Constant","args":1},
         "players":{"kind":"One","args":{"kind":"AbilityController"}}}}}});
     assert!(lowers_program(&[offer(), those_who_shuffled_lose_life()]));
