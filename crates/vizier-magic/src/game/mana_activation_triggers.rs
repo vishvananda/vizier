@@ -457,11 +457,14 @@ pub(super) fn credit_land_controller(
     let before = mutations
         .iter()
         .rev()
-        .find_map(|mutation| match mutation {
-            MagicEventKind::ManaChanged { player, after, .. } if *player == controller => {
+        .find_map(|mutation| {
+            if let MagicEventKind::ManaChanged { player, after, .. } = mutation
+                && *player == controller
+            {
                 Some(after)
+            } else {
+                None
             }
-            _ => None,
         })
         .or_else(|| query.player(controller).map(|state| &state.mana))
         .ok_or(EngineFault::TriggerPlayer)?

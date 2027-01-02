@@ -6,21 +6,25 @@ use vizier_content_magic::RulesTextToken;
 
 pub(super) fn hexproof_kind(ability: &oracle_ir_grammar::model::ir::Ability) -> HexproofKind {
     use oracle_ir_grammar::model::ir::{Ability, Keyword};
-    let keyword = match ability {
-        Ability::WithPresentation { ability, .. } | Ability::Scoped { ability, .. } => {
-            return hexproof_kind(ability);
-        }
-        Ability::Keyword(keyword) => keyword,
-        _ => return HexproofKind::Other,
+    let mut ability = ability;
+    while let Ability::WithPresentation { ability: inner, .. }
+    | Ability::Scoped { ability: inner, .. } = ability
+    {
+        ability = inner.as_ref();
+    }
+    let Ability::Keyword(keyword) = ability else {
+        return HexproofKind::Other;
     };
     let mut keyword = keyword;
     while let Keyword::WithReminder { keyword: inner, .. } = keyword {
         keyword = inner.as_ref();
     }
-    match keyword {
-        Keyword::Hexproof => HexproofKind::Plain,
-        Keyword::HexproofFrom(_) => HexproofKind::Qualified,
-        _ => HexproofKind::Other,
+    if matches!(keyword, Keyword::Hexproof) {
+        HexproofKind::Plain
+    } else if matches!(keyword, Keyword::HexproofFrom(_)) {
+        HexproofKind::Qualified
+    } else {
+        HexproofKind::Other
     }
 }
 
