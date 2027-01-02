@@ -14,6 +14,7 @@ pub mod bot;
 pub mod cards;
 mod events;
 mod handles;
+pub mod heuristic;
 pub mod host;
 #[cfg(feature = "native")]
 pub mod native;
