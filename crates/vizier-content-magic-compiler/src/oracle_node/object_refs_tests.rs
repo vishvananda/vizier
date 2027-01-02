@@ -166,3 +166,23 @@ fn a_moved_card_gives_its_mana_value_and_not_its_power() {
         "{operations:?}"
     );
 }
+
+#[test]
+fn a_later_instruction_reads_the_host_of_a_destroyed_target() {
+    let compiled = card(
+        "Instant",
+        "Destroy target Equipment. If that Equipment was attached to a creature, Node Probe deals \
+         2 damage to that creature.",
+    );
+    assert!(format!("{compiled:?}").contains("AttachedObject"));
+    // An instruction before the destroy can change what the Equipment is
+    // attached to, so the host cannot be read early.
+    let source = super::tests::probe_source(
+        "Instant",
+        "Draw a card. Destroy target Equipment. If that Equipment was attached to a creature, \
+         Node Probe deals 2 damage to that creature.",
+    );
+    let rules = crate::default_ruleset().unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    assert!(compiler.compile_with_path(&source, &rules).1.is_err());
+}
