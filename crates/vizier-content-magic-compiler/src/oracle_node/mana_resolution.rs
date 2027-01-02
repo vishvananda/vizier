@@ -76,12 +76,10 @@ pub(super) fn lower_choice(
             None
         };
         let Some(units) = units else {
-            // Of two colors, only the number of each one matters: the mana
-            // is added at once.
-            if let [first, second] = choice.colors.as_slice()
-                && lifetime.is_none()
-            {
-                return split(lowering, scope, player, [*first, *second], choice.amount);
+            // Only the number of each color matters: the mana is added at
+            // once.
+            if lifetime.is_none() {
+                return split(lowering, scope, player, &choice.colors, choice.amount);
             }
             return Err(lowering.refuse(
                 "Expr",
@@ -125,26 +123,33 @@ pub(super) fn lower_choice(
     Ok(())
 }
 
-/// `player` names how much of a computed number of mana is of the first
-/// color; the rest is of the second one.
+/// `player` divides a computed number of mana among the colors: how much is
+/// of each color but the last, which takes the rest (rule 106.4). Each number
+/// is chosen before any mana is added.
 fn split(
     lowering: &mut Lowering,
     scope: &mut Scope,
     player: Register,
-    colors: [ManaColor; 2],
+    colors: &[ManaColor],
     amount: &ir::Expr,
 ) -> Lowered<()> {
-    let count = lowering.field("amount", |lowering| {
+    let mut rest = lowering.field("amount", |lowering| {
         values::nonnegative(lowering, scope, amount)
     })?;
-    let chosen = operation::counted_number(scope, count);
-    let rest = scope.emitter.register(ValueType::Int);
-    scope.emitter.push(Operation::CheckedSubtract {
-        out: rest,
-        left: count,
-        right: chosen,
-    });
-    for (color, number) in colors.into_iter().zip([chosen, rest]) {
+    let mut numbers = Vec::with_capacity(colors.len());
+    for _ in 1..colors.len() {
+        let chosen = operation::counted_number(scope, rest);
+        let left = scope.emitter.register(ValueType::Int);
+        scope.emitter.push(Operation::CheckedSubtract {
+            out: left,
+            left: rest,
+            right: chosen,
+        });
+        numbers.push(chosen);
+        rest = left;
+    }
+    numbers.push(rest);
+    for (&color, number) in colors.iter().zip(numbers) {
         let kind = scope.emitter.constant(crate::compiler_mana::mana_kind_tag(
             crate::catalog_builder::mana_color_kind(color),
         ));

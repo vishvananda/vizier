@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.DGM.plasm-capture";
+case = "At the next first main phase the mana value of the countered spell is added in any colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Plasm Capture"];
+covers = ["701.6a", "603.7b"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "3673219d-d2b5-43ad-b0c8-58b583491158" as $capture { owner = A; zone = hand; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $mine { owner = A; zone = hand; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $spell { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; }
+  mana A = { green: 2, blue: 2 };
+  mana B = { white: 2, colorless: 3 };
+}
+
+actions {
+  B cast $spell hold;
+  B pass priority;
+  A cast $capture targeting $spell;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $created_ability_1 choice 0 = 6;
+  A choose for $created_ability_1 choice 0 = 1;
+  A choose for $created_ability_1 choice 0 = 1;
+  A choose for $created_ability_1 choice 0 = 1;
+  A cast $mine;
+}

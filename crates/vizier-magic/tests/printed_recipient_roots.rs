@@ -14,6 +14,8 @@ mod cast_through_time;
 mod cayth;
 #[path = "printed_recipient_roots/common.rs"]
 mod common;
+#[path = "printed_recipient_roots/computed_color_split.rs"]
+mod computed_color_split;
 #[path = "printed_recipient_roots/crocodelf.rs"]
 mod crocodelf;
 #[path = "printed_recipient_roots/cry.rs"]
