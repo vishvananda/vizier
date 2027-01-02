@@ -47,6 +47,21 @@ fn reads_no_characteristic(condition: &EffectCondition) -> bool {
         )
 }
 
+/// Whether each change is one of the equipped or enchanted permanent itself,
+/// whose selector can hold the tapped state.
+fn changes_the_host(nodes: &[NodeAbility]) -> bool {
+    let host = crate::StaticObjectRelation::AttachedToSource;
+    nodes.iter().all(|node| {
+        matches!(node, NodeAbility::Static(node)
+        if node.contribution.as_ref().is_none_or(|it| it.selector.object_relation == host)
+            && node.effects.iter().all(|effect| matches!(
+                effect,
+                crate::EffectSpec::StaticPowerToughness { selector, .. }
+                    if selector.object_relation == host
+            )))
+    })
+}
+
 /// A change that layers 1 to 5 make needs a guard that reads nothing that
 /// they set (rule 613.8). The catalog's condition is read through the layers;
 /// the program of the same words may not be.
@@ -56,6 +71,14 @@ pub(super) fn before_types_form(
     guard: Guard,
     then: &[NodeAbility],
 ) -> Guard {
+    // "As long as equipped creature is tapped" can guard a change of other
+    // permanents only as a condition of its own.
+    if matches!(guard, Guard::AttachedTapped(_))
+        && !changes_the_host(then)
+        && let Some(program) = lowering.trial(|lowering| guard_program(lowering, printed))
+    {
+        return Guard::Condition(EffectCondition::Program(Box::new(program)));
+    }
     let layered = matches!(
         &guard,
         Guard::Condition(condition)
