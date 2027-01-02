@@ -1172,3 +1172,5 @@ mod tap_state_beside_draw;
 mod visits_of_a_loop;
 #[path = "printed_recipient_roots/vote_after_draw.rs"]
 mod vote_after_draw;
+#[path = "printed_recipient_roots/vote_payoffs.rs"]
+mod vote_payoffs;

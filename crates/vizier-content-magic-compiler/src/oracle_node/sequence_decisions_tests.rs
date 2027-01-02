@@ -2,7 +2,8 @@
 //! (rule 608.2c).
 use crate::{CardSource, OracleGrammarCompiler, default_ruleset};
 use vizier_rules::{
-    ActionKind, DISCARDED_CARDS_CAPTURE, Operation, Program, ValueType, choice_prefix,
+    ActionKind, DISCARDED_CARDS_CAPTURE, Operation, Program, VOTE_FIRST_COUNT_CAPTURE,
+    VOTE_SECOND_COUNT_CAPTURE, ValueType, choice_prefix,
 };
 
 fn source(type_line: &str, oracle_text: &str) -> CardSource {
@@ -131,6 +132,22 @@ fn a_search_that_reads_the_paid_objects_keeps_their_register() {
         blocks.iter().any(|block| block.iter().any(loads_paid)),
         "{program:?}"
     );
+}
+
+/// Rules 608.2c and 701.38a. The second result of a vote compares the totals
+/// after the first result has waited, so the record of that pause holds them.
+#[test]
+fn a_wait_between_two_results_of_a_vote_keeps_both_totals() {
+    let program = program(
+        "Sorcery",
+        "Will of the council — Starting with you, each player votes for death or torture. If death gets more votes, each opponent sacrifices a creature of their choice. If torture gets more votes or the vote is tied, each opponent loses 4 life.",
+    );
+    let positions = choice_prefix::waiting_positions(&program).unwrap();
+    let sacrifice = choice_prefix::staged_choice(&program, positions.last().unwrap()).unwrap();
+    assert!(!sacrifice.captures, "{sacrifice:?}");
+    for total in [VOTE_FIRST_COUNT_CAPTURE, VOTE_SECOND_COUNT_CAPTURE] {
+        assert!(sacrifice.kept_captures.contains(&total), "{sacrifice:?}");
+    }
 }
 
 /// Rules 608.2c and 608.2g. The earlier effects are done when the offer of a

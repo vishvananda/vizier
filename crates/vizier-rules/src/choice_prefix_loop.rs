@@ -273,6 +273,42 @@ fn read_before_write(operations: &[Operation], tag: u16, declared: &[CaptureSpec
     false
 }
 
+/// The captures that completed instructions wrote and that a later one loads
+/// before the program writes them again: the totals of a vote with two
+/// results, or what the resolution did (rule 608.2c). The rebuild skips the
+/// completed instructions, so the record of the pause has to hold the values.
+/// A later effect that takes every captured value (`retained`) also takes each
+/// total, and `completed_captures` has the rule of the others. The work is
+/// linear in the instructions for each such capture.
+pub(super) fn loaded_later(
+    program: &crate::Program,
+    before: &[(usize, usize, &Operation)],
+    remaining: &[Operation],
+    retained: bool,
+) -> BTreeSet<u16> {
+    // Each completed instruction can add to a total.
+    let totals = program
+        .captures
+        .iter()
+        .map(|capture| capture.tag)
+        .filter(|tag| crate::performed_total_capture(*tag));
+    if retained {
+        return totals.collect();
+    }
+    let mut tags = totals.collect::<BTreeSet<_>>();
+    let mut arrivals = Vec::new();
+    for (_, _, operation) in before {
+        written(std::slice::from_ref(*operation), &mut tags);
+        arrival_captures(operation, &program.captures, &mut arrivals);
+        if within(operation, &sacrifices_batch) {
+            tags.insert(SACRIFICED_OBJECTS_CAPTURE);
+        }
+    }
+    tags.extend(arrivals);
+    tags.retain(|tag| read_before_write(remaining, *tag, &program.captures));
+    tags
+}
+
 /// Whether no instruction after the loop reads a capture that the visits
 /// write. The record of a pause does not hold such a value of a finished
 /// visit. An instruction that writes the capture again, such as the selection

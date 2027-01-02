@@ -12,8 +12,8 @@ use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{
     Operation, Program, ProposalKind,
     choice_prefix::{
-        ChoiceBranch, ChoicePosition, StagedChoice, entry_positions, entry_start, staged_choice,
-        staged_entry, staged_sequence, visit_captures, waiting_positions,
+        ChoiceBranch, ChoicePosition, StagedChoice, entry_positions, entry_start, gathered_capture,
+        staged_choice, staged_entry, staged_sequence, visit_captures, waiting_positions,
     },
 };
 
@@ -1013,13 +1013,15 @@ fn canonical(
         .validated_targets
         .retain(|index| staged.targets.contains(index));
     if !staged.captures {
+        // The record gives a capture that a later instruction loads. A total
+        // and a gathered set can name cards that this player cannot see.
         state.captures.retain(|tag, _| {
-            matches!(
+            (matches!(
                 *tag,
                 vizier_rules::GATHERED_CREATURE_TYPES_CAPTURE
                     | vizier_rules::GATHERED_COLORS_CAPTURE
-                    | vizier_rules::PROLIFERATE_TOTAL_CAPTURE
-            ) && staged.kept_captures.contains(tag)
+            ) || !vizier_rules::performed_total_capture(*tag) && !gathered_capture(*tag))
+                && staged.kept_captures.contains(tag)
         });
         state.invalid_captures.clear();
     }
