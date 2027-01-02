@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CHK.sift-through-sands-other-name";
+case = "A spell named Reach Through Mists alone does not give the search";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Sift Through Sands"];
+covers = ["201.2a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 1 };
+  mana B = {};
+  card oracle "4f5978a6-40c2-49df-8277-48a6d4f6f23e" as $sift { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $reach { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $keep { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "64e413c9-96e5-43c3-a182-84d53fef4327" as $big; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f5; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f6; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f7; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f8; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f9; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f10; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f11; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f12; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $g1; }
+}
+
+actions {
+  A cast $reach;
+  A cast $sift;
+  A choose for $sift choice 0 = $keep;
+}

@@ -408,7 +408,7 @@ impl HistoryMoveQuery {
 
 /// Whether the record of every move can answer every atom of `predicate`. A
 /// move keeps no keyword, counter, combat state, tapped state, other state or
-/// name.
+/// name. The record of a cast keeps the names of the spell (rule 201.2a).
 #[must_use]
 pub fn history_predicate(predicate: &ObjectPredicate) -> bool {
     recorded(predicate, false, false)
@@ -445,7 +445,7 @@ fn recorded(predicate: &ObjectPredicate, cast: bool, entry: bool) -> bool {
             | ObjectNumber::CastPositionThisTurn
             | ObjectNumber::ControllerGraveyardCardCount => false,
         },
-        ObjectPredicate::Keyword(_) => cast,
+        ObjectPredicate::Keyword(_) | ObjectPredicate::CardName(_) => cast,
         ObjectPredicate::State(fact) => {
             cast && matches!(fact, ObjectStateFact::Kicked | ObjectStateFact::FaceDown)
                 || entry && matches!(fact, ObjectStateFact::FaceDown)
@@ -495,6 +495,6 @@ fn recorded(predicate: &ObjectPredicate, cast: bool, entry: bool) -> bool {
         | ObjectPredicate::HasBasicLandType
         | ObjectPredicate::BlockRelation { .. }
         | ObjectPredicate::Shares { .. }
-        | ObjectPredicate::CardName(_) | ObjectPredicate::CountsAsNamed(_) => false,
+        | ObjectPredicate::CountsAsNamed(_) => false,
     }
 }
