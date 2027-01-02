@@ -550,6 +550,17 @@ pub(super) fn known(
 /// A permanent target as a target value. "Up to one target" is bound as a
 /// set of at most one, whose member is absent when none was chosen.
 pub(super) fn permanent_target(scope: &mut Scope, object: &ir::ObjectRef) -> Option<Register> {
+    // "Goad it" after a move names the new object that the move made (rule
+    // 400.7j). It is absent when the move did not happen (rule 609.3).
+    if let ir::ObjectRef::Result { .. } = object {
+        let named = super::result_objects::one(scope, object)?;
+        let permanent = if named.value_type == ValueType::ObjectSet {
+            sole(scope, named)
+        } else {
+            named
+        };
+        return Some(as_target(scope, permanent));
+    }
     let ir::ObjectRef::Target { slot, index } = object else {
         return None;
     };

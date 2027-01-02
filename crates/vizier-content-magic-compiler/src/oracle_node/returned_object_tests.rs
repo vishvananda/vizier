@@ -184,3 +184,12 @@ fn who_shuffled_needs_one_offer_before_it() {
         those_who_shuffled_lose_life()
     ]));
 }
+
+#[test]
+fn a_goad_names_the_creature_that_the_move_made() {
+    // Rule 400.7j: "goad it" is the new object that the move put there.
+    lowers(
+        "Put target creature card from your graveyard onto the battlefield. It gains haste. \
+         Goad it.",
+    );
+}
