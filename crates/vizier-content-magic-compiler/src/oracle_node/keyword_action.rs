@@ -2193,7 +2193,6 @@ pub fn lower_keyword_each(
         ir::ObjectKeywordAction::PhaseOut { .. } => {
             refuse_each(lowering, operation, "phase out until a stated event")
         }
-        ir::ObjectKeywordAction::PhaseIn => refuse_each(lowering, operation, "phase in by effect"),
         ir::ObjectKeywordAction::TapOrUntap => {
             refuse_each(lowering, operation, "tap or untap chosen for each object")
         }
