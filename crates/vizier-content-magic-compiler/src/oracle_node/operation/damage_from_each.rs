@@ -11,7 +11,7 @@ use vizier_rules::{
 
 use super::super::bindings::Scope;
 use super::super::context::{Lowered, Lowering, NodeCapability, Refused};
-use super::super::{aggregate, object_refs, objects, players};
+use super::super::{aggregate, object_refs, objects, players, values};
 use super::apply;
 
 pub(super) fn lower(
@@ -22,17 +22,21 @@ pub(super) fn lower(
     recipients: &ir::Recipients,
     amount: &ir::Expr,
 ) -> Lowered<()> {
-    // Each dealer's own power, or one printed amount for all of them.
+    // Each dealer's own power, or one amount for all of them: a printed
+    // number, or a value that an earlier instruction named.
+    let named = matches!(amount, ir::Expr::BoundValue(_));
     let printed = if let ir::Expr::Constant(printed @ 1..) = amount {
         Some(*printed)
-    } else if matches!(
-        amount,
-        ir::Expr::ObjectProperty {
-            object: ir::ObjectRef::Affected,
-            property: ir::Property::Power,
-            information: ir::Information::CurrentOrLastKnown,
-        }
-    ) {
+    } else if named
+        || matches!(
+            amount,
+            ir::Expr::ObjectProperty {
+                object: ir::ObjectRef::Affected,
+                property: ir::Property::Power,
+                information: ir::Information::CurrentOrLastKnown,
+            }
+        )
+    {
         None
     } else {
         return Err(gap(
@@ -52,7 +56,7 @@ pub(super) fn lower(
         recipients,
         ir::Recipients::Objects(ir::ObjectSet::One(ir::ObjectRef::Affected))
     );
-    if themselves && printed.is_some() {
+    if themselves && (printed.is_some() || named) {
         return Err(gap(
             lowering,
             operation,
@@ -65,7 +69,7 @@ pub(super) fn lower(
         ir::Recipients::Players(ir::PlayerSet::One(ir::PlayerRef::ControllerOf(object)))
             if matches!(object.as_ref(), ir::ObjectRef::Affected)
     );
-    if to_controllers && printed.is_none() {
+    if to_controllers && printed.is_none() && !named {
         return Err(gap(
             lowering,
             operation,
@@ -113,7 +117,13 @@ pub(super) fn lower(
     };
     // Power is read when the action runs, after any earlier instruction.
     let bound = bound.min(MAXIMUM_BOUNDED_ITEMS);
-    let amount = printed.map(|printed| scope.emitter.constant(printed));
+    let amount = if named {
+        Some(lowering.field("amount", |lowering| {
+            values::nonnegative(lowering, scope, amount)
+        })?)
+    } else {
+        printed.map(|printed| scope.emitter.constant(printed))
+    };
     if let Some(group) = announced {
         let item = scope.emitter.register(ValueType::Target);
         scope.emitter.open_block();
@@ -178,10 +188,13 @@ fn to_one(
 /// since. No state-based action comes between the instructions of one
 /// resolution (rule 704.4), so each one is still on the battlefield.
 fn unmoved_note(scope: &Scope, sources: &ir::ObjectSet) -> bool {
-    let ir::ObjectSet::Recorded(result) = sources else {
-        return false;
-    };
-    scope.chosen_results.contains(&result.0) && scope.emitter.effects().all(moves_nothing)
+    // A token that this resolution created is on the battlefield too.
+    let held = matches!(sources, ir::ObjectSet::Created(_))
+        || matches!(
+            sources,
+            ir::ObjectSet::Recorded(result) if scope.chosen_results.contains(&result.0)
+        );
+    held && scope.emitter.effects().all(moves_nothing)
 }
 
 /// Whether the operation can put no object into another zone.

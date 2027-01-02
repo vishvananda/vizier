@@ -72,3 +72,14 @@ fn permanents_that_were_only_damaged_since_they_were_named_deal_damage() {
          power to that creature.",
     );
 }
+
+#[test]
+fn a_created_token_can_deal_the_named_amount() {
+    admitted(
+        "Enchantment — Saga",
+        "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\n\
+         I, II — This Saga deals 2 damage to each opponent and you gain 2 life.\n\
+         III — Create an X/X black Nightmare Horror creature token, where X is half your life \
+         total, rounded up. It deals X damage to you.",
+    );
+}
