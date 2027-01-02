@@ -735,7 +735,13 @@ fn take_dealer_set(event: &mut ir::EventSpec, scope: &Scope) -> Option<ir::Objec
     let ir::EventSpec::Damage(damage) = event else {
         return None;
     };
-    if !matches!(damage.grouping, ir::DamageGrouping::SourceRecipient) {
+    // A watcher of one target records its dealer, so it also counts by
+    // dealer alone.
+    let targets = matches!(&damage.sources, ir::ObjectFilter::InSet(set)
+        if matches!(**set, ir::ObjectSet::Targets(_)));
+    let grouped = matches!(damage.grouping, ir::DamageGrouping::SourceRecipient)
+        || targets && matches!(damage.grouping, ir::DamageGrouping::Source);
+    if !grouped {
         return None;
     }
     let set = if let ir::ObjectFilter::InSet(set) = &damage.sources {

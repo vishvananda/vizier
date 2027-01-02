@@ -112,6 +112,7 @@ pub(crate) fn valid_template(catalog: &DefinitionCatalog, definition: CardDefId)
                                 || valid_permission(catalog, ability)
                                 || valid_cost_modifier(catalog, ability)
                                 || valid_player_rule(catalog, ability)
+                                || valid_cost_offer(catalog, ability)
                         }
                         AbilityKind::Activated => valid_activation(ability),
                         AbilityKind::Spell => false,
@@ -262,6 +263,18 @@ fn valid_cost_modifier(catalog: &DefinitionCatalog, ability: &AbilityDefinition)
             catalog
                 .program(*program)
                 .is_some_and(emblem_cost_modifier_supported)
+        })
+}
+
+/// An offered cost of the spells of the emblem's controller (rule 118.9),
+/// which the cast reader takes from the command zone.
+fn valid_cost_offer(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
+    restricts_only(ability)
+        && ability.programs.continuous.iter().all(|program| {
+            catalog
+                .program(*program)
+                .and_then(crate::decode_spell_cost_offer)
+                .is_some()
         })
 }
 
