@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DTK.keeper-of-the-lens";
+case = "Keeper of the Lens attacks as a 1/2 artifact creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Keeper of the Lens"];
+covers = ["708.5", "510.1b"];
+
+# What each player sees is checked by
+# look_and_reveal_tests::keeper_of_the_lens_shows_its_controller_alone_face_down_creatures.
+# Script facts do not observe recipient visibility.
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "84b28100-ad70-4a78-b557-99f5ef6126a3" as $k { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m3 { owner = B; } }
+}
+
+actions {
+  A attack [$k] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}
