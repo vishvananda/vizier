@@ -88,3 +88,41 @@ fn a_reflexive_clause_reads_the_source() {
         "At the beginning of your upkeep, put a quest counter on this enchantment. When you do, if it has four or more quest counters on it, draw a card.",
     );
 }
+
+/// An observer of the attached permanent gives its condition that permanent,
+/// so a condition on the source does not keep the card of the event too.
+#[test]
+fn an_attached_observer_keeps_no_card_beside_a_condition() {
+    let kind = "Enchantment \u{2014} Aura";
+    let text = |condition: &str| {
+        format!(
+            "Enchant creature\nWhenever enchanted creature dies, {condition}return that card to the battlefield under your control."
+        )
+    };
+    lowers(kind, &text(""));
+    refused(
+        kind,
+        &text("if this Aura has three or more quest counters on it, "),
+        "intervening condition of this observed event",
+    );
+}
+
+/// A reflexive clause on another object than the source is refused by name.
+/// It is never read from the source.
+#[test]
+fn a_reflexive_clause_on_another_object_is_refused() {
+    for test in ["has four or more +1/+1 counters on it", "is tapped"] {
+        refused(
+            "Enchantment",
+            &format!(
+                "At the beginning of your upkeep, put a +1/+1 counter on target creature. When you do, if that creature {test}, draw a card."
+            ),
+            "intervening condition of this observed event",
+        );
+    }
+}
+
+fn refused(kind: &str, text: &str, capability: &str) {
+    let rows = format!("{:?}", audit(kind, text));
+    assert!(rows.contains(capability), "{text}: {rows}");
+}
