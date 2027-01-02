@@ -412,9 +412,7 @@ pub(super) fn takes_optional_object(abilities: &[ir::Ability]) -> bool {
         matches!(
             ability,
             ir::Ability::Mechanic {
-                mechanic: ir::Mechanic::Bargain
-                    | ir::Mechanic::Casualty
-                    | ir::Mechanic::CasualtyX,
+                mechanic: ir::Mechanic::Bargain | ir::Mechanic::Casualty | ir::Mechanic::CasualtyX,
                 ..
             }
         )
