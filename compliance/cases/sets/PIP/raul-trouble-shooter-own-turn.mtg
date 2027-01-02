@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PIP.raul-trouble-shooter-own-turn";
+case = "The milled instant is cast in the own turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Raul, Trouble Shooter"];
+covers = ["601.3", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {  };
+  card oracle "d247a86d-917d-4833-82c4-876943d54e2c" as $raul { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top;
+  }
+}
+
+actions {
+  A activate $raul ability printed 2;
+  A cast $top choosing { target_group 1 = [B]; };
+}

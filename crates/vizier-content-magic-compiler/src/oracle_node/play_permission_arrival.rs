@@ -37,6 +37,17 @@ fn test(filter: &ir::ObjectFilter) -> Option<ObjectPredicate> {
 }
 
 fn arrival(filter: &ir::ObjectFilter) -> Option<ObjectPredicate> {
+    // "Cards in your graveyard that were milled this turn": the engine keeps
+    // the mill on the card (rule 701.17c).
+    if matches!(
+        filter,
+        ir::ObjectFilter::History {
+            event: ir::ObjectHistory::Milled,
+            window: ir::ObjectWindow::ThisTurn,
+        }
+    ) {
+        return Some(ObjectPredicate::State(ObjectStateFact::MilledThisTurn));
+    }
     let ir::ObjectFilter::ArrivedThisTurn { from } = filter else {
         return None;
     };
