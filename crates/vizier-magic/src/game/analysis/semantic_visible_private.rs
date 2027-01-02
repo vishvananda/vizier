@@ -107,6 +107,10 @@ pub(super) fn visible_library_cards(
     inspected.extend(
         super::draw_group_choice::inspected(engine, context.view.viewer).unwrap_or_default(),
     );
+    inspected.extend(crate::game::projection::offered_cards_inspection(
+        engine,
+        context.view.viewer,
+    ));
     for zone in &context.view.zones {
         if zone.kind != ZoneKind::Library {
             continue;
