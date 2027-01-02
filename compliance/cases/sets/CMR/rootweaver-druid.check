@@ -1,0 +1,14 @@
+legal;
+$b2.controller = A;
+$b2.owner = B;
+$b2.tapped = true;
+$b1.controller = B;
+$b1.tapped = true;
+$b3.controller = B;
+$b3.tapped = true;
+$b4.zone = B.library;
+$c1.controller = A;
+$c1.tapped = true;
+B.library.identity_epoch = 1;
+C.library.identity_epoch = 1;
+A.library.identity_epoch = 0;

@@ -357,6 +357,20 @@ fn root<'a>(scope: &'a Scope, objects: &ir::ObjectSet) -> Option<&'a CardSet> {
     None
 }
 
+/// The look that the cards come from.
+fn observed_result(objects: &ir::ObjectSet) -> Option<u32> {
+    if let ir::ObjectSet::Observed(result) = objects {
+        return Some(result.0);
+    }
+    if let ir::ObjectSet::InZone { objects, .. }
+    | ir::ObjectSet::Matching { objects, .. }
+    | ir::ObjectSet::Difference { objects, .. } = objects
+    {
+        return observed_result(objects);
+    }
+    None
+}
+
 /// Whether the printed zone is the one where the cards of a set were seen.
 fn is_zone(seen: RegionKind, printed: &ir::EventZone) -> bool {
     matches!(
@@ -986,6 +1000,11 @@ pub(super) fn own_library_top(objects: &ir::ObjectSet) -> bool {
     top_segment(objects).is_some_and(|(owner, _)| matches!(owner, ir::PlayerRef::AbilityController))
 }
 
+/// The player whose top library cards the objects are.
+pub(super) fn library_top_of(objects: &ir::ObjectSet) -> Option<&ir::PlayerRef> {
+    top_segment(objects).map(|(owner, _)| owner)
+}
+
 /// The top segment of one player's library, with its count.
 fn top_segment(objects: &ir::ObjectSet) -> Option<(&ir::PlayerRef, &ir::Expr)> {
     let ir::ObjectSet::Take {
@@ -1396,7 +1415,10 @@ fn choose_cards(
             NodeCapability::Binding("choice result"),
         ));
     };
+    let own_look = observed_result(choice.objects)
+        .is_some_and(|result| scope.visitor_sees(choice.player, result));
     if private
+        && !own_look
         && (!matches!(choice.player, ir::PlayerRef::AbilityController)
             || scope.piles.another_looked())
     {

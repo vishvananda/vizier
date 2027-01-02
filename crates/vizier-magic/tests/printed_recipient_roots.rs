@@ -1150,5 +1150,7 @@ mod hidden_strings;
 mod library_search_ban;
 #[path = "printed_recipient_roots/tap_state_beside_draw.rs"]
 mod tap_state_beside_draw;
+#[path = "printed_recipient_roots/visits_of_a_loop.rs"]
+mod visits_of_a_loop;
 #[path = "printed_recipient_roots/vote_after_draw.rs"]
 mod vote_after_draw;

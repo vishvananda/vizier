@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.STX.wandering-archaic-paid";
+case = "The opponent pays two and nothing is copied";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Wandering Archaic // Explore the Vastlands"];
+covers = ["118.12"];
+
+state {
+  turn { number = 4; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = {};
+  mana B = { red: 1, colorless: 2 };
+  card oracle "6556c4c0-b10d-4208-821b-0c0a49abd188" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $spear targeting A hold;
+  B pass priority; A pass priority;
+  B payment auto;
+  B pass priority; A pass priority;
+}

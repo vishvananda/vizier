@@ -132,15 +132,6 @@ fn each_player_searches_in_the_loop_and_the_cards_move_after_it() {
     }
 }
 
-#[test]
-fn a_search_whose_cards_part_ways_stays_refused() {
-    let text = "Each opponent may search their library for up to three basic land cards. They \
-                each put one of those cards onto the battlefield tapped under your control and \
-                the rest onto the battlefield tapped under their control. Then each player who \
-                searched their library this way shuffles.";
-    refused("Sorcery", text, "steps of one player inside a player loop");
-}
-
 /// The loop offers the cost and gathers the payer, and what follows from the
 /// offer is outside the loop (rules 101.4 and 118.12a).
 #[test]
