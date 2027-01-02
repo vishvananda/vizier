@@ -9,7 +9,7 @@ covers = ["702.62a", "702.62b"];
 
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
-  mana A = { colorless: 20, blue: 3, black: 3 };
+  mana A = { colorless: 3, blue: 1, black: 1 };
   mana B = {};
   card oracle "c8e0b90c-edfb-4024-9ed5-398966f4ac72" as $kang { owner = A; zone = hand; }
   zone A.library bottom_to_top {
