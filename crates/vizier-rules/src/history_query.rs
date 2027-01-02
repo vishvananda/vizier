@@ -205,7 +205,21 @@ impl HistoryMoveQuery {
                 ..
             }
         );
-        recorded(predicate, cast, entry)
+        recorded(predicate, cast, entry, cast || self.leaves_battlefield())
+    }
+
+    /// A departure from the battlefield, which reads the permanent as it last
+    /// was there (rule 603.10a).
+    #[must_use]
+    pub const fn leaves_battlefield(self) -> bool {
+        self.looks_back()
+            && matches!(
+                self.event,
+                HistoryEvent::Move {
+                    from: Some(HistoryZone::Battlefield),
+                    ..
+                }
+            )
     }
 
     /// The count of the moves from `from` to `to`.
@@ -411,15 +425,18 @@ impl HistoryMoveQuery {
 /// name. The record of a cast keeps the names of the spell (rule 201.2a).
 #[must_use]
 pub fn history_predicate(predicate: &ObjectPredicate) -> bool {
-    recorded(predicate, false, false)
+    recorded(predicate, false, false, false)
 }
 
-fn recorded(predicate: &ObjectPredicate, cast: bool, entry: bool) -> bool {
+/// `named` says that the record keeps the names of its object.
+fn recorded(predicate: &ObjectPredicate, cast: bool, entry: bool, named: bool) -> bool {
     match predicate {
         ObjectPredicate::All(members) | ObjectPredicate::Any(members) => {
-            members.iter().all(|member| recorded(member, cast, entry))
+            members
+                .iter()
+                .all(|member| recorded(member, cast, entry, named))
         }
-        ObjectPredicate::Not(member) => recorded(member, cast, entry),
+        ObjectPredicate::Not(member) => recorded(member, cast, entry, named),
         ObjectPredicate::CardTypes(_)
         | ObjectPredicate::Supertype(_)
         | ObjectPredicate::Subtype(_)
@@ -445,7 +462,8 @@ fn recorded(predicate: &ObjectPredicate, cast: bool, entry: bool) -> bool {
             | ObjectNumber::CastPositionThisTurn
             | ObjectNumber::ControllerGraveyardCardCount => false,
         },
-        ObjectPredicate::Keyword(_) | ObjectPredicate::CardName(_) => cast,
+        ObjectPredicate::Keyword(_) => cast,
+        ObjectPredicate::CardName(_) => named,
         ObjectPredicate::State(fact) => {
             cast && matches!(fact, ObjectStateFact::Kicked | ObjectStateFact::FaceDown)
                 || entry && matches!(fact, ObjectStateFact::FaceDown)

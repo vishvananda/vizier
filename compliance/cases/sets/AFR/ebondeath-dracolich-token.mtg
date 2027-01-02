@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AFR.ebondeath-dracolich-token";
+case = "The death of a token with another name counts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Ebondeath, Dracolich"];
+covers = ["111.4", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "1a6fce11-e77c-41f1-9ff7-9a93b18071db" as $ebon { owner = A; zone = graveyard; }
+  card oracle "d0d2c45b-b6e3-4999-bdab-976e8f0d6617" as $fodder { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A cast $fodder;
+  A cast $shock targeting $created_token_1;
+  A cast $ebon;
+}

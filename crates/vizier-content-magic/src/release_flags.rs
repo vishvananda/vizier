@@ -347,6 +347,8 @@ const TAP_ORDINALS: u16 = 1 << 11;
 /// A program asks how a card came into a graveyard this turn: by a discard, a
 /// cycling.
 const ARRIVAL_CAUSES: u16 = 1 << 12;
+/// A program asks the name of a permanent that left the battlefield.
+const DEPARTED_NAMES: u16 = 1 << 13;
 /// A predicate reads whether a permanent turned face up during this turn.
 const FACE_UP_CHANGES: u16 = 1 << 14;
 /// At least one predicate asks which objects took noncombat damage this turn.
@@ -363,6 +365,7 @@ const MORE: u16 = PREVENTION_PROHIBITIONS
     | EXCESS_DAMAGE_AMOUNTS
     | TAP_ORDINALS
     | ARRIVAL_CAUSES
+    | DEPARTED_NAMES
     | FACE_UP_CHANGES
     | NONCOMBAT_DAMAGE
     | EVENT_TALLIES;
@@ -603,6 +606,10 @@ impl ReleaseFlags {
             }),
         );
         self.watch_arrival_causes(operations);
+        self.set_more(
+            DEPARTED_NAMES,
+            any_operation(operations, &asks_departed_name),
+        );
         self.set_more(
             FACE_UP_CHANGES,
             any_operation(operations, &|operation| {
@@ -1042,6 +1049,13 @@ impl ReleaseFlags {
         self.has(MOVES)
     }
 
+    /// Whether a program asks the name of a permanent that left the
+    /// battlefield, so that departure records keep names.
+    #[must_use]
+    pub const fn tracks_departed_names(self) -> bool {
+        self.more & DEPARTED_NAMES != 0
+    }
+
     /// Whether a program reads the mana spent for a permanent's spell.
     #[must_use]
     pub const fn tracks_casting_mana(self) -> bool {
@@ -1210,6 +1224,20 @@ fn reads_mill(predicate: &ObjectPredicate) -> bool {
             ObjectStateFact::MilledThisTurn | ObjectStateFact::DiscardedThisTurn
         )
     ) || predicate.children().iter().any(reads_mill)
+}
+
+fn asks_departed_name(operation: &Operation) -> bool {
+    let Operation::CountMoves {
+        moves,
+        predicate: Some(predicate),
+        ..
+    } = operation
+    else {
+        return false;
+    };
+    let mut named = false;
+    predicate.visit(&mut |atom| named |= matches!(atom, ObjectPredicate::CardName(_)));
+    named && moves.leaves_battlefield()
 }
 
 /// Only a spell offer can read a cast name. Its fifth operand is the

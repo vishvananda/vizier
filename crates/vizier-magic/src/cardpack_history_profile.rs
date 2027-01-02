@@ -104,6 +104,12 @@ impl CardPack {
         self.flags.tracks_moves()
     }
 
+    /// Whether a program asks the name of a permanent that left the
+    /// battlefield, so that departure records keep names.
+    pub(crate) fn tracks_departed_names(&self) -> bool {
+        self.flags.tracks_departed_names()
+    }
+
     /// Whether a program reads the payment of a permanent's spell.
     pub(crate) fn tracks_casting_mana(&self) -> bool {
         self.flags.tracks_casting_mana()
