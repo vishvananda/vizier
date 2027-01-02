@@ -286,6 +286,35 @@ pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation, ma
     record(scope, result, effects, total, one, creates);
 }
 
+/// What `read` finds on the record of the one move of a payment. The record
+/// of the payment itself stays as it was.
+pub(super) fn of_one_move(
+    scope: &mut Scope,
+    receipt: u32,
+    operation: &ir::Operation,
+    mark: Mark,
+    read: impl FnOnce(&mut Scope) -> Option<Register>,
+) -> Option<Register> {
+    let previous = scope.performed.remove(&receipt);
+    let was_mover = scope.movers.remove(&receipt);
+    let was_unnamed = scope.unnamed.remove(&receipt);
+    note(scope, receipt, operation, mark);
+    let found = read(scope);
+    scope.performed.remove(&receipt);
+    if let Some(previous) = previous {
+        scope.performed.insert(receipt, previous);
+    }
+    scope.movers.remove(&receipt);
+    if was_mover {
+        scope.movers.insert(receipt);
+    }
+    scope.unnamed.remove(&receipt);
+    if was_unnamed {
+        scope.unnamed.insert(receipt);
+    }
+    found
+}
+
 /// Note an instruction that states no result and can change the zone of an
 /// object. A note changes nothing.
 pub(super) fn note_unnumbered(scope: &mut Scope, operation: &ir::Operation, mark: Mark) {
