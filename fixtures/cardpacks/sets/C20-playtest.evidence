@@ -424,6 +424,13 @@
       "ruleset_hash": "eeaf57a40c5997026b575784f77982ad183ff5ab4a005bbdafcc296509965d8b"
     },
     {
+      "oracle_id": "2a2376b8-6962-4f9e-ba36-fd7de87dc77d",
+      "structured_import_hash": "424c3f2b2de4b17db5488f6f6e9e6b6c225600b478d76618f65c4045c5cd4130",
+      "catalog_hash": "24c77a4cf03441030920ec17e00a174559dec4a3052df60cdbeaaa98445c0318",
+      "semantic_catalog_hash": "ec07b788efa6565b29aba59020ee18a25b5e8849132b5d15d67d7c4b8e320286",
+      "ruleset_hash": "d48f03dd7958cafa87a1016eb95f6bf6dcca41abc2a2de82b33c046f9b7e0926"
+    },
+    {
       "oracle_id": "2bc38f14-0314-4351-8138-e2b8bf041404",
       "structured_import_hash": "7416b47348d12c0dab4220f9ac14595dc5f9b9a785b29bd04dfe7b74c0d1be33",
       "catalog_hash": "c7f2f86f5610219367c646db0c2812fc5791e57ddd36cc63afd43ac9db211457",
@@ -2470,6 +2477,27 @@
           "start": 50,
           "end": 62,
           "text": "Evoke {2}{U}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "2a2376b8-6962-4f9e-ba36-fd7de87dc77d",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.partner",
+        "carrier_hash": "24c77a4cf03441030920ec17e00a174559dec4a3052df60cdbeaaa98445c0318",
+        "location": "deck-restriction.partner-with",
+        "span": {
+          "start": 0,
+          "end": 40,
+          "text": "Partner with Yannik, Scavenging Sentinel"
         }
       },
       {

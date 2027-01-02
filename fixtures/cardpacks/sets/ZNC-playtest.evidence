@@ -601,9 +601,9 @@
     {
       "oracle_id": "9b55fb72-237d-4935-b645-8ebc6eb4140e",
       "structured_import_hash": "7cf105c04577e54c891d0e06d0fab508599d5fecc6adc60ab3fa8d9ea04a78be",
-      "catalog_hash": "50f77ca885b09f0823e1517cf49c6ed4e1da7af25243ad7409cf4fac362c1e0a",
-      "semantic_catalog_hash": "36b3159610a2d9129dd77f4a4d1e9c127ae1726a41f0ae7ef6c63a36c4a29aec",
-      "ruleset_hash": "5b93d6ead1602b65919fecac709db2092224a91816e276deb3e22bf4d495d72d"
+      "catalog_hash": "a5a665bf859de9673415f3fcdba5729102616b5c1bd3641b76e5e173e3d74199",
+      "semantic_catalog_hash": "69edd34a36f31d38fc0d6190652d7666eb16ebad54b0605c1cafa03066acfa96",
+      "ruleset_hash": "e12fe1ef21a8236b2121bf7c730ce65888cc7dacd48b7bf6a1d8f6686ca0dac2"
     },
     {
       "oracle_id": "9b9a10ff-5a5d-4df8-88aa-18d84ff9117c",
@@ -821,6 +821,13 @@
       "catalog_hash": "d111005ff1f1c4478fce3c1e6fffcf89fdcb829dbeb4804f9b2e4004542a8ca7",
       "semantic_catalog_hash": "b763eb0a3f50a7d5b943737cfff363f1b1bc41e8a0e6ac9e95068ab731793ea0",
       "ruleset_hash": "2ef962b428932de5bb80d4f8efe4e82937ab5d4168702782b08840c03bf26e51"
+    },
+    {
+      "oracle_id": "dadae60e-b91e-435f-85e0-518dfa419530",
+      "structured_import_hash": "4d3e84f2a00936deb30c1cd45d5ad887f669f57b212c9e1e443cdf97455ab339",
+      "catalog_hash": "db9cea15bf50b46b1ec7e3e938dfc252207761bb98fb86aa0205fd4524de7281",
+      "semantic_catalog_hash": "e19b93e4e320a138a7d37d7dce9413945a657ad4b345b3f1a620e08bb4355a7c",
+      "ruleset_hash": "f4d5a04b86aefaaa648836efcdc3f152032a62618976df4a6eade1a878544c10"
     },
     {
       "oracle_id": "dca51281-fb21-45b6-beb4-1f13397caee2",
@@ -1280,6 +1287,27 @@
           "start": 0,
           "end": 12,
           "text": "Prowl {3}{U}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "dadae60e-b91e-435f-85e0-518dfa419530",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.prowl",
+        "carrier_hash": "db9cea15bf50b46b1ec7e3e938dfc252207761bb98fb86aa0205fd4524de7281",
+        "location": "cost.prowl",
+        "span": {
+          "start": 0,
+          "end": 12,
+          "text": "Prowl {1}{B}"
         }
       }
     ]

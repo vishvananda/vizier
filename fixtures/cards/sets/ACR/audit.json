@@ -854,7 +854,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].ability.event.object.objects [engine:described permanent at the unblocked attacker observer]",
+          "ability_clause": "objectfilter::allof at abilities[{number}].ability.event.object.objects [engine:trigger subscription that tests its subject with a predicate]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1396,7 +1396,7 @@
     {
       "rank": 11,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].ability.event.object.objects [engine:described permanent at the unblocked attacker observer]",
+      "normalized_template": "objectfilter::allof at abilities[{number}].ability.event.object.objects [engine:trigger subscription that tests its subject with a predicate]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -1550,7 +1550,7 @@
         "condition::searched at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
         "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
         "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].operation.destination [engine:attacking entry of several cards or with more state]",
-        "objectfilter::allof at abilities[{number}].ability.event.object.objects [engine:described permanent at the unblocked attacker observer]",
+        "objectfilter::allof at abilities[{number}].ability.event.object.objects [engine:trigger subscription that tests its subject with a predicate]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.effects.instructions[{number}].operation.players.one.ownerof [engine:the object of this event at its observer]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.cost [engine:this action on a zone-filtered set]",
         "objectset::selected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",

@@ -8,8 +8,8 @@
   },
   "card_count": 388,
   "status_counts": {
-    "parsed": 365,
-    "unsupported": 23
+    "parsed": 367,
+    "unsupported": 21
   },
   "cards": [
     {
@@ -410,37 +410,9 @@
     {
       "name": "Coveted Jewel",
       "oracle_id": "98492d7d-3b9e-4ae1-ac45-1b508d6d2670",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::attackunblocked at abilities[{number}].event [engine:unblocked observer that tests the defender or a group]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Crack Open",
@@ -1327,19 +1299,9 @@
     {
       "name": "Kharasha Foothills",
       "oracle_id": "256770fe-c17d-45dd-bf05-36eeee240324",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Kher Keep",
@@ -3119,34 +3081,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Kharasha Foothills",
-          "oracle_id": "256770fe-c17d-45dd-bf05-36eeee240324"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Kharasha Foothills",
-          "oracle_id": "256770fe-c17d-45dd-bf05-36eeee240324"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:devotion to a color chosen for the mana]",
       "semantic_fragments": [
         "ability:activated"
@@ -3173,7 +3107,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.left.countobjects.objects.zone.filter [engine:history of a combat or of the game]",
       "semantic_fragments": [
@@ -3201,7 +3135,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -3229,7 +3163,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseaction at abilities[{number}].body.instructions[{number}].operation [engine:a choice of action by several players]",
       "semantic_fragments": [
@@ -3260,7 +3194,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]",
       "semantic_fragments": [
@@ -3291,7 +3225,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamagefromeach at abilities[{number}].body.instructions[{number}].operation.recipients [engine:damage from each source to several recipients]",
       "semantic_fragments": [
@@ -3324,7 +3258,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no planar deck]",
       "semantic_fragments": [
@@ -3352,7 +3286,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -3380,7 +3314,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no rule grants spells this ability]",
       "semantic_fragments": [
@@ -3408,7 +3342,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no planar deck]",
       "semantic_fragments": [
@@ -3436,34 +3370,7 @@
       ]
     },
     {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Coveted Jewel",
-          "oracle_id": "98492d7d-3b9e-4ae1-ac45-1b508d6d2670"
-        },
-        {
-          "name": "Knights of the Black Rose",
-          "oracle_id": "9dbfa01b-ce7e-4dd1-9257-0c89b831f477"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.ability.intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -3486,7 +3393,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerdid at abilities[{number}].intervening_if [engine:no record of this act of a player]",
       "semantic_fragments": [
@@ -3509,7 +3416,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "effectsubjects::objects at abilities[{number}].body.instructions[{number}].operation.affected [engine:timed rule over a set that no predicate describes]",
       "semantic_fragments": [
@@ -3532,30 +3439,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::attackunblocked at abilities[{number}].event [engine:unblocked observer that tests the defender or a group]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Coveted Jewel",
-          "oracle_id": "98492d7d-3b9e-4ae1-ac45-1b508d6d2670"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::batch at abilities[{number}].ability.ability.event [engine:attack observer outside the battlefield]",
       "semantic_fragments": [
@@ -3578,7 +3462,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::batch at abilities[{number}].event [engine:this count of attackers at the declaration observer]",
       "semantic_fragments": [
@@ -3601,7 +3485,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firstforobjecteachturn at abilities[{number}].event [engine:turn history of the events of one object]",
       "semantic_fragments": [
@@ -3624,7 +3508,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].ability.intervening_if.left [engine:record of this event]",
       "semantic_fragments": [
@@ -3647,7 +3531,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::performed at abilities[{number}].body.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
       "semantic_fragments": [
@@ -3670,7 +3554,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
       "semantic_fragments": [
@@ -3693,7 +3577,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::couldproduce at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.mana [engine:a second or restricted choice of land mana]",
       "semantic_fragments": [
@@ -3716,7 +3600,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.mana [engine:color distribution of a computed amount]",
       "semantic_fragments": [
@@ -3739,7 +3623,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -3762,7 +3646,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not.inset [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -3785,7 +3669,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::earlier at abilities[{number}].body.instructions[{number}].condition.left.objects [engine:earlier objects that nothing keeps]",
       "semantic_fragments": [
@@ -3808,7 +3692,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::earlier at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.cards [engine:earlier objects that nothing keeps]",
       "semantic_fragments": [
@@ -3831,7 +3715,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::eventgroup at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:objects of a grouped event]",
       "semantic_fragments": [
@@ -3854,7 +3738,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3877,7 +3761,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keywordeach at abilities[{number}].ability.body.instructions[{number}].operation [engine:phase out until a stated event]",
       "semantic_fragments": [
@@ -3900,9 +3784,9 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:the player of this event at its observer]",
+      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3916,14 +3800,14 @@
       "score": 95,
       "blocked_cards": [
         {
-          "name": "Coveted Jewel",
-          "oracle_id": "98492d7d-3b9e-4ae1-ac45-1b508d6d2670"
+          "name": "Knights of the Black Rose",
+          "oracle_id": "9dbfa01b-ce7e-4dd1-9257-0c89b831f477"
         }
       ],
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -3946,7 +3830,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -3980,14 +3864,12 @@
         "condition::playerdid at abilities[{number}].intervening_if [engine:no record of this act of a player]",
         "condition::wascastfrom at abilities[{number}].condition [engine:no read of the zone a spell was cast from]",
         "effectsubjects::objects at abilities[{number}].body.instructions[{number}].operation.affected [engine:timed rule over a set that no predicate describes]",
-        "eventspec::attackunblocked at abilities[{number}].event [engine:unblocked observer that tests the defender or a group]",
         "eventspec::batch at abilities[{number}].ability.ability.event [engine:attack observer outside the battlefield]",
         "eventspec::batch at abilities[{number}].event [engine:this count of attackers at the declaration observer]",
         "eventspec::firstforobjecteachturn at abilities[{number}].event [engine:turn history of the events of one object]",
         "expr::eventhistory at abilities[{number}].ability.intervening_if.left [engine:record of this event]",
         "expr::performed at abilities[{number}].body.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
         "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
-        "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
         "manaproduction::couldproduce at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.mana [engine:a second or restricted choice of land mana]",
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:devotion to a color chosen for the mana]",
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.mana [engine:color distribution of a computed amount]",
@@ -4002,7 +3884,6 @@
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no planar deck]",
         "operation::keywordeach at abilities[{number}].ability.body.instructions[{number}].operation [engine:phase out until a stated event]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
-        "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:the player of this event at its observer]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:permission for this set of cards]",
         "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no rule grants spells this ability]",
@@ -4011,18 +3892,13 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 20,
-      "complete_unlock_count": 20,
-      "score": 22032,
+      "blocked_count": 18,
+      "complete_unlock_count": 18,
+      "score": 19829,
       "blocked_cards": [
         {
           "name": "Chaos Warp",
           "oracle_id": "07a0cba9-8768-4fd9-a3d5-b0f83b4bf8e8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Coveted Jewel",
-          "oracle_id": "98492d7d-3b9e-4ae1-ac45-1b508d6d2670",
           "remaining_blocker_count": 0
         },
         {
@@ -4048,11 +3924,6 @@
         {
           "name": "Incubation Druid",
           "oracle_id": "34428f42-03ac-4795-8286-6cbea796df2b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Kharasha Foothills",
-          "oracle_id": "256770fe-c17d-45dd-bf05-36eeee240324",
           "remaining_blocker_count": 0
         },
         {
@@ -4122,10 +3993,6 @@
           "oracle_id": "07a0cba9-8768-4fd9-a3d5-b0f83b4bf8e8"
         },
         {
-          "name": "Coveted Jewel",
-          "oracle_id": "98492d7d-3b9e-4ae1-ac45-1b508d6d2670"
-        },
-        {
           "name": "Dance with Calamity",
           "oracle_id": "615b4189-e800-408b-99e0-71ae7089b937"
         },
@@ -4144,10 +4011,6 @@
         {
           "name": "Incubation Druid",
           "oracle_id": "34428f42-03ac-4795-8286-6cbea796df2b"
-        },
-        {
-          "name": "Kharasha Foothills",
-          "oracle_id": "256770fe-c17d-45dd-bf05-36eeee240324"
         },
         {
           "name": "Knights of the Black Rose",

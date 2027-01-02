@@ -8,8 +8,8 @@
   },
   "card_count": 40,
   "status_counts": {
-    "parsed": 26,
-    "unsupported": 14
+    "parsed": 29,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -209,19 +209,9 @@
     {
       "name": "Kharasha Foothills",
       "oracle_id": "256770fe-c17d-45dd-bf05-36eeee240324",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Kilnspire District",
@@ -240,46 +230,9 @@
     {
       "name": "Morphic Tide",
       "oracle_id": "302e4ac2-522b-4a0a-850a-d856639ea2a4",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of different effects over several players]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::observed at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:looked-at cards that no register holds here]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::transition at abilities[{number}].ability.body.instructions[{number}].countobjects [engine:record of the objects that this instruction changed]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mount Keralia",
@@ -329,19 +282,9 @@
     {
       "name": "Onakke Catacomb",
       "oracle_id": "69f06edb-dade-4e94-b563-e36a05e567f0",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::static at abilities[{number}] [engine:color change beside another change]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Orochi Colony",
@@ -541,34 +484,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::static at abilities[{number}] [engine:color change beside another change]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Onakke Catacomb",
-          "oracle_id": "69f06edb-dade-4e94-b563-e36a05e567f0"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Onakke Catacomb",
-          "oracle_id": "69f06edb-dade-4e94-b563-e36a05e567f0"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::objectbecomes at abilities[{number}].event [engine:state trigger over this subject test]",
       "semantic_fragments": [
         "ability:activated",
@@ -598,35 +513,7 @@
       ]
     },
     {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Kharasha Foothills",
-          "oracle_id": "256770fe-c17d-45dd-bf05-36eeee240324"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Kharasha Foothills",
-          "oracle_id": "256770fe-c17d-45dd-bf05-36eeee240324"
-        }
-      ]
-    },
-    {
-      "rank": 4,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no created replacement of damage with this change]",
       "semantic_fragments": [
@@ -661,7 +548,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]",
       "semantic_fragments": [
@@ -692,7 +579,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no reversal of the turn order]",
       "semantic_fragments": [
@@ -720,7 +607,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -748,7 +635,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].then[{number}].changes[{number}] [engine:no attack prohibition of a player]",
       "semantic_fragments": [
@@ -776,7 +663,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::object at abilities[{number}] [engine:no replacement of this untap]",
       "semantic_fragments": [
@@ -809,7 +696,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firstforobjecteachturn at abilities[{number}].event [engine:turn history of the events of one object]",
       "semantic_fragments": [
@@ -832,7 +719,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation.placements[{number}] [binding:counter division]",
       "semantic_fragments": [
@@ -855,30 +742,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of different effects over several players]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Morphic Tide",
-          "oracle_id": "302e4ac2-522b-4a0a-850a-d856639ea2a4"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:history of a combat or of the game]",
       "semantic_fragments": [
@@ -904,7 +768,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -927,76 +791,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Morphic Tide",
-          "oracle_id": "302e4ac2-522b-4a0a-850a-d856639ea2a4"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::observed at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:looked-at cards that no register holds here]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Morphic Tide",
-          "oracle_id": "302e4ac2-522b-4a0a-850a-d856639ea2a4"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::transition at abilities[{number}].ability.body.instructions[{number}].countobjects [engine:record of the objects that this instruction changed]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Morphic Tide",
-          "oracle_id": "302e4ac2-522b-4a0a-850a-d856639ea2a4"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]",
       "semantic_fragments": [
@@ -1022,7 +817,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordaccess at abilities[{number}].ability.changes[{number}] [engine:keyword action from another zone]",
       "semantic_fragments": [
@@ -1045,7 +840,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -1071,7 +866,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
       "semantic_fragments": [
@@ -1099,7 +894,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.recipients.objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -1129,15 +924,9 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::static at abilities[{number}] [engine:color change beside another change]",
         "eventspec::firstforobjecteachturn at abilities[{number}].event [engine:turn history of the events of one object]",
         "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation.placements[{number}] [binding:counter division]",
-        "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of different effects over several players]",
-        "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
-        "objectset::matching at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
-        "objectset::observed at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:looked-at cards that no register holds here]",
-        "objectset::transition at abilities[{number}].ability.body.instructions[{number}].countobjects [engine:record of the objects that this instruction changed]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no reversal of the turn order]",
         "playerrule::keywordaccess at abilities[{number}].ability.changes[{number}] [engine:keyword action from another zone]",
         "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
@@ -1146,29 +935,14 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 9,
-      "complete_unlock_count": 8,
-      "score": 8914,
+      "blocked_count": 6,
+      "complete_unlock_count": 5,
+      "score": 5608,
       "blocked_cards": [
         {
           "name": "Grand Ossuary",
           "oracle_id": "fb9651f5-1aec-4812-a044-3c1b60e6651f",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Kharasha Foothills",
-          "oracle_id": "256770fe-c17d-45dd-bf05-36eeee240324",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Morphic Tide",
-          "oracle_id": "302e4ac2-522b-4a0a-850a-d856639ea2a4",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Onakke Catacomb",
-          "oracle_id": "69f06edb-dade-4e94-b563-e36a05e567f0",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Prahv",
@@ -1197,18 +971,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Kharasha Foothills",
-          "oracle_id": "256770fe-c17d-45dd-bf05-36eeee240324"
-        },
-        {
-          "name": "Morphic Tide",
-          "oracle_id": "302e4ac2-522b-4a0a-850a-d856639ea2a4"
-        },
-        {
-          "name": "Onakke Catacomb",
-          "oracle_id": "69f06edb-dade-4e94-b563-e36a05e567f0"
-        },
         {
           "name": "Prahv",
           "oracle_id": "34a31865-b701-4ce1-8912-29fc41ecdda3"

@@ -8,8 +8,8 @@
   },
   "card_count": 332,
   "status_counts": {
-    "parsed": 323,
-    "unsupported": 9
+    "parsed": 324,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -1524,28 +1524,9 @@
     {
       "name": "Master of Cruelties",
       "oracle_id": "d135c457-9be5-4a6e-a6fb-5b35cfb70cb0",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::attackunblocked at abilities[{number}].event [engine:unblocked observer that tests the defender or a group]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mathas, Fiend Seeker",
@@ -2648,29 +2629,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::attackunblocked at abilities[{number}].event [engine:unblocked observer that tests the defender or a group]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Master of Cruelties",
-          "oracle_id": "d135c457-9be5-4a6e-a6fb-5b35cfb70cb0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "manacolor::chosen at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana of a chosen color that nothing records]",
       "semantic_fragments": [
         "ability:activated"
@@ -2692,7 +2650,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -2715,7 +2673,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::observed at abilities[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -2741,7 +2699,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2764,7 +2722,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -2787,7 +2745,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2808,29 +2766,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Master of Cruelties",
-          "oracle_id": "d135c457-9be5-4a6e-a6fb-5b35cfb70cb0"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2842,7 +2777,6 @@
       "ability_clauses": [
         "ability::beforegame at abilities[{number}] [engine:action before the game]",
         "ability::players at abilities[{number}] [engine:ignoring a restriction that is not on the attached permanent]",
-        "eventspec::attackunblocked at abilities[{number}].event [engine:unblocked observer that tests the defender or a group]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.mana.amount.add[{number}] [engine:no record of the activation cost object after its payment]",
         "manacolor::chosen at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana of a chosen color that nothing records]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
@@ -2850,14 +2784,13 @@
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
-        "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
         "playerref::inchosendirection at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}].controlledby [engine:seating order between players]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 8,
-      "complete_unlock_count": 7,
-      "score": 7812,
+      "blocked_count": 7,
+      "complete_unlock_count": 6,
+      "score": 6710,
       "blocked_cards": [
         {
           "name": "Aminatou, the Fateshifter",
@@ -2893,11 +2826,6 @@
           "name": "Leonin Arbiter",
           "oracle_id": "a33f6070-590c-4be8-9180-b1ac2608cbc4",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Master of Cruelties",
-          "oracle_id": "d135c457-9be5-4a6e-a6fb-5b35cfb70cb0",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -2924,10 +2852,6 @@
         {
           "name": "Leonin Arbiter",
           "oracle_id": "a33f6070-590c-4be8-9180-b1ac2608cbc4"
-        },
-        {
-          "name": "Master of Cruelties",
-          "oracle_id": "d135c457-9be5-4a6e-a6fb-5b35cfb70cb0"
         }
       ]
     },

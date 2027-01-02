@@ -1973,15 +1973,6 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "objectset::transition at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
           "semantic_fragments": [
             "ability:activated"
@@ -2675,29 +2666,6 @@
     {
       "rank": 17,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "The Dragon-Kami Reborn // Dragon-Kami's Egg",
-          "oracle_id": "c3a46eb3-38d9-4f47-9b71-26c9ea7ef1ce"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.object.objects [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
         "ability:activated"
@@ -2719,7 +2687,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -2754,7 +2722,6 @@
         "expr::asof at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].power.multiply[{number}] [engine:number at an earlier moment]",
         "expr::asof at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:number at an earlier moment]",
         "numbertest::compare at abilities[{number}].body.instructions[{number}].operation.castspell.test [engine:computed bound in a filter that the engine evaluates alone]",
-        "objectfilter::allof at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
         "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.object.objects [engine:comparison with a set of an announcement or a rule]",
         "objectfilter::shares at abilities[{number}].body.instructions[{number}].operation.cost [engine:comparison with an object of an announcement or a rule]",
         "objectset::transition at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
@@ -2768,7 +2735,7 @@
       "provisional_route": "B",
       "blocked_count": 12,
       "complete_unlock_count": 9,
-      "score": 10214,
+      "score": 10213,
       "blocked_cards": [
         {
           "name": "Cloudsteel Kirin",
@@ -2958,7 +2925,7 @@
         {
           "name": "The Dragon-Kami Reborn // Dragon-Kami's Egg",
           "oracle_id": "c3a46eb3-38d9-4f47-9b71-26c9ea7ef1ce",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": []

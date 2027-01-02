@@ -5,8 +5,16 @@
   "collector_numbers": [
     "163"
   ],
-  "import_status": "unsupported",
+  "import_status": "compiled",
   "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.target_owner_library.fallow_earth_stolen_land"
+  ],
+  "set_cases": [
+    "set.RAV.warp-world",
+    "set.RAV.warp-world-aura",
+    "set.RAV.warp-world-planeswalker",
+    "set.RAV.warp-world-token"
+  ]
 }
