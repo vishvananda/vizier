@@ -400,16 +400,7 @@ fn hash_abilities(hash: &mut CanonicalHasher, catalog: &DefinitionCatalog) {
                     crate::TriggerActivationCostFilter::DoesNotTapSource => 2,
                     crate::TriggerActivationCostFilter::TapsSource => 3,
                 });
-                hash.tag(match trigger.activation_kind_filter {
-                    crate::TriggerActivationKindFilter::Any => 1,
-                    crate::TriggerActivationKindFilter::Mana => 2,
-                    crate::TriggerActivationKindFilter::NonMana => 3,
-                    crate::TriggerActivationKindFilter::Loyalty => 4,
-                    crate::TriggerActivationKindFilter::Exhaust => 5,
-                    crate::TriggerActivationKindFilter::PowerUp => 6,
-                    crate::TriggerActivationKindFilter::ManaOfChosenColor => 7,
-                    crate::TriggerActivationKindFilter::Keyword(mask) => 32 + mask,
-                });
+                hash.tag(trigger.activation_kind_filter.tag());
                 hash_option_dense_id(hash, trigger.condition_program);
                 hash_trigger_condition(hash, trigger.intervening_condition.as_ref());
                 hash_option_ability_zone(hash, trigger.from_zone);

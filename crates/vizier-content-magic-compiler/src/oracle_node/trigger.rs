@@ -947,6 +947,11 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
             observed.spec.activation_kind_filter = TriggerActivationKindFilter::ManaOfChosenColor;
             Ok(observed)
         }
+        ir::EventSpec::TappedForManaOf {
+            objects,
+            by: Some(players),
+            mana,
+        } => super::player_action::tapped_for_kind(lowering, event, (players, objects), mana),
         ir::EventSpec::Object {
             event: ir::ObjectEvent::TappedForMana,
             objects,

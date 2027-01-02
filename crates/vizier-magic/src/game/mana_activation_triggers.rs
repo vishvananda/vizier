@@ -1132,6 +1132,36 @@ fn observes_color(matched: &MatchingAbility) -> bool {
     })
 }
 
+/// Whether the production has the kind of mana that the trigger names. An
+/// empty production belongs to an observation that does not know its mana.
+fn names_kind(
+    query: RulesQuery<'_>,
+    trigger: &vizier_content_magic::TriggerDefinition,
+    observer: ObjectId,
+    observation: &ActivationObservation,
+    produced: &[ManaUnit],
+) -> bool {
+    let origin = ObjectReference::Live(observation.object);
+    match trigger.activation_kind_filter {
+        TriggerActivationKindFilter::ManaOfChosenColor => {
+            color_added(query, observer, &origin, produced)
+        }
+        TriggerActivationKindFilter::ManaOfKind(kind) => {
+            let kind = super::mana_permission::mana_kind(kind);
+            produced
+                .iter()
+                .any(|unit| unit.kind == kind && unit.source == origin && unit.amount.get() > 0)
+        }
+        TriggerActivationKindFilter::Any
+        | TriggerActivationKindFilter::Mana
+        | TriggerActivationKindFilter::NonMana
+        | TriggerActivationKindFilter::Loyalty
+        | TriggerActivationKindFilter::Exhaust
+        | TriggerActivationKindFilter::PowerUp
+        | TriggerActivationKindFilter::Keyword(_) => produced.is_empty() || observation.taps_source,
+    }
+}
+
 /// Observe the final output of this ability, before rewards. Other sources
 /// can add mana beside it. No choice is represented by the colorless tag,
 /// which must never match an actual colorless production (rule 105.4).
@@ -1159,12 +1189,7 @@ fn matching_activations(
     produced: &[ManaUnit],
 ) -> Result<Vec<MatchingAbility>, EngineFault> {
     matching_sources(query, |ability, trigger, source, controller| {
-        if trigger.activation_kind_filter == TriggerActivationKindFilter::ManaOfChosenColor {
-            let origin = ObjectReference::Live(observation.object);
-            if !color_added(query, source, &origin, produced) {
-                return Ok(None);
-            }
-        } else if !produced.is_empty() && !observation.taps_source {
+        if !names_kind(query, trigger, source, observation, produced) {
             return Ok(None);
         }
         if !matches_activation(query, ability, trigger, source, controller, observation)? {
@@ -1364,9 +1389,9 @@ fn matches_activation(
         TriggerActivationCostFilter::TapsSource => observation.taps_source,
     } && match trigger.activation_kind_filter {
         TriggerActivationKindFilter::Any => true,
-        TriggerActivationKindFilter::Mana | TriggerActivationKindFilter::ManaOfChosenColor => {
-            observation.is_mana_ability
-        }
+        TriggerActivationKindFilter::Mana
+        | TriggerActivationKindFilter::ManaOfChosenColor
+        | TriggerActivationKindFilter::ManaOfKind(_) => observation.is_mana_ability,
         TriggerActivationKindFilter::NonMana => !observation.is_mana_ability,
         TriggerActivationKindFilter::Loyalty => observation.is_loyalty_ability,
         TriggerActivationKindFilter::Exhaust => observation.tracking == ActivationTracking::Exhaust,

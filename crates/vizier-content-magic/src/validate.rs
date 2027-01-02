@@ -1347,6 +1347,7 @@ fn valid_activation_program(ability: &AbilityDefinition, catalog: &DefinitionCat
                     .all(|program| catalog.program(program).is_some())
         });
     let trigger_captures_valid = trigger_captures::valid(ability, catalog)
+        && crate::mana_kind_trigger::valid(ability, catalog)
         && ability.trigger.as_ref().is_none_or(|trigger| {
             trigger.activation_kind_filter != crate::TriggerActivationKindFilter::ManaOfChosenColor
                 || ability
