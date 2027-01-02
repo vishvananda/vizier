@@ -171,6 +171,9 @@ pub(in crate::game) fn resume(
         Ok(value) => value,
         Err(error) => return faulted(error),
     };
+    // A rule that replaces the creation asks in this same resolution, so its
+    // question continues the cursor of the choice of the token.
+    engine.in_flight = Some(cursor.clone());
     if let Some(outcome) = super::token_order::pause(engine, meta, &plan, Some(selected), &[]) {
         return outcome;
     }
@@ -184,7 +187,6 @@ pub(in crate::game) fn resume(
             evaluation.requests.pop_front();
         }
     }
-    engine.in_flight = Some(cursor.clone());
     super::run(
         engine,
         meta,

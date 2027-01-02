@@ -419,7 +419,8 @@ pub(in crate::game) fn validate(
         return Err(invalid);
     };
     let object = crate::game::life_replacement::pending_stack_object(engine).ok_or(invalid)?;
-    let evaluated = cursor.subject == InFlightSubject::ResolutionAbility(object)
+    let evaluated = (cursor.subject == InFlightSubject::ResolutionAbility(object)
+        || cursor.subject == InFlightSubject::ResolutionSpell(object))
         && engine.rules_query().is_resolving_object(object)
         && cursor.evaluation.is_some();
     let ordinary = cursor.subject == InFlightSubject::TurnBoundary

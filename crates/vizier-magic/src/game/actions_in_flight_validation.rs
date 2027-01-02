@@ -1264,6 +1264,13 @@ impl MagicEngine {
                         self, object,
                     )
             }
+            super::super::in_flight::InFlightStage::ReplacementChoice {
+                proposal: super::super::in_flight::RuleReplacementProposal::TokenCreation { .. },
+                ..
+            } => self
+                .in_flight
+                .as_ref()
+                .is_some_and(super::super::resolution_evaluation::token_order::active),
             // Named so a new stage must decide whether spells can suspend in it.
             super::super::in_flight::InFlightStage::ValueChoice { .. }
             | super::super::in_flight::InFlightStage::TriggerOrder { .. }

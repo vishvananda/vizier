@@ -32,14 +32,16 @@ pub(super) fn pause(
 }
 
 pub(in crate::game) fn active(cursor: &InFlightAction) -> bool {
-    matches!(cursor.subject, InFlightSubject::ResolutionAbility(_))
-        && matches!(
-            cursor.stage,
-            InFlightStage::ReplacementChoice {
-                proposal: RuleReplacementProposal::TokenCreation { .. },
-                ..
-            }
-        )
+    matches!(
+        cursor.subject,
+        InFlightSubject::ResolutionAbility(_) | InFlightSubject::ResolutionSpell(_)
+    ) && matches!(
+        cursor.stage,
+        InFlightStage::ReplacementChoice {
+            proposal: RuleReplacementProposal::TokenCreation { .. },
+            ..
+        }
+    )
 }
 
 fn targets(

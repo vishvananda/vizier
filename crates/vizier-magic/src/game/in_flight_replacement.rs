@@ -377,8 +377,10 @@ impl InFlightAction {
             | InFlightStage::ComponentChoice { .. }
             | InFlightStage::DiscardPlacementChoice { .. } => {}
             InFlightStage::ObjectChoice { .. } | InFlightStage::Targets { .. }
-                if matches!(self.subject, InFlightSubject::ResolutionAbility(_))
-                    && self.evaluation.is_some()
+                if matches!(
+                    self.subject,
+                    InFlightSubject::ResolutionAbility(_) | InFlightSubject::ResolutionSpell(_)
+                ) && self.evaluation.is_some()
                     && matches!(proposal, RuleReplacementProposal::TokenCreation { .. }) => {}
             InFlightStage::ObjectChoice { .. }
                 if self.subject == InFlightSubject::TurnBoundary
