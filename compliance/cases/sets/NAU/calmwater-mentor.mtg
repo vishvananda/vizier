@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.NAU.calmwater-mentor";
+case = "Calmwater Mentor finds two creature cards with power 2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NAU", "Calmwater Mentor"];
+covers = ["701.23a", "208.1"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "eebefab5-1a8f-40d1-989f-0267a101d39d" as $m { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; } card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $x { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = A; } card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $z { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m1 { owner = B; } }
+}
+
+actions {
+  A cast $m;
+  A choose for $m choice 0 = true;
+  A choose for $m choice 0 = [$y, $z];
+}

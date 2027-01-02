@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.PUNK.alena-frontline-rush-strike";
+case = "Alena with first strike destroys Savannah Lions before they deal damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PUNK", "Alena, Frontline Rush"];
+covers = ["702.7b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "40b90402-676c-4b03-b50e-006e49ada1ec" as $a { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $li { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$li] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$a -> $li];
+  A pass priority;
+  B pass priority;
+}

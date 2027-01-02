@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.NAU.ring-of-unity";
+case = "An artifact creature of the controller of Ring of Unity taps for two colorless mana that pays for Mind Stone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NAU", "Ring of Unity"];
+covers = ["604.1", "605.1a", "613.1f"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "27833a39-7a80-4cb4-9c57-88c4b323709a" as $r { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $ms { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $bo { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ia1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ia2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ia3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ib1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ib2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ib3 { owner = B; } }
+}
+
+actions {
+  A activate $o ability granted $r slot 1;
+  A cast $ms;
+}
