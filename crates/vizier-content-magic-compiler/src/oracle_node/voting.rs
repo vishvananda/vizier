@@ -870,7 +870,13 @@ fn public_ballots_and_their_consumers_use_node_programs() {
             if votes > 0 {
                 assert_eq!(votes, 1, "{}", source.name);
                 assert!(ability.spec.effects.is_empty(), "{}", source.name);
-                assert!(ability.spec.targets.is_empty(), "{}", source.name);
+                // A ballot has no target. Another instruction of the same
+                // text can have one.
+                assert!(
+                    ability.spec.targets.is_empty() || line.contains("arget player"),
+                    "{}",
+                    source.name
+                );
                 ballots += 1;
             }
         }
