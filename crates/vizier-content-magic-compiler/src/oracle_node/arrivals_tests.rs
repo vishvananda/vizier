@@ -68,3 +68,13 @@ fn an_entry_condition_reads_how_the_card_was_cast() {
         lowers("Creature \u{2014} Spirit", text);
     }
 }
+
+/// A condition that reads the source stands beside the card that the event
+/// made: "that player" is the owner of the card (rule 603.4).
+#[test]
+fn a_condition_on_the_source_keeps_the_card_of_the_event() {
+    lowers(
+        "Enchantment",
+        "Whenever a card is put into an opponent's graveyard from anywhere, if this enchantment has three or more quest counters on it, you may have that player lose 2 life. If you do, you gain 2 life.",
+    );
+}

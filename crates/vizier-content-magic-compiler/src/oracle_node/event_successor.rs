@@ -215,17 +215,21 @@ pub(super) fn card_zone(
 }
 
 /// Whether a trigger with this condition program can capture the card. The
-/// program must take the controller and at most the source of the ability.
+/// program must take the controller and at most the source of the ability. An
+/// object that no event role names is that source; only an observer of the
+/// attached permanent supplies another one for it.
 pub(super) fn keeps_capture(trigger: &NodeTrigger, condition: &vizier_rules::Program) -> bool {
     let objects = condition
         .parameters
         .iter()
         .filter(|parameter| parameter.value_type != ValueType::Player)
         .count();
-    let source_subject =
-        trigger.spec.subject == crate::TriggerSubject::Source && trigger.alternatives.is_empty();
+    let reads_source = !vizier_content_magic::reads_event_values(condition)
+        && std::iter::once(&trigger.spec)
+            .chain(&trigger.alternatives)
+            .all(|spec| spec.subject != crate::TriggerSubject::AttachedObject);
     !vizier_content_magic::is_departed_counter_condition(condition)
-        && (objects == 0 || source_subject && objects == 1)
+        && (objects == 0 || reads_source && objects == 1)
 }
 
 /// The parameter that receives the card, with the controller that the
