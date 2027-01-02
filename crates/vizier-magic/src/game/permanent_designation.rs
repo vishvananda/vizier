@@ -65,13 +65,18 @@ fn access<'a>(
     let before = mutations
         .iter()
         .rev()
-        .find_map(|event| match event {
-            MagicEventKind::ObjectDesignationsChanged {
+        .find_map(|event| {
+            if let MagicEventKind::ObjectDesignationsChanged {
                 object: changed,
                 after,
                 ..
-            } if *changed == object => Some(after.clone()),
-            _ => None,
+            } = event
+                && *changed == object
+            {
+                Some(after.clone())
+            } else {
+                None
+            }
         })
         .unwrap_or_else(|| permanent.designations.clone());
     Ok(Some(Access {
