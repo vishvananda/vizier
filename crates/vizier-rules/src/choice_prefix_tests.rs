@@ -2,8 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::{
     ChoiceBranch, ChoicePosition, StagedAnswer, StagedGap, StagedSelection, entry_positions,
-    entry_start, public_total, staged_choice, staged_entry, staged_gap, staged_sequence,
-    waiting_positions,
+    entry_start, staged_choice, staged_entry, staged_gap, staged_sequence, waiting_positions,
 };
 use crate::{
     ActionKind, DecisionKind, IR_VERSION, Operation, Program, ProgramKind, ProposalKind, QueryKind,
@@ -785,34 +784,157 @@ fn a_record_holds_no_filtered_count_of_a_hidden_zone() {
     assert!(!staged_sequence(&filtered));
 }
 
-/// A total that a filter gives can go in the record only when the player who
-/// decides saw every input. The battlefield is such an input, a hand is not.
-#[test]
-fn a_filtered_total_of_the_battlefield_is_public() {
-    let region = Register::new(5, ValueType::Region);
-    let resolve = |kind| Operation::ResolveRegion {
-        out: region,
-        kind,
-        owner: Some(PLAYER),
+/// Rule 608.2: the players of a loop count what each of them had. The total
+/// goes in the record only when each player sees everything that feeds it.
+mod filtered_totals {
+    use super::super::public_total;
+    use super::{COUNT, PLAYER, number};
+    use crate::{
+        ActionKind, IterationAuthority, ObjectPredicate, Operation, ProposalKind, QueryKind,
+        RegionKind, Register, SelectorKind, ValueType,
     };
-    let filtered = Operation::SelectMatching {
-        out: COUNT,
-        objects: region,
-        predicate: crate::ObjectPredicate::All(Vec::new()),
-        inputs: Vec::new(),
-        maximum: 32,
-    };
-    for (kind, public) in [
-        (crate::RegionKind::Battlefield, true),
-        (crate::RegionKind::Hand, false),
-    ] {
-        let operations = [resolve(kind), number(COUNT, 0), filtered.clone()];
+
+    const REGION: Register = Register::new(20, ValueType::Region);
+    const MEMBERS: Register = Register::new(21, ValueType::ObjectSet);
+    const PLAYERS: Register = Register::new(22, ValueType::PlayerSet);
+    const EACH: Register = Register::new(23, ValueType::Player);
+    const FOUND: Register = Register::new(24, ValueType::ObjectSet);
+    const SIZE: Register = Register::new(25, ValueType::Int);
+
+    fn region(kind: RegionKind) -> [Operation; 2] {
+        [
+            Operation::ResolveRegion {
+                out: REGION,
+                kind,
+                owner: None,
+            },
+            Operation::Select {
+                out: MEMBERS,
+                selector: SelectorKind::ObjectsInRegion,
+                inputs: vec![REGION],
+                maximum: 32,
+            },
+        ]
+    }
+
+    fn each_player(operations: Vec<Operation>) -> [Operation; 2] {
+        [
+            Operation::Select {
+                out: PLAYERS,
+                selector: SelectorKind::PlayersInTurnOrder,
+                inputs: Vec::new(),
+                maximum: 32,
+            },
+            Operation::ForEach {
+                collection: PLAYERS,
+                item: EACH,
+                maximum: 32,
+                authority: IterationAuthority::FiniteCollection,
+                operations,
+            },
+        ]
+    }
+
+    fn add_those_in(objects: Register) -> Vec<Operation> {
+        vec![
+            Operation::SelectMatching {
+                out: FOUND,
+                objects,
+                predicate: ObjectPredicate::All(Vec::new()),
+                inputs: vec![EACH],
+                maximum: 32,
+            },
+            Operation::Query {
+                out: SIZE,
+                kind: QueryKind::ObjectSetSize,
+                inputs: vec![FOUND],
+            },
+            Operation::CheckedAdd {
+                out: COUNT,
+                left: COUNT,
+                right: SIZE,
+            },
+        ]
+    }
+
+    fn public(operations: &[Operation]) -> bool {
         let before = operations
             .iter()
             .enumerate()
             .map(|(at, operation)| (0, at, operation))
             .collect::<Vec<_>>();
-        assert_eq!(public_total(&before, COUNT), public);
+        public_total(&before, COUNT)
+    }
+
+    fn count(source: impl IntoIterator<Item = Operation>, objects: Register) -> bool {
+        let mut operations = source.into_iter().collect::<Vec<_>>();
+        operations.push(number(COUNT, 0));
+        operations.extend(each_player(add_those_in(objects)));
+        public(&operations)
+    }
+
+    #[test]
+    fn a_total_over_the_battlefield_or_the_destroyed_permanents_is_public() {
+        assert!(count(region(RegionKind::Battlefield), MEMBERS));
+        let destroyed = Operation::ProposeEventWithResult {
+            out: FOUND_BEFORE,
+            kind: ProposalKind::DestroyObjects,
+            inputs: vec![MEMBERS],
+        };
+        let mut source = region(RegionKind::Battlefield).to_vec();
+        source.push(destroyed);
+        assert!(count(source, FOUND_BEFORE));
+    }
+
+    const FOUND_BEFORE: Register = Register::new(26, ValueType::ObjectSet);
+
+    #[test]
+    fn a_total_over_a_hidden_zone_or_an_exile_is_not_public() {
+        for kind in [RegionKind::Hand, RegionKind::Library, RegionKind::Exile] {
+            assert!(!count(region(kind), MEMBERS), "{kind:?}");
+        }
+    }
+
+    #[test]
+    fn a_total_over_a_captured_value_or_an_operand_is_not_public() {
+        let captured = Operation::LoadCapture {
+            out: MEMBERS,
+            capture_tag: 1,
+        };
+        assert!(!count([captured], MEMBERS));
+        assert!(!count([], MEMBERS));
+    }
+
+    #[test]
+    fn a_total_of_the_cards_that_each_player_drew_is_not_public() {
+        let mut body = vec![Operation::ProposeEventWithResult {
+            out: MEMBERS,
+            kind: ProposalKind::Draw,
+            inputs: vec![EACH],
+        }];
+        body.extend(add_those_in(MEMBERS));
+        let mut operations = vec![number(COUNT, 0)];
+        operations.extend(each_player(body));
+        assert!(!public(&operations));
+        // The action that looks gives its result by no register of its own,
+        // so the set stays an operand.
+        let looked = Operation::ApplyAction {
+            kind: ActionKind::Proliferate,
+            inputs: vec![PLAYER],
+            continuation_slot: None,
+            item_bound: 1,
+        };
+        assert!(!count([looked], MEMBERS));
+    }
+
+    #[test]
+    fn a_region_that_an_inner_loop_reads_is_not_public() {
+        let mut body = region(RegionKind::Hand).to_vec();
+        body.extend(add_those_in(MEMBERS));
+        let inner = each_player(body).to_vec();
+        let mut operations = vec![number(COUNT, 0)];
+        operations.extend(each_player(inner));
+        assert!(!public(&operations));
     }
 }
 
