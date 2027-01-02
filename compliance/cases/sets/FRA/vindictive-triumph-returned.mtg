@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FRA.vindictive-triumph-returned";
+case = "The returned creature is tapped and belongs to the control of the caster until the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Vindictive Triumph"];
+covers = ["608.2c", "110.2", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 2 };
+  mana B = {};
+  card oracle "d6b478d1-5015-49ba-b1aa-cbc2b08107a6" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $target;
+}

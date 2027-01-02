@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.JOU.deicide-not-a-god";
+case = "An enchantment that is not a God card brings no search";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Deicide"];
+covers = ["608.2c", "205.3m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "e421d2bd-740a-40dd-8a10-205edd4991ee" as $card { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $hand { owner = B; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $yard { owner = B; zone = graveyard; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $deck { owner = B; zone = library; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $mine { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = library; }
+}
+
+actions {
+  A cast $card targeting $target;
+}
