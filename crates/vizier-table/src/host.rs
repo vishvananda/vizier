@@ -25,6 +25,9 @@ use crate::handles::{MAX_SEATS, seat_to_player, splitmix64};
 use crate::session::{TableCommand, TableError, TableOptions, TableRejection, TableSession};
 
 /// Advances the splitmix64 stream at `state` and returns its next value.
+/// How many batches of its journal a game keeps at least.
+const KEPT_BATCHES: usize = 32;
+
 const fn next_random(state: &mut u64) -> u64 {
     let value = splitmix64(*state);
     *state = state.wrapping_add(0x9e37_79b9_7f4a_7c15);
@@ -267,6 +270,7 @@ impl VizierTableHost {
 impl Game {
     fn observe(&mut self) -> HostToRunnerMessage {
         let step = self.session.observe(&self.engine);
+        self.forget_journal();
         self.report(step)
     }
 
@@ -308,6 +312,24 @@ impl Game {
         self.session.refusal(&outcome)
     }
 
+    /// Drops the early journal of a long game, in portions. What the session
+    /// still has to show stays. The journal also stays when the engine cannot
+    /// cut it, which costs only memory.
+    fn forget_journal(&mut self) {
+        let batches = self.engine.batches();
+        if batches.len() < 2 * KEPT_BATCHES {
+            return;
+        }
+        let unshown = self.session.first_unshown_event().unwrap_or(0);
+        let first_kept = batches[..=batches.len() - KEPT_BATCHES]
+            .iter()
+            .rfind(|batch| batch.first_event.0 <= unshown)
+            .map(|batch| batch.base_revision);
+        if let Some(revision) = first_kept {
+            let _whole = self.engine.forget_journal_before(revision);
+        }
+    }
+
     fn report(&self, step: Result<crate::session::TableStep, TableError>) -> HostToRunnerMessage {
         let game_id = self.session.game_id().to_owned();
         match step {
@@ -336,3 +358,7 @@ fn refuse(
         detail,
     }
 }
+
+#[cfg(test)]
+#[path = "host_tests.rs"]
+mod tests;

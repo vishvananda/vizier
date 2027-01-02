@@ -33,6 +33,10 @@
 //! the engine stands where it was observed or has since applied a command.
 //! In the second case the engine must still hold the batches that were not
 //! observed: observe before the journal is compacted.
+//!
+//! A caller that shortens the journal keeps what
+//! [`TableSession::first_unshown_event`] asks for. A fixed number of batches
+//! is not enough while a seat announces something long.
 
 use std::collections::BTreeMap;
 
@@ -386,6 +390,15 @@ impl TableSession {
     #[must_use]
     pub fn prompt(&self) -> Option<&DecisionPrompt> {
         self.prompt.as_ref().map(|mapping| &mapping.prompt)
+    }
+
+    /// The first event that the session has not shown to everyone yet, or
+    /// `None` before the first observation. The engine must keep its events
+    /// from here on. They can go back many commands: while one seat announces
+    /// something, the events wait for the others.
+    #[must_use]
+    pub fn first_unshown_event(&self) -> Option<u64> {
+        self.served.as_ref().map(|served| served.unsent)
     }
 
     /// Whether the last observation found the game over.

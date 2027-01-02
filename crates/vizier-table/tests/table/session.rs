@@ -335,3 +335,26 @@ fn an_engine_without_the_unobserved_events_is_refused() {
     assert_eq!(table.session.to_bytes().expect("bytes"), before);
     table.observe();
 }
+
+#[test]
+fn an_engine_may_forget_all_that_the_session_has_shown() {
+    let start = || Table::new(engine(pack(), &[BLUE_BLACK, RED_GREEN], 15), 15, PUBLIC);
+    let (mut whole, mut forgetful) = (start(), start());
+    let mut forgotten = 0;
+    for _ in 0..150 {
+        let unshown = forgetful.session.first_unshown_event().expect("observed");
+        let kept = forgetful.engine.batches();
+        let first = kept.iter().rfind(|batch| batch.first_event.0 <= unshown);
+        if let Some(revision) = first.map(|batch| batch.base_revision) {
+            forgetful
+                .engine
+                .forget_journal_before(revision)
+                .expect("a journal that replays");
+        }
+        whole.advance();
+        forgetful.advance();
+        assert_eq!(whole.step, forgetful.step);
+        forgotten = whole.engine.batches().len() - forgetful.engine.batches().len();
+    }
+    assert!(forgotten > 20, "only {forgotten} batches were forgotten");
+}
