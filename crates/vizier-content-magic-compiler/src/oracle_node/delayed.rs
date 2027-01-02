@@ -7,6 +7,8 @@ mod created_tokens;
 pub(super) mod created_trigger;
 #[path = "delayed_general.rs"]
 pub(super) mod general;
+#[path = "delayed_unless_paid.rs"]
+pub(super) mod unless_paid;
 use oracle_ir_grammar::model::ir;
 use oracle_ir_grammar::model::visit::{Visitor, Walk};
 use vizier_rules::{
@@ -387,130 +389,6 @@ fn counter_at_end(then: &ir::Program) -> Option<super::group::NodePart> {
     );
     reward.role = super::group::PartRole::ScheduledFollowup;
     Some(reward)
-}
-
-/// Register an independently cancellable delayed life change for the player
-/// observed by the enclosing trigger. The scheduler uses that same player as
-/// payer, draw-step owner, and delayed life-loss recipient.
-pub(super) fn unless_paid(
-    lowering: &mut Lowering,
-    scope: &mut Scope,
-    operation: &ir::Operation,
-) -> Lowered<()> {
-    use ir::{Expr, Instruction, Operand, PlayerRef, PlayerSet};
-    let invalid = |lowering: &mut Lowering| {
-        lowering.refuse(
-            "Operation",
-            operation,
-            NodeCapability::Engine("payable delayed trigger with these operands"),
-        )
-    };
-    let ir::Operation::DelayedUnlessPaid {
-        event,
-        body,
-        payer,
-        mana,
-    } = operation
-    else {
-        return Err(invalid(lowering));
-    };
-    let Operand::Term {
-        family,
-        form,
-        operands,
-    } = event.as_ref()
-    else {
-        return Err(invalid(lowering));
-    };
-    if family != "FutureTrigger"
-        || form != "AtTheBeginningOfPlayersNextDrawStep"
-        || !matches!(
-            operands.as_slice(),
-            [Operand::Player(PlayerRef::EventSubject)]
-        )
-        || !matches!(payer, PlayerRef::EventSubject)
-        || scope.resolution != Resolution::Triggered
-        || scope.extent != Extent::Whole
-        || scope.scheduled.is_some()
-        || scope.bindings.announces()
-        || !scope.emitter.body_is_empty()
-        || !matches!(scope.event_player, super::bindings::EventPlayer::Available)
-    {
-        return Err(invalid(lowering));
-    }
-    let Operand::Program(payload) = body.as_ref() else {
-        return Err(invalid(lowering));
-    };
-    let [
-        Instruction::Effect {
-            operation:
-                ir::Operation::LoseLife {
-                    players: PlayerSet::One(PlayerRef::EventSubject),
-                    amount: Expr::Constant(amount),
-                },
-            ..
-        },
-    ] = payload.instructions.as_slice()
-    else {
-        return Err(invalid(lowering));
-    };
-    let Operand::List(symbols) = mana.as_ref() else {
-        return Err(invalid(lowering));
-    };
-    let [
-        Operand::Term {
-            family,
-            form,
-            operands,
-        },
-    ] = symbols.as_slice()
-    else {
-        return Err(invalid(lowering));
-    };
-    let [Operand::Integer(cost)] = operands.as_slice() else {
-        return Err(invalid(lowering));
-    };
-    if family != "ManaSymbol"
-        || form != "ManaCostGeneric"
-        || !(1..=i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)).contains(amount)
-        || !(1..=i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)).contains(cost)
-    {
-        return Err(invalid(lowering));
-    }
-
-    let mut later = Scope {
-        resolution: Resolution::Triggered,
-        ..Scope::default()
-    };
-    let player = later.controller();
-    later.event_player = super::bindings::EventPlayer::Read(player);
-    later.emitter.begin_body();
-    lowering.field("body", |lowering| {
-        super::body::lower_program(lowering, &mut later, payload)
-    })?;
-    scope.scheduled = Some(Box::new(super::group::scheduled_part(
-        crate::TriggerStep::Draw,
-        later.emitter.finish(ProgramKind::TriggerResolution),
-    )));
-    let ability = scope.ability();
-    let player = super::players::lower_player(lowering, scope, payer)?;
-    scope.cancellable_payer = Some(player);
-    let boundary = scope.emitter.register(ValueType::ScheduleBoundary);
-    scope.emitter.push(Operation::ConstScheduleBoundary {
-        out: boundary,
-        value: ScheduleBoundaryKind::controller(ScheduleStep::Draw),
-    });
-    let cost = scope.emitter.constant(*cost);
-    scope.emitter.require(Capability::CoreAction(
-        ActionKind::ScheduleCancellableProgram,
-    ));
-    scope.emitter.push(Operation::ApplyAction {
-        kind: ActionKind::ScheduleCancellableProgram,
-        inputs: vec![ability, boundary, player, cost],
-        continuation_slot: None,
-        item_bound: 1,
-    });
-    Ok(())
 }
 
 /// Whether the body names one object that an earlier instruction of the
@@ -2302,65 +2180,6 @@ pub(super) fn source_combat(
         ))),
         ..super::NodeBody::from_program(primary)
     })
-}
-
-#[test]
-fn cancellable_draw_step_uses_one_observed_player() {
-    use super::bindings::EventPlayer;
-    let operation: ir::Operation = serde_json::from_value(serde_json::json!({
-        "kind": "DelayedUnlessPaid",
-        "args": {
-            "event": {"kind":"Term","args":{"family":"FutureTrigger","form":"AtTheBeginningOfPlayersNextDrawStep","operands":[{"kind":"Player","args":{"kind":"EventSubject"}}]}},
-            "payer": {"kind":"EventSubject"},
-            "mana": {"kind":"List","args":[{"kind":"Term","args":{"family":"ManaSymbol","form":"ManaCostGeneric","operands":[{"kind":"Integer","args":1}]}}]},
-            "body": {"kind":"Program","args":{"instructions":[{"kind":"Effect","args":{"result":u32::MAX,"operation":{"kind":"LoseLife","args":{"players":{"kind":"One","args":{"kind":"EventSubject"}},"amount":{"kind":"Constant","args":1}}}}}]}}
-        }
-    })).unwrap();
-    let make_scope = || Scope {
-        resolution: Resolution::Triggered,
-        event_player: EventPlayer::Available,
-        ..Scope::default()
-    };
-    let mut scope = make_scope();
-    scope.emitter.begin_body();
-    unless_paid(&mut Lowering::default(), &mut scope, &operation).unwrap();
-    let EventPlayer::Read(player) = scope.event_player else {
-        panic!("event player")
-    };
-    let child = scope.scheduled.take().unwrap();
-    let super::NodeAbility::Triggered(child) = child.ability else {
-        panic!("delayed trigger")
-    };
-    assert_eq!(child.trigger.spec.step, Some(crate::TriggerStep::Draw));
-    assert_eq!(child.body.program.parameters.len(), 1);
-    assert!(child.body.program.operations.iter().any(|op| matches!(op,
-        Operation::ProposeEvent { kind: vizier_rules::ProposalKind::LifeChange, inputs }
-        if inputs.first() == child.body.program.parameters.first())));
-    let program = scope.emitter.finish(ProgramKind::TriggerResolution);
-    assert!(program.operations.iter().any(|op| matches!(op,
-        Operation::ConstScheduleBoundary { value, .. }
-        if *value == ScheduleBoundaryKind::controller(ScheduleStep::Draw))));
-    assert!(program.operations.iter().any(|op| matches!(op,
-        Operation::ApplyAction { kind: ActionKind::ScheduleCancellableProgram, inputs, .. }
-        if inputs.len() == 4 && inputs[2] == player)));
-
-    let mut wrong = operation.clone();
-    if let ir::Operation::DelayedUnlessPaid { payer, .. } = &mut wrong {
-        *payer = ir::PlayerRef::AbilityController;
-    } else {
-        panic!("delayed operation")
-    }
-    assert!(unless_paid(&mut Lowering::default(), &mut make_scope(), &wrong).is_err());
-    let mut wrong = operation.clone();
-    if let ir::Operation::DelayedUnlessPaid { event, .. } = &mut wrong {
-        **event = ir::Operand::Player(ir::PlayerRef::EventSubject);
-    } else {
-        panic!("delayed operation")
-    }
-    assert!(unless_paid(&mut Lowering::default(), &mut make_scope(), &wrong).is_err());
-    let mut unavailable = make_scope();
-    unavailable.event_player = EventPlayer::Unavailable;
-    assert!(unless_paid(&mut Lowering::default(), &mut unavailable, &operation).is_err());
 }
 
 #[test]

@@ -1,7 +1,9 @@
 use super::CompilePath;
 use super::tests::probe_source;
 use crate::AbilityZone;
-use vizier_rules::{ActionKind, CaptureKind, DurationKind, Operation};
+use vizier_rules::{
+    ActionKind, CaptureKind, DurationKind, Operation, ScheduleBoundaryKind, ScheduleStep,
+};
 
 /// The card of these sentences, with a catalog that the engine admits.
 fn catalog(line: &str, text: &str) -> vizier_content_magic::DefinitionCatalog {
@@ -135,4 +137,64 @@ fn the_clause_of_one_watched_death_is_tested() {
             .as_ref()
             .is_none_or(|trigger| trigger.object_filter.is_none())
     }));
+}
+
+/// The boundaries that the programs of these sentences wait for.
+fn boundaries(catalog: &vizier_content_magic::DefinitionCatalog) -> Vec<ScheduleBoundaryKind> {
+    catalog
+        .programs
+        .iter()
+        .flat_map(|program| &program.operations)
+        .filter_map(|operation| {
+            if let Operation::ConstScheduleBoundary { value, .. } = operation {
+                Some(*value)
+            } else {
+                None
+            }
+        })
+        .collect()
+}
+
+#[test]
+fn the_step_of_another_player_is_kept_with_that_player() {
+    for (line, text, step) in [
+        (
+            "Creature — Plant",
+            "When this creature dies, return it to the battlefield tapped under its owner's control at the beginning of their next upkeep.",
+            ScheduleStep::Upkeep,
+        ),
+        (
+            "Creature — Human",
+            "At the beginning of your end step, choose an opponent. At the beginning of that player's next end step, you draw a card if they didn't attack you that turn. Otherwise, create three 1/1 white Human Soldier creature tokens.",
+            ScheduleStep::End,
+        ),
+    ] {
+        let catalog = catalog(line, text);
+        assert_eq!(
+            boundaries(&catalog),
+            [ScheduleBoundaryKind::captured_player(step)],
+            "{text}"
+        );
+    }
+    // "Your" step belongs to the controller of the ability and keeps nobody.
+    let own = catalog(
+        "Creature — Plant",
+        "When this creature dies, return it to the battlefield tapped under its owner's control at the beginning of your next upkeep.",
+    );
+    assert_eq!(
+        boundaries(&own),
+        [ScheduleBoundaryKind::controller(ScheduleStep::Upkeep)]
+    );
+}
+
+#[test]
+fn a_damaged_player_can_cancel_the_trigger_of_the_next_upkeep() {
+    let catalog = catalog(
+        "Creature — Snake",
+        "Whenever this creature deals damage to a player, that player gets a poison counter. The player gets another poison counter at the beginning of their next upkeep unless they pay {2} before that step.",
+    );
+    assert_eq!(
+        boundaries(&catalog),
+        [ScheduleBoundaryKind::controller(ScheduleStep::Upkeep)]
+    );
 }
