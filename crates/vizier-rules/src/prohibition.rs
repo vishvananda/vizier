@@ -390,6 +390,9 @@ pub enum ObjectChange {
     BecomeSuspected,
     /// Rule 301.5: no Equipment can be attached to it.
     BecomeEquipped,
+    /// "This spell can't be copied" (rule 101.2). A spell has the rule while
+    /// it is on the stack, and an effect that would copy it makes no copy.
+    BeCopied,
 }
 
 impl ObjectChange {
@@ -403,6 +406,7 @@ impl ObjectChange {
             Self::BecomeUntapped => (CHANGE_TAG, 2),
             Self::BecomeSuspected => (CHANGE_TAG, 3),
             Self::BecomeEquipped => (CHANGE_TAG, 4),
+            Self::BeCopied => (CHANGE_TAG, 5),
         }
     }
 
@@ -416,6 +420,7 @@ impl ObjectChange {
             (CHANGE_TAG, 2) => Some(Self::BecomeUntapped),
             (CHANGE_TAG, 3) => Some(Self::BecomeSuspected),
             (CHANGE_TAG, 4) => Some(Self::BecomeEquipped),
+            (CHANGE_TAG, 5) => Some(Self::BeCopied),
             _ => None,
         }
     }

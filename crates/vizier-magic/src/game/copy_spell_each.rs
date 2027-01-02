@@ -86,7 +86,12 @@ pub(super) fn target_context(
 
 fn context(engine: &MagicEngine, request: Request<'_>) -> Option<EachContext> {
     let (payload, offered, base_choices) = offered_targets(engine, request.copier, request.source)?;
-    let candidates = candidates(engine, request, &payload, &offered)?;
+    // No copy is made of a spell that can't be copied (rule 101.2).
+    let candidates = if super::copy_spell::can_be_copied(engine, request.source)? {
+        candidates(engine, request, &payload, &offered)?
+    } else {
+        Vec::new()
+    };
     let count = u32::try_from(candidates.len()).ok()?;
     let groups = if count > 1 {
         vec![PendingTargetGroup {

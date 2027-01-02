@@ -6,6 +6,31 @@ use vizier_core::{ObjectId, PlayerId};
 
 use super::{EngineFault, MagicEngine, query::RulesQuery};
 
+/// Whether the spell states that it can't be copied (rule 101.2). It reads
+/// the abilities of one object.
+pub(super) fn spell_cant_be_copied(
+    query: RulesQuery<'_>,
+    spell: ObjectId,
+) -> Result<bool, EngineFault> {
+    let characteristics = query
+        .current_characteristics_shared(spell)
+        .map_err(|_| EngineFault::Characteristics)?;
+    Ok(characteristics
+        .abilities
+        .iter()
+        .filter_map(|id| query.pack.catalog().ability(*id))
+        .flat_map(|ability| query.pack.ability_static_restrictions(ability))
+        .any(|(_, restriction)| {
+            matches!(
+                restriction,
+                StaticRestriction::Prohibition {
+                    act: vizier_rules::ProhibitedAct::Change(vizier_rules::ObjectChange::BeCopied),
+                    ..
+                }
+            )
+        }))
+}
+
 pub(super) fn spell_cant_be_countered(
     query: RulesQuery<'_>,
     spell: ObjectId,
