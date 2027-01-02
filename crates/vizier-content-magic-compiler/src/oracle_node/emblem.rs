@@ -236,6 +236,22 @@ fn unsupported_activation(activated: &NodeActivated) -> Option<&'static str> {
     reads_source.then_some("emblem activation cost of the source")
 }
 
+/// Whether the intervening "if" asks only about the one player that a damage
+/// watch keeps. The watch of an emblem tests it as the watch of a permanent
+/// does, and it reads nothing of the emblem.
+fn about_damaged_player(
+    trigger: &super::trigger::NodeTrigger,
+    condition: &vizier_rules::Program,
+) -> bool {
+    matches!(trigger.spec.subject, TriggerSubject::MatchingDamage(watch) if watch.stores_player())
+        && trigger.alternatives.is_empty()
+        && vizier_content_magic::reads_event_player_only(condition)
+        && condition
+            .parameters
+            .iter()
+            .all(|parameter| parameter.value_type == vizier_rules::ValueType::Player)
+}
+
 fn unsupported_trigger(triggered: &NodeTriggered) -> Option<&'static str> {
     let NodeTriggered {
         condition,
@@ -246,7 +262,10 @@ fn unsupported_trigger(triggered: &NodeTriggered) -> Option<&'static str> {
     if zones.is_some() {
         return Some("emblem ability zones");
     }
-    if condition.is_some() {
+    if condition
+        .as_ref()
+        .is_some_and(|condition| !about_damaged_player(trigger, condition))
+    {
         return Some("emblem trigger condition");
     }
     if let Some(reason) = std::iter::once(&trigger.spec)
