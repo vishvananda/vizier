@@ -31,7 +31,9 @@ use vizier_rules::{
 };
 
 use crate::oracle_node::bindings::{Resolution, Scope};
-use crate::oracle_node::context::{AbilityOrigin, Lowered, Lowering, NodeCapability, Refused};
+use crate::oracle_node::context::{
+    AbilityOrigin, Lowered, Lowering, NodeCapability, Refused, same_ir,
+};
 use crate::oracle_node::frame::{self, NodeAbility, NodeTriggered};
 use crate::oracle_node::{damage_results, group, group_trigger, objects, performed};
 use crate::{
@@ -586,8 +588,7 @@ fn join_damage_recipients(event: &mut ir::EventSpec) {
     };
     let mut alike = first.clone();
     alike.recipients = second.recipients.clone();
-    // The tree has no equality of events.
-    if format!("{alike:?}") != format!("{second:?}") {
+    if !same_ir(&alike, second) {
         return;
     }
     let recipients = ir::DamageRecipients::ObjectsAndPlayers {
