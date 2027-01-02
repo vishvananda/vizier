@@ -25,6 +25,10 @@ BURN_THEN_SLEEP = (
 )
 
 
+# The same, but only after a line on the standard input.
+WAIT_THEN_BURN = "import sys\nsys.stdin.readline()\n" + BURN_THEN_SLEEP
+
+
 class CpuTimeTests(unittest.TestCase):
     def test_reaped_child_reports_its_own_cpu_and_not_its_sleep(self) -> None:
         wall_started = time.monotonic()
@@ -39,13 +43,17 @@ class CpuTimeTests(unittest.TestCase):
 
     def test_live_process_clock_counts_a_running_child_and_not_its_sleep(self) -> None:
         wall_started = time.monotonic()
-        with subprocess.Popen([sys.executable, "-c", BURN_THEN_SLEEP]) as child:
+        command = [sys.executable, "-c", WAIT_THEN_BURN]
+        with subprocess.Popen(command, stdin=subprocess.PIPE) as child:
             # The clock is readable once the child is past exec.
             deadline = time.monotonic() + 2
             while process_cpu_seconds(child.pid) is None and time.monotonic() < deadline:
                 time.sleep(0.002)
             timer = ProcessCpuTimer(child.pid)
             self.assertIsNotNone(timer.started, "this platform must expose a live process clock")
+            # The burn starts after the first reading, however late that was.
+            child.stdin.write(b"\n")
+            child.stdin.flush()
             last = None
             while child.poll() is None:
                 sample = timer.elapsed()
