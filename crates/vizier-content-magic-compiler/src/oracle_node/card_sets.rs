@@ -1082,6 +1082,9 @@ pub(super) fn look(
         look_at_tops(scope, viewer);
         return Some(Ok(()));
     }
+    if face_down_permanents(objects) {
+        return Some(look_at_face_down(lowering, scope, viewer, objects));
+    }
     let (owner, count) = top_segment(objects)?;
     if matches!(count, ir::Expr::Constant(_)) {
         return None;
@@ -1104,6 +1107,54 @@ pub(super) fn look(
             );
         }),
     )
+}
+
+/// "Face-down creatures": permanents whose faces are hidden (rule 708.5).
+fn face_down_permanents(objects: &ir::ObjectSet) -> bool {
+    let ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        kind: ir::ObjectKind::Permanent,
+        filter: ir::ObjectFilter::AllOf(parts),
+    } = objects
+    else {
+        return false;
+    };
+    parts
+        .iter()
+        .any(|part| matches!(part, ir::ObjectFilter::State(ir::ObjectState::FaceDown)))
+}
+
+/// The viewer learns the face of each permanent of the set. Work: the
+/// permanents of the set.
+fn look_at_face_down(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    viewer: Register,
+    objects: &ir::ObjectSet,
+) -> Lowered<()> {
+    let lowered = lowering.field("objects", |lowering| {
+        super::zone_groups::lower_objects(lowering, scope, objects)
+    })?;
+    let super::objects::Objects::Set(set, _) = lowered else {
+        return Err(lowering.refuse(
+            "ObjectSet",
+            objects,
+            NodeCapability::Engine("private look at these objects"),
+        ));
+    };
+    let item = scope.emitter.register(ValueType::Object);
+    scope.emitter.open_block();
+    let target = super::objects::as_target(scope, item);
+    apply(scope, ActionKind::InspectObject, vec![viewer, target], 1);
+    let operations = scope.emitter.close_block();
+    scope.emitter.push(Operation::ForEach {
+        collection: set,
+        item,
+        maximum: MAXIMUM_BOUNDED_ITEMS,
+        authority: IterationAuthority::FiniteCollection,
+        operations,
+    });
+    Ok(())
 }
 
 /// Look at the top card of each player's library. Work: one card for each

@@ -422,6 +422,8 @@ mod events34_tests;
 #[cfg(test)]
 mod events39_tests;
 #[cfg(test)]
+mod face_down_look_tests;
+#[cfg(test)]
 mod flicker_tests;
 #[cfg(test)]
 mod flow53_tests;
