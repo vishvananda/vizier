@@ -4,7 +4,6 @@ package vizier.recipient.v1;
 
 import "vizier/recipient/v1/knowledge.proto";
 import "vizier/mtg/v2/semantic.proto";
-import "vizier/mtg/v2/state.proto";
 
 // Recipient-permitted compact history, not the authoritative event journal.
 // These component messages do not admit a PlayerView or a pending boundary.

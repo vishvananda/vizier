@@ -67,13 +67,6 @@ message EntityId {
   uint32 generation = 2;
 }
 
-message ObjectReference {
-  oneof kind {
-    vizier.core.v1.ObjectId live = 1;
-    LastKnownId last_known = 2;
-  }
-}
-
 message ObjectLocation {
   RegionId region = 1;
   optional EntityId container = 2;
