@@ -1,0 +1,40 @@
+compliance = 5;
+id = "foundation.events80.granted-trigger-on-damage-to-a-battle";
+case = "The creature that got the abilities by backup damages a battle, which is the second event of the granted trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:events80-granted_trigger_on_damage_to_a_battle"];
+covers = ["702.165a", "603.2", "310.6"];
+
+state {
+  player C { life = 20; }
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "7b03910a-2ca7-40cb-9c71-1c2cc856a287" as $card { owner = A; zone = hand; }
+  card oracle "329fcb1e-7066-46c5-ba27-20ed2b18c1ba" as $siege { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4c9f5359-249e-488b-9a7e-db1a43c2b1f4" as $armodon { owner = A; zone = graveyard; }
+  mana A = { black: 9 };
+  mana B = {};
+  mana C = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib3 { owner = B; } }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib0 { owner = C; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib1 { owner = C; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib2 { owner = C; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib3 { owner = C; } }
+}
+
+actions {
+  A cast $siege;
+  A choose for $siege choice 0 = B;
+  A choose for $siege choice 0 = C;
+  A pass priority; B pass priority; C pass priority;
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  checkpoint;
+  A pass priority; B pass priority; C pass priority;
+  checkpoint;
+  A attack [$bear -> $siege] at B;
+  A choose for $bear choice 0 = $armodon;
+  checkpoint;
+  A pass priority; B pass priority; C pass priority;
+}

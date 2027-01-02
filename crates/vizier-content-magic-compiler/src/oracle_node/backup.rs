@@ -79,9 +79,11 @@ fn declared(
         // A scheduled payload is linked to the printed trigger. Grant
         // just that trigger's ordinal, retaining its own link (603.7).
         || matches!(&lowered, NodeAbility::Triggered(t)
-            if t.trigger.alternatives.is_empty()
-                && t.body.scheduled.as_ref().is_none_or(|part| {
-                    part.role == super::group::PartRole::Scheduled
+            if t.body.scheduled.as_ref().is_none_or(|part| {
+                    // Each event of a trigger links its own payload, which
+                    // one ordinal cannot name.
+                    t.trigger.alternatives.is_empty()
+                        && part.role == super::group::PartRole::Scheduled
                         && matches!(&part.ability, NodeAbility::Triggered(child)
                             if child.body.scheduled.is_none())
                 }))
