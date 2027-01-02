@@ -4,7 +4,8 @@
 
 use crate::gather::Gather as _;
 use vizier_rules::{
-    ActionKind, Capability, Operation, ProposalKind, QueryKind, RegionKind, Register, ValueType,
+    ActionKind, Capability, IterationAuthority, MAXIMUM_BOUNDED_ITEMS, Operation, ProposalKind,
+    QueryKind, RegionKind, Register, ValueType,
 };
 
 use super::Emitter;
@@ -142,6 +143,17 @@ impl Emitter {
             let arrivals = self.loaded_arrivals(made, *out)?;
             return Some((made.clone(), arrivals));
         }
+        if let Operation::ApplyAction {
+            kind: ActionKind::CounteredObjectRelocation,
+            inputs,
+            ..
+        } = made
+        {
+            return self.move_then_counters(made, inputs);
+        }
+        if countered_loop(made).is_some() {
+            return self.move_set_then_counters(made);
+        }
         let Operation::ProposeEvent {
             kind: ProposalKind::ZoneMove,
             inputs,
@@ -155,21 +167,7 @@ impl Emitter {
         // The one object is an announced target or an object that the program
         // holds. The move of the set leaves out an object that is gone, as the
         // plain move does.
-        let mut reads = Vec::with_capacity(4);
-        let object = if target.value_type == ValueType::Target {
-            let object = self.register(ValueType::Object);
-            self.require(Capability::StateQuery);
-            reads.push(Operation::Query {
-                out: object,
-                kind: QueryKind::TargetObject,
-                inputs: vec![*target],
-            });
-            object
-        } else if target.value_type == ValueType::Object {
-            *target
-        } else {
-            return None;
-        };
+        let (mut reads, object) = self.held_object(*target)?;
         let set = self.register(ValueType::ObjectSet);
         let (moves, arrivals) = self.move_arrivals(set, *region, *controller, None)?;
         let proposal = moves[1].clone();
@@ -180,6 +178,89 @@ impl Emitter {
         let replacement = reads.into_iter().chain(moves).gather();
         self.replace_made(made, replacement)
             .then_some((proposal, arrivals))
+    }
+
+    /// The relocation of one object into exile with counters reports no
+    /// arrival. Put the plain move in its place, and the same counters on
+    /// what arrived (rule 122.6).
+    fn move_then_counters(
+        &mut self,
+        made: &Operation,
+        inputs: &[Register],
+    ) -> Option<(Operation, Register)> {
+        let &[object, region, controller, _, _, _, _, counter, count, _] = inputs else {
+            return None;
+        };
+        let (mut reads, object) = self.held_object(object)?;
+        let set = self.register(ValueType::ObjectSet);
+        reads.push(Operation::AsObjectSet {
+            out: set,
+            input: object,
+        });
+        self.move_with_counters(made, reads, set, [region, controller, counter, count])
+    }
+
+    /// The same for the loop that relocates each card of a set.
+    fn move_set_then_counters(&mut self, made: &Operation) -> Option<(Operation, Register)> {
+        let (set, reads, inputs) = countered_loop(made)?;
+        let &[_, region, controller, _, _, _, _, counter, count, _] = inputs else {
+            return None;
+        };
+        self.move_with_counters(made, reads, set, [region, controller, counter, count])
+    }
+
+    fn move_with_counters(
+        &mut self,
+        made: &Operation,
+        mut replacement: Vec<Operation>,
+        set: Register,
+        [region, controller, counter, count]: [Register; 4],
+    ) -> Option<(Operation, Register)> {
+        let (moves, arrivals) = self.move_arrivals(set, region, controller, None)?;
+        let proposal = moves[1].clone();
+        replacement.extend(moves);
+        let item = self.register(ValueType::Object);
+        let target = self.register(ValueType::Target);
+        replacement.push(Operation::ForEach {
+            collection: arrivals,
+            item,
+            maximum: MAXIMUM_BOUNDED_ITEMS,
+            authority: IterationAuthority::FiniteCollection,
+            operations: vec![
+                Operation::AsTarget {
+                    out: target,
+                    input: item,
+                },
+                Operation::ProposeEvent {
+                    kind: ProposalKind::CounterChange,
+                    inputs: vec![target, counter, count],
+                },
+            ],
+        });
+        if !self.replace_made(made, replacement) {
+            return None;
+        }
+        self.retire_action(ActionKind::CounteredObjectRelocation);
+        Some((proposal, arrivals))
+    }
+
+    /// The object of a move operand, which is an announced target or an
+    /// object that the program holds, and the reads that give it.
+    fn held_object(&mut self, operand: Register) -> Option<(Vec<Operation>, Register)> {
+        if operand.value_type == ValueType::Object {
+            return Some((Vec::new(), operand));
+        }
+        if operand.value_type != ValueType::Target {
+            return None;
+        }
+        let object = self.register(ValueType::Object);
+        self.require(Capability::StateQuery);
+        let read = Operation::Query {
+            out: object,
+            kind: QueryKind::TargetObject,
+            inputs: vec![operand],
+        };
+        Some((vec![read], object))
     }
 
     /// Put one movement of the chosen cards to a hand in the place of `made`,
@@ -522,4 +603,45 @@ impl Emitter {
         }
         true
     }
+}
+
+/// A loop that puts each card of a set into exile with counters: the set, the
+/// constant reads of the loop and the operands of its relocation. `None` is
+/// a loop that reads more for each card.
+pub(in crate::oracle_node) fn countered_loop(
+    made: &Operation,
+) -> Option<(Register, Vec<Operation>, &[Register])> {
+    let Operation::ForEach {
+        collection,
+        item,
+        operations,
+        ..
+    } = made
+    else {
+        return None;
+    };
+    let mut reads = Vec::new();
+    let mut relocation = None;
+    for operation in operations {
+        if let Operation::ApplyAction {
+            kind: ActionKind::CounteredObjectRelocation,
+            inputs,
+            ..
+        } = operation
+        {
+            if relocation.replace(inputs.as_slice()).is_some() {
+                return None;
+            }
+        } else if matches!(
+            operation,
+            Operation::ConstInt { .. }
+                | Operation::ConstBool { .. }
+                | Operation::ResolveRegion { owner: None, .. }
+        ) {
+            reads.push(operation.clone());
+        } else if !matches!(operation, Operation::AsTarget { input, .. } if input == item) {
+            return None;
+        }
+    }
+    relocation.map(|inputs| (*collection, reads, inputs))
 }
