@@ -274,3 +274,21 @@ fn a_name_in_cast_history_constrains_only_the_offered_spell() {
         [one(FREE, i64::from(face.code()), Bound::Unlimited)]
     );
 }
+
+#[test]
+fn owner_and_face_of_an_exiled_card_select_it_before_the_offer() {
+    let found = offers(
+        "Sorcery",
+        "You may cast up to three spells from among face-up cards your opponents own from exile \
+         without paying their mana costs.",
+    );
+    let expected = Offer {
+        plays: 3,
+        ..one(FREE, 0, Bound::Unlimited)
+    };
+    assert_eq!(found, [expected]);
+    // A counter on the card is a fact of the card too, but its color is not.
+    refused(
+        "You may cast up to three spells from among face-down cards your opponents own from exile without paying their mana costs.",
+    );
+}
