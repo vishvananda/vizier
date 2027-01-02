@@ -300,6 +300,9 @@ fn unsupported_trigger(triggered: &NodeTriggered) -> Option<&'static str> {
         cast_spell: body.cast_spell,
         event_spell: body.event_spell,
         payment: body.payment.clone(),
+        // A delayed trigger of this ability takes the controller and the
+        // captured object from the creation.
+        scheduled: body.scheduled.clone(),
         ..NodeBody::from_program(body.program.clone())
     };
     (*body != admitted).then_some("emblem trigger body")
