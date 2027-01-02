@@ -32,7 +32,9 @@ fn assert_sources_rebuild(path: &std::path::Path, pack: &crate::LoadedCardPack) 
     use crate::content_parts::{produce_release, read_release_directory, release_files};
     let source = crate::published_test_sources::supported_source();
     if path.is_dir() {
-        let evidence = crate::draft_evidence(crate::published_test_sources::supported()).unwrap();
+        // The link drafts the evidence of these cards and refuses any other.
+        let evidence = std::fs::read_to_string(path.join("cards.evidence")).unwrap();
+        let evidence = crate::EvidenceManifest::from_text(&evidence).unwrap();
         // The link compiles under the default ruleset, as these cards were.
         let compiled = crate::published_test_sources::supported_by_line();
         let recorded = crate::IdLedger::read(&path.join("ledger.txt"), false).unwrap();
