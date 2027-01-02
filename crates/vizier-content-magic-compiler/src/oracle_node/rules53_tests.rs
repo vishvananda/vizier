@@ -292,11 +292,9 @@ fn a_player_has_protection_from_a_quality() {
         "As this enchantment enters, choose a card name.\nYou have protection from the chosen card name.",
     );
     lowers("Creature", "You have protection from Salamanders.");
-    // A temporary effect gives no player a protection from a color.
-    refuses(
+    lowers(
         "Instant",
         "You gain protection from the color of your choice until end of turn.",
-        NodeCapability::Engine("choice that no single entry choice of the face makes"),
     );
 }
 
