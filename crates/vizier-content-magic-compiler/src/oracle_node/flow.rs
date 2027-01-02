@@ -1323,6 +1323,15 @@ pub(super) fn lower_condition(
     scope: &mut Scope,
     condition: &ir::Condition,
 ) -> Lowered<Register> {
+    // The target of a declined move keeps its facts. Only a conjunction can
+    // add the answer to the offer, and it takes the entry out for its part.
+    if super::branch_guard::declinable(scope, condition).is_some() {
+        return Err(lowering.refuse(
+            "Condition",
+            condition,
+            NodeCapability::Engine("\"this way\" of a declined move outside a conjunction"),
+        ));
+    }
     // Before the reading of the source as a candidate, which would split the
     // two halves of what the card keeps.
     if let Some(out) = super::held_as_cast::read(lowering, scope, condition) {
