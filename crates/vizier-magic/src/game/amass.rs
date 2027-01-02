@@ -358,6 +358,21 @@ pub(super) fn finish_spell(
     {
         return finish_amass_tail(engine, meta, stack_object, &spell, vec![mutation]);
     }
+    // With one Army no question is asked and the cursor runs such a program.
+    // It runs it after the question too.
+    if engine
+        .pack
+        .catalog()
+        .program(spell.program)
+        .is_some_and(super::resolution_evaluation::handles)
+    {
+        return super::resolution_evaluation::begin_after_spell_object(
+            engine,
+            meta,
+            stack_object,
+            selected,
+        );
+    }
     super::resolution_staged_spell::finish_program(
         engine,
         meta,

@@ -1194,6 +1194,8 @@ mod recorded_hidden_card;
 mod sequenced_retarget;
 #[path = "printed_recipient_roots/tap_state_beside_draw.rs"]
 mod tap_state_beside_draw;
+#[path = "printed_recipient_roots/summons.rs"]
+mod summons;
 #[path = "printed_recipient_roots/visits_of_a_loop.rs"]
 mod visits_of_a_loop;
 #[path = "printed_recipient_roots/vote_after_draw.rs"]

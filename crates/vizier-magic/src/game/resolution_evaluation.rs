@@ -356,8 +356,8 @@ pub(super) use discard::{
 };
 pub(super) use draw::{rebuild_remaining_draws, replacement_effect, resume as resume_draw};
 pub(super) use entry::{
-    begin, begin_after_object_choice, begin_after_payment, begin_after_spell_mode, begin_spell,
-    clear_completed_cursor, is_resolving,
+    begin, begin_after_object_choice, begin_after_payment, begin_after_spell_mode,
+    begin_after_spell_object, begin_spell, clear_completed_cursor, is_resolving,
 };
 pub(super) use explore::{current_choice as explore_choice, pending as pending_explore};
 pub(super) use library_top::{
@@ -860,7 +860,10 @@ pub(super) fn supports_invocation(
         && definition.resolution_sacrifice.is_none()
         && (definition.resolution_object_choice.is_none()
             || crate::game::program_action::contains(&program.operations, ActionKind::MeldObjects)
-            || chosen_movement::supports(definition, program))
+            || chosen_movement::supports(definition, program)
+            // The Army of an amass is chosen before the cursor starts and
+            // stays in the choices of the stack object (rule 701.47a).
+            || crate::game::program_action::contains(&program.operations, ActionKind::Amass))
         && definition.resolution_number_choice.is_none()
         && definition.resolution_subgame.is_none()
         && definition

@@ -40,9 +40,14 @@ const FREE: OfferTerms = OfferTerms {
 };
 
 fn offers(type_line: &str, text: &str) -> Vec<Offer> {
+    offers_for(type_line, "{1}", text)
+}
+
+fn offers_for(type_line: &str, mana_cost: &str, text: &str) -> Vec<Offer> {
     let rules = crate::default_ruleset().unwrap();
     let grammar = crate::OracleGrammarCompiler::shared().unwrap();
-    let input = super::tests::probe_source(type_line, text);
+    let mut input = super::tests::probe_source(type_line, text);
+    input.mana_cost = Some(mana_cost.to_owned());
     let (path, card) = grammar.compile_with_path(&input, &rules);
     let card = card.unwrap_or_else(|error| panic!("{text}: {error:?}"));
     assert_eq!(path, CompilePath::Node, "{text}");
@@ -305,4 +310,20 @@ fn a_shared_card_type_passes_the_other_object_to_the_offer() {
     for quality in ["a color", "a creature type", "a name"] {
         refused(&text.replace("a card type", quality));
     }
+}
+
+/// The next instruction names the cards of the controller's own mill, so the
+/// mill reports them. The grammar reads no near miss of these words.
+#[test]
+fn a_milled_spell_of_the_controllers_own_mill_is_offered() {
+    let either =
+        i64::from(RegionCardType::Instant.runtime_bit() | RegionCardType::Sorcery.runtime_bit());
+    assert_eq!(
+        offers_for(
+            "Sorcery",
+            "{X}{U}{R}",
+            "Mill X cards. You may cast an instant or sorcery spell with mana value X or less from among them without paying its mana cost."
+        ),
+        [one(FREE, either, Bound::Computed)]
+    );
 }

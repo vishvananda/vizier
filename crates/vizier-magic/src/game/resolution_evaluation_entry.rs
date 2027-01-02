@@ -157,6 +157,30 @@ pub(in crate::game) fn begin_after_spell_mode(
     object: ObjectId,
     selected: ModeId,
 ) -> MagicOutcome {
+    begin_after_spell_decision(engine, meta, object, |choices| choices.modes.push(selected))
+}
+
+/// The object that the controller chose before the resolution began joins the
+/// choices of the spell in the boundary that starts the cursor.
+pub(in crate::game) fn begin_after_spell_object(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    object: ObjectId,
+    selected: ObjectId,
+) -> MagicOutcome {
+    begin_after_spell_decision(engine, meta, object, |choices| {
+        choices
+            .ordered_objects
+            .push(crate::state::ObjectReference::Live(selected));
+    })
+}
+
+fn begin_after_spell_decision(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    object: ObjectId,
+    decide: impl FnOnce(&mut crate::state::StackChoices),
+) -> MagicOutcome {
     let query = engine.rules_query();
     let Some(mut spell) = query.stack_spell(object).cloned() else {
         return faulted(EngineFault::StackObject);
@@ -165,7 +189,7 @@ pub(in crate::game) fn begin_after_spell_mode(
         return faulted(EngineFault::AbilityDefinition);
     };
     let before = spell.choices.clone();
-    spell.choices.modes.push(selected);
+    decide(&mut spell.choices);
     let context = super::context::Context::Spell {
         object,
         spell: &spell,

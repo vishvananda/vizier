@@ -822,6 +822,18 @@ fn append_x_cost(
         output.text("waterbend {X}");
         return Ok(());
     }
+    // "Exile X cards from your graveyard": one card for each of the X. A cast
+    // from the graveyard leaves its own card out, which the text does not say.
+    if let crate::AdditionalCostDefinition::ExileCardsFromYourGraveyard {
+        count: 1,
+        card_types,
+        exclude_source: _,
+    } = each
+        && card_types.is_empty()
+    {
+        output.text("exile X cards from your graveyard");
+        return Ok(());
+    }
     let crate::AdditionalCostDefinition::SacrificePermanents {
         predicate,
         count: 1,

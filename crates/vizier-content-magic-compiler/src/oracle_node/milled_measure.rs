@@ -48,11 +48,10 @@ pub(super) fn bind(scope: &mut Scope, operation: &ir::Operation, next: Option<&i
     };
     let mut reader = Reader::default();
     next.walk(&mut reader);
-    // "A spell from among them" reads the mill of another player. The
-    // measure is of a mill of the controller.
+    // "A spell from among them" reads the mill of any player. The measure
+    // is of a mill of the controller.
     let own = matches!(miller, ir::PlayerRef::AbilityController);
-    let reads = if own { reader.measure } else { reader.cards };
-    if !reads {
+    if !(reader.cards || own && reader.measure) {
         return;
     }
     let Some(made) = scope.emitter.current_block().last().cloned() else {
