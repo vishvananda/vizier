@@ -2374,13 +2374,7 @@ fn zone_objects(
     // remaining predicates at the instruction that uses them (608.2b–c).
     if let Some((set, rest)) = membership(filter) {
         let filter = zone_filter(lowering, scope, zone, kind, &rest)?;
-        let Objects::Set(set, maximum) = lower_objects(lowering, scope, set)? else {
-            return Err(lowering.refuse(
-                "ObjectSet",
-                set,
-                NodeCapability::Binding("set membership"),
-            ));
-        };
+        let (set, maximum) = lower_objects(lowering, scope, set)?.into_set(scope);
         let present = in_region(scope, set, maximum, RegionKind::Battlefield);
         return select_matching(lowering, scope, present, maximum, filter);
     }

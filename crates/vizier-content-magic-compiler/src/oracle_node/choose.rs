@@ -218,7 +218,11 @@ pub(super) fn pick(
         )
     })?;
     let domain = choose_domain::allowed(scope, domain, constraints);
-    let chosen = if constraints.at_random {
+    let chosen = if names_token(lowering, choice) {
+        // "That token" of a reflexive ability is one object, which leaves
+        // nothing to choose (rule 603.12).
+        domain
+    } else if constraints.at_random {
         choose_domain::draw_by(lowering, scope, choice.count, domain, amount, chooser)?
     } else if let Some(test) = constraints.test {
         choose_domain::select_tested(lowering, scope, chooser, domain, amount, test)?
@@ -226,6 +230,18 @@ pub(super) fn pick(
         select_counted(scope, chooser, domain, amount.register, amount.required)
     };
     Ok((chosen, amount.maximum, domain))
+}
+
+/// Whether the choice is of the one token that the reflexive ability names.
+fn names_token(lowering: &Lowering, choice: &Choice<'_>) -> bool {
+    matches!(choice.objects, ir::ObjectSet::Created(result)
+        if super::receipt_value::has_token(lowering, result.0))
+        && matches!(
+            choice.count,
+            ir::Count::AsManyAsCan(ir::Expr::Constant(1))
+                | ir::Count::Exactly(ir::Expr::Constant(1))
+        )
+        && choice.constraints.is_empty()
 }
 
 pub fn lower(

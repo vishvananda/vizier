@@ -82,14 +82,13 @@ pub(super) fn plan(
             if let Some(child) =
                 super::super::reflexive_creation::companion(engine.pack.catalog(), *ability)
             {
-                plan.mutations
-                    .extend(super::super::reflexive_creation::queue(
-                        engine,
-                        child,
-                        ObjectReference::Live(spell_object),
-                        spell.controller,
-                        captures,
-                    )?);
+                super::super::reflexive_creation::queue(
+                    engine,
+                    child,
+                    (ObjectReference::Live(spell_object), spell.controller),
+                    captures,
+                    &mut plan.mutations,
+                )?;
             }
             return Ok(true);
         }

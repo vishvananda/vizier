@@ -84,13 +84,16 @@ fn a_payment_and_its_reflexive_trigger_use_the_payment_stage() {
 }
 
 #[test]
-fn created_tokens_need_no_test() {
+fn a_created_token_is_visited_without_a_test() {
     let catalog = catalog(
         "Creature — Halfling Peasant",
         "When this creature enters, create a Food token. When you do, tap target creature.",
     );
     let (creator, child) = pair(&catalog);
-    assert!(program(&catalog, creator).iter().any(creates));
+    assert!(program(&catalog, creator).iter().any(|operation| matches!(
+        operation,
+        Operation::ForEach { operations, .. } if operations.iter().any(creates)
+    )));
     assert_eq!(child.targets.len(), 1);
 }
 

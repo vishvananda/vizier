@@ -3,11 +3,12 @@
 //! as its result only when a later instruction reads them.
 
 use oracle_ir_grammar::model::ir;
-use vizier_rules::{MAXIMUM_BOUNDED_ITEMS, Register};
+use vizier_rules::{MAXIMUM_BOUNDED_ITEMS, RegionKind, Register};
 
 use super::super::bindings::Scope;
 use super::super::context::{Lowered, Lowering, NodeCapability};
-use super::super::objects::Objects;
+use super::super::objects::{self, Objects};
+use super::super::receipt_value;
 
 /// The printed power and toughness of a token definition, and which of them
 /// the creating instruction gives instead.
@@ -65,12 +66,31 @@ pub(super) fn record(scope: &mut Scope, inputs: &[Register]) {
 pub(in crate::oracle_node) fn set(
     lowering: &mut Lowering,
     scope: &mut Scope,
-    objects: &ir::ObjectSet,
+    named: &ir::ObjectSet,
     receipt: u32,
 ) -> Lowered<Objects> {
+    if let Some(token) = receipt_value::token(lowering, scope, receipt) {
+        // "That token" of a reflexive ability, which can have left.
+        let (set, maximum) = Objects::One(token).into_set(scope);
+        let present = objects::in_region(scope, set, maximum, RegionKind::Battlefield);
+        return Ok(Objects::Set(present, maximum));
+    }
+    known(scope, receipt)
+        .map(|out| Objects::Set(out, MAXIMUM_BOUNDED_ITEMS))
+        .ok_or_else(|| {
+            lowering.refuse(
+                "ObjectSet",
+                named,
+                NodeCapability::Engine("no record of the created tokens of this instruction"),
+            )
+        })
+}
+
+/// The register of that set, when this program can read it.
+pub(in crate::oracle_node) fn known(scope: &mut Scope, receipt: u32) -> Option<Register> {
     // A creation in a branch, in a loop or of several proposals has no result
     // of its own. The objects that entered during it are its result.
-    let out = scope
+    scope
         .creations
         .get(&receipt)
         .and_then(|creation| {
@@ -87,15 +107,7 @@ pub(in crate::oracle_node) fn set(
                 .then(|| super::super::performed::entries(scope, receipt))
                 .flatten()
         })
-        .or_else(|| super::super::performed::conjured(scope, receipt));
-    out.map(|out| Objects::Set(out, MAXIMUM_BOUNDED_ITEMS))
-        .ok_or_else(|| {
-            lowering.refuse(
-                "ObjectSet",
-                objects,
-                NodeCapability::Engine("no record of the created tokens of this instruction"),
-            )
-        })
+        .or_else(|| super::super::performed::conjured(scope, receipt))
 }
 
 #[cfg(test)]

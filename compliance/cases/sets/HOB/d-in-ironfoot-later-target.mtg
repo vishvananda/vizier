@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.HOB.d-in-ironfoot-later-target";
+case = "The target is chosen only after the Axe was created";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Dáin Ironfoot"];
+covers = ["603.12", "115.1"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "9924c189-3c82-431a-b570-7805b2a406f0" as $dain { owner = A; zone = hand; }
+  card oracle "e110ee80-37af-4989-a5fb-95d51dc7f102" as $myr { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 5 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib3 { owner = B; } }
+}
+
+actions {
+  A cast $dain hold;
+  A pass priority; B pass priority;
+  A cast $myr hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $dain choice 0 = [$myr];
+  A pass priority; B pass priority;
+}

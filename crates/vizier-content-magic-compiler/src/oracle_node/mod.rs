@@ -819,6 +819,7 @@ mod tests_tests;
 mod together;
 #[cfg(test)]
 mod token_copy_tests;
+mod token_receipt;
 mod tokens;
 #[cfg(test)]
 mod tokens_tests;

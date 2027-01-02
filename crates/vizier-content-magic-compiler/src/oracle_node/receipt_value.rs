@@ -37,6 +37,8 @@ pub(super) enum Lifted {
 pub(super) struct Lifting {
     /// The result whose object the reflexive ability can read.
     result: Option<u32>,
+    /// The result is the creation of a token, which "that token" names.
+    pub(super) token: bool,
     /// The result of the creator's payment that chose its X.
     paid_x: Option<u32>,
     /// The payments whose paid amounts the ability can read.
@@ -68,6 +70,7 @@ impl Lifting {
     ) -> Self {
         Self {
             result,
+            token: false,
             paid_x,
             paid,
             repeated_mana: None,
@@ -124,6 +127,28 @@ pub(super) fn object(
     {
         return None;
     }
+    Some(
+        *lifting
+            .object
+            .get_or_insert_with(|| scope.emitter.parameter(ValueType::Object)),
+    )
+}
+
+/// Whether the reflexive ability triggered for the one token of `result`.
+pub(super) fn has_token(lowering: &Lowering, result: u32) -> bool {
+    lowering
+        .lifting
+        .as_ref()
+        .is_some_and(|lifting| lifting.token && lifting.result == Some(result))
+}
+
+/// The parameter for "that token", in a reflexive ability that triggered for
+/// one created token (rule 603.12).
+pub(super) fn token(lowering: &mut Lowering, scope: &mut Scope, result: u32) -> Option<Register> {
+    if !has_token(lowering, result) {
+        return None;
+    }
+    let lifting = lowering.lifting.as_mut()?;
     Some(
         *lifting
             .object
