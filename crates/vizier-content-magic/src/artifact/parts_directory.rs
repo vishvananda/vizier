@@ -11,6 +11,8 @@ use std::path::Path;
 
 use vizier_core::Hash256;
 
+use crate::CardDefId;
+
 use super::{
     Decoder, Descriptor, Encoder, FragmentInput, IndexEntry, LoadedMatchContent, MatchParts,
     PartsError, ProducedRelease, ReleaseRoot, ShardInput, codec, hash, load_match_content, prefix,
@@ -115,6 +117,16 @@ pub(super) fn load_cards(
     directory: &Path,
     oracle_ids: &BTreeSet<&str>,
 ) -> Result<LoadedMatchContent, PartsError> {
+    named_parts(directory, oracle_ids, load_match_content)
+}
+
+/// Reads the parts of named cards and gives them to `use_parts`, in the order of
+/// their prefixes and Oracle IDs.
+pub(super) fn named_parts<T>(
+    directory: &Path,
+    oracle_ids: &BTreeSet<&str>,
+    use_parts: impl FnOnce(MatchParts<'_>) -> Result<T, PartsError>,
+) -> Result<T, PartsError> {
     let head = read_head(directory)?;
     let prefixes = oracle_ids
         .iter()
@@ -150,7 +162,7 @@ pub(super) fn load_cards(
             bytes: &shard.index,
         })
         .collect::<Vec<_>>();
-    load_match_content(MatchParts {
+    use_parts(MatchParts {
         release: head.root,
         descriptor: &head.descriptor,
         core: &head.core,
@@ -158,6 +170,24 @@ pub(super) fn load_cards(
         shards: &inputs,
         fragments: &fragments,
     })
+}
+
+/// The definition and Oracle ID of each card of a release directory, in ID
+/// order.
+///
+/// # Errors
+/// Refuses a missing or changed part.
+pub fn release_cards(directory: &Path) -> Result<BTreeMap<CardDefId, String>, PartsError> {
+    let head = read_head(directory)?;
+    let mut cards = BTreeMap::new();
+    for (number, expected) in (0..=u8::MAX).zip(head.committed.shards) {
+        for (entry, _) in read_shard(directory, number, expected)?.rows {
+            if cards.insert(entry.id, entry.oracle).is_some() {
+                return Err(PartsError::InvalidIndex);
+            }
+        }
+    }
+    Ok(cards)
 }
 
 /// The root of the descriptor in a release directory.

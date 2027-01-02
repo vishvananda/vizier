@@ -3,6 +3,8 @@ use super::*;
 #[path = "player_view_addendum_tests.rs"]
 mod addendum;
 
+#[path = "player_view_cards_tests.rs"]
+mod cards;
 #[path = "player_view_combat_payment_tests.rs"]
 mod combat_payment;
 #[path = "player_view_companion_tests.rs"]

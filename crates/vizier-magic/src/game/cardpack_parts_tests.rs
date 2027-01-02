@@ -6,7 +6,7 @@ use std::sync::OnceLock;
 
 use vizier_content_magic::content_parts::{
     FragmentInput, MatchParts, PartsError, ProducedRelease, ReleaseRoot, ShardInput,
-    load_match_content, load_pack, produce_release, write_release_directory,
+    load_match_content, load_pack, match_file, produce_release, write_release_directory,
 };
 use vizier_content_magic::{CardDefId, LoadedCardPack, RulesTextCache};
 use vizier_core::{Hash256, MatchId, ObjectId, PlayerId};
@@ -530,17 +530,21 @@ fn a_match_pack_has_the_identity_of_its_release_and_cards() {
     let pack = match_pack(&roots());
     let (root, closure) = pack.match_content().expect("match identity");
     assert_eq!(root, release().parts.root);
-    assert_eq!(pack.canonical_hash(), closure.0);
+    assert_eq!(pack.pinned_hash(), closure.0);
     let mut more = roots();
     more.insert(named("Lightning Bolt"));
     let other = match_pack(&more);
-    assert_ne!(other.canonical_hash(), pack.canonical_hash());
+    assert_ne!(other.pinned_hash(), pack.pinned_hash());
+    // What a player view carries does not tell the declared cards apart.
+    assert_eq!(pack.canonical_hash(), root.0);
+    assert_eq!(other.canonical_hash(), root.0);
     assert!(
         super::test_support::supported_playtest_pack()
             .match_content()
             .is_none()
     );
     let game = engine(pack).expect("match game");
+    assert_eq!(game.state().header().cardpack_hash, closure.0);
     assert_eq!(
         crate::state::validate_pinned_content(game.state(), &other),
         Err(StateContentError::HeaderMismatch)
@@ -600,6 +604,17 @@ fn a_path_loads_the_same_pack_from_either_form() {
 
     let whole =
         CardPack::from_artifact(&std::fs::read(&slice).expect("fixture")).expect("whole pack");
+    let named = [MOUNTAIN, BOLT];
+    let file = match_file(&directory, &named).expect("match file");
+    let from_file = CardPack::from_content(&file).expect("the cards of a file");
+    let from_path = CardPack::load(&directory, Some(&named)).expect("the cards of a directory");
+    assert_eq!(from_file, from_path);
+    assert_eq!(from_file.pinned_hash(), from_path.pinned_hash());
+    let artifact = std::fs::read(&slice).expect("fixture");
+    assert_eq!(
+        CardPack::from_content(&artifact).expect("an artifact"),
+        whole
+    );
     for path in [&slice, &directory] {
         let loaded = CardPack::load(path, None).expect("every card");
         assert!(loaded == whole, "the pack of {}", path.display());

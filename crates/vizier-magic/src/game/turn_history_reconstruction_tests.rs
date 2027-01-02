@@ -81,6 +81,11 @@ fn assert_primitive_replay(engine: &MagicEngine, baseline: &MagicState) {
                     recipient.capture(transaction.state(), &batch.events, index);
                 }
                 let source = crate::game::rules_history_source_event::source_for_marker(
+                    (
+                        transaction.state(),
+                        engine.card_pack(),
+                        &engine.characteristic_rules,
+                    ),
                     &batch.events,
                     index,
                 )

@@ -15,7 +15,7 @@ pub fn validate_pinned_content(
     validate_pinned_content_with(
         state,
         pack.catalog(),
-        pack.canonical_hash(),
+        pack.pinned_hash(),
         pack.ruleset().hash(),
         |id| pack.physical_card(id).is_some(),
     )

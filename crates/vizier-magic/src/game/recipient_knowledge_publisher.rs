@@ -212,6 +212,17 @@ impl RecipientKnowledgePublisher {
                 }
             }
         }
+        for (viewer, records) in &mut records {
+            let memory = memories.get(viewer).ok_or(KnowledgeSourceError::Scope)?;
+            let current = replay
+                .engine()
+                .recipient_knowledge_export(*viewer, *memory.cursor(), Self::location)
+                .map_err(KnowledgeSourceError::Stream)?;
+            records.extend(memory.still_shown(&current));
+            if records.len() > crate::recipient::history::MAX_HISTORY_RECORDS {
+                return Err(KnowledgeSourceError::Bound);
+            }
+        }
         let next = replay
             .finish()
             .map_err(|_| KnowledgeSourceError::Position)?;

@@ -59,9 +59,16 @@ impl GraphHistoryDisclosure {
         let ObjectReference::Live(object) = reference else {
             return true;
         };
-        engine.rules_query().object(*object).is_some_and(|object| {
-            object.location == self.own_hand || !self.hidden.contains(&object.location)
-        })
+        engine
+            .rules_query()
+            .object(*object)
+            .is_some_and(|object| !self.conceals(object.location))
+    }
+
+    /// Whether history leaves out which cards are here: a library or another
+    /// player's hand, also when this recipient saw some of them.
+    fn conceals(&self, location: crate::state::ObjectLocation) -> bool {
+        location != self.own_hand && self.hidden.contains(&location)
     }
 }
 
@@ -225,6 +232,18 @@ impl RecipientHistoryBindings {
         projection: &mut ViewerProjection,
         event: &MagicEventKind,
     ) -> Result<HistoryBatch, HistorySourceError> {
+        let excess = super::turn_history::Excess::new();
+        self.capture_with_excess(engine, projection, (event, &excess))
+    }
+
+    /// As `capture_event`, with the excess damage that was read before the
+    /// event. The event itself does not keep it.
+    pub(in crate::game) fn capture_with_excess(
+        &mut self,
+        engine: &MagicEngine,
+        projection: &mut ViewerProjection,
+        (event, excess): (&MagicEventKind, &super::turn_history::Excess),
+    ) -> Result<HistoryBatch, HistorySourceError> {
         self.check_scope(engine, projection)?;
         if let MagicEventKind::DamageDealt(damage) = event {
             for assignment in &damage.assignments {
@@ -233,11 +252,11 @@ impl RecipientHistoryBindings {
                 }
             }
         }
-        let observed = super::turn_history::observations(
+        let observed = super::turn_history::observations_with_excess(
             &engine.state,
             engine.card_pack(),
             &engine.characteristic_rules,
-            event,
+            (event, excess),
         )
         .map_err(|_| HistorySourceError::Engine)?;
         self.bind_observations(engine, projection, observed)
@@ -307,8 +326,16 @@ impl RecipientHistoryBindings {
         ) {
             return Err(HistorySourceError::UnsupportedFlow);
         }
-        let source = super::rules_history_source_event::source_for_marker(events, index)
-            .ok_or(HistorySourceError::UnavailableEvidence)?;
+        let source = super::rules_history_source_event::source_for_marker(
+            (
+                &engine.state,
+                engine.card_pack(),
+                &engine.characteristic_rules,
+            ),
+            events,
+            index,
+        )
+        .ok_or(HistorySourceError::UnavailableEvidence)?;
         self.capture_event(engine, projection, &source.kind)
     }
 
@@ -334,7 +361,18 @@ impl RecipientHistoryBindings {
             // A simultaneous batch's private request order must not assign
             // public snapshot identities or order departure observations.
             let mut observed = Vec::new();
+            let disclosure = GraphHistoryDisclosure::new(engine, self.viewer);
             for transition in &batch.transitions {
+                // A card that was shown in another player's hand can leave it
+                // with a private snapshot. No fact names a card there, so
+                // nothing has to follow it.
+                if disclosure.conceals(transition.from.location)
+                    && engine
+                        .recipient_retained_state(self.viewer, transition.last_known.id)
+                        .is_none()
+                {
+                    continue;
+                }
                 if let Some(old) = projection.issued_handle(transition.old_object) {
                     if observed.len() >= MAX_HISTORY_RECORDS {
                         return Err(HistorySourceError::Bound);
@@ -491,11 +529,12 @@ impl RecipientHistoryBindings {
             }
         }
         // A move keeps its public characteristics without an identity the
-        // recipient was not shown.
+        // recipient was not shown, or that a view does not name.
         if let HistoryObservationKind::Moved { object, .. } = &mut disclosed.kind
-            && object
-                .as_ref()
-                .is_some_and(|object| !self.reference_visible(engine, object))
+            && object.as_ref().is_some_and(|object| {
+                !self.reference_visible(engine, object)
+                    || !GraphHistoryDisclosure::new(engine, self.viewer).visible(engine, object)
+            })
         {
             *object = None;
         }

@@ -3,7 +3,8 @@
 use std::path::Path;
 
 use vizier_content_magic::content_parts::{
-    PartsError, load_pack_cards, load_pack_with_reports, supported_playtest_pack,
+    PartsError, is_match_file, load_match_file, load_pack_cards, load_pack_with_reports,
+    supported_playtest_pack,
 };
 
 use super::{CardPack, CardPackError};
@@ -36,6 +37,19 @@ impl CardPack {
             }
             None => Self::from_validated_artifact(load_pack_with_reports(path).map_err(refusal)?)
                 .map(|(pack, _, _)| pack),
+        }
+    }
+
+    /// Loads a pack from bytes: a single artifact, or the content of one match
+    /// in the form of [`vizier_content_magic::content_parts::match_file`].
+    ///
+    /// # Errors
+    /// As [`Self::from_artifact`] and [`Self::from_parts`].
+    pub fn from_content(bytes: &[u8]) -> Result<Self, CardPackError> {
+        if is_match_file(bytes) {
+            Self::from_parts(load_match_file(bytes).map_err(refusal)?)
+        } else {
+            Self::from_artifact(bytes)
         }
     }
 }

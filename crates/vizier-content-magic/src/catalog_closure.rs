@@ -124,35 +124,61 @@ impl<'a> DefinitionClosurePlanner<'a> {
         if roots.len() > catalog.cards.len() {
             return Err(ClosureError::Capacity);
         }
-        let mut pending = Vec::new();
-        let mut rows = BTreeSet::new();
-        let mut add = |row| {
-            if rows.insert(row) {
-                pending.push(row);
-            }
-        };
-        for &root in roots {
-            add(DefinitionRow::Card(root));
-        }
-        for &program in &self.inherent_programs {
-            add(DefinitionRow::Program(program));
-        }
-        for token in &catalog.tokens {
-            add(DefinitionRow::Token(token.id));
-        }
-        for &dungeon in catalog.dungeons.keys() {
-            add(DefinitionRow::Card(dungeon));
-        }
+        let mut seeds: Vec<_> = roots.iter().copied().map(DefinitionRow::Card).collect();
+        seeds.extend(
+            self.inherent_programs
+                .iter()
+                .copied()
+                .map(DefinitionRow::Program),
+        );
+        seeds.extend(
+            catalog
+                .tokens
+                .iter()
+                .map(|token| DefinitionRow::Token(token.id)),
+        );
+        seeds.extend(catalog.dungeons.keys().copied().map(DefinitionRow::Card));
         // A game gives each basic land type the mana ability of the card with
         // that name, whether or not a deck holds the card.
-        for land in crate::BasicLandType::ALL {
-            if let Some(card) = catalog.id_for_name(land.oracle_name()) {
-                add(DefinitionRow::Card(card));
+        seeds.extend(
+            crate::BasicLandType::ALL
+                .into_iter()
+                .filter_map(|land| catalog.id_for_name(land.oracle_name()))
+                .map(DefinitionRow::Card),
+        );
+        Ok(DefinitionClosure {
+            catalog: catalog.canonical_hash(),
+            rows: self.reach(seeds, &BTreeSet::new())?,
+        })
+    }
+
+    /// The rows that one card adds to a closure which already holds `known`.
+    /// # Errors
+    /// Refuses a missing dependency.
+    pub(crate) fn added_by(
+        &self,
+        card: CardDefId,
+        known: &DefinitionClosure,
+    ) -> Result<BTreeSet<DefinitionRow>, ClosureError> {
+        self.reach(vec![DefinitionRow::Card(card)], &known.rows)
+    }
+
+    fn reach(
+        &self,
+        seeds: Vec<DefinitionRow>,
+        known: &BTreeSet<DefinitionRow>,
+    ) -> Result<BTreeSet<DefinitionRow>, ClosureError> {
+        let catalog = self.catalog;
+        let mut pending = Vec::new();
+        let mut rows = BTreeSet::new();
+        for seed in seeds {
+            if !known.contains(&seed) && rows.insert(seed) {
+                pending.push(seed);
             }
         }
         while let Some(row) = pending.pop() {
             let mut add = |dependency| {
-                if rows.insert(dependency) {
+                if !known.contains(&dependency) && rows.insert(dependency) {
                     pending.push(dependency);
                 }
             };
@@ -179,10 +205,7 @@ impl<'a> DefinitionClosurePlanner<'a> {
             }
             dependencies(catalog, row, &mut add)?;
         }
-        Ok(DefinitionClosure {
-            catalog: catalog.canonical_hash(),
-            rows,
-        })
+        Ok(rows)
     }
 }
 

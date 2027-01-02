@@ -245,6 +245,11 @@ fn native_checkpoints_refuse_missing_required_snapshot_disclosure_atomically() {
 #[test]
 fn marker_source_uses_ancestry_and_rejects_forward_or_wrong_rule_links() {
     let (engine, _) = death();
+    let content: (_, _, &crate::state::CharacteristicRules) = (
+        &engine.state,
+        engine.card_pack(),
+        &engine.characteristic_rules,
+    );
     let mut events = engine.batches.last().unwrap().events.clone();
     let index = events
         .iter()
@@ -256,22 +261,36 @@ fn marker_source_uses_ancestry_and_rejects_forward_or_wrong_rule_links() {
             )
         })
         .unwrap();
-    let source = super::rules_history_source_event::source_for_marker(&events, index).unwrap();
+    let source =
+        super::rules_history_source_event::source_for_marker(content, &events, index).unwrap();
     assert!(matches!(source.kind, MagicEventKind::ZoneChanged(_)));
     assert!(source.sequence < events[index].sequence);
     let original = events[index].provenance.clone();
     events[index].provenance.parent = Some(events[index].sequence);
-    assert!(super::rules_history_source_event::source_for_marker(&events, index).is_none());
+    assert!(
+        super::rules_history_source_event::source_for_marker(content, &events, index).is_none()
+    );
     events[index].provenance = original;
     events[index].provenance.source = RulesSource::Rule(RuleTag(999));
-    assert!(super::rules_history_source_event::source_for_marker(&events, index).is_none());
+    assert!(
+        super::rules_history_source_event::source_for_marker(content, &events, index).is_none()
+    );
 }
 
-/// A marker finds its source only when the source is known to record history,
-/// so the two lists of keyword actions must agree.
+/// A pack whose cards ask about each action, so that history keeps them all.
 #[test]
 fn each_keyword_action_that_history_keeps_is_the_source_of_its_marker() {
-    let (engine, _) = death();
+    let (engine, ..) = setup_battlefield_with_pack(
+        MatchId(*b"history-actions1"),
+        super::test_support::supported_playtest_pack(),
+        &[],
+        &[],
+    );
+    let content: (_, _, &crate::state::CharacteristicRules) = (
+        &engine.state,
+        engine.card_pack(),
+        &engine.characteristic_rules,
+    );
     for action in (0..=u32::from(u8::MAX)).filter_map(PerformedKeywordAction::from_tag) {
         for amount in [1, 6] {
             let event = MagicEventKind::KeywordActionPerformed {
@@ -287,7 +306,7 @@ fn each_keyword_action_that_history_keeps_is_the_source_of_its_marker() {
             super::event_tallies::die_rolls(&engine.state, &event, &mut kept);
             assert_eq!(
                 !kept.is_empty(),
-                super::rules_history_source_event::records_history(&event),
+                super::rules_history_source_event::records_history(content, &event),
                 "{action:?} {amount}"
             );
         }

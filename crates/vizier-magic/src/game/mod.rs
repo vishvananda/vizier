@@ -279,6 +279,7 @@ mod infect_tests;
 mod initiative;
 #[cfg(test)]
 mod initiative_tests;
+mod journal_window;
 mod land_animation;
 mod life_paid_mana;
 mod live_rules;

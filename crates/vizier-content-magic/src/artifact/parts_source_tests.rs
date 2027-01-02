@@ -5,20 +5,20 @@ use std::path::{Path, PathBuf};
 
 use super::*;
 
-const MOUNTAIN: &str = "a3fb7228-e76b-4e96-a40e-20b5fed75685";
-const BOLT: &str = "4457ed35-7c10-48c8-9776-456485fdf070";
-const WARDEN: &str = "f3fad295-1af2-4ecc-8546-b121ad6be27b";
-const NOT_RELEASED: &str = "ffffffff-0000-4000-8000-00000000dead";
+pub(super) const MOUNTAIN: &str = "a3fb7228-e76b-4e96-a40e-20b5fed75685";
+pub(super) const BOLT: &str = "4457ed35-7c10-48c8-9776-456485fdf070";
+pub(super) const WARDEN: &str = "f3fad295-1af2-4ecc-8546-b121ad6be27b";
+pub(super) const NOT_RELEASED: &str = "ffffffff-0000-4000-8000-00000000dead";
 
 fn slice() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/cardpacks/vertical-slice.vzc")
 }
 
 /// The release directory of the vertical slice, in a folder of one test.
-struct Directory(PathBuf);
+pub(super) struct Directory(pub(super) PathBuf);
 
 impl Directory {
-    fn new(test: &str) -> Self {
+    pub(super) fn new(test: &str) -> Self {
         let path =
             std::env::temp_dir().join(format!("vizier-pack-source-{test}-{}", std::process::id()));
         let release = produce_release(&load_pack(&slice()).unwrap()).unwrap();

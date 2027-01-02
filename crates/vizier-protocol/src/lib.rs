@@ -20,7 +20,10 @@ mod player_view_contract;
 mod player_view_history;
 #[path = "../../vizier-client-protocol/src/public_mtg.rs"]
 mod public_mtg;
+mod view_cards;
 pub use public_mtg::{BOOLEAN_FALSE_CARD_NAME, BOOLEAN_TRUE_CARD_NAME};
+
+pub use view_cards::{ViewCards, view_cards};
 
 pub use player_view::{decode_player_view_client, decode_player_view_client_at_delivery};
 pub use player_view_contract::{

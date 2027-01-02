@@ -96,6 +96,70 @@ fn source_retains_no_journal_and_empty_commits_do_not_count_as_evidence() {
     );
 }
 
+/// The opponent saw the card in the hand, but its last known information
+/// there stays with its owner. The history goes on, as it never named it.
+#[test]
+fn a_card_shown_in_a_hand_can_leave_it() {
+    use crate::state::{
+        Duration, KnowledgeGrantId, KnowledgeMask, ObjectKnowledgeGrant, ObjectRole,
+        RegionPlacement, ZoneChangeRequest, ZoneKind,
+    };
+    let (mut engine, _, _) = initial();
+    let mut driver = Driver::new();
+    let mut commit = |engine: &mut MagicEngine, event| {
+        let meta = driver.meta(engine, PlayerId(1));
+        let outcome = engine.commit(meta, RulesSource::Rule(RuleTag(998)), vec![event]);
+        assert!(matches!(outcome, MagicOutcome::Committed(_)), "{outcome:?}");
+        driver.next_command += 1;
+    };
+    let game = engine.state.active_game_id();
+    let card = engine.objects_in(engine.location(ZoneKind::Hand, Some(PlayerId(1))))[0];
+    let reveal = MagicEventKind::ObjectKnowledgeGranted {
+        observation: None,
+        game,
+        viewer: PlayerId(2),
+        grants: vec![ObjectKnowledgeGrant {
+            id: KnowledgeGrantId(engine.state.next_event.0 + 1),
+            game,
+            object: card,
+            // Less than the whole record, which then stays with its owner.
+            facts: KnowledgeMask(
+                KnowledgeMask::EXISTENCE.0
+                    | KnowledgeMask::DEFINITION.0
+                    | KnowledgeMask::CHARACTERISTICS.0,
+            ),
+            source: RulesSource::Rule(RuleTag(998)),
+            created_at: engine.state.next_timestamp,
+            duration: Duration::Permanent,
+        }],
+    };
+    commit(&mut engine, reveal);
+    let mut projection = ViewerProjection::for_player_view(PlayerId(2), 9);
+    let _ = engine.project_with(&mut projection);
+    assert!(projection.issued_handle(card).is_some());
+    let mut publisher =
+        RecipientHistoryPublisher::from_native_checkpoint(&engine, &mut projection).unwrap();
+
+    let played = engine
+        .zone_batch(&[ZoneChangeRequest::move_to(
+            card,
+            game,
+            engine.location(ZoneKind::Graveyard, Some(PlayerId(1))),
+            RegionPlacement::Top,
+            ObjectRole::ZoneCard,
+        )])
+        .unwrap();
+    let snapshot = played.transitions[0].last_known.id;
+    commit(&mut engine, MagicEventKind::ZoneChanged(played));
+    assert!(
+        engine
+            .recipient_retained_state(PlayerId(2), snapshot)
+            .is_none()
+    );
+    publisher.capture_to(&engine, &mut projection).unwrap();
+    assert_eq!(publisher.replay.state, engine.state);
+}
+
 #[test]
 fn gaps_rollbacks_bad_hashes_and_tail_bounds_leave_the_source_unchanged() {
     let (base, publisher, projection) = initial();

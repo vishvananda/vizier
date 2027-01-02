@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package vizier.mtg.v2;
 
+import "vizier/core/v1/core.proto";
+
 // Open, registry-backed identifiers use distinct wrapper messages so values
 // from different semantic domains cannot be exchanged accidentally.
 message GameInstanceId { uint32 value = 1; }
@@ -52,6 +54,15 @@ message PriorityGrantId { uint64 value = 1; }
 message RecordSchemaId { uint32 value = 1; }
 message ReplacementClassId { uint32 value = 1; }
 message RuleTag { uint32 value = 1; }
+
+// An object or what was last known of it. Player envelopes carry handles of
+// the view here, never identities of the engine.
+message ObjectReference {
+  oneof kind {
+    vizier.core.v1.ObjectId live = 1;
+    LastKnownId last_known = 2;
+  }
+}
 
 // One move of an object as the rules history keeps it: the public
 // characteristics of one end of the move.

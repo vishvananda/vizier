@@ -12,14 +12,22 @@ use vizier_rules::{Ruleset, VerificationReport};
 mod codec;
 #[path = "parts_directory.rs"]
 mod directory;
+#[path = "parts_file.rs"]
+mod file;
 #[path = "parts_loader.rs"]
 mod loader;
+#[path = "parts_owners.rs"]
+mod owners;
 #[path = "parts_producer.rs"]
 mod producer;
 #[path = "parts_source.rs"]
 mod source;
-pub use directory::{read_release_directory, release_files, write_release_directory};
+pub use directory::{
+    read_release_directory, release_cards, release_files, write_release_directory,
+};
+pub use file::{is_match_file, load_match_file, match_file, match_file_head};
 pub use loader::{check_release, load_match_content, prove_release, reassemble_release};
+pub use owners::{RowOwners, row_owners};
 pub use producer::produce_release;
 pub use source::{
     load_pack, load_pack_cards, load_pack_with_reports, pack_identity, select_pack_cards,
@@ -202,6 +210,9 @@ fn section<'a>(decoder: &mut Decoder<'a>) -> Result<&'a [u8], PartsError> {
     Ok(decoder.raw(length)?)
 }
 
+#[cfg(test)]
+#[path = "parts_file_tests.rs"]
+mod file_tests;
 #[cfg(test)]
 #[path = "parts_source_tests.rs"]
 mod source_tests;

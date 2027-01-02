@@ -1,6 +1,6 @@
 use super::{HistorySourceError, MagicEngine, RecipientHistoryBindings, ViewerProjection};
 use crate::game::test_support::{BEARS, CARDS, setup_battlefield_with_pack};
-use crate::recipient::history::{HistoryStart, MAX_HISTORY_RECORDS};
+use crate::recipient::history::{HistoryRecord, HistoryStart, MAX_HISTORY_RECORDS};
 use crate::state::{
     CommittedBatch, MagicEventKind, ObjectRole, RegionPlacement, ZoneChangeRequest, ZoneKind,
 };
@@ -165,6 +165,63 @@ fn private_work_history_does_not_describe_the_issued_committed_view() {
                 .any(|fact| matches!(fact.kind, crate::state::HistoryFactKind::Died { .. }))
         );
     }
+}
+
+/// The event keeps the damage, not its excess, which is read before it (rule
+/// 120.10). A board that forgets it cannot agree with the history kept.
+#[test]
+fn a_capture_reads_the_excess_of_damage_as_the_engine_did() {
+    use crate::state::{
+        DamageEvent, DamageRecipient, DamageSourceAssignment, GameInt, Happening,
+        HistoryObservationKind, ObjectReference,
+    };
+    const COUNTER: &str = r#"{"oracle_id":"00000000-0000-4000-8000-000000004473","name":"Generic Excess Counter","layout":"normal","type_line":"Creature","oracle_text":"Whenever this creature deals damage to a creature, if that creature was dealt excess damage this turn, that creature's controller sacrifices a noncreature, nonland permanent.","power":"1","toughness":"4"}"#;
+    let pack = CardPack::from_json_lines(&format!("{CARDS}\n{COUNTER}")).unwrap();
+    assert!(pack.records_excess_amounts());
+    let (mut engine, _, driver, _, bears) =
+        setup_battlefield_with_pack(MatchId(*b"hist-excess-0001"), pack, &[], &[BEARS]);
+    let base = engine.clone();
+    let damage = DamageEvent {
+        results: Vec::new(),
+        assignments: vec![DamageSourceAssignment {
+            source: ObjectReference::Live(bears[0]),
+            combat: false,
+            deathtouch: false,
+            infect: None,
+            recipients: vec![DamageRecipient::Object {
+                object: bears[0],
+                amount: GameInt::new(5),
+            }],
+            exceptions: crate::state::DamageExceptions::default(),
+        }],
+        prevention: Vec::new(),
+    };
+    let outcome = engine.commit(
+        driver.meta(&engine, PlayerId(1)),
+        crate::state::RulesSource::Rule(crate::state::RuleTag(998)),
+        vec![MagicEventKind::DamageDealt(damage)],
+    );
+    assert!(matches!(outcome, MagicOutcome::Committed(_)), "{outcome:?}");
+    let (mut bindings, mut projection) = source(&base);
+    let captured = bindings
+        .capture_committed_batch(&base, &mut projection, engine.batches.last().unwrap())
+        .unwrap();
+    let excess = captured
+        .records
+        .iter()
+        .filter_map(|record| match record {
+            HistoryRecord::Observed(observed) => Some(&observed.kind),
+            HistoryRecord::FlowOpened(_) => None,
+        })
+        .filter_map(|kind| match kind {
+            HistoryObservationKind::Happened {
+                happening: Happening::ExcessDamaged(amount),
+                ..
+            } => Some(*amount),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(excess, [3]);
 }
 
 #[test]

@@ -3,7 +3,8 @@
 use std::collections::BTreeMap;
 
 use super::knowledge::{
-    HiddenLineage, KnowledgeChange, KnowledgeError, ZoneKnowledge, apply_unordered,
+    HiddenLineage, KnowledgeChange, KnowledgeError, ZoneKnowledge, ZoneKnowledgeRecord,
+    apply_unordered,
 };
 use super::{CursorError, CursorUpdate, ObservationCursor, ObservationHeader};
 use crate::SemanticLocation;
@@ -243,6 +244,47 @@ impl RecipientKnowledge {
             })
     }
 
+    /// The records that add to this memory what `current` still shows and it
+    /// lost: a move whose place nobody saw drops every known position, also
+    /// that of a card the recipient may still look at. Known positions come
+    /// first, because each of them already counts as a member.
+    #[must_use]
+    pub fn still_shown(&self, current: &Self) -> Vec<KnowledgeRecord> {
+        let mut records = Vec::new();
+        for (owner, library, hand, _) in current.zones() {
+            let (Some(kept), Some(kept_hand)) =
+                (self.libraries.get(&owner), self.hands.get(&owner))
+            else {
+                continue;
+            };
+            let (shown, kept) = (library.record(), kept.record());
+            let library = |change| KnowledgeRecord::Library { owner, change };
+            records.extend(
+                shown
+                    .positions
+                    .iter()
+                    .filter(|(position, _)| !kept.positions.contains_key(position))
+                    .map(|(&position, &definition)| {
+                        library(KnowledgeChange::Position {
+                            position,
+                            definition,
+                        })
+                    }),
+            );
+            records.extend(missing_members(kept, shown).map(library));
+            records.extend(
+                missing_members(kept_hand.zone.record(), hand.record()).map(|change| {
+                    KnowledgeRecord::Hand {
+                        owner,
+                        change,
+                        library: None,
+                    }
+                }),
+            );
+        }
+        records
+    }
+
     /// Applies one batch after checking it against the cursor. Returns false for
     /// an exact duplicate. A hand entry pairs only with the library withdrawal
     /// directly before it: a drawn card whose position was known enters
@@ -369,6 +411,20 @@ impl RecipientKnowledge {
         }
         Ok(())
     }
+}
+
+fn missing_members<'a>(
+    kept: &'a ZoneKnowledgeRecord,
+    shown: &'a ZoneKnowledgeRecord,
+) -> impl Iterator<Item = KnowledgeChange> + 'a {
+    shown
+        .minimum
+        .iter()
+        .filter(|(definition, count)| kept.minimum.get(definition).copied().unwrap_or(0) < **count)
+        .map(|(&definition, &minimum)| KnowledgeChange::Membership {
+            definition,
+            minimum,
+        })
 }
 
 #[cfg(test)]
