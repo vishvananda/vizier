@@ -3,8 +3,7 @@
 //! that the engine reads from its source while it is on the battlefield.
 //!
 //! An act has an owner only where the engine asks one place whether it can
-//! happen. A search, a sacrifice, a counter and a life payment have many
-//! places. The other acts keep the refusal of their rule.
+//! happen. A sacrifice, a counter and a life payment have many places. The other acts keep the refusal of their rule.
 
 #![forbid(clippy::wildcard_enum_match_arm)]
 
@@ -197,6 +196,7 @@ pub(super) fn player_act(
         ir::PlayerAction::LoseGame { reason: None } => Named::Act(ProhibitedAct::LoseGame),
         ir::PlayerAction::WinGame => Named::Act(ProhibitedAct::WinGame),
         ir::PlayerAction::Draw => Named::Act(ProhibitedAct::Draw),
+        ir::PlayerAction::SearchLibraries => Named::Act(ProhibitedAct::SearchLibraries),
         ir::PlayerAction::ReceiveCounters(None) => Named::Act(ProhibitedAct::GetCounters),
         ir::PlayerAction::ReceiveCounters(Some(kind))
             if vocabulary::resolved_counter(kind) == Some(crate::CounterKind::Poison) =>
@@ -221,7 +221,6 @@ pub(super) fn player_act(
         },
         ir::PlayerAction::GainLife
         | ir::PlayerAction::LoseGame { reason: Some(_) }
-        | ir::PlayerAction::SearchLibraries
         | ir::PlayerAction::BecomeMonarch
         | ir::PlayerAction::ReceiveCounters(Some(_))
         | ir::PlayerAction::AttackWith(..)

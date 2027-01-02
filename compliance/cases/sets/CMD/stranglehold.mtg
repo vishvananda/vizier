@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMD.stranglehold";
+case = "An opponent of the controller finds no card with a tutor";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Stranglehold"];
+covers = ["701.23a", "101.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {  };
+  card oracle "b66c6e3a-daed-43a3-95d6-4f9d6223bbf1" as $hold { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "82004860-e589-4e38-8d61-8c0210e4ea39" as $tutor { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $wanted; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+  }
+}
+
+actions {
+  A cast $tutor;
+}

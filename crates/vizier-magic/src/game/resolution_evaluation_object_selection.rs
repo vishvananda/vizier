@@ -155,6 +155,10 @@ pub(in crate::game) fn choice(
         .then(|| super::optional_equipment::host(engine, object))
         .flatten();
     let mut candidates = request.candidates.clone();
+    if request.search {
+        let query = engine.rules_query();
+        crate::game::library_search_act::restrict(query, request.player, &mut candidates);
+    }
     if let Some(host) = host {
         let query = engine.rules_query();
         candidates.retain(|equipment| query.can_attach_equipment(*equipment, host));
@@ -605,7 +609,8 @@ fn searched_event(
     (request.search
         && request.library_owner == Some(request.player)
         && engine.rules_query().player_is_playing(request.player))
-    .then(|| crate::game::library_search_act::performed(engine, request.player))
+    .then(|| crate::game::library_search_act::performed(engine.rules_query(), request.player))
+    .flatten()
 }
 
 /// Whether an answer meets the condition that the selection puts on the

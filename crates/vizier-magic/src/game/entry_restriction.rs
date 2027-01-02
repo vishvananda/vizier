@@ -506,6 +506,7 @@ const fn entry_act(act: ProhibitedAct) -> Option<(bool, bool, bool)> {
         | ProhibitedAct::GetCounters(_)
         | ProhibitedAct::GetPoisonCounters(_)
         | ProhibitedAct::Draw(_)
+        | ProhibitedAct::SearchLibraries(_)
         | ProhibitedAct::MadeToSacrifice(_)
         | ProhibitedAct::MadeToDiscard(_)
         | ProhibitedAct::PayLifeForSpell(_)

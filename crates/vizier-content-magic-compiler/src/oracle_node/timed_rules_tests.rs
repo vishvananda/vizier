@@ -74,16 +74,19 @@ fn two_prohibitions_of_one_effect_stay_two_rules() {
 }
 
 #[test]
-fn a_rule_without_one_engine_place_names_its_gap() {
-    let (_, error, _) = compile(
+fn a_search_prohibition_of_a_turn_is_one_rule() {
+    let (_, error, contributions) = compile(
         "Shadow of Doubt",
         "Instant",
         "{U/B}{U/B}",
         "Players can't search libraries this turn.\nDraw a card.",
     );
     assert!(
-        error.contains("library search has no single place"),
-        "{error}"
+        matches!(
+            contributions.as_slice(),
+            [PlayerRuleContribution::Restriction(_)]
+        ),
+        "{error} {contributions:?}"
     );
 }
 
