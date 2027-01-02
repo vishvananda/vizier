@@ -47,7 +47,7 @@ mod tests {
             rule: vizier_content_magic::RetargetRule::from_operand(0).expect("retarget rule"),
             named: None,
         });
-        assert!(decode(saved.clone()).is_ok());
+        assert!(decode(saved).is_ok());
         saved.rule = i64::MAX;
         assert!(decode(saved).is_err());
     }
