@@ -148,6 +148,7 @@ pub(in crate::game) fn action(value: ActionKind) -> bool {
         | ActionKind::ReorderLibraryObjects | ActionKind::MillAllThenReturnEvenCreature
         | ActionKind::OfferCraftedCreatureAttacking | ActionKind::WinGame | ActionKind::ExchangeControl
         | ActionKind::PassControl | ActionKind::SkipTurnPart | ActionKind::AddTurnPhases | ActionKind::EndTheTurn
+        | ActionKind::EndCombatPhase
         | ActionKind::RegisterTopExilePlayGrant | ActionKind::ExileResolvingSpell
         | ActionKind::PutResolvingSpellOnLibraryBottom | ActionKind::ShuffleResolvingSpellIntoLibrary
         | ActionKind::ExileResolvingSpellWithCounters | ActionKind::ElectEntryCost

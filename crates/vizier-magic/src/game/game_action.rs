@@ -46,6 +46,9 @@ pub(super) fn plan(
     if matches!(action, CoreActionEffect::EndTheTurn) {
         return super::turn_end::plan(engine, source, sink);
     }
+    if matches!(action, CoreActionEffect::EndCombatPhase) {
+        return super::turn_end::plan_combat(engine, source, sink);
+    }
     if let CoreActionEffect::ExchangeControl { objects } = action {
         return exchange_control(query, source, objects, sink);
     }

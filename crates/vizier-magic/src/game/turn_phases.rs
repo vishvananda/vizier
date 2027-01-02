@@ -415,7 +415,7 @@ impl MagicEngine {
 
     /// Ends the current phase and starts the next one. `skipped_draw` uses the
     /// pending skip of the draw step that this transition passes over.
-    pub(super) fn leave_phase(
+    pub(in crate::game) fn leave_phase(
         &mut self,
         meta: MagicCommandMeta,
         normal: PhaseKind,

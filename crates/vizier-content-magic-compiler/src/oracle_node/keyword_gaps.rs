@@ -11,7 +11,6 @@ pub(super) fn gap(action: &ir::KeywordAction) -> NodeCapability {
     NodeCapability::Engine(match action {
         // Rule 724.2: the procedure that ends the turn, but to the next
         // phase.
-        A::EndCombat => "no procedure that ends the combat phase",
         A::TapOrUntap { .. } => "no mandatory choice to tap or untap",
         A::OpenAttraction { .. } => "no counted opening of Attractions",
         A::VisitAttractions => "no roll to visit as an instruction",
@@ -75,6 +74,7 @@ pub(super) fn gap(action: &ir::KeywordAction) -> NodeCapability {
         | A::LoseGame
         | A::TakeExtraTurnAfterNext
         | A::EndTheTurn
+        | A::EndCombat
         | A::WinGame
         | A::RemoveFromCombat { .. }
         | A::RemoveFromCombatUnblocking { .. }

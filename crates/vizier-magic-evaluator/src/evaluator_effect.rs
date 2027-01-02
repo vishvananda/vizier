@@ -712,6 +712,8 @@ pub enum CoreActionEffect {
     },
     /// CR 724.1.
     EndTheTurn,
+    /// Rule 724.2.
+    EndCombatPhase,
     /// The two permanents whose controllers change places (CR 701.12b).
     ExchangeControl {
         objects: Vec<ObjectReference>,

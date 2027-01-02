@@ -411,6 +411,7 @@ pub(super) fn plan(
         }
         CoreActionEffect::WinGame { .. }
         | CoreActionEffect::EndTheTurn
+        | CoreActionEffect::EndCombatPhase
         | CoreActionEffect::GrantExtraTurn { .. }
         | CoreActionEffect::GrantExtraTurnAfterNext { .. }
         | CoreActionEffect::ControlPlayer { .. }

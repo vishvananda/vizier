@@ -929,6 +929,7 @@ const CORE_HASH_EXCLUDED_ACTIONS: &[vizier_rules::ActionKind] = &[
     vizier_rules::ActionKind::CopyResolvingSpell,
     vizier_rules::ActionKind::DemonstrateCopy,
     vizier_rules::ActionKind::EndTheTurn,
+    vizier_rules::ActionKind::EndCombatPhase,
     vizier_rules::ActionKind::AttachedEntry,
     vizier_rules::ActionKind::AttachedEntryAmongSet,
     vizier_rules::ActionKind::AttachAsTurnedFaceUp,
