@@ -15,7 +15,7 @@ pub(super) fn limit(engine: &MagicEngine, ability: &super::context::Context<'_>)
             || engine
                 .in_flight
                 .as_ref()
-                .is_some_and(|cursor| cursor.subject.object() == ability.object))
+                .is_some_and(|cursor| cursor.subject.object_opt() == Some(ability.object)))
     {
         return Some(request.limit);
     }

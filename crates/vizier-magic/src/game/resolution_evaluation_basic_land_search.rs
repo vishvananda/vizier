@@ -26,7 +26,7 @@ pub(in crate::game) fn current_choice(
     object: ObjectId,
 ) -> Option<(vizier_core::PlayerId, Vec<ObjectId>)> {
     let cursor = engine.in_flight.as_ref()?;
-    if cursor.subject.object() != object {
+    if cursor.subject.object_opt() != Some(object) {
         return None;
     }
     let EvaluationRequest::BasicLandSearch(request) =

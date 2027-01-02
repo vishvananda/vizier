@@ -444,7 +444,7 @@ fn restore_draw_cast(
         .get(&source.source)
         .ok_or(Error::InvalidObservation)?;
     let subject = restore_subject(engine, graph, bindings, choice.subject)?;
-    if subject.object() != object
+    if subject.object_opt() != Some(object)
         || !matches!(
             choice.subject,
             SemanticPendingSubject::ResolutionSpell(_)

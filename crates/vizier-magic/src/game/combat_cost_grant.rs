@@ -166,7 +166,7 @@ pub(super) fn has_freerunning(
     let caster = engine
         .in_flight
         .as_ref()
-        .filter(|cursor| cursor.subject.object() == object)
+        .filter(|cursor| cursor.subject.object_opt() == Some(object))
         .map(|cursor| cursor.meta.player)
         .or_else(|| engine.priority_holder());
     caster.is_some_and(|player| {
