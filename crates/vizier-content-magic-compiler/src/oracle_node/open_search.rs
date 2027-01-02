@@ -86,8 +86,7 @@ pub(super) fn lower(
         card_sets::searched_by_controller(scope, result.0);
     }
     if zones.is_some() {
-        let include = library_included(scope, asked);
-        card_sets::searched_library(scope, result.0, include);
+        card_sets::searched_library(scope, result.0, asked);
     }
     Ok(1)
 }

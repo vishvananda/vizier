@@ -151,6 +151,11 @@ pub(super) fn read(query: RulesQuery<'_>, player: PlayerId, fact: PlayerFact) ->
                 &query.player(player)?.designations,
             ));
         }
+        PlayerFact::MaySearchLibraries => {
+            return Some(i64::from(super::library_search_act::may_search(
+                query, player,
+            )));
+        }
         PlayerFact::MayPlaneswalk => {
             return Some(i64::from(super::variant_deck::may_planeswalk(
                 query, player,
