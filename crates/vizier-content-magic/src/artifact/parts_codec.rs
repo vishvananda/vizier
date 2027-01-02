@@ -81,6 +81,15 @@ pub(super) fn core(value: &Core) -> Result<Vec<u8>, PartsError> {
     super::super::catalog::encode_registries(&mut encoder, &value.catalog.registries)?;
     encoder.bytes(&super::super::ruleset::encode(&value.ruleset)?)?;
     encoder.bytes(&rows::encode(&value.catalog)?)?;
+    let names = value
+        .catalog
+        .card_name_shapes
+        .as_ref()
+        .ok_or(PartsError::MissingCardNameTable)?;
+    encoder.u32(u32::try_from(names.entries().len()).map_err(|_| PartsError::LimitExceeded)?);
+    for &entry in names.entries() {
+        encoder.u16(entry);
+    }
     let bytes = encoder.finish();
     if bytes.len() > super::super::codec::MAX_SECTION_BYTES {
         return Err(PartsError::LimitExceeded);
@@ -101,7 +110,19 @@ pub(super) fn decode_core(bytes: &[u8], expected: Hash256) -> Result<Core, Parts
     let flags = decode_flags(&mut decoder)?;
     let registries = super::super::catalog::decode_registries(&mut decoder)?;
     let ruleset = super::super::ruleset::decode(section(&mut decoder)?)?;
-    let catalog = rows::decode(section(&mut decoder)?, &registries, &bounds)?;
+    let mut catalog = rows::decode(section(&mut decoder)?, &registries, &bounds)?;
+    if decoder.remaining() == 0 {
+        return Err(PartsError::MissingCardNameTable);
+    }
+    let count = registries.card_names.entries().len();
+    if usize::try_from(decoder.u32()?).ok() != Some(count) {
+        return Err(PartsError::InvalidFormat);
+    }
+    let mut names = Vec::with_capacity(count);
+    for _ in 0..count {
+        names.push(decoder.u16()?);
+    }
+    catalog.card_name_shapes = Some(crate::card_name_shapes::CardNameShapes::from_entries(names));
     decoder.finish()?;
     if ruleset.hash() != manifest.ruleset_hash || catalog.registry_hash() != manifest.registry_hash
     {

@@ -2022,6 +2022,9 @@ pub struct DefinitionCatalog {
     pub registries: SemanticRegistries,
     pub(crate) indexes: std::sync::Arc<crate::catalog_indexes::CatalogIndexes>,
     pub(crate) by_card_name_hash: std::sync::Arc<crate::registry_storage::NameIndex<CardNameKey>>,
+    /// The table of the release for a catalog that holds a part of its faces.
+    /// A whole catalog has none: its faces state the same facts.
+    pub(crate) card_name_shapes: Option<crate::card_name_shapes::CardNameShapes>,
     pub(crate) meld_pairs: BTreeMap<CardDefId, crate::MeldPair>,
     pub(crate) specialize_families: BTreeMap<CardDefId, crate::SpecializeFamily>,
 }

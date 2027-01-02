@@ -983,3 +983,123 @@ fn a_card_alone_asks_to_reveal_the_draw_of_the_turn() {
     }
     panic!("no draw of the first player asks to reveal");
 }
+
+/// A player may name any card, also one that no deck of the match holds (CR
+/// 201.4), and the answer is the same as with the whole pack. A refused name
+/// reads the same whether or not the match holds the card, so the refusal
+/// tells nothing about the decks.
+#[test]
+fn a_match_pack_admits_the_card_names_of_the_release() {
+    let [mage, plains, island] = ["Meddling Mage", "Plains", "Island"].map(named);
+    let cards = BTreeSet::from([mage, plains, island]);
+    let card = |definition, zone| PuzzleCard {
+        definition,
+        owner: P1,
+        zone,
+        tapped: false,
+        plus_one_counters: 0,
+        attached_to: None,
+    };
+    let setup = PuzzleSetup {
+        life: [20, 20],
+        cards: vec![
+            card(mage, ZoneKind::Hand),
+            card(plains, ZoneKind::Battlefield),
+            card(island, ZoneKind::Battlefield),
+        ],
+    };
+    let asking = |pack: CardPack| {
+        let mut game =
+            MagicEngine::new_puzzle(MatchId(*b"content-parts-05"), [7; 32], pack, &setup)
+                .expect("puzzle");
+        let mut driver = Driver::new();
+        let mut send = |game: &mut MagicEngine, player, command| {
+            let outcome = driver.submit(game, player, command, String::new());
+            if matches!(outcome, MagicOutcome::Committed(_)) {
+                driver.next_command += 1;
+            }
+            outcome
+        };
+        for land in [plains, island] {
+            let source = game
+                .objects_in(game.location(ZoneKind::Battlefield, None))
+                .iter()
+                .copied()
+                .find(|&object| game.card_definition(object) == Some(land))
+                .expect("land");
+            let activation = ManaAbilityActivation {
+                source,
+                ability_ordinal: 0,
+                mana_kind: None,
+                sacrifice: None,
+                counters_removed: None,
+            };
+            let command = MagicCommand::ActivateManaAbility { activation };
+            send(&mut game, P1, command);
+        }
+        let object = object_in(&game, Some(P1), ZoneKind::Hand, oracle(mage));
+        let mut outcome = send(&mut game, P1, MagicCommand::CastSpell { object });
+        while let MagicOutcome::SuspendedPayment(pending) = &outcome {
+            let step = floating_step(&game, pending).expect("floating mana pays");
+            let player = pending.player;
+            outcome = send(&mut game, player, step);
+        }
+        send(&mut game, P1, MagicCommand::PassPriority);
+        let outcome = send(&mut game, P2, MagicCommand::PassPriority);
+        assert!(
+            matches!(outcome, MagicOutcome::SuspendedValueChoice(_)),
+            "{outcome:?}"
+        );
+        (game, driver)
+    };
+    let name = |card: &str| {
+        release()
+            .pack
+            .catalog
+            .registries
+            .card_names
+            .id_for(card)
+            .unwrap_or_else(|| panic!("released name {card}"))
+    };
+    let answer = |game: &mut MagicEngine, driver: &mut Driver, card: &str| {
+        let pending = game.pending_value_decision().expect("name choice");
+        let mut meta = driver.meta(game, pending.player);
+        meta.command_id = game.pending_command_id().expect("pending command");
+        // A name chosen as a permanent enters lists no candidate.
+        assert!(pending.candidates.is_empty());
+        let command = MagicCommand::ChooseValue {
+            decision_id: pending.id,
+            decision_revision: pending.expected_revision,
+            value: DecisionValue::CardName(name(card)),
+        };
+        game.submit(meta, command)
+    };
+    let views = |game: &MagicEngine| [P1, P2].map(|player| presented(game, player));
+
+    let (mut whole, mut whole_driver) = asking(super::test_support::supported_playtest_pack());
+    let (mut parts, mut parts_driver) = asking(match_pack(&cards));
+    assert_eq!(views(&whole), views(&parts));
+    // A land of the match, a land outside it and the name of a token only.
+    let refused = answer(&mut parts, &mut parts_driver, "Island");
+    assert!(!matches!(refused, MagicOutcome::Committed(_)));
+    for card in ["Island", "Wasteland", "Treasure"] {
+        assert_eq!(answer(&mut whole, &mut whole_driver, card), refused);
+        assert_eq!(answer(&mut parts, &mut parts_driver, card), refused);
+        assert_eq!(views(&whole), views(&parts), "views after {card}");
+    }
+    assert!(matches!(
+        answer(&mut whole, &mut whole_driver, ABSENT_NAME),
+        MagicOutcome::Committed(_)
+    ));
+    assert!(matches!(
+        answer(&mut parts, &mut parts_driver, ABSENT_NAME),
+        MagicOutcome::Committed(_)
+    ));
+    assert_eq!(views(&whole), views(&parts));
+    let restored = MagicEngine::from_serialization_record(
+        parts.card_pack().clone(),
+        parts.serialization_record(),
+    )
+    .expect("restore with the match pack");
+    assert_eq!(restored.state(), parts.state());
+}

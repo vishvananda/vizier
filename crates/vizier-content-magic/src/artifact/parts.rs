@@ -57,6 +57,9 @@ pub enum PartsError {
     ClosureMismatch,
     LimitExceeded,
     UnsupportedLocalIdentity,
+    /// The release was written before its core had the table of card names.
+    /// It must be produced again.
+    MissingCardNameTable,
     /// A reassembled row differs from the row that the linker admitted.
     RowMismatch,
     /// The release has no card with this Oracle ID.
@@ -66,6 +69,11 @@ pub enum PartsError {
 }
 impl std::fmt::Display for PartsError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        if *self == Self::MissingCardNameTable {
+            return f.write_str(
+                "content parts error: the release has no table of card names, produce it again",
+            );
+        }
         write!(f, "content parts error: {self:?}")
     }
 }

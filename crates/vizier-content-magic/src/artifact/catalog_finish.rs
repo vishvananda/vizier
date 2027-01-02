@@ -61,6 +61,7 @@ pub(super) fn storage_catalog(
         dungeons: std::collections::BTreeMap::new(),
         indexes: std::sync::Arc::default(),
         by_card_name_hash: crate::card_name_hash::index(&registries.card_names),
+        card_name_shapes: None,
         meld_pairs: std::collections::BTreeMap::new(),
         specialize_families: std::collections::BTreeMap::new(),
         cards: keyed(cards, table(0))?,
