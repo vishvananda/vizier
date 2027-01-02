@@ -315,12 +315,9 @@ pub(in crate::game::analysis) fn reconstruct_object_role<H>(
         && engine.pack.tracks_player_acts()
     {
         Some(
-            crate::game::cast_record::recorded_hand(
-                engine.rules_query(),
-                row.designations
-                    .iter()
-                    .filter(|record| record.kind == crate::state::CAST_ORIGIN_DESIGNATION)
-                    .map(|record| &record.value),
+            row.recorded_hand(
+                engine,
+                crate::state::CAST_ORIGIN_DESIGNATION,
                 references.choices.is_some(),
             )
             .ok_or(SimulationError::InvalidObservation)?,
@@ -480,14 +477,9 @@ pub(in crate::game::analysis) fn reconstruct_object_role<H>(
             {
                 // Rule 702.35a fixes this origin even after the trigger retires.
                 engine.location(crate::state::ZoneKind::Exile, None)
-            } else if let Some(actor) = crate::game::cast_record::recorded_hand(
-                engine.rules_query(),
-                row.designations
-                    .iter()
-                    .filter(|record| record.kind == crate::game::cast_record::STATED_CAST_ORIGIN)
-                    .map(|record| &record.value),
-                true,
-            ) {
+            } else if let Some(actor) =
+                row.recorded_hand(engine, crate::game::cast_record::STATED_CAST_ORIGIN, true)
+            {
                 engine.location(crate::state::ZoneKind::Hand, Some(actor))
             } else {
                 cast_from

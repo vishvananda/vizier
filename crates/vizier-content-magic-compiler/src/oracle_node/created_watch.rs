@@ -391,14 +391,7 @@ fn create(
     );
     let second = group::share(&mut scope.scheduled, part)
         .map_err(|()| refuse(lowering, operation, "second created ability"))?;
-    // An illegal target of an earlier instruction stops no later creation.
-    let payload = if second {
-        Payload::Second
-    } else if apart {
-        Payload::Apart
-    } else {
-        Payload::First
-    };
+    let payload = Payload::of(second, apart);
     if let Some(set) = dealers {
         let members = lowering.field("set", |lowering| {
             objects::counted_set(lowering, scope, &set)
@@ -463,6 +456,19 @@ enum Payload {
     /// targets. The creation takes only what it kept itself.
     Apart,
     Second,
+}
+
+impl Payload {
+    /// An illegal target of an earlier instruction stops no later creation.
+    const fn of(second: bool, apart: bool) -> Self {
+        if second {
+            Self::Second
+        } else if apart {
+            Self::Apart
+        } else {
+            Self::First
+        }
+    }
 }
 
 /// One watcher for each member of a set, each with its own record: "whenever
