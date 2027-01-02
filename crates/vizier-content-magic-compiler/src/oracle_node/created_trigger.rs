@@ -1102,7 +1102,7 @@ mod watched_player;
 
 #[path = "created_watch.rs"]
 mod watch;
-pub(in crate::oracle_node) use watch::{Watched, waiting};
+pub(in crate::oracle_node) use watch::waiting;
 
 #[cfg(test)]
 #[path = "created_trigger_general_tests.rs"]

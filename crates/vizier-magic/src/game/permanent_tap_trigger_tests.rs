@@ -48,6 +48,7 @@ fn attached_tap_trigger_uses_aura_controller_and_captures_land_controller() {
             after: &after,
             caused_by: engine.state.next_event,
             declaration: false,
+            pending: None,
         },
         &mut observed,
     )
@@ -112,6 +113,7 @@ fn attached_tap_trigger_uses_aura_controller_and_captures_land_controller() {
             after: &after,
             caused_by: engine.state.next_event,
             declaration: false,
+            pending: None,
         },
         &mut observed,
     )

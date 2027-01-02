@@ -354,8 +354,8 @@ fn a_created_trigger_watches_the_attack_of_one_target() {
         "{2}{U}: Goad target creature. Whenever that creature attacks one of your opponents this \
          turn, you draw a card.",
     );
-    // The watcher of an attack keeps no object for its body.
-    refuses(
+    // The creator keeps the creature for the body (rule 603.7c).
+    accepts(
         "Creature — Siren",
         "{2}{U}: Goad target creature. Whenever that creature attacks one of your opponents this \
          turn, it gains flying until end of turn.",

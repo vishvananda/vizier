@@ -157,22 +157,30 @@ fn scheduled_reference<'a>(
     invalid: Cow<'a, BTreeSet<u16>>,
 ) -> (Cow<'a, BTreeMap<u16, RuntimeValue>>, Cow<'a, BTreeSet<u16>>) {
     let reference = |tag: &u16| *tag == vizier_rules::SCHEDULED_REFERENCE_CAPTURE;
-    if !captures.keys().chain(invalid.iter()).any(reference) {
+    let kept = |tag: &u16| vizier_rules::kept_by_created_ability(*tag);
+    let (referred, keeps) = {
+        let tags = || captures.keys().chain(invalid.iter());
+        (tags().any(reference), tags().any(kept))
+    };
+    if !referred && !keeps {
         return (captures, invalid);
     }
-    let schedules = matches!(
-        kind,
-        ActionKind::ScheduleProgram | ActionKind::CreateDelayedTriggeredAbility
-    );
+    let creates = kind == ActionKind::CreateDelayedTriggeredAbility;
+    let schedules = creates || kind == ActionKind::ScheduleProgram;
+    // With a captured reference, the action takes nothing else beside what
+    // a created ability keeps.
+    let takes = |tag: &u16| {
+        if kept(tag) {
+            creates
+        } else {
+            !referred || reference(tag) == schedules
+        }
+    };
     let captures = captures
         .iter()
-        .filter(|(tag, _)| reference(tag) == schedules)
+        .filter(|(tag, _)| takes(tag))
         .map(|(tag, value)| (*tag, value.clone()))
         .collect();
-    let invalid = invalid
-        .iter()
-        .filter(|tag| reference(tag) == schedules)
-        .copied()
-        .collect();
+    let invalid = invalid.iter().filter(|tag| takes(tag)).copied().collect();
     (Cow::Owned(captures), Cow::Owned(invalid))
 }

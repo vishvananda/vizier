@@ -70,28 +70,26 @@ pub(super) fn valid(
     catalog: &DefinitionCatalog,
     values: &[TypedValue],
 ) -> bool {
-    // A created watcher keeps a permanent of its creator after the values of
-    // its event (rule 603.7c), and its program names it by role.
-    if super::schedule::created_watch_kind(ability).is_some()
-        && let [
-            rest @ ..,
-            TypedValue::Rule(super::created_watchers::KEPT_PERMANENT),
-            TypedValue::Object(_),
-        ] = values
-        && ability
-            .programs
-            .resolution
-            .and_then(|id| catalog.program(id))
-            .is_some_and(|program| {
-                vizier_content_magic::event_parameter(
-                    program,
-                    vizier_content_magic::EventRole::Object,
-                )
-                .is_some()
-            })
-    {
-        return rest.is_empty() || valid(ability, catalog, rest);
+    // A created watcher keeps values of its creator after those of its event
+    // (rule 603.7c), and its program names each one by role.
+    if super::schedule::created_watch_kind(ability).is_some() {
+        let (event, kept) = super::created_watchers::split_kept(values);
+        if !super::created_watchers::kept_fits(catalog, ability, kept) {
+            return false;
+        }
+        if !kept.is_empty() {
+            return event.is_empty() || valid_event(ability, catalog, event);
+        }
     }
+    valid_event(ability, catalog, values)
+}
+
+/// The values that the event of the ability stores.
+fn valid_event(
+    ability: &AbilityDefinition,
+    catalog: &DefinitionCatalog,
+    values: &[TypedValue],
+) -> bool {
     if super::finished_vote::observes(ability) {
         return ability
             .programs
@@ -116,22 +114,6 @@ pub(super) fn valid(
     }
     if ability.kind != vizier_content_magic::AbilityKind::Triggered {
         return false;
-    }
-    // A created watcher of a step keeps one number of its creator for its
-    // body, after the active player once it fires (rule 603.7c).
-    if ability.link.is_some_and(|link| {
-        link.role == vizier_content_magic::CREATED_NEXT_LINK_ROLE
-            || link.role == vizier_content_magic::SECOND_CREATED_NEXT_LINK_ROLE
-    }) && ability
-        .trigger
-        .as_ref()
-        .is_some_and(|trigger| trigger.event == TriggerEventKind::StepOrPhase)
-        && matches!(
-            values,
-            [TypedValue::Integer(_)] | [TypedValue::Player(_), TypedValue::Integer(_)]
-        )
-    {
-        return super::schedule::reads_number(catalog, ability.id);
     }
     // The grantor follows the values of the event.
     if super::granted_grantor::names(catalog, ability) {

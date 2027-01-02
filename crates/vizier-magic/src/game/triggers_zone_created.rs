@@ -13,6 +13,7 @@ use vizier_core::EventSeq;
 use super::super::departure_limits::instances::Before;
 use super::super::{ObservedTrigger, observation};
 use super::{EngineFault, collect_catalog_triggers};
+use crate::game::created_watchers;
 use crate::game::query::RulesQuery;
 use crate::game::trigger_rule::{Cause, Rules};
 use crate::state::{
@@ -76,6 +77,8 @@ pub(super) fn observe(
             caused_by,
             captured,
         });
+        let last = output.len() - 1;
+        created_watchers::give_kept(&effect.captured, &mut output[last..]);
         return Ok(true);
     }
     if event != TriggerEventKind::ZoneChange {
@@ -110,6 +113,7 @@ pub(super) fn observe(
         output,
         designations,
     )?;
+    created_watchers::give_kept(&effect.captured, &mut output[before..]);
     Ok(output.len() > before)
 }
 

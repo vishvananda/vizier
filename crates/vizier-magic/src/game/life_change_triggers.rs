@@ -117,12 +117,14 @@ fn collect_change(
         )?;
     }
     for created in super::created_watchers::watching(query, event)? {
+        let first = output.len();
         observe(
             query,
             (created.ability, created.source, created.controller),
             (player, event, amount, caused_by),
             output,
         )?;
+        super::created_watchers::give_kept(&created.state.captured, &mut output[first..]);
     }
     for watcher in super::graveyard_watchers::watching(query, event)? {
         observe(

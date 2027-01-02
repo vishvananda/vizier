@@ -31,7 +31,9 @@ pub(super) fn silent(operation: &Operation) -> bool {
     }
     // A creation of a triggered ability is no event.
     if let Operation::ApplyAction {
-        kind: vizier_rules::ActionKind::CreateDelayedTriggeredAbility,
+        kind:
+            vizier_rules::ActionKind::CreateDelayedTriggeredAbility
+            | vizier_rules::ActionKind::ScheduleProgram,
         ..
     } = operation
     {
@@ -42,6 +44,7 @@ pub(super) fn silent(operation: &Operation) -> bool {
         Operation::ConstInt { .. }
             | Operation::ConstBool { .. }
             | Operation::ConstDuration { .. }
+            | Operation::ConstScheduleBoundary { .. }
             | Operation::ConstSubtype { .. }
             | Operation::ConstCapturedRule { .. }
             | Operation::AsObjectSet { .. }
@@ -63,7 +66,8 @@ pub(super) fn silent(operation: &Operation) -> bool {
             | Operation::CompareInt { .. }
             | Operation::ApplyAction {
                 kind: vizier_rules::ActionKind::CreateContinuousEffect
-                    | vizier_rules::ActionKind::CreateRuleEffect,
+                    | vizier_rules::ActionKind::CreateRuleEffect
+                    | vizier_rules::ActionKind::RestrictObjectUntap,
                 ..
             }
     )
@@ -948,23 +952,26 @@ impl Emitter {
     /// Whether the body so far moved no permanent. A created trigger that
     /// watches one object can follow damage, counters and other changes in
     /// place, since state-based actions wait for the resolution to end (rules
-    /// 603.7c and 704.3). Operations not named here are refused.
-    pub(super) fn keeps_permanents(&self) -> bool {
-        self.changes_in_place(true)
+    /// 603.7c and 704.3). Operations not named here are refused, except
+    /// `card_moves`, which moved only cards that were no permanents.
+    pub(super) fn keeps_permanents(&self, card_moves: &[Operation]) -> bool {
+        self.changes_in_place(true, card_moves)
     }
 
     /// The same, without damage. A created damage watcher must miss nothing
     /// that its own resolution dealt before it existed (rule 603.7a).
     pub(super) fn deals_no_damage(&self) -> bool {
-        self.changes_in_place(false)
+        self.changes_in_place(false, &[])
     }
 
-    fn changes_in_place(&self, damage: bool) -> bool {
-        fn in_place(operation: &Operation, damage: bool) -> bool {
+    fn changes_in_place(&self, damage: bool, card_moves: &[Operation]) -> bool {
+        fn in_place(operation: &Operation, damage: bool, card_moves: &[Operation]) -> bool {
             if let Operation::ForEach { operations, .. }
             | Operation::Simultaneous { operations, .. } = operation
             {
-                return operations.iter().all(|inner| in_place(inner, damage));
+                return operations
+                    .iter()
+                    .all(|inner| in_place(inner, damage, card_moves));
             }
             if let Operation::If {
                 then_operations,
@@ -975,9 +982,10 @@ impl Emitter {
                 return then_operations
                     .iter()
                     .chain(else_operations)
-                    .all(|inner| in_place(inner, damage));
+                    .all(|inner| in_place(inner, damage, card_moves));
             }
             silent(operation)
+                || card_moves.contains(operation)
                 || matches!(
                     operation,
                     Operation::LoadCapture { .. }
@@ -991,6 +999,8 @@ impl Emitter {
                         }
                         | Operation::ApplyAction {
                             kind: vizier_rules::ActionKind::SetObjectTapped
+                            // Phasing is no departure (rule 702.26d).
+                            | vizier_rules::ActionKind::Phasing
                             // A choice changes nothing, and a discard moves
                             // only cards of a hand.
                             | vizier_rules::ActionKind::ObjectSelection
@@ -1010,7 +1020,8 @@ impl Emitter {
                         }
                     )
         }
-        self.effects().all(|operation| in_place(operation, damage))
+        self.effects()
+            .all(|operation| in_place(operation, damage, card_moves))
     }
 
     /// Whether nothing the body has emitted, also in each open block, changes
@@ -2021,6 +2032,15 @@ impl Emitter {
     /// Declare a capture the program writes.
     pub(super) fn capture_available(&self, tag: u16) -> bool {
         self.captures.iter().all(|capture| capture.tag != tag)
+    }
+
+    /// Whether the program keeps exactly this value under the tag on each way
+    /// to this place.
+    pub(super) fn keeps(&self, tag: u16, value: Register) -> bool {
+        self.operations.iter().any(|operation| {
+            matches!(operation, Operation::Capture { capture_tag, value: kept }
+                if *capture_tag == tag && *kept == value)
+        })
     }
 
     pub(super) fn has_no_captures(&self) -> bool {

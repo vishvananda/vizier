@@ -353,6 +353,11 @@ pub fn lower_player(
             Ok(player)
         }
         ir::PlayerRef::EventSubject => lower_event_subject_player(lowering, scope, player),
+        ir::PlayerRef::Target { slot, .. }
+            if let Some(kept) = super::held_target::player(scope, slot.0) =>
+        {
+            Ok(kept)
+        }
         ir::PlayerRef::Target { slot, index } => match scope.bindings.target(slot.0, *index) {
             Some(target) if target.register.value_type == ValueType::Player => Ok(target.register),
             Some(_) => Err(lowering.refuse(

@@ -7,8 +7,11 @@
 //! watchers of the event.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use vizier_content_magic::{AbilityDefinition, TriggerControllerScope, TriggerEventKind};
-use vizier_core::{EventSeq, PlayerId};
+use vizier_content_magic::{
+    AbilityDefinition, DefinitionCatalog, EventRole, TriggerControllerScope, TriggerEventKind,
+    names_role,
+};
+use vizier_core::{CheckedI64, EventSeq, PlayerId};
 
 use super::EngineFault;
 use super::boundary::{BoundaryEdge, BoundaryTransition};
@@ -37,6 +40,14 @@ impl CreatedWatcher<'_> {
             self.state.kind,
             EffectKind::DelayedTrigger(ref delayed) if delayed.event_kind == CREATED_NEXT_SCHEDULE
         )
+    }
+
+    /// Whether the ability observes its own source and not another object.
+    pub(in crate::game) fn watches_source(&self) -> bool {
+        self.ability.trigger.as_ref().is_some_and(|trigger| {
+            trigger.subject == vizier_content_magic::TriggerSubject::Source
+                && trigger.object_filter.is_none()
+        })
     }
 }
 
@@ -123,39 +134,130 @@ pub(in crate::game) fn step_trigger(
             return Err(EngineFault::TriggerConditionProgramUnhandled);
         }
     };
-    Ok(watched.then(|| ObservedTrigger {
+    let mut observed = watched.then(|| ObservedTrigger {
         address: query.address(),
         ability: created.ability.clone(),
         source: created.source.clone(),
         controller: created.controller,
         caused_by,
-        captured: active
-            .map(TypedValue::Player)
-            .into_iter()
-            .chain(kept_number(created.state))
-            .chain(kept_values(&created.state.captured).iter().cloned())
-            .collect(),
-    }))
+        captured: active.map(TypedValue::Player).into_iter().collect(),
+    });
+    give_kept(&created.state.captured, observed.as_mut_slice());
+    Ok(observed)
 }
 
-/// Marks the permanent that a watcher keeps. A rule value is public, so the
-/// record keeps its shape in a player's view.
-pub(in crate::game) const KEPT_PERMANENT: RuleTag = RuleTag(70650);
+/// Marks the values that a watcher keeps of its creator. A rule value is
+/// public, so the record keeps its shape in a player's view.
+const KEPT_VALUES: RuleTag = RuleTag(70650);
 
-/// A permanent that the creator targeted and the body names (rule 603.7c).
-/// The marker keeps it apart from the object that a watcher observes alone,
-/// which is the first value of its record.
-pub(in crate::game) fn kept_permanent(capture: &ProgramCapture) -> Option<[TypedValue; 2]> {
-    if capture.tag != vizier_rules::SCHEDULED_REFERENCE_CAPTURE {
-        return None;
+/// What the payload names of its creator, for the record of the watcher (rule
+/// 603.7c). The marker keeps these values apart from the object or the player
+/// that the watcher observes, and from the values of the event. Another
+/// creation of the same resolution can have captured values that this payload
+/// does not name.
+pub(in crate::game) fn kept_record(
+    query: RulesQuery<'_>,
+    payload: &AbilityDefinition,
+    captures: &[ProgramCapture],
+) -> Result<Vec<TypedValue>, EngineFault> {
+    let mut record = Vec::new();
+    for role in EventRole::KEPT {
+        if !names_role(query.pack.catalog(), payload, role) {
+            continue;
+        }
+        let value = captures
+            .iter()
+            .find_map(|capture| kept_value(role, capture))
+            .ok_or(EngineFault::InvalidResolutionEffect)?;
+        if record.is_empty() {
+            record.push(TypedValue::Rule(KEPT_VALUES));
+        }
+        record.push(value);
     }
-    let ProgramCaptureValue::Target(TargetRef::Object(object)) = &capture.value else {
-        return None;
+    Ok(record)
+}
+
+fn kept_value(role: EventRole, capture: &ProgramCapture) -> Option<TypedValue> {
+    let target = |tag| {
+        if capture.tag == tag
+            && let ProgramCaptureValue::Target(target) = &capture.value
+        {
+            Some(target)
+        } else {
+            None
+        }
     };
-    Some([
-        TypedValue::Rule(KEPT_PERMANENT),
-        TypedValue::Object(ObjectReference::Live(*object)),
-    ])
+    match role {
+        EventRole::KeptObject => {
+            if let TargetRef::Object(object) = target(vizier_rules::KEPT_OBJECT_CAPTURE)? {
+                Some(TypedValue::Object(ObjectReference::Live(*object)))
+            } else {
+                None
+            }
+        }
+        EventRole::KeptPlayer => {
+            if let TargetRef::Player(player) = target(vizier_rules::KEPT_PLAYER_CAPTURE)? {
+                Some(TypedValue::Player(*player))
+            } else {
+                None
+            }
+        }
+        EventRole::KeptNumber => {
+            if capture.tag == vizier_rules::KEPT_NUMBER_CAPTURE
+                && let ProgramCaptureValue::Int(number) = &capture.value
+            {
+                Some(TypedValue::Integer(CheckedI64::new(*number)))
+            } else {
+                None
+            }
+        }
+        EventRole::Player | EventRole::Object | EventRole::Amount | EventRole::Dealer => None,
+    }
+}
+
+/// The values of the event or of the watched object, and after the marker
+/// those that the creator kept.
+pub(in crate::game) fn split_kept<O, C>(
+    captured: &[TypedValue<O, C>],
+) -> (&[TypedValue<O, C>], &[TypedValue<O, C>]) {
+    captured
+        .iter()
+        .position(|value| matches!(value, TypedValue::Rule(KEPT_VALUES)))
+        .map_or((captured, &[]), |at| (&captured[..at], &captured[at + 1..]))
+}
+
+/// Whether the kept values are those that the payload names, in the order of
+/// their roles.
+pub(in crate::game) fn kept_fits<O, C>(
+    catalog: &DefinitionCatalog,
+    payload: &AbilityDefinition,
+    kept: &[TypedValue<O, C>],
+) -> bool {
+    let mut named = EventRole::KEPT
+        .into_iter()
+        .filter(|role| names_role(catalog, payload, *role));
+    kept.iter().all(|value| {
+        named.next().is_some_and(|role| match role {
+            EventRole::KeptObject => matches!(value, TypedValue::Object(_)),
+            EventRole::KeptPlayer => matches!(value, TypedValue::Player(_)),
+            EventRole::KeptNumber => matches!(value, TypedValue::Integer(_)),
+            EventRole::Player | EventRole::Object | EventRole::Amount | EventRole::Dealer => false,
+        })
+    }) && named.next().is_none()
+}
+
+/// Give what the creator kept to each trigger that its watcher put on the
+/// output.
+pub(in crate::game) fn give_kept(captured: &[TypedValue], observed: &mut [ObservedTrigger]) {
+    let (watched, kept) = split_kept(captured);
+    if kept.is_empty() {
+        return;
+    }
+    for trigger in observed {
+        trigger
+            .captured
+            .extend(captured[watched.len()..].iter().cloned());
+    }
 }
 
 /// The player of the creator that a watcher observes, which is the first
@@ -168,27 +270,6 @@ pub(in crate::game) fn kept_player(capture: &ProgramCapture) -> Option<PlayerId>
         return None;
     };
     Some(*player)
-}
-
-/// The permanent that a watcher keeps for its body, with its marker.
-pub(in crate::game) fn kept_values<O, C>(captured: &[TypedValue<O, C>]) -> &[TypedValue<O, C>] {
-    if matches!(
-        captured,
-        [.., TypedValue::Rule(KEPT_PERMANENT), TypedValue::Object(_)]
-    ) {
-        &captured[captured.len() - 2..]
-    } else {
-        &[]
-    }
-}
-
-/// The number that the creator kept with a watcher of a step.
-fn kept_number(effect: &EffectState) -> Option<TypedValue> {
-    effect
-        .captured
-        .iter()
-        .find(|value| matches!(value, TypedValue::Integer(_)))
-        .cloned()
 }
 
 /// Fire and remove each watcher of the next such step that this transition
@@ -291,10 +372,13 @@ pub(in crate::game) const fn collected(event: TriggerEventKind, once: bool) -> b
         | TriggerEventKind::SpellCast
         | TriggerEventKind::StepOrPhase
         | TriggerEventKind::AttackersDeclared
-        | TriggerEventKind::AbilityActivated => true,
+        | TriggerEventKind::AbilityActivated
+        | TriggerEventKind::BecomesUntapped => true,
+        // Who controls an object is compared, so the watcher ends with the
+        // first change that it observes.
+        TriggerEventKind::ControllerChanged => once,
         TriggerEventKind::Damage
         | TriggerEventKind::PermanentTapped
-        | TriggerEventKind::BecomesUntapped
         | TriggerEventKind::BecomesBlocking
         | TriggerEventKind::BecomesBlocked
         | TriggerEventKind::LifeGain
@@ -320,7 +404,6 @@ pub(in crate::game) const fn collected(event: TriggerEventKind, once: bool) -> b
         | TriggerEventKind::CombatBlock
         | TriggerEventKind::LandPlayed
         | TriggerEventKind::AttackerUnblocked
-        | TriggerEventKind::ControllerChanged
         | TriggerEventKind::BecomesTarget
         | TriggerEventKind::BecomesPlotted
         | TriggerEventKind::ClassLevel(_)

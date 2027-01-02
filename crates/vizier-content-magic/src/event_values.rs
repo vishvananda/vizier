@@ -23,12 +23,19 @@ pub const EVENT_PLAYER_CAPTURE: u16 = 65_490;
 pub const EVENT_OBJECT_CAPTURE: u16 = 65_491;
 pub const EVENT_AMOUNT_CAPTURE: u16 = 65_492;
 pub const EVENT_DEALER_CAPTURE: u16 = 65_493;
+/// The values that a created ability keeps of its creator (rule 603.7c).
+const KEPT_OBJECT_ROLE: u16 = 65_210;
+const KEPT_PLAYER_ROLE: u16 = 65_211;
+const KEPT_NUMBER_ROLE: u16 = 65_212;
 
 const _: () = assert!(
     EVENT_PLAYER_CAPTURE >= vizier_rules::FIRST_RESERVED_CAPTURE
         && EVENT_OBJECT_CAPTURE >= vizier_rules::FIRST_RESERVED_CAPTURE
         && EVENT_AMOUNT_CAPTURE >= vizier_rules::FIRST_RESERVED_CAPTURE
         && EVENT_DEALER_CAPTURE >= vizier_rules::FIRST_RESERVED_CAPTURE
+        && KEPT_OBJECT_ROLE >= vizier_rules::FIRST_RESERVED_CAPTURE
+        && KEPT_PLAYER_ROLE >= vizier_rules::FIRST_RESERVED_CAPTURE
+        && KEPT_NUMBER_ROLE >= vizier_rules::FIRST_RESERVED_CAPTURE
 );
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -40,10 +47,25 @@ pub enum EventRole {
     /// The source of watched damage. It is the first stored object of an
     /// event that stores it for this role (rule 609.7).
     Dealer,
+    /// The object that the creator of this created ability kept. It is no
+    /// value of the event, and no event supplies it (rule 603.7c).
+    KeptObject,
+    KeptPlayer,
+    KeptNumber,
 }
 
 impl EventRole {
-    pub const ALL: [Self; 4] = [Self::Player, Self::Object, Self::Amount, Self::Dealer];
+    pub const ALL: [Self; 7] = [
+        Self::Player,
+        Self::Object,
+        Self::Amount,
+        Self::Dealer,
+        Self::KeptObject,
+        Self::KeptPlayer,
+        Self::KeptNumber,
+    ];
+    /// The values of the creator, in the order in which a record keeps them.
+    pub const KEPT: [Self; 3] = [Self::KeptObject, Self::KeptPlayer, Self::KeptNumber];
 
     #[must_use]
     pub const fn capture_tag(self) -> u16 {
@@ -52,15 +74,18 @@ impl EventRole {
             Self::Object => EVENT_OBJECT_CAPTURE,
             Self::Amount => EVENT_AMOUNT_CAPTURE,
             Self::Dealer => EVENT_DEALER_CAPTURE,
+            Self::KeptObject => KEPT_OBJECT_ROLE,
+            Self::KeptPlayer => KEPT_PLAYER_ROLE,
+            Self::KeptNumber => KEPT_NUMBER_ROLE,
         }
     }
 
     #[must_use]
     pub const fn value_type(self) -> ValueType {
         match self {
-            Self::Player => ValueType::Player,
-            Self::Object | Self::Dealer => ValueType::Object,
-            Self::Amount => ValueType::Int,
+            Self::Player | Self::KeptPlayer => ValueType::Player,
+            Self::Object | Self::Dealer | Self::KeptObject => ValueType::Object,
+            Self::Amount | Self::KeptNumber => ValueType::Int,
         }
     }
 
@@ -69,6 +94,41 @@ impl EventRole {
     pub fn is_capture_tag(tag: u16) -> bool {
         Self::ALL.iter().any(|role| role.capture_tag() == tag)
     }
+}
+
+/// Whether a program of this ability names the value with `role`. The values
+/// are stored before the modes are chosen.
+#[must_use]
+pub fn names_role(
+    catalog: &DefinitionCatalog,
+    ability: &AbilityDefinition,
+    role: EventRole,
+) -> bool {
+    ability
+        .programs
+        .resolution
+        .into_iter()
+        .chain(
+            ability
+                .mode_choice
+                .iter()
+                .flat_map(|choice| choice.modes.iter().map(|mode| mode.program)),
+        )
+        .filter_map(|id| catalog.program(id))
+        .any(|program| event_parameter(program, role).is_some())
+}
+
+/// Whether a creator can hand values to this ability with its registration.
+fn is_created(ability: &AbilityDefinition) -> bool {
+    ability.link.is_some_and(|link| {
+        [
+            crate::CREATED_WATCH_LINK_ROLE,
+            crate::CREATED_NEXT_LINK_ROLE,
+            crate::SECOND_CREATED_WATCH_LINK_ROLE,
+            crate::SECOND_CREATED_NEXT_LINK_ROLE,
+        ]
+        .contains(&link.role)
+    })
 }
 
 /// The parameter of `program` that reads the event value with `role`.
@@ -182,6 +242,7 @@ impl StoredEventValues {
             EventRole::Object => self.object,
             EventRole::Amount => self.amount,
             EventRole::Dealer => self.dealer,
+            EventRole::KeptObject | EventRole::KeptPlayer | EventRole::KeptNumber => false,
         }
     }
 }
@@ -704,7 +765,14 @@ pub(crate) fn valid_capture(
                 .captures
                 .iter()
                 .any(|capture| capture.tag == role.capture_tag());
-            !declared || (event_parameter(program, role).is_some() && holds(role))
+            let supplied = || {
+                if EventRole::KEPT.contains(&role) {
+                    is_created(ability)
+                } else {
+                    holds(role)
+                }
+            };
+            !declared || (event_parameter(program, role).is_some() && supplied())
         });
     }
     let objects = program

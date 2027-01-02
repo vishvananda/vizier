@@ -1,0 +1,41 @@
+compliance = 5;
+id = "foundation.events80.kept-card-that-left-exile";
+case = "The exiled card left exile before the chosen creature died, so nothing returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:events80-kept_card_that_left_exile"];
+covers = ["603.7c", "400.7"];
+
+state {
+  player C { life = 20; }
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "fa726aac-f4ae-4e34-ac08-36c1f50215f3" as $lucius { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = C; zone = hand; }
+  card oracle "2903bd66-6948-445b-a18a-12e2ce1a86c3" as $pull { owner = A; zone = hand; }
+  mana A = { red: 1, white: 1 };
+  mana B = {};
+  mana C = { red: 1 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib3 { owner = B; } }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib0 { owner = C; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib1 { owner = C; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib2 { owner = C; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib3 { owner = C; } }
+}
+
+actions {
+  A cast $bolt targeting $lucius hold;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $lucius choice 0 = $bear;
+  A pass priority; B pass priority; C pass priority;
+  A cast $pull targeting $lucius hold;
+  A pass priority; B pass priority; C pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  C cast $shock targeting $bear hold;
+  C pass priority; A pass priority; B pass priority;
+  A pass priority; B pass priority; C pass priority;
+}

@@ -101,6 +101,7 @@ impl Costs {
                     after: &after,
                     caused_by: engine.state.next_event,
                     declaration: false,
+                    pending: None,
                 },
                 &mut triggers,
             )

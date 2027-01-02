@@ -147,6 +147,11 @@ impl Pending {
         self.transitions.is_empty() && self.retirements.is_empty()
     }
 
+    /// Whether the watcher fired in this group and only its removal waits.
+    pub(super) fn is_retired(&self, effect: EffectId) -> bool {
+        self.retired.contains(&effect)
+    }
+
     /// Keep the slot live until every effect with a reserved arena ID
     /// has been inserted. Stop observing immediately, including later
     /// events in the same prepared group.

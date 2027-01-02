@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.events80.release-of-the-source-fires-once";
+case = "Three players: an opponent takes the source and untaps it in one resolution, and the ability that waits for either event triggers once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:events80-release_of_the_source_fires_once"];
+covers = ["603.7b", "603.2c"];
+
+state {
+  player C { life = 20; }
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "c19ec6aa-aadd-4767-b695-384fd07b4ded" as $queen { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = C; zone = graveyard; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $treason { owner = B; zone = hand; }
+  mana A = { black: 3 };
+  mana B = { red: 3 };
+  mana C = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib3 { owner = B; } }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib0 { owner = C; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib1 { owner = C; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib2 { owner = C; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib3 { owner = C; } }
+}
+
+actions {
+  B pass priority;
+  C pass priority;
+  A activate $queen ability printed 2 targeting $giant hold;
+  A pass priority; B pass priority; C pass priority;
+  checkpoint;
+  B cast $treason targeting $queen hold;
+  B pass priority; C pass priority; A pass priority;
+  checkpoint;
+  B pass priority; C pass priority; A pass priority;
+}

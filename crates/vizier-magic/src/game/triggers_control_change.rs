@@ -121,7 +121,7 @@ pub(in crate::game) fn snapshot_controller_changes(
         return None;
     }
     let _: Result<(), EngineFault> = visit_running_flows(state, queries, |query| {
-        for watcher in watchers(state, &query) {
+        for watcher in watchers(state, &query)? {
             let SubjectState::Controlled(controller) = watcher.subject else {
                 continue;
             };
@@ -171,7 +171,7 @@ pub(in crate::game) fn collect_controller_change_triggers(
     let mut removals = Vec::new();
     visit_running_flows(state, queries, |query| {
         collect_printed(&query, snapshot, caused_by, output)?;
-        for watcher in watchers(state, &query) {
+        for watcher in watchers(state, &query)? {
             let Some(&previous) = snapshot.entries.get(&(query.address(), watcher.id)) else {
                 continue;
             };
@@ -426,7 +426,10 @@ fn visit_running_flows(
     Ok(())
 }
 
-fn watchers<'a>(state: &MagicState, query: &RulesQuery<'a>) -> Vec<Watcher<'a>> {
+fn watchers<'a>(
+    state: &MagicState,
+    query: &RulesQuery<'a>,
+) -> Result<Vec<Watcher<'a>>, EngineFault> {
     let ids = state.delayed_trigger_candidates(
         query.address().game,
         crate::game::schedule::CATALOG_CONTROLLER_CHANGE_SCHEDULE,
@@ -442,9 +445,30 @@ fn watchers<'a>(state: &MagicState, query: &RulesQuery<'a>) -> Vec<Watcher<'a>> 
             .collect();
         assert_eq!(ids, reference, "controller change subscriptions");
     }
-    ids.into_iter()
+    let mut watchers: Vec<_> = ids
+        .into_iter()
         .filter_map(|id| watcher(query, id, query.effect(id)?))
-        .collect()
+        .collect();
+    // A created ability that also observes another event of its source.
+    for created in crate::game::created_watchers::watching(
+        *query,
+        vizier_content_magic::TriggerEventKind::ControllerChanged,
+    )? {
+        if !created.watches_source() {
+            return Err(EngineFault::TriggerConditionProgramUnhandled);
+        }
+        watchers.push(Watcher {
+            id: created.effect,
+            effect: created.state,
+            ability: created.ability.id,
+            subject: match created.source {
+                ObjectReference::Live(object) => subject_state(query, *object),
+                ObjectReference::LastKnown(_) => SubjectState::Departed,
+            },
+            watches_source: true,
+        });
+    }
+    Ok(watchers)
 }
 
 fn watcher<'a>(

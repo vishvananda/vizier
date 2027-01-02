@@ -480,9 +480,6 @@ pub struct Lowering<'a> {
     /// The number of a target spell that the creator of that ability kept, as
     /// its body reads it.
     pub(super) kept_number: Option<super::kept_number::Kept>,
-    /// The target slot and index of a permanent that the creator of that
-    /// ability kept for it, as its body names it.
-    pub(super) held_target: Option<(u16, u16)>,
 }
 
 /// Which quotation of a creating instruction the next quoted token ability

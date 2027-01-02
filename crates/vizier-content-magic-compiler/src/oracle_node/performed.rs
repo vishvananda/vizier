@@ -30,6 +30,72 @@ pub(super) struct Instruction {
     one: bool,
     /// The entries came from a token-creation instruction.
     creates: bool,
+    reach: Reach,
+}
+
+/// What an instruction moves, for an ability that a later one creates.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Reach {
+    Permanents,
+    /// Only cards that are not on the battlefield.
+    Cards,
+    /// At most one such card.
+    OneCard,
+}
+
+fn reach(scope: &Scope, operation: &ir::Operation) -> Reach {
+    fn of(scope: &Scope, objects: &ir::ObjectSet) -> Reach {
+        if let ir::ObjectSet::InZone { zone, objects } = objects {
+            if *zone == ir::EventZone::Battlefield {
+                Reach::Permanents
+            } else if matches!(objects.as_ref(), ir::ObjectSet::One(_)) {
+                Reach::OneCard
+            } else {
+                Reach::Cards
+            }
+        } else if let ir::ObjectSet::One(ir::ObjectRef::Query { objects, .. }) = objects {
+            if of(scope, objects) == Reach::Permanents {
+                Reach::Permanents
+            } else {
+                Reach::OneCard
+            }
+        } else if let ir::ObjectSet::One(ir::ObjectRef::Target { slot, index }) = objects
+            && scope
+                .bindings
+                .target(slot.0, *index)
+                .is_some_and(|target| scope.bindings.card_targets.contains(&target.register))
+        {
+            Reach::OneCard
+        } else {
+            Reach::Permanents
+        }
+    }
+    if let ir::Operation::Move { objects, .. } = operation {
+        of(scope, objects)
+    } else if matches!(operation, ir::Operation::Mill { .. }) {
+        Reach::Cards
+    } else {
+        Reach::Permanents
+    }
+}
+
+/// Whether the instruction of `result` moved at most one object.
+pub(super) fn moved_at_most_one(scope: &Scope, result: u32) -> bool {
+    scope
+        .performed
+        .get(&result)
+        .is_some_and(|made| made.one || made.reach == Reach::OneCard)
+}
+
+/// The operations of the earlier instructions that moved only such cards.
+pub(super) fn card_moves(scope: &Scope) -> Vec<Operation> {
+    scope
+        .performed
+        .values()
+        .chain(&scope.unnumbered)
+        .filter(|instruction| instruction.reach != Reach::Permanents)
+        .flat_map(|instruction| current_effects(scope, instruction))
+        .collect()
 }
 
 /// Whether a move takes at most one object.
@@ -294,7 +360,11 @@ pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation, ma
                 ..
             }
     );
+    let reach = reach(scope, operation);
     record(scope, result, effects, total, one, creates);
+    if let Some(instruction) = scope.performed.get_mut(&result) {
+        instruction.reach = reach;
+    }
 }
 
 /// What `read` finds on the record of the one move of a payment. The record
@@ -347,6 +417,7 @@ pub(super) fn note_unnumbered(scope: &mut Scope, operation: &ir::Operation, mark
         total: MOVED,
         one: false,
         creates: false,
+        reach: reach(scope, operation),
     });
 }
 
@@ -422,6 +493,7 @@ fn record(
             total,
             one,
             creates,
+            reach: Reach::Permanents,
         },
     );
 }

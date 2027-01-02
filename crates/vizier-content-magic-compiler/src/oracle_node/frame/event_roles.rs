@@ -41,8 +41,9 @@ pub(super) struct Bound {
     source_object: Option<Register>,
     source_information: Option<Register>,
     controller: Option<Register>,
-    /// The permanent that the creator of a created ability kept.
-    held: Option<Register>,
+    /// The object, the player and the number that the creator of a created
+    /// ability kept.
+    held: [Option<Register>; 3],
     /// The event stores its amount only for a program that names it.
     counted_amount: bool,
     /// The event of an entry actor stores only that player.
@@ -83,7 +84,7 @@ impl Bound {
             source_object: scope.bindings.bound_source_object(),
             source_information: scope.bindings.bound_information_target(),
             controller: scope.bindings.bound_controller(),
-            held: scope.held_object,
+            held: [scope.held_object, scope.held_player, scope.kept_number],
             counted_amount: matches!(
                 frame,
                 Frame::Triggered {
@@ -112,31 +113,48 @@ impl Bound {
     }
 }
 
-/// Bind the event values that the body read. Each input of such a body needs
-/// one role that the engine can bind.
+/// Bind the values that the body read of its event and of its creator.
 pub(super) fn finish(
     lowering: &mut Lowering,
     program: &ir::Program,
     (bound, spell): (Bound, bool),
     body: &mut NodeBody,
 ) -> Lowered<()> {
-    body.event_spell = bound.cast;
-    // The observer of a created ability stores the permanent that its
-    // creator kept. No value of the event stands beside it.
-    if let Some(held) = bound.held {
-        if bound.object.is_some()
-            || bound.cast.is_some()
-            || bound.card.is_some()
-            || bound.targeting_stack.is_some()
-            || body.event_player.is_some()
-            || takes_object_by_position(&body.program, held)
-        {
-            let gap = NodeCapability::Engine("a kept target beside the values of the event");
-            return Err(lowering.refuse("Program", program, gap));
-        }
-        tag_event_parameter(&mut body.program, EventRole::Object, held);
+    finish_event(lowering, program, (bound, spell), body)?;
+    if bound.held.iter().all(Option::is_none) {
         return Ok(());
     }
+    // A body that names one value by role names each of them so.
+    let inputs = body.program.parameters.clone();
+    for parameter in inputs {
+        match classify(body, &bound, parameter) {
+            Some(Input::Event(role)) => {
+                tag_event_parameter(&mut body.program, role, parameter);
+            }
+            Some(Input::Own | Input::SourceObject) => {}
+            Some(Input::Stored) | None => {
+                let gap = NodeCapability::Engine("a kept value beside this input of a program");
+                return Err(lowering.refuse("Program", program, gap));
+            }
+        }
+    }
+    for (role, kept) in EventRole::KEPT.into_iter().zip(bound.held) {
+        if let Some(kept) = kept {
+            tag_event_parameter(&mut body.program, role, kept);
+        }
+    }
+    Ok(())
+}
+
+/// Bind the event values that the body read. Each input of such a body needs
+/// one role that the engine can bind.
+fn finish_event(
+    lowering: &mut Lowering,
+    program: &ir::Program,
+    (bound, spell): (Bound, bool),
+    body: &mut NodeBody,
+) -> Lowered<()> {
+    body.event_spell = bound.cast;
     // The body runs for the ability without its targets. A spell does so;
     // the body of a triggered ability with targets would ask for them again.
     let names_target = body
@@ -566,14 +584,6 @@ fn bind(
     Ok(())
 }
 
-/// Whether a second object parameter would take a stored object.
-fn takes_object_by_position(program: &vizier_rules::Program, held: Register) -> bool {
-    program
-        .parameters
-        .iter()
-        .any(|parameter| parameter.value_type == ValueType::Object && *parameter != held)
-}
-
 /// Whether an object parameter could take a stored object by its position.
 fn takes_another_object(program: &vizier_rules::Program) -> bool {
     let event = event_parameter(program, EventRole::Object);
@@ -615,6 +625,9 @@ pub(super) fn exports_player(program: &vizier_rules::Program) -> bool {
 
 fn classify(body: &NodeBody, inputs: &Bound, parameter: Register) -> Option<Input> {
     let is = |register: Option<Register>| register == Some(parameter);
+    if inputs.held.contains(&Some(parameter)) {
+        return Some(Input::Own);
+    }
     if is(body.event_player) {
         return Some(Input::Event(EventRole::Player));
     }
@@ -770,9 +783,10 @@ pub(super) fn check_event(
     };
     let counted = counts_members(trigger, limited);
     if EventRole::ALL.into_iter().any(|role| {
-        // A created ability stores the permanent that its creator kept.
-        let kept = role == EventRole::Object && lowering.held_target.is_some();
-        named(role) && !(kept || supplied(role) || (role == EventRole::Amount && counted))
+        named(role)
+            && !(EventRole::KEPT.contains(&role)
+                || supplied(role)
+                || (role == EventRole::Amount && counted))
     }) {
         return Err(lowering.refuse(
             TYPE,

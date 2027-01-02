@@ -494,6 +494,8 @@ mod join_forces;
 #[cfg(test)]
 mod joint_reveal_tests;
 mod kept_number;
+#[cfg(test)]
+mod kept_values_tests;
 mod keyword;
 mod keyword_action;
 #[cfg(test)]

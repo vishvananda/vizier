@@ -1746,6 +1746,10 @@ fn push_ordinary_created_effect(
             duration,
             captures,
         } => {
+            // An interval that cannot begin creates nothing (rule 611.2b).
+            if admitted_duration(engine, &duration, &ability.source, ability.controller).is_none() {
+                return Ok(());
+            }
             let effect_id = effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
             mutations.push(super::schedule::triggered_program_event(
                 engine,
