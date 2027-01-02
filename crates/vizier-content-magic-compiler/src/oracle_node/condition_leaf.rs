@@ -754,7 +754,16 @@ pub(super) fn read(
     }
     // "If you search your library this way" reads the answer of the search.
     if let ir::Condition::Searched(result) = condition {
-        return super::card_sets::library_receipt(scope, result.0).map(Ok);
+        return super::card_sets::library_receipt(scope, result.0)
+            // No rule that the engine holds stops a search, so a search of
+            // this block was made when the program reads it (rule 701.23a).
+            .or_else(|| {
+                // The block of a search takes its selection with it.
+                (super::card_sets::searched_result(scope) == Some(result.0)
+                    && scope.selections.contains_key(&result.0))
+                .then(|| super::card_sets::boolean(scope, true))
+            })
+            .map(Ok);
     }
     None
 }
