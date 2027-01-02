@@ -1126,10 +1126,17 @@ pub(super) fn validate_trigger(
             .then_some(())
             .ok_or(ArtifactError::InvalidReference);
     }
-    // The subject admission owns the group and its predicate.
+    // The subject admission owns the group and its predicate. The attackers
+    // that stay unblocked also form groups by their defender (rule 509.3g).
+    if let crate::TriggerObservationCondition::AttackGroup { .. } = condition {
+        return (ability.kind == crate::AbilityKind::Triggered
+            && trigger.event.names_attackers()
+            && trigger.subject == crate::TriggerSubject::SimultaneousMatching)
+            .then_some(())
+            .ok_or(ArtifactError::InvalidReference);
+    }
     if let crate::TriggerObservationCondition::DeclaredAttackers { .. }
-    | crate::TriggerObservationCondition::DeclaredAttackersBeside { .. }
-    | crate::TriggerObservationCondition::AttackGroup { .. } = condition
+    | crate::TriggerObservationCondition::DeclaredAttackersBeside { .. } = condition
     {
         return (ability.kind == crate::AbilityKind::Triggered
             && trigger.event == crate::TriggerEventKind::AttackersDeclared

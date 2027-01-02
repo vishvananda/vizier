@@ -58,6 +58,11 @@ fn a_described_permanent_is_the_subject_of_each_collected_event() {
         admit(text, event, TriggerSubject::Any);
     }
     admit(
+        "Whenever a creature you control attacks and isn't blocked, you gain 1 life.",
+        TriggerEventKind::AttackerUnblocked,
+        TriggerSubject::Any,
+    );
+    admit(
         "Whenever a creature you control attacks alone, you gain 1 life.",
         AttackersDeclared,
         TriggerSubject::LoneAttacker,
@@ -67,13 +72,4 @@ fn a_described_permanent_is_the_subject_of_each_collected_event() {
         TriggerEventKind::TurnsFaceUp,
         TriggerSubject::Any,
     );
-}
-
-#[test]
-fn events_without_a_collector_and_unsafe_bindings_are_refused() {
-    let rules = crate::default_ruleset().unwrap();
-    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
-    let text = "Whenever a creature you control attacks and isn't blocked, you gain 1 life.";
-    let (_, result) = grammar.compile_with_path(&probe_source("Enchantment", text), &rules);
-    assert!(result.is_err(), "{text}");
 }

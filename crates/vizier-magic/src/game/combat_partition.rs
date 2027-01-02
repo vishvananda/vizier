@@ -461,6 +461,14 @@ pub(super) fn observe_unblocked_attackers(
             });
         }
     }
+    described_subjects::observe_unblocked(engine, combat, caused_by, &mut observed)?;
+    // "Attacks a player and isn't blocked" reads the attack of the event.
+    super::trigger_condition::event::retain(
+        &engine.state,
+        engine.query_environment(),
+        &mut observed,
+        0,
+    )?;
     observed.extend(attached_unblocked_triggers(engine, combat, caused_by)?);
     observed.extend(observe_delayed_unblocked_attackers(
         engine, combat, caused_by,

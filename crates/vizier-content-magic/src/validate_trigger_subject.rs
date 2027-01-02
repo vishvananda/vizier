@@ -685,8 +685,9 @@ fn valid_event_group(trigger: &crate::TriggerDefinition) -> bool {
                 ..
             })
         );
-    // A declaration of attackers (rule 508.1) is one event.
-    let attack = trigger.event == crate::TriggerEventKind::AttackersDeclared
+    // A declaration of attackers or blockers (rules 508.1 and 509.1) is one
+    // event for all the attackers that it names.
+    let attack = trigger.event.names_attackers()
         && from.is_none()
         && to.is_none()
         && trigger.controller_scope == crate::TriggerControllerScope::Any

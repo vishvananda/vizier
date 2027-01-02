@@ -559,6 +559,14 @@ impl TriggerEventKind {
             || self == Self::ZoneChange
     }
 
+    /// The declaration of attackers, and the declaration of blockers for the
+    /// attackers that it leaves unblocked (rules 508.1m and 509.3g). One
+    /// observer tests the described attackers of both.
+    #[must_use]
+    pub const fn names_attackers(self) -> bool {
+        matches!(self, Self::AttackersDeclared | Self::AttackerUnblocked)
+    }
+
     /// Events whose observers record no use themselves. Their triggers are
     /// admitted against the limit as they queue, after the intervening
     /// condition removed those that do not trigger (rule 603.4).
@@ -1599,6 +1607,7 @@ impl TriggerDefinition {
                 && (self.watches_counters()
                     || [
                         TriggerEventKind::AttackersDeclared,
+                        TriggerEventKind::AttackerUnblocked,
                         TriggerEventKind::BecomesBlocking,
                         TriggerEventKind::BecomesBlocked,
                         TriggerEventKind::PermanentTapped,
