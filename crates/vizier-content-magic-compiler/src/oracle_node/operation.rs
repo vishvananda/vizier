@@ -14,7 +14,6 @@ use vizier_rules::{
 
 use super::bindings::{DamageSource, Extent, Scope};
 use super::context::{Lowered, Lowering, NodeCapability};
-use super::delayed::unless_paid;
 
 pub(super) use all_but::each as keep_in_each_visit;
 pub(super) use sacrifice::{
@@ -486,7 +485,9 @@ pub(super) fn dispatch_operation(
             super::keyword_action::lower_duplicate_counters(lowering, scope, operation)
         }
         ir::Operation::InOrder(steps) => in_order(lowering, scope, operation, steps),
-        ir::Operation::DelayedUnlessPaid { .. } => unless_paid(lowering, scope, operation),
+        ir::Operation::DelayedUnlessPaid { .. } => {
+            super::delayed::unless_paid::lower(lowering, scope, operation)
+        }
         ir::Operation::Manifest { cloak, .. } => {
             super::manifest::manifest(lowering, scope, operation, *cloak)
         }
