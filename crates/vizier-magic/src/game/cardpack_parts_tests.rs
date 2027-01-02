@@ -882,3 +882,30 @@ fn tap_all(pair: &mut Pair, name: &str) {
         );
     }
 }
+
+/// A match pack can hold one card with a rule of a declaration, and no other
+/// card that states it. The card alone must switch on the checks.
+#[test]
+fn a_card_alone_switches_on_the_declaration_rules_that_it_states() {
+    let pack = |type_line: &str, text: &str| {
+        let row = format!(
+            r#"{{"oracle_id":"00000000-0000-4000-8000-00000000c001","name":"Lone Rule","layout":"normal","mana_cost":"{{1}}{{G}}","type_line":"{type_line}","power":"2","toughness":"2","oracle_text":"{text}"}}"#
+        );
+        CardPack::from_json_lines(&row).unwrap_or_else(|error| panic!("{text}: {error:?}"))
+    };
+    let alone = pack(
+        "Creature — Jackal",
+        "Lone Rule can't attack or block alone.",
+    );
+    assert!(alone.has_attack_requirements() && alone.has_forced_blocking());
+    let walls = pack(
+        "Creature — Cleric",
+        "All Walls able to block Lone Rule do so.",
+    );
+    assert!(walls.has_forced_blocking());
+    let gift = pack(
+        "Enchantment — Aura",
+        r"Enchant creature\nAll creatures able to block enchanted creature do so.",
+    );
+    assert!(gift.has_forced_blocking());
+}
