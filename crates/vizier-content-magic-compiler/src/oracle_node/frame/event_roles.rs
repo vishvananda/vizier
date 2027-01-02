@@ -368,23 +368,66 @@ pub(super) fn schedules_created_set(body: &NodeBody) -> bool {
     body.scheduled
         .as_ref()
         .is_some_and(|part| part.role == super::super::group::PartRole::Scheduled)
+        && ends_with_created_schedule(&body.program.operations)
+}
+
+/// One creation of copies for a set of attacked players, and then only its
+/// schedule. An offer to create can make no token, so the schedule can depend
+/// on a test of the created set.
+fn ends_with_created_schedule(operations: &[Operation]) -> bool {
+    let Some((Operation::Return, steps)) = operations.split_last() else {
+        return false;
+    };
+    let creation = steps.iter().enumerate().rev().find_map(|(at, step)| {
+        if let Operation::ProposeEventWithResult {
+            kind: vizier_rules::ProposalKind::CreateTokenCopy,
+            out,
+            inputs,
+        } = step
+        {
+            Some((*out, inputs, &steps[at + 1..]))
+        } else {
+            None
+        }
+    });
+    let Some((made, inputs, after)) = creation else {
+        return false;
+    };
+    let schedule = if let Some((
+        Operation::If {
+            then_operations,
+            else_operations,
+            ..
+        },
+        tests,
+    )) = after.split_last()
+        && else_operations.is_empty()
+        && tests.iter().all(|test| {
+            matches!(
+                test,
+                Operation::Query { .. } | Operation::ConstInt { .. } | Operation::CompareInt { .. }
+            )
+        }) {
+        then_operations.as_slice()
+    } else {
+        after
+    };
+    inputs
+        .last()
+        .is_some_and(|input| input.value_type == ValueType::PlayerSet)
         && matches!(
-            body.program.operations.as_slice(),
+            schedule,
             [
-                ..,
-                Operation::ProposeEventWithResult {
-                    kind: vizier_rules::ProposalKind::CreateTokenCopy,
-                    out,
-                    inputs,
-                },
                 Operation::Capture {
                     capture_tag: vizier_rules::CREATED_OBJECTS_CAPTURE,
                     value,
                 },
                 Operation::ConstScheduleBoundary { .. },
-                Operation::ApplyAction { kind: ActionKind::ScheduleProgram, .. },
-                Operation::Return,
-            ] if out == value && inputs.last().is_some_and(|r| r.value_type == ValueType::PlayerSet)
+                Operation::ApplyAction {
+                    kind: ActionKind::ScheduleProgram,
+                    ..
+                },
+            ] if *value == made
         )
 }
 

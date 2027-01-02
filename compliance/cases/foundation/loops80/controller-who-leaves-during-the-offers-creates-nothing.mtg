@@ -1,0 +1,40 @@
+compliance = 5;
+id = "foundation.loops80.controller_who_leaves_during_the_offers_creates_nothing";
+case = "The controller concedes after the first answer, and nobody gets an attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 7;
+tags = ["boundary:recipient-root-order", "foundation:5", "persistence:loops80-controller_who_leaves_during_the_offers_creates_nothing"];
+covers = ["104.3a", "800.4a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, D, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  player D { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  mana D = {};
+  card oracle "256770fe-c17d-45dd-bf05-36eeee240324" as $p { owner = A; zone = command; }
+  zone A.planar_deck bottom_to_top {
+    card oracle "208c0d17-de21-4441-bdf0-0c4554db02c7" as $q { owner = A; }
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $a1 { owner = A; }
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $a2 { owner = A; }
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $a3 { owner = A; }
+  }
+}
+
+actions {
+  A attack [$b] at B hold;
+  A pass priority; B pass priority; C pass priority; D pass priority;
+  A choose for $p choice 0 = true;
+  checkpoint;
+  A concede;
+}

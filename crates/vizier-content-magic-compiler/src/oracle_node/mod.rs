@@ -123,6 +123,7 @@ pub(crate) mod conditional_stats;
 mod consultation;
 mod context;
 pub(crate) mod continuous;
+mod controller_offers;
 mod coordinated_taps;
 #[cfg(test)]
 mod copies3_tests;

@@ -53,11 +53,12 @@ pub(in crate::oracle_node) fn by_defender(
     }
     let (source, exceptions, own) = if let ir::TokenRecipe::Copy { object, exceptions } =
         &token.recipe
-        && objects::is_source(scope, object)
+        && (objects::is_source(scope, object) || matches!(object, ir::ObjectRef::EventSubject))
     {
+        let own = objects::is_source(scope, object);
         let copied = super::copied_object(lowering, scope, object)
             .map(|copied| super::copied_register(scope, copied));
-        (copied, exceptions, true)
+        (copied, exceptions, own)
     } else if let ir::TokenRecipe::CopyEach {
         objects,
         exceptions,
