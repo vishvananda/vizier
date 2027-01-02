@@ -184,6 +184,7 @@ fn create(
             "created trigger until end of combat outside an attack trigger",
         ));
     }
+    join_damage_recipients(&mut event);
     let departure = watches_departures(&event);
     let departed = take_watched_object(&mut event);
     let damaged = take_damage_object(&mut event);
@@ -565,6 +566,37 @@ fn take_block_object(event: &mut ir::EventSpec) -> Option<Watched> {
     let object = watched(objects)?;
     *objects = ir::ObjectFilter::CardType(CardType::Creature);
     Some(object)
+}
+
+/// "Deals combat damage to a player or planeswalker": two damage events that
+/// differ only in that one names permanents and the other players are one
+/// event with both kinds of recipient. Each damaged recipient is in only one
+/// of them, so the watcher triggers as often (rule 603.2c).
+fn join_damage_recipients(event: &mut ir::EventSpec) {
+    let ir::EventSpec::AnyOf(events) = event else {
+        return;
+    };
+    let [ir::EventSpec::Damage(first), ir::EventSpec::Damage(second)] = events.as_slice() else {
+        return;
+    };
+    let (ir::DamageRecipients::Objects(objects), ir::DamageRecipients::Players(players)) =
+        (&first.recipients, &second.recipients)
+    else {
+        return;
+    };
+    let mut alike = first.clone();
+    alike.recipients = second.recipients.clone();
+    // The tree has no equality of events.
+    if format!("{alike:?}") != format!("{second:?}") {
+        return;
+    }
+    let recipients = ir::DamageRecipients::ObjectsAndPlayers {
+        objects: objects.clone(),
+        players: players.clone(),
+    };
+    let mut joined = first.clone();
+    joined.recipients = recipients;
+    *event = ir::EventSpec::Damage(joined);
 }
 
 /// Replace the set of dealers that a damage event names with any object, and
