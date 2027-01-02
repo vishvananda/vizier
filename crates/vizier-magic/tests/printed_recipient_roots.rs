@@ -1074,6 +1074,8 @@ mod strength_of_the_tajuru;
 #[path = "printed_recipient_roots/computed_proliferation.rs"]
 mod computed_proliferation;
 
+#[path = "printed_recipient_roots/exiled_added_cost.rs"]
+mod exiled_added_cost;
 #[path = "printed_recipient_roots/expand_the_sphere.rs"]
 mod expand_the_sphere;
 

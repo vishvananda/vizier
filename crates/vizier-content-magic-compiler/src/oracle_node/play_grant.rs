@@ -161,16 +161,7 @@ fn grant(
         }
         None => (None, None),
     };
-    // "That spell costs {2} less to cast": the one effect that changes a
-    // cost.
-    let mut cost = None;
-    let terms = terms.map(|mut stated| {
-        cost = super::play_grant_cost::read(&stated.effects);
-        if cost.is_some() {
-            stated.effects.clear();
-        }
-        stated
-    });
+    let (terms, cost) = super::play_grant_cost::take(terms);
     let (terms, frequency, condition) =
         grant_terms(terms.as_ref(), cast_effects.as_deref(), turn_only)
             .map_err(|name| gap(lowering, rule, name))?;

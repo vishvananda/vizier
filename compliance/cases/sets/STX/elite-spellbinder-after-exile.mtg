@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.STX.elite-spellbinder-after-exile";
+case = "The card pays the added cost from exile, and not again after it left exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Elite Spellbinder"];
+covers = ["601.2f", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2, blue: 1 };
+  mana B = { green: 2, colorless: 4 };
+  card oracle "8c4d7cbc-9cfc-4f0a-8844-e458ab806056" as $card { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce { owner = A; zone = hand; }
+  card oracle "8957f7c2-040c-4048-9f21-efa7c97682b7" as $viper { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [$viper];
+  A pass priority;
+  B cast $viper;
+  A cast $bounce targeting $viper;
+  A pass priority;
+  B cast $viper;
+}
