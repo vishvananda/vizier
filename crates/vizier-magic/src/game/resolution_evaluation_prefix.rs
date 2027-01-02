@@ -79,8 +79,8 @@ fn run(
     }
     let context = super::context::Context::load(engine.rules_query(), object)?;
     // A spliced text waits after the text of the spell (rule 702.47b).
-    let chooses = |operation: &Operation| matches!(operation, Operation::Choose { .. });
-    let mut evaluation = match super::splice::waiting(engine, &context, object, &chooses)? {
+    let is_choice = |operation: &Operation| matches!(operation, Operation::Choose { .. });
+    let mut evaluation = match super::splice::waiting(engine, &context, object, &is_choice)? {
         Some(spliced) => spliced,
         None => context.new_evaluation(engine.rules_query())?,
     };

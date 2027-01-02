@@ -164,6 +164,8 @@ fn a_hand_cast_names_the_origin() {
 #[test]
 fn a_characteristic_a_move_does_not_keep_is_refused() {
     let text = "At the beginning of your end step, if a creature with flying entered the battlefield under your control this turn, draw a card.";
+    assert!(counts("Creature", text).is_some(), "refused: {text}");
+    let text = "At the beginning of your end step, if a creature with a counter on it entered the battlefield under your control this turn, draw a card.";
     assert!(counts("Creature", text).is_none(), "lowered: {text}");
 }
 
