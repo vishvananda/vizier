@@ -20,6 +20,8 @@ pub(in crate::game) struct PlayerProtections<'a> {
     everything: bool,
     /// Each permanent that gives the player protection, and the quality.
     grants: Vec<(ObjectId, &'a PlayerProtectionQuality)>,
+    /// The qualities that resolved spells and abilities give.
+    lasting: Vec<PlayerProtectionQuality>,
 }
 
 impl<'a> RulesQuery<'a> {
@@ -47,6 +49,7 @@ impl<'a> RulesQuery<'a> {
                 crate::game::rule_query_effect::PLAYER_PROTECTION_FROM_EVERYTHING,
             ),
             grants: Vec::new(),
+            lasting: Vec::new(),
         };
         if protections.everything {
             return Ok(protections);
@@ -55,6 +58,7 @@ impl<'a> RulesQuery<'a> {
         for bearer in self.battlefield_ability_sources(battlefield) {
             self.read_bearer(*bearer, &mut protections)?;
         }
+        protections.lasting = crate::game::player_rule_effect::protections(*self, player)?;
         Ok(protections)
     }
 
@@ -70,7 +74,13 @@ impl<'a> RulesQuery<'a> {
         }
         for (bearer, quality) in &protections.grants {
             let player = protections.player;
-            if self.has_protected_quality(quality, *bearer, player, source, controller)? {
+            if self.has_protected_quality(quality, Some(*bearer), player, source, controller)? {
+                return Ok(true);
+            }
+        }
+        for quality in &protections.lasting {
+            let player = protections.player;
+            if self.has_protected_quality(quality, None, player, source, controller)? {
                 return Ok(true);
             }
         }
@@ -114,7 +124,7 @@ impl<'a> RulesQuery<'a> {
     fn has_protected_quality(
         &self,
         protection: &PlayerProtectionQuality,
-        bearer: ObjectId,
+        bearer: Option<ObjectId>,
         player: PlayerId,
         source: &ObjectReference,
         controller: Option<PlayerId>,
@@ -137,7 +147,7 @@ impl<'a> RulesQuery<'a> {
                         operands: operands.clone(),
                         you: None,
                     },
-                    Some(bearer),
+                    bearer,
                     colors,
                 )
             }

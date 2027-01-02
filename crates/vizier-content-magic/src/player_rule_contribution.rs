@@ -10,8 +10,8 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use vizier_rules::{
-    CaptureKind, CaptureSpec, CountChange, Operation, Program, ProgramKind, ProhibitedAct,
-    Register, ValueType,
+    CaptureKind, CaptureSpec, CountChange, ObjectPredicate, Operation, Program, ProgramKind,
+    ProhibitedAct, Register, ValueType,
 };
 
 use crate::static_play_permission::lasts_without_a_source;
@@ -64,6 +64,10 @@ pub enum PlayerRuleContribution {
     /// under this capture tag (rule 201.4). The engine states the name in the
     /// predicate of the prohibition.
     NamedProhibition(u16, StaticRestriction),
+    /// Protection of the player from the color that the resolution chose and
+    /// keeps under this capture tag (rules 608.2d and 702.16a). The engine
+    /// states the color as the quality.
+    ChosenColorProtection(u16),
     /// The second capture fixes a direction, never a particular defender.
     AttackDirection(u16),
     /// More land plays in each of the player's turns (rule 305.2).
@@ -321,6 +325,60 @@ fn name_capture(tag: u16) -> CaptureSpec {
     }
 }
 
+/// The contribution that gives the player protection from the color captured
+/// under `color_tag`. The program that it states is the protection from
+/// everything, which the captured color narrows: without the capture it has no
+/// reading.
+#[must_use]
+pub fn chosen_color_protection_contribution(tag: u16, color_tag: u16) -> Option<Program> {
+    let program = everything_protection();
+    let mut contribution = player_rule_contribution(&program, tag)?;
+    let out = Register::new(
+        u16::try_from(program.parameters.len() + program.operations.len() + 1).ok()?,
+        ValueType::Color,
+    );
+    contribution.operations.insert(
+        0,
+        Operation::LoadCapture {
+            out,
+            capture_tag: color_tag,
+        },
+    );
+    contribution.captures.push(color_capture(color_tag));
+    Some(contribution)
+}
+
+/// "You have protection from everything" (rule 702.16j).
+fn everything_protection() -> Program {
+    Program {
+        version: vizier_rules::IR_VERSION,
+        continuation_version: vizier_rules::CONTINUATION_VERSION,
+        kind: ProgramKind::ContinuousContribution,
+        parameters: Vec::new(),
+        captures: Vec::new(),
+        required_capabilities: std::collections::BTreeSet::new(),
+        operations: vec![
+            Operation::EmitProtection {
+                quality: ObjectPredicate::All(Vec::new()),
+                inputs: Vec::new(),
+            },
+            Operation::EmitRestriction {
+                kind: vizier_rules::RestrictionKind::ControllerHasProtection,
+                inputs: Vec::new(),
+            },
+            Operation::Return,
+        ],
+    }
+}
+
+fn color_capture(tag: u16) -> CaptureSpec {
+    CaptureSpec {
+        tag,
+        kind: CaptureKind::ChosenValue,
+        value_type: ValueType::Color,
+    }
+}
+
 /// Whether `program` is a static rule about players that the reader of live
 /// restrictions returns for a player whom something fixes, such as an emblem's
 /// owner.
@@ -388,6 +446,16 @@ pub fn decode_player_rule_contribution(program: &Program) -> Option<(u16, Player
     {
         return decode_named(program, *player, *name);
     }
+    if let [player, color] = program.captures.as_slice()
+        && color.value_type == ValueType::Color
+    {
+        return (chosen_color_protection_contribution(player.tag, color.tag).as_ref()
+            == Some(program))
+        .then_some((
+            player.tag,
+            PlayerRuleContribution::ChosenColorProtection(color.tag),
+        ));
+    }
     let [capture] = program.captures.as_slice() else {
         return None;
     };
@@ -448,6 +516,7 @@ fn decode_named(
         (
             _,
             PlayerRuleContribution::NamedProhibition(..)
+            | PlayerRuleContribution::ChosenColorProtection(_)
             | PlayerRuleContribution::AttackDirection(_)
             | PlayerRuleContribution::LandPlays(_)
             | PlayerRuleContribution::Play

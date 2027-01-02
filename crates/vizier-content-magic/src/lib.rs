@@ -378,9 +378,9 @@ mod static_land_play_permission;
 mod static_library_top_permission;
 mod static_look_rule;
 pub use player_rule_contribution::{
-    DIRECTION_CAPTURE, PlayerRuleContribution, SeatDirection, decode_player_rule_contribution,
-    directional_player_rule_contribution, is_fixed_player_restriction,
-    named_player_rule_contribution, player_rule_contribution,
+    DIRECTION_CAPTURE, PlayerRuleContribution, SeatDirection, chosen_color_protection_contribution,
+    decode_player_rule_contribution, directional_player_rule_contribution,
+    is_fixed_player_restriction, named_player_rule_contribution, player_rule_contribution,
 };
 pub use static_look_rule::{
     LookControllers, StaticLookRule, decode_static_look_rule, static_look_rule_program,

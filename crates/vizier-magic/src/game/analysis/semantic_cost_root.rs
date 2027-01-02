@@ -633,6 +633,11 @@ fn source_independent_captured_rule(
             | crate::state::BLANK_PLANAR_ROLLS_ARE_CHAOS,
         ) => {
             matches!(effect.captured.as_slice(), [TypedValue::Player(_)])
+                || query.query == crate::game::player_rule_effect::PLAYER_STATIC_RULE
+                    && matches!(
+                        effect.captured.as_slice(),
+                        [TypedValue::Player(_), TypedValue::Color(_)]
+                    )
         }
         (
             RuleQueryKind::Requirement,

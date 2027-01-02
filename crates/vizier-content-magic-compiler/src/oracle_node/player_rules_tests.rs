@@ -493,3 +493,21 @@ fn an_ability_that_the_engine_cannot_give_remains_refused() {
     let text = "The first spell you cast from your graveyard each turn has cascade.";
     assert!(refused("Enchantment", text), "{text}");
 }
+
+/// "You gain protection from the color of your choice" keeps the color that
+/// the resolution chose (rules 608.2d and 702.16a). A protection from a color
+/// that no resolution chooses stays refused.
+#[test]
+fn a_player_takes_protection_from_the_chosen_color() {
+    let lowers = |text: &str| {
+        super::tests::audit("Instant", text)
+            .iter()
+            .all(|row| row.refusals.is_empty())
+    };
+    assert!(lowers(
+        "You gain protection from the color of your choice until end of turn."
+    ));
+    assert!(!lowers(
+        "You gain protection from the chosen color until end of turn."
+    ));
+}
