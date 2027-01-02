@@ -6,7 +6,8 @@
 
 use oracle_ir_grammar::model::ir;
 
-use super::{Guard, TYPE, guard_static};
+use super::{Guard, TYPE, guard_program, guard_static};
+use crate::EffectCondition;
 use crate::oracle_node::context::{Lowered, Lowering, NodeCapability};
 use crate::oracle_node::static_ability::NodeStatic;
 
@@ -49,6 +50,24 @@ pub(super) fn lower(
         Guard::SourceTapped(tapped) if own && grant.selector.tapped.is_none() => {
             grant.selector.tapped = Some(*tapped);
             true
+        }
+        // A grant to another object asks the source's state as a program.
+        Guard::SourceTapped(tapped) if !own && grant.condition.is_none() => {
+            let test = ir::Condition::ObjectMatches {
+                object: ir::ObjectRef::Source,
+                filter: ir::ObjectFilter::Tapped,
+            };
+            let test = if *tapped {
+                test
+            } else {
+                ir::Condition::Not(Box::new(test))
+            };
+            lowering
+                .trial(|lowering| guard_program(lowering, &test))
+                .map(|program| {
+                    grant.condition = Some(EffectCondition::Program(Box::new(program)));
+                })
+                .is_some()
         }
         Guard::SourceAttacking if own && !grant.selector.attacking => {
             grant.selector.attacking = true;
