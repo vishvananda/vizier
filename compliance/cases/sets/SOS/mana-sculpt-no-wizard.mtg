@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.SOS.mana-sculpt-no-wizard";
+case = "Without a Wizard the spell is only countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Mana Sculpt"];
+covers = ["608.2c"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 3 };
+  mana B = { green: 2 };
+  card oracle "35e2f82e-7ca3-4a92-9134-b7999eef5337" as $sculpt { owner = A; controller = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib1; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $blib3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $blib2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $blib1; }
+}
+
+actions {
+  B cast $bears hold;
+  B pass priority;
+  A cast $sculpt choosing { target_group 1 = [$bears]; };
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

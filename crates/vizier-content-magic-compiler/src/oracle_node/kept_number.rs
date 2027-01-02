@@ -1,5 +1,5 @@
-//! A delayed trigger that reads the mana value of a countered spell, as
-//! Mana Drain does. The spell is gone when the trigger resolves, so its
+//! A delayed trigger that reads a number of a countered spell, as Mana Drain
+//! and Mana Sculpt do. The spell is gone when the trigger resolves, so its
 //! creator reads the number while it creates the trigger and the engine keeps
 //! it with the trigger (rules 603.7c and 608.2h).
 //!
@@ -13,37 +13,71 @@ use vizier_rules::{CaptureKind, CaptureSpec, Operation, Register, ValueType};
 use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability};
 
-/// The target slot and index whose mana value `expr` reads.
-fn target_mana_value(expr: &ir::Expr) -> Option<(u16, u16)> {
-    if let ir::Expr::ObjectProperty {
+/// A number of an announced target that leaves before a delayed body reads
+/// it: its target slot and index, and which number.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Kept {
+    slot: u16,
+    index: u16,
+    number: Number,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Number {
+    ManaValue,
+    ManaSpent,
+}
+
+fn kept(expr: &ir::Expr) -> Option<Kept> {
+    let (object, number) = if let ir::Expr::ObjectProperty {
         information: ir::Information::CurrentOrLastKnown,
-        object: ir::ObjectRef::Target { slot, index },
+        object,
         property: ir::Property::ManaValue,
     } = expr
     {
-        Some((slot.0, *index))
+        (object, Number::ManaValue)
+    } else if let ir::Expr::ManaSpent {
+        object,
+        filter: ir::SpentManaFilter {
+            colors: None,
+            snow: false,
+        },
+        aggregation: ir::SpentManaAggregation::Count,
+    } = expr
+    {
+        (object, Number::ManaSpent)
     } else {
-        None
-    }
+        return None;
+    };
+    let ir::ObjectRef::Target { slot, index } = object else {
+        return None;
+    };
+    Some(Kept {
+        slot: slot.0,
+        index: *index,
+        number,
+    })
 }
 
 #[derive(Default)]
-struct Read(Option<(u16, u16)>);
+struct Read(Option<(Kept, ir::Expr)>);
 
 impl Visitor for Read {
     fn expr(&mut self, expr: &ir::Expr) -> bool {
-        self.0 = self.0.or_else(|| target_mana_value(expr));
+        if self.0.is_none() {
+            self.0 = kept(expr).map(|kept| (kept, expr.clone()));
+        }
         true
     }
 }
 
-/// When the body of the created ability reads the mana value of a spell that
+/// When the body of the created ability reads such a number of a spell that
 /// the creator targets, read it in the creator and keep it for the ability.
 pub(super) fn keep(
     lowering: &mut Lowering,
     scope: &mut Scope,
     created: &ir::Ability,
-) -> Lowered<Option<(u16, u16)>> {
+) -> Lowered<Option<Kept>> {
     let ir::Ability::Triggered {
         event: ir::EventSpec::Turn { .. },
         body,
@@ -54,24 +88,16 @@ pub(super) fn keep(
     };
     let mut read = Read::default();
     body.walk(&mut read);
-    let Some((slot, index)) = read.0 else {
+    let Some((kept, expr)) = read.0 else {
         return Ok(None);
     };
     if !scope
         .bindings
-        .target(slot, index)
+        .target(kept.slot, kept.index)
         .is_some_and(|target| scope.bindings.spell_targets.contains(&target.register))
     {
         return Ok(None);
     }
-    let expr = ir::Expr::ObjectProperty {
-        information: ir::Information::CurrentOrLastKnown,
-        object: ir::ObjectRef::Target {
-            slot: ir::TargetSlot(slot),
-            index,
-        },
-        property: ir::Property::ManaValue,
-    };
     let value = super::values::lower_int(lowering, scope, &expr)?;
     let tag = vizier_rules::SCHEDULED_REFERENCE_CAPTURE;
     if !scope.emitter.capture_available(tag) {
@@ -87,13 +113,13 @@ pub(super) fn keep(
         capture_tag: tag,
         value,
     });
-    Ok(Some((slot, index)))
+    Ok(Some(kept))
 }
 
 /// The parameter for the kept number, in the body of the created ability.
 pub(super) fn read(lowering: &Lowering, scope: &mut Scope, expr: &ir::Expr) -> Option<Register> {
-    let kept = lowering.kept_mana_value?;
-    if target_mana_value(expr) != Some(kept) {
+    let read = kept(expr)?;
+    if lowering.kept_number != Some(read) {
         return None;
     }
     Some(
