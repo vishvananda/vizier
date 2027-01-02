@@ -327,13 +327,16 @@ fn schedule_pair(
         super::body::lower_program(lowering, &mut later, body)
     })?;
     let tokens = std::mem::take(&mut later.tokens);
+    let continuous = std::mem::take(&mut later.continuous);
     let mut part = super::group::scheduled_part(
         crate::TriggerStep::EndOfCombat,
         later.emitter.finish(ProgramKind::TriggerResolution),
     );
-    // The body creates its tokens from its own definitions.
+    // The body creates its tokens and continuous effects from its own
+    // definitions.
     if let super::frame::NodeAbility::Triggered(child) = &mut part.ability {
         child.body.tokens = tokens;
+        child.body.continuous = continuous;
     }
     scope.scheduled = Some(Box::new(part));
     scope.emitter.parameter(ValueType::Object);
