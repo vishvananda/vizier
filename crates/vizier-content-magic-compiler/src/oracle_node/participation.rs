@@ -55,6 +55,114 @@ impl Receipts {
     }
 }
 
+/// The result that the shuffle of each player's offer takes here. The words
+/// give it none.
+const SHUFFLE_RECORD: u32 = u32::MAX - 100;
+
+/// "Each player may shuffle ... Each player who does draws": the players who
+/// shuffled are those who accepted the offer that holds the shuffle, so the
+/// test is "who did" of that instruction (rule 608.2c). `None` is another
+/// program.
+pub(super) fn shuffled_record(program: &ir::Program) -> Option<ir::Program> {
+    let [
+        ir::Instruction::ForEachPlayer {
+            players: ir::PlayerSet::All,
+            binding: visited,
+            starting_with: None,
+            in_chosen_direction: false,
+            body,
+        },
+        ir::Instruction::Effect {
+            operation:
+                ir::Operation::Draw {
+                    players:
+                        ir::PlayerSet::Matching {
+                            binding: tested,
+                            condition,
+                        },
+                    amount,
+                },
+            result: drawn,
+        },
+        rest @ ..,
+    ] = program.instructions.as_slice()
+    else {
+        return None;
+    };
+    let ir::Condition::PlayerState {
+        player: ir::PlayerRef::Bound(subject),
+        state: ir::PlayerState::ShuffledThisWay,
+    } = condition.as_ref()
+    else {
+        return None;
+    };
+    let offer = offered_shuffle(body, visited.0)?;
+    if subject.0 != tested.0 {
+        return None;
+    }
+    let mut steps = offer.clone();
+    let ir::Instruction::Optional { body: offered, .. } = &mut steps else {
+        return None;
+    };
+    let Some(ir::Instruction::Effect { result, .. }) = offered.instructions.last_mut() else {
+        return None;
+    };
+    result.0 = SHUFFLE_RECORD;
+    let mut record = body.clone();
+    record.instructions = vec![steps];
+    let test = ir::Condition::PlayerTook {
+        player: ir::PlayerRef::Bound(subject.clone()),
+        result: ir::ResultId(SHUFFLE_RECORD),
+    };
+    let mut flat = program.clone();
+    flat.instructions = vec![
+        ir::Instruction::ForEachPlayer {
+            players: ir::PlayerSet::All,
+            binding: visited.clone(),
+            starting_with: None,
+            in_chosen_direction: false,
+            body: record,
+        },
+        ir::Instruction::Effect {
+            operation: ir::Operation::Draw {
+                players: ir::PlayerSet::Matching {
+                    binding: tested.clone(),
+                    condition: Box::new(test),
+                },
+                amount: amount.clone(),
+            },
+            result: drawn.clone(),
+        },
+    ];
+    flat.instructions.extend_from_slice(rest);
+    Some(flat)
+}
+
+/// The sole offer of a visit, which ends with a shuffle by the visited player.
+fn offered_shuffle(body: &ir::Program, visited: u32) -> Option<&ir::Instruction> {
+    let [
+        offer @ ir::Instruction::Optional {
+            decider: ir::PlayerRef::Bound(decider),
+            body: offered,
+        },
+    ] = body.instructions.as_slice()
+    else {
+        return None;
+    };
+    let Some(ir::Instruction::Effect {
+        operation:
+            ir::Operation::Shuffle {
+                players: ir::PlayerSet::One(ir::PlayerRef::Bound(shuffler)),
+                ..
+            },
+        ..
+    }) = offered.instructions.last()
+    else {
+        return None;
+    };
+    (decider.0 == visited && shuffler.0 == visited).then_some(offer)
+}
+
 /// The player and the instruction of a test that the player did it: "who did",
 /// or "who discarded a card this way", which counts the cards that the player
 /// moved.

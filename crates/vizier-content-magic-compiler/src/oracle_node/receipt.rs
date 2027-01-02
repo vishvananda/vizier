@@ -355,6 +355,12 @@ pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation, ma
             operation,
             ir::Operation::Move { objects, .. } if names_one(scope, objects)
         )
+        // "That card" of a reveal that ends at its first such card.
+        || matches!(
+            operation,
+            ir::Operation::Move { objects, .. }
+                if super::card_sets::narrows_one(scope, objects)
+        )
         // "Up to one target" moves at most one object.
         || matches!(
             operation,

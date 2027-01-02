@@ -92,3 +92,28 @@ fn a_search_of_the_block_was_made_when_its_program_reads_it() {
         "{creature}"
     );
 }
+
+#[test]
+fn the_players_who_shuffled_by_choice_are_those_who_did() {
+    // Rule 608.2c: "each player who does" reads who accepted the offer.
+    let spell = "Each player may shuffle their hand and graveyard into their library. Each \
+                 player who does draws seven cards.";
+    let audits = audit("Sorcery", spell);
+    assert!(
+        audits.iter().all(|audit| audit.lowered.is_some()),
+        "{spell}"
+    );
+}
+
+#[test]
+fn the_card_where_a_reveal_ended_is_cast_after_its_exile() {
+    // Rule 400.7j: "the exiled card" is the one card that the move brought.
+    let spell = "Shuffle your library, then reveal cards from the top of it until you reveal a \
+                 nonland card. Exile that card and put the rest on the bottom of your library in a \
+                 random order. You may cast the exiled card without paying its mana cost.";
+    let audits = audit("Sorcery", spell);
+    assert!(
+        audits.iter().all(|audit| audit.lowered.is_some()),
+        "{spell}"
+    );
+}
