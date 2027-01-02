@@ -1,8 +1,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{
-    ChoiceBranch, ChoicePosition, StagedAnswer, StagedGap, StagedSelection, entry_positions,
-    entry_start, staged_choice, staged_entry, staged_gap, staged_sequence, waiting_positions,
+    ChoiceBranch, ChoicePosition, StagedAnswer, StagedChoice, StagedGap, StagedSelection,
+    entry_positions, entry_start, staged_choice, staged_entry, staged_gap, staged_sequence,
+    waiting_positions,
 };
 use crate::{
     ActionKind, DecisionKind, IR_VERSION, Operation, Program, ProgramKind, ProposalKind, QueryKind,
@@ -1125,7 +1126,7 @@ fn a_total_read_before_an_effect_is_kept_in_the_record() {
         out,
         capture_tag: crate::PERFORMED_DRAWS_CAPTURE,
     };
-    let program = program(vec![
+    let mut program = program(vec![
         load(before),
         Operation::ProposeEvent {
             kind: ProposalKind::Draw,
@@ -1140,8 +1141,16 @@ fn a_total_read_before_an_effect_is_kept_in_the_record() {
         act(ActionKind::DiscardChosen, vec![PLAYER, drawn], true),
         Operation::Return,
     ]);
+    // A verified program declares each capture that it loads.
+    program.captures = vec![crate::CaptureSpec {
+        tag: crate::PERFORMED_DRAWS_CAPTURE,
+        kind: crate::CaptureKind::ChosenValue,
+        value_type: ValueType::Int,
+    }];
     let staged = staged_choice(&program, &ChoicePosition::root(4)).unwrap();
     assert_eq!(staged.kept, [before]);
+    // The second load runs again, so it needs the total.
+    assert_eq!(staged.kept_captures, [crate::PERFORMED_DRAWS_CAPTURE]);
 }
 
 /// A total that nothing reads later is not in the record: it can name cards
@@ -1180,6 +1189,96 @@ fn a_total_is_in_the_record_only_for_a_later_reader() {
     // An effect that is created later takes every captured value.
     let effect = act(ActionKind::CreateContinuousEffect, vec![PLAYER], false);
     assert_eq!(pause(vec![effect]), [tag]);
+}
+
+/// The pause at the last instruction of a change, a load of its result, and an
+/// action that asks about the loaded objects.
+fn pause_about(
+    change: Operation,
+    tag: u16,
+    kind: ActionKind,
+    change_after_load: bool,
+) -> StagedChoice {
+    let result = Register::new(5, ValueType::ObjectSet);
+    let mut operations = vec![
+        change.clone(),
+        Operation::LoadCapture {
+            out: result,
+            capture_tag: tag,
+        },
+    ];
+    operations.extend(change_after_load.then_some(change));
+    let pause = ChoicePosition::root(operations.len());
+    operations.push(act(kind, vec![PLAYER, result], true));
+    operations.push(Operation::Return);
+    let mut program = program(operations);
+    program.captures = vec![crate::CaptureSpec {
+        tag,
+        kind: crate::CaptureKind::ChosenValue,
+        value_type: ValueType::ObjectSet,
+    }];
+    staged_choice(&program, &pause).unwrap()
+}
+
+/// The rebuild repeats the load but not the change, so the record holds the
+/// result although no later instruction reads it (rule 608.2c). Another
+/// change after the load writes the capture again. The record then holds the
+/// loaded objects and not the capture, which can name other cards.
+fn keeps_what_it_loads_again(change: &Operation, tag: u16, kind: ActionKind) {
+    let staged = pause_about(change.clone(), tag, kind, false);
+    assert!(staged.kept.is_empty(), "{tag}");
+    assert_eq!(staged.replay, [vec![1]], "{tag}");
+    assert_eq!(staged.kept_captures, [tag]);
+
+    let staged = pause_about(change.clone(), tag, kind, true);
+    assert_eq!(staged.kept, [Register::new(5, ValueType::ObjectSet)]);
+    assert_eq!(staged.replay, [Vec::<usize>::new()], "{tag}");
+    assert!(staged.kept_captures.is_empty(), "{tag}");
+}
+
+fn proposes(kind: ProposalKind) -> Operation {
+    Operation::ProposeEvent {
+        kind,
+        inputs: vec![PLAYER],
+    }
+}
+
+/// "You may put one of those cards ...": the choice reads the moved objects.
+#[test]
+fn a_selection_among_moved_objects_keeps_the_total_that_it_loads_again() {
+    keeps_what_it_loads_again(
+        &proposes(ProposalKind::ZoneMove),
+        crate::PERFORMED_ARRIVALS_CAPTURE,
+        ActionKind::ObjectSelection,
+    );
+}
+
+/// "You may cast any number of spells from among the exiled cards": the offer
+/// names the cards of the total in the same way (rule 608.2g).
+#[test]
+fn an_offer_of_moved_cards_keeps_the_total_that_it_loads_again() {
+    keeps_what_it_loads_again(
+        &proposes(ProposalKind::ZoneMove),
+        crate::PERFORMED_ARRIVALS_CAPTURE,
+        ActionKind::OfferPlays,
+    );
+}
+
+/// The sacrificed permanents and the discarded cards are not running totals
+/// of the events, and a question reads them in the same way: "for each land
+/// sacrificed this way, its controller may search".
+#[test]
+fn a_question_about_lost_objects_keeps_the_set_that_it_loads_again() {
+    keeps_what_it_loads_again(
+        &act(ActionKind::BatchSacrifice, vec![PLAYER], false),
+        crate::SACRIFICED_OBJECTS_CAPTURE,
+        ActionKind::ObjectSelection,
+    );
+    keeps_what_it_loads_again(
+        &proposes(ProposalKind::Discard),
+        crate::DISCARDED_CARDS_CAPTURE,
+        ActionKind::ObjectSelection,
+    );
 }
 
 /// A loop that only draws pauses at a replaced draw. After a batch of several

@@ -234,7 +234,7 @@ fn pass_arrivals(program: &crate::Program, position: &ChoicePosition, tags: &mut
 }
 
 /// A batch of sacrifices also records what it took.
-const fn sacrifices_batch(operation: &Operation) -> bool {
+pub(super) const fn sacrifices_batch(operation: &Operation) -> bool {
     matches!(
         operation,
         Operation::ApplyAction {
@@ -286,16 +286,31 @@ pub(super) fn loaded_later(
     remaining: &[Operation],
     retained: bool,
 ) -> BTreeSet<u16> {
-    // Each completed instruction can add to a total.
-    let totals = program
+    if retained {
+        return totals(program).collect();
+    }
+    let mut tags = completed_results(program, before);
+    tags.retain(|tag| read_before_write(remaining, *tag, &program.captures));
+    tags
+}
+
+/// The running totals of the program. Each completed instruction can add to
+/// one.
+fn totals(program: &crate::Program) -> impl Iterator<Item = u16> {
+    program
         .captures
         .iter()
         .map(|capture| capture.tag)
-        .filter(|tag| crate::performed_total_capture(*tag));
-    if retained {
-        return totals.collect();
-    }
-    let mut tags = totals.collect::<BTreeSet<_>>();
+        .filter(|tag| crate::performed_total_capture(*tag))
+}
+
+/// The captures that the completed instructions can have written. Gathered
+/// captures and the discard and die records have their own rules.
+fn completed_results(
+    program: &crate::Program,
+    before: &[(usize, usize, &Operation)],
+) -> BTreeSet<u16> {
+    let mut tags = totals(program).collect::<BTreeSet<_>>();
     let mut arrivals = Vec::new();
     for (_, _, operation) in before {
         written(std::slice::from_ref(*operation), &mut tags);
@@ -305,7 +320,32 @@ pub(super) fn loaded_later(
         }
     }
     tags.extend(arrivals);
-    tags.retain(|tag| read_before_write(remaining, *tag, &program.captures));
+    tags
+}
+
+/// The results that the loads before the pause read again: a total, the
+/// sacrificed permanents or the discarded cards. A result that is read after
+/// the last change stays in its capture, and the register that holds it is
+/// not in the record (rule 608.2c). The rebuild repeats the load but not the
+/// instruction that wrote the capture, so the record of the pause has to hold
+/// the value. `replay` has the instructions of each level that run again. The
+/// work is linear in the instructions for each such capture.
+pub(super) fn loaded_again(
+    program: &crate::Program,
+    before: &[(usize, usize, &Operation)],
+    replay: &[BTreeSet<usize>],
+) -> BTreeSet<u16> {
+    let mut tags = completed_results(program, before);
+    tags.extend([DISCARDED_CARDS_CAPTURE, DISCARDED_COUNT_CAPTURE]);
+    tags.retain(|tag| {
+        let loads = |operation: &Operation| matches!(operation, Operation::LoadCapture { capture_tag, .. } if capture_tag == tag);
+        before.iter().any(|(level, index, operation)| {
+            replay
+                .get(*level)
+                .is_some_and(|block| block.contains(index))
+                && within(operation, &loads)
+        })
+    });
     tags
 }
 

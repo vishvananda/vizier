@@ -597,6 +597,12 @@ fn gives_another_value(
             || matches!(operation, Operation::LoadCapture { capture_tag, .. }
                 if running_total(*capture_tag)
                     && last_change.is_some_and(|last| order < last))
+            // The capture holds only the latest batch of sacrifices.
+            || matches!(operation, Operation::LoadCapture { capture_tag, .. }
+                if *capture_tag == crate::SACRIFICED_OBJECTS_CAPTURE
+                    && before[order + 1..]
+                        .iter()
+                        .any(|(_, _, later)| within(later, &each::sacrifices_batch)))
             // The state after a die roll does not hold its result.
             || matches!(
                 operation,
@@ -706,7 +712,8 @@ fn rebuild(
         .to_vec();
     kept_captures.extend(each::gathered_records(&before, &remaining, retained));
     // A capture that nothing reads later stays out of the record: it can name
-    // cards that the player who rebuilds the pause cannot see.
+    // cards that the player who rebuilds the pause cannot see. A load that the
+    // rebuild repeats is such a reader too, and `loaded_again` has its rule.
     let loaded = each::loaded_later(program, &before, &remaining, retained);
     for tag in loaded {
         if !kept_captures.contains(&tag) {
@@ -879,6 +886,12 @@ fn rebuild(
         }
         if replay[level].insert(index) {
             needed.extend(reads(operation));
+        }
+    }
+    // A load that runs again reads its value from the record.
+    for tag in each::loaded_again(program, &before, &replay) {
+        if !kept_captures.contains(&tag) {
+            kept_captures.push(tag);
         }
     }
     Ok(StagedChoice {
