@@ -1811,10 +1811,20 @@ fn reveals_announced_number(ability: &AbilityDefinition) -> bool {
 fn valid_mana_ability_parameters(
     ability: &AbilityDefinition,
     program: &vizier_rules::Program,
+    catalog: &DefinitionCatalog,
 ) -> bool {
     let Some(activation) = &ability.activation else {
         return false;
     };
+    // X of a cost is a number that the activation announces (rule 107.3a).
+    let announces_number = activation
+        .mana_cost
+        .and_then(|cost| catalog.cost(cost))
+        .is_some_and(|cost| cost.symbols.contains(&crate::ManaSymbol::Variable))
+        || ability
+            .additional_costs
+            .iter()
+            .any(crate::cost_announces_number);
     let mut parameters = program
         .parameters
         .iter()
@@ -1848,6 +1858,10 @@ fn valid_mana_ability_parameters(
         + usize::from(activation.source_counter_cost.is_some());
     let has_activation_counter_payment = ability.activation_time_source_counter_payment().is_some();
     let mut remaining = parameters.collect::<Vec<_>>();
+    // The announced number comes after the named color.
+    if announces_number && remaining.first() == Some(&ValueType::Int) {
+        remaining.remove(0);
+    }
     if remaining.last() == Some(&ValueType::Ability)
         && [
             vizier_rules::ActionKind::ScheduleProgram,

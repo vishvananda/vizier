@@ -242,7 +242,7 @@ impl PackRuntimeIndex {
                     if is_mana {
                         card_flags |= CARD_MAY_HAVE_MANA_ABILITY;
                     }
-                    if !is_mana || crate::mana_ability_needs_activation(ability) {
+                    if !is_mana || crate::mana_ability_needs_activation(catalog, ability) {
                         card_flags |= CARD_MAY_HAVE_NON_MANA_ACTIVATED;
                     }
                 }
@@ -1647,7 +1647,7 @@ fn decode_simple_tap_mana(
         .active_zones
         .zones
         .contains(&AbilityZone::Battlefield)
-        || crate::mana_ability_needs_activation(ability)
+        || crate::mana_ability_needs_activation(catalog, ability)
         || !ability.additional_costs.is_empty()
         || ability.programs.condition.is_some()
         || ability.activation_time_source_counter_payment().is_some()

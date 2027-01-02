@@ -595,6 +595,12 @@ impl MagicEngine {
             None => None,
         };
         let choices = choices.filter(|_| counters.is_none());
+        // An announced X of the cost is the same input. Without one, an offer
+        // quotes one unit, as for removed counters.
+        let counters = counters.or_else(|| {
+            (choices.is_none() && self.mana_announced_variable(ability).is_some())
+                .then(|| self.stated_mana_number(activation))
+        });
         let program_id = choices
             .map_or(ability.programs.resolution, |choices| {
                 crate::game::activation_announcement::resolution_program(ability, choices)

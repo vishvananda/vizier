@@ -10,11 +10,17 @@ pub(super) fn merge_mana_choice_and_payment(
     }
 
     let payment = additional.payment.take();
-    if payment.is_none() || additional != proto::ChoiceSet::default() || current.payment.is_some() {
-        return Err("mana production can only combine with an activation payment choice");
+    let variables = std::mem::take(&mut additional.variables);
+    if (payment.is_none() && variables.is_empty())
+        || additional != proto::ChoiceSet::default()
+        || current.payment.is_some()
+        || !current.variables.is_empty()
+    {
+        return Err("mana production can only combine with X and an activation payment choice");
     }
 
     current.payment = payment;
+    current.variables = variables;
     Ok(())
 }
 

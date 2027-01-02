@@ -1158,6 +1158,8 @@ mod created_payloads;
 mod hidden_strings;
 #[path = "printed_recipient_roots/library_search_ban.rs"]
 mod library_search_ban;
+#[path = "printed_recipient_roots/mana_ability_x.rs"]
+mod mana_ability_x;
 #[path = "printed_recipient_roots/observed_actors.rs"]
 mod observed_actors;
 #[path = "printed_recipient_roots/tap_state_beside_draw.rs"]

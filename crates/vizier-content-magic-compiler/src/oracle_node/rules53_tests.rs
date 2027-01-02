@@ -48,11 +48,15 @@ fn a_mana_ability_reads_the_number_of_counters_it_removes() {
         "Remove X storage counters from this land: Add X mana of any one color.",
         NodeCapability::Engine("counted mana beside this activation cost"),
     );
-    // The payment holds no X that the mana cost announces.
-    refuses(
+    // The X of the mana cost, or the number of permanents that the cost
+    // takes, is the amount too (rule 107.3a).
+    lowers(
         "Artifact",
         "{X}, {T}: Add X mana in any combination of colors.",
-        NodeCapability::Engine("mana amount from a value that a payment does not give"),
+    );
+    lowers(
+        "Land",
+        "{T}, Sacrifice X Goats: Add X mana of any one color. You gain X life.",
     );
 }
 

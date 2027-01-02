@@ -123,18 +123,10 @@ fn a_flashback_cost_takes_parts_beside_its_mana() {
 
 #[test]
 fn a_cost_names_the_operand_that_no_payment_states() {
-    for (text, gap) in [
-        (
-            "Pay half your life, rounded down: You gain 1 life.",
-            "a cost amount that reads the game state",
-        ),
-        // The activator announces this X, but a mana ability asks for no
-        // number.
-        (
-            "{T}, Tap X untapped artifacts you control: Add {C}.",
-            "a cost with a number that the payer fixes in a mana ability",
-        ),
-    ] {
+    for (text, gap) in [(
+        "Pay half your life, rounded down: You gain 1 life.",
+        "a cost amount that reads the game state",
+    )] {
         refuses("Artifact", text, NodeCapability::Engine(gap));
     }
     lowers(
@@ -142,6 +134,11 @@ fn a_cost_names_the_operand_that_no_payment_states() {
         "{B}, Sacrifice two Blood tokens: You gain 1 life.",
     );
     lowers("Artifact", "Mill a card: You gain 1 life.");
+    // A mana ability takes the X that its activator announces (rule 107.3a).
+    lowers(
+        "Artifact",
+        "{T}, Tap X untapped artifacts you control: Add {C}.",
+    );
     // The activator announces this X as the number sacrificed (rule 107.3a).
     lowers("Artifact", "{T}, Sacrifice X lands: You gain 1 life.");
     lowers(

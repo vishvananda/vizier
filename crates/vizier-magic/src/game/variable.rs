@@ -732,9 +732,12 @@ impl MagicEngine {
                     .as_mut()
                     .expect("variable transaction")
                     .begin_payment(choices.clone());
+                // The transaction finishes under the identity that opened
+                // it, as a payment choice does.
+                let opened = self.in_flight.as_ref().map_or(meta, |cursor| cursor.meta);
                 match transition {
                     Ok(()) => {
-                        self.finish_paid_subject(meta, decision_player, subject, &choices, &[])
+                        self.finish_paid_subject(opened, decision_player, subject, &choices, &[])
                     }
                     Err(error) => faulted(error),
                 }

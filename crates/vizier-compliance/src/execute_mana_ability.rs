@@ -114,19 +114,30 @@ impl Driver {
             .as_ref()
             .and_then(|choices| choices.payment.as_ref())
             .map_or(&[][..], |payment| payment.sacrifices.as_slice());
-        let status = if payment_sacrifices.is_empty() || direct_mana_ability {
-            self.one(
-                engine,
-                actor,
-                MagicCommand::ActivateManaAbility { activation },
-            )?
-        } else {
-            let sacrifices = payment_sacrifices
-                .iter()
-                .map(|alias| self.object(engine, alias))
-                .collect::<Result<Vec<_>, _>>()?;
-            self.activate_mana_ability_with_payment(engine, actor, &sacrifices, activation)?
-        };
+        let variables = action
+            .choices
+            .as_ref()
+            .map_or(&[][..], |choices| choices.variables.as_slice());
+        let status =
+            if (payment_sacrifices.is_empty() && variables.is_empty()) || direct_mana_ability {
+                self.one(
+                    engine,
+                    actor,
+                    MagicCommand::ActivateManaAbility { activation },
+                )?
+            } else {
+                let sacrifices = payment_sacrifices
+                    .iter()
+                    .map(|alias| self.object(engine, alias))
+                    .collect::<Result<Vec<_>, _>>()?;
+                self.activate_mana_ability_with_payment(
+                    engine,
+                    actor,
+                    (variables, &sacrifices),
+                    activation,
+                    next,
+                )?
+            };
         if matches!(status, ActionStatus::Committed) && self.rule_choice_waits(engine) {
             require_answer(engine, next)?;
             return Ok(Some(ActionStatus::Suspended));
@@ -138,16 +149,28 @@ impl Driver {
         &mut self,
         engine: &mut MagicEngine,
         actor: PlayerId,
-        sacrifices: &[vizier_core::ObjectId],
+        (variables, sacrifices): (&[proto::VariableChoice], &[vizier_core::ObjectId]),
         selected: ManaAbilityActivation,
+        next: Option<&proto::action::Kind>,
     ) -> Result<ActionStatus, ComplianceError> {
-        let outcome = self.submit_new(
+        let mut outcome = self.submit_new(
             engine,
             actor,
             MagicCommand::ActivateManaAbility {
                 activation: selected,
             },
         )?;
+        // X comes before the payment (rules 601.2b and 602.2b).
+        if matches!(outcome, MagicOutcome::SuspendedVariables(_)) && !variables.is_empty() {
+            let named = proto::ChooseVariablesAction {
+                variables: variables.to_vec(),
+            };
+            let status = self.choose_variables(engine, actor, &named, next)?;
+            let Some(payment) = engine.pending_payment() else {
+                return Ok(status);
+            };
+            outcome = MagicOutcome::SuspendedPayment(payment);
+        }
         let MagicOutcome::SuspendedPayment(payment) = outcome else {
             return primitive_outcome(&outcome);
         };
@@ -290,7 +313,7 @@ fn is_direct_mana_ability(
     engine
         .effective_mana_ability_definition(source, ordinal)
         .is_some_and(|ability| {
-            !vizier_magic::mana_ability_needs_activation(ability)
+            !vizier_magic::mana_ability_needs_activation(engine.card_pack().catalog(), ability)
                 && ability
                     .activation
                     .as_ref()

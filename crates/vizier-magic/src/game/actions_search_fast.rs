@@ -481,7 +481,11 @@ impl MagicEngine {
             || super::emerge::ability(self, activation.source)
                 .is_some_and(|emerge| emerge.id == ability.id)
             || ability.activation.as_ref().is_none_or(|def| {
-                def.is_mana_ability && !super::activation::mana_ability_needs_activation(ability)
+                def.is_mana_ability
+                    && !super::activation::mana_ability_needs_activation(
+                        self.pack.catalog(),
+                        ability,
+                    )
             })
             || !self.activation_source_can_pay(meta.player, activation, ability)
         {

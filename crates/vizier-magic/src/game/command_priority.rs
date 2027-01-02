@@ -645,7 +645,7 @@ impl MagicEngine {
             return None;
         }
         let ability = self.effective_mana_ability_definition(object, selected.ability_ordinal)?;
-        if crate::game::activation::mana_ability_needs_activation(ability)
+        if crate::game::activation::mana_ability_needs_activation(self.pack.catalog(), ability)
             || !ability.additional_costs.is_empty()
             || ability.programs.condition.is_some()
             || !ability

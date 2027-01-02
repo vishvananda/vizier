@@ -1172,7 +1172,8 @@ fn restore_suspended_mana_ability(
     {
         return Err(Error::InvalidObservation);
     }
-    let needs_activation = crate::game::activation::mana_ability_needs_activation(ability);
+    let needs_activation =
+        crate::game::activation::mana_ability_needs_activation(engine.pack.catalog(), ability);
     let kinds = engine
         .effective_mana_ability_kind_choices_for(player, source, selected.ability_ordinal)
         .map_err(Error::RulesFault)?;

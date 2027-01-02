@@ -43,7 +43,7 @@ pub(super) fn valid_activation_metadata(
                                     crate::mana_color_capture(program, contribution).is_some()
                                 });
                         }
-                        super::valid_mana_ability_parameters(ability, program)
+                        super::valid_mana_ability_parameters(ability, program, catalog)
                     })
             } else {
                 activation.mana_kind_choices.is_empty()

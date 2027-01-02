@@ -79,7 +79,9 @@ impl MagicEngine {
         }
         let needs_activation = self
             .effective_mana_ability_definition(object, selected.ability_ordinal)
-            .is_some_and(super::activation::mana_ability_needs_activation);
+            .is_some_and(|ability| {
+                super::activation::mana_ability_needs_activation(self.pack.catalog(), ability)
+            });
         if !needs_activation
             && !self.mana_activation_listed(
                 meta.player,
@@ -404,7 +406,9 @@ impl MagicEngine {
         let selected = mana_ability.activation;
         let needs_activation = self
             .effective_mana_ability_definition(selected.source, selected.ability_ordinal)
-            .is_some_and(super::activation::mana_ability_needs_activation);
+            .is_some_and(|ability| {
+                super::activation::mana_ability_needs_activation(self.pack.catalog(), ability)
+            });
         if needs_activation {
             return self.finish_activation_with_sources(
                 meta,

@@ -180,6 +180,18 @@ pub(super) fn reveals_announced(part: &AdditionalCostSpec) -> bool {
     )
 }
 
+/// Whether the activator announces how many times the part is paid, as X
+/// (rule 107.3a).
+pub(super) fn counts_announced(part: &AdditionalCostSpec) -> bool {
+    matches!(
+        part,
+        AdditionalCostSpec::Extension(Extension::Counted {
+            amount: CostAmount::ChosenX,
+            ..
+        })
+    )
+}
+
 /// The number of a part that this owner lowers, or `None` for another part.
 pub(super) fn part_amount(part: &ir::CostPart) -> Option<CostAmount> {
     match part {
