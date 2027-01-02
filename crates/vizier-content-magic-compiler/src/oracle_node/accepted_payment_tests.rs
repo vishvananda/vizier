@@ -259,3 +259,22 @@ fn the_test_for_suspend_joins_the_gain() {
     let accepted = format!("{exile} If it doesn't have suspend, it gains suspend.");
     assert_eq!(refusals("Instant", &accepted), Vec::<String>::new());
 }
+
+#[test]
+fn one_counter_removal_names_permanents_and_suspended_cards() {
+    let pays = |object: &str| {
+        refusals(
+            "Creature — Elemental",
+            &format!(
+                "{{1}}, Remove a time counter from {object}: This creature gets +2/+0 until end of turn."
+            ),
+        )
+    };
+    let none = Vec::<String>::new();
+    assert_eq!(
+        pays("a permanent you control or suspended card you own"),
+        none
+    );
+    // A payment of two kinds admits every permanent that you control.
+    assert_ne!(pays("a creature you control or suspended card you own"), none);
+}

@@ -27,8 +27,12 @@ impl CounterCostRules for Rules<'_> {
         let (predicate, counter) = removal(self.cost)?;
         let target = TargetRef::Object(*object);
         let state = self.engine.state.objects().get(*object)?;
-        if state.location != self.engine.location(ZoneKind::Battlefield, None)
-            || self.engine.controller(*object) != Some(self.player)
+        // A predicate of several kinds states the zone and the player of
+        // each kind. The others take permanents that the payer controls.
+        let permanent = !matches!(predicate, TargetPredicate::KindsMatching { .. });
+        if permanent
+            && (state.location != self.engine.location(ZoneKind::Battlefield, None)
+                || self.engine.controller(*object) != Some(self.player))
             || !super::super::query::predicate_matches(
                 self.engine,
                 predicate,
@@ -157,7 +161,7 @@ pub(super) fn objects(
     };
     vizier_engine::counter_cost::candidates(
         &rules,
-        &battlefield_choices(engine),
+        &choices_of(engine, cost),
         &choices.ordered_objects,
     )
 }
@@ -173,7 +177,7 @@ pub(super) fn maximum(
         cost,
         prior: &[],
     };
-    vizier_engine::counter_cost::capacity(&rules, &battlefield_choices(engine), i64::MAX)
+    vizier_engine::counter_cost::capacity(&rules, &choices_of(engine, cost), i64::MAX)
 }
 
 pub(super) fn has_capacity(
@@ -280,11 +284,27 @@ pub(super) fn append(
     Some(())
 }
 
-fn battlefield_choices(engine: &MagicEngine) -> Vec<ObjectReference> {
-    engine
-        .objects_in(engine.location(ZoneKind::Battlefield, None))
-        .iter()
-        .copied()
+/// The permanents, and for a predicate of several kinds the exiled cards.
+fn choices_of(engine: &MagicEngine, cost: &AdditionalCostDefinition) -> Vec<ObjectReference> {
+    let mut zones = vec![engine.location(ZoneKind::Battlefield, None)];
+    if matches!(
+        removal(cost),
+        Some((TargetPredicate::KindsMatching { .. }, _))
+    ) {
+        let query = engine.rules_query();
+        match query.optional_location(ZoneKind::Exile, None) {
+            Some(shared) => zones.push(shared),
+            None => zones.extend(
+                engine
+                    .players()
+                    .into_iter()
+                    .filter_map(|player| query.optional_location(ZoneKind::Exile, Some(player))),
+            ),
+        }
+    }
+    zones
+        .into_iter()
+        .flat_map(|zone| engine.objects_in(zone).iter().copied())
         .map(ObjectReference::Live)
         .collect()
 }

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FUT.rift-elemental-no-time-counter";
+case = "An exiled card without a time counter is not suspended and pays no part of the cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Rift Elemental"];
+covers = ["601.2h", "702.62b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "e9602731-2e8e-44ea-96a1-6b38e1efbbd9" as $rift { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "61834b70-1b3e-49e6-aaf4-ee7d72155e51" as $suspended { owner = A; zone = exile; }
+}
+
+actions {
+  A activate $rift ability printed 1 choosing { return = [$suspended]; };
+}
