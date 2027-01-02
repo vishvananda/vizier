@@ -316,6 +316,39 @@ fn stated_order(
     super::ordered_visits::lower(lowering, scope, &visits)
 }
 
+/// Note the moves of a lowered loop in which each visit takes cards from its
+/// player's own library, hand or graveyard. Such a zone holds only cards that
+/// its player owns (rule 400.3).
+pub(super) fn note_own_cards(scope: &mut Scope, instruction: &ir::Instruction) {
+    let ir::Instruction::ForEachPlayer { binding, body, .. } = instruction else {
+        return;
+    };
+    for step in &body.instructions {
+        let ir::Instruction::Effect {
+            result,
+            operation: ir::Operation::Move { objects, .. },
+        } = step
+        else {
+            continue;
+        };
+        let cards = if let ir::ObjectSet::Take { objects, .. } = objects {
+            objects.as_ref()
+        } else {
+            objects
+        };
+        let own = matches!(cards, ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Players {
+                zone: ir::EventZone::Library | ir::EventZone::Hand | ir::EventZone::Graveyard,
+                players: ir::PlayerSet::One(ir::PlayerRef::Bound(id)),
+            },
+            ..
+        } if id.0 == binding.0);
+        if own && result.0 != u32::MAX {
+            scope.own_card_moves.insert(result.0);
+        }
+    }
+}
+
 /// The player loops of a permission for exiled cards: the exile whose cards a
 /// later permission names, and the permission of each player's own part.
 /// `later` is what follows the loop. `None` is another loop.
@@ -341,6 +374,7 @@ pub(super) fn permitted_exile(
     }
     let result = result.clone();
     // Each card of a player's library is that player's own.
+    scope.own_card_moves.insert(result.0);
     if matches!(
         instruction,
         ir::Instruction::ForEachPlayer {
