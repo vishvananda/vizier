@@ -4,7 +4,7 @@ case = "Chaos destroys a creature with power 0 or less";
 rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
-seed = 59;
+seed = 2;
 tags = ["set:OHOP", "The Hippodrome"];
 covers = ["311.7", "701.8a"];
 
@@ -13,7 +13,7 @@ state {
   mana A = {};
   mana B = {};
   card oracle "cde8d8c4-5e2b-452f-b3e9-bb9f2e745ec9" as $p { owner = A; zone = command; }
-  zone A.planar_deck bottom_to_top { card oracle "208c0d17-de21-4441-bdf0-0c4554db02c7" as $q { owner = A; } }
+  zone A.planar_deck bottom_to_top { card oracle "8c56bb41-a8d8-4b0f-bbb7-be8466dc9ed1" as $q { owner = A; } }
   card oracle "af4f192a-9565-4377-b359-835fe4396e85" as $st { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3 { owner = A; } }
@@ -24,8 +24,8 @@ actions {
   A activate $st ability printed 2 hold;
   A pass priority;
   B pass priority;
+  A choose for $p choice 0 = $b;
   A pass priority;
   B pass priority;
-  A pass priority;
-  B pass priority;
+  A choose for $p choice 0 = true;
 }

@@ -13,7 +13,7 @@ state {
   mana A = {};
   mana B = {};
   card oracle "cde8d8c4-5e2b-452f-b3e9-bb9f2e745ec9" as $p { owner = A; zone = command; }
-  zone A.planar_deck bottom_to_top { card oracle "208c0d17-de21-4441-bdf0-0c4554db02c7" as $q { owner = A; } }
+  zone A.planar_deck bottom_to_top { card oracle "8c56bb41-a8d8-4b0f-bbb7-be8466dc9ed1" as $q { owner = A; } }
   card oracle "af4f192a-9565-4377-b359-835fe4396e85" as $st { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
