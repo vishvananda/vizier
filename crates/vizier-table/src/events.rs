@@ -226,7 +226,10 @@ pub(crate) fn project_batches(
 
     for batch in batches {
         for ev in &batch.events {
-            if !viewer_in_scope(viewer, &ev.visibility) {
+            // The engine keeps a shuffle private for the order it holds. That
+            // there was one, everybody sees.
+            let is_shuffle = matches!(ev.kind, MagicEventKind::RegionShuffled(_));
+            if !is_shuffle && !viewer_in_scope(viewer, &ev.visibility) {
                 continue;
             }
             project_one_event(engine, &ev.kind, viewer_state, &mut out);
