@@ -206,7 +206,8 @@ pub(super) fn validate(
             TypedValue::CardType(_) => value.kind == crate::state::CHOSEN_CARD_TYPE_DESIGNATION,
             TypedValue::CardName(_) => value.kind == crate::state::CHOSEN_CARD_NAME_DESIGNATION,
             TypedValue::Integer(level) => {
-                (value.kind == crate::state::CAST_ORIGIN_DESIGNATION
+                ((value.kind == crate::state::CAST_ORIGIN_DESIGNATION
+                    || value.kind == crate::game::cast_record::STATED_CAST_ORIGIN)
                     && crate::game::cast_record::valid_origin(level.get())
                     && value.slot == 0
                     && value.duration == Duration::Permanent

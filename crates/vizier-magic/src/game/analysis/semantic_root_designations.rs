@@ -293,8 +293,10 @@ pub(super) fn root_designations(
     let scope = (engine.state.active_game_id(), engine.active_flow_id());
     let mut direction_seen = false;
     let mut linked = false;
+    // The stated zone of a cast is in the spell of the root, not on its object.
     let records = values
         .iter()
+        .filter(|record| record.kind != crate::game::cast_record::STATED_CAST_ORIGIN)
         .zip(engine.state.next_transaction.0..)
         .map(|(designation, id)| {
             use crate::game::phasing::{NEXT_TURN_PHASE_IN as PHASE_IN, PHASING_RULE};

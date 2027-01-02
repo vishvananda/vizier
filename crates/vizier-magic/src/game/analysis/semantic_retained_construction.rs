@@ -480,6 +480,15 @@ pub(in crate::game::analysis) fn reconstruct_object_role<H>(
             {
                 // Rule 702.35a fixes this origin even after the trigger retires.
                 engine.location(crate::state::ZoneKind::Exile, None)
+            } else if let Some(actor) = crate::game::cast_record::recorded_hand(
+                engine.rules_query(),
+                row.designations
+                    .iter()
+                    .filter(|record| record.kind == crate::game::cast_record::STATED_CAST_ORIGIN)
+                    .map(|record| &record.value),
+                true,
+            ) {
+                engine.location(crate::state::ZoneKind::Hand, Some(actor))
             } else {
                 cast_from
             };
