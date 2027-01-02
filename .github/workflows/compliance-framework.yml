@@ -1,34 +1,7 @@
 name: Compliance framework
 
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/compliance-framework.yml"
-      - "scripts/run-conformance.sh"
-      - "compliance/run.py"
-      - "compliance/example_adapter.py"
-      - "compliance/corpus.conf"
-      - "compliance/runner/**"
-      - "compliance/spec/**"
-      - "compliance/catalog/**"
-      - "compliance/cases/**"
-      - "fixtures/card-support/**"
-      - "compliance/suites/**"
-      - "proto/vizier/test/compliance/**"
   push:
-    paths:
-      - ".github/workflows/compliance-framework.yml"
-      - "scripts/run-conformance.sh"
-      - "compliance/run.py"
-      - "compliance/example_adapter.py"
-      - "compliance/corpus.conf"
-      - "compliance/runner/**"
-      - "compliance/spec/**"
-      - "compliance/catalog/**"
-      - "compliance/cases/**"
-      - "fixtures/card-support/**"
-      - "compliance/suites/**"
-      - "proto/vizier/test/compliance/**"
   workflow_dispatch:
 
 permissions:
