@@ -31,7 +31,7 @@ impl MagicEngine {
             self.rules_query(),
             &crate::state::TargetRef::Object(source),
             selection,
-            true,
+            Some(true),
             meta.player,
         );
         if events.is_empty() {

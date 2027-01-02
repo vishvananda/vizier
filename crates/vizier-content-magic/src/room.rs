@@ -29,6 +29,10 @@ impl RoomUnlock {
     }
 }
 
+/// Added to a single door's tag, the door is locked or unlocked, whichever it
+/// is not (rule 709.5).
+pub const ROOM_TOGGLE_OFFSET: u8 = 3;
+
 /// Rule-supplied unlock actions are identified by their typed source action.
 #[must_use]
 pub fn room_unlock_selection(

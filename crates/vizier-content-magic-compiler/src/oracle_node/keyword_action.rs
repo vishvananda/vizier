@@ -508,10 +508,10 @@ pub fn lower_keyword(
         }
         ir::KeywordAction::ShuffleGraveyard => shuffle_graveyard(lowering, scope, actor),
         ir::KeywordAction::LoseGame => lose_game(lowering, scope, actor),
-        ir::KeywordAction::EndTheTurn => {
-            end_the_turn(scope);
-            Ok(())
+        ir::KeywordAction::LockOrUnlockDoor { object } => {
+            super::door_choice::lock_or_unlock(lowering, scope, operation, actor, object)
         }
+        ir::KeywordAction::EndTheTurn => end_the_turn(scope),
         ir::KeywordAction::RemoveFromCombat { object } => {
             controller_acts(lowering, operation, actor)?;
             remove_from_combat(lowering, scope, object)
@@ -845,7 +845,6 @@ pub fn lower_keyword(
         | ir::KeywordAction::PhaseIn { .. }
         | ir::KeywordAction::Ungoad { .. }
         | ir::KeywordAction::UnlockDoor { .. }
-        | ir::KeywordAction::LockOrUnlockDoor { .. }
         | ir::KeywordAction::ReverseTurnOrder
         | ir::KeywordAction::LoseUnspentMana
         | ir::KeywordAction::DoubleUnspentMana
@@ -2705,7 +2704,7 @@ fn gain_energy(
 /// The process exiles the resolving spell. A whole program says so to the
 /// exit of the spell; a branch moves the spell itself, so that another branch
 /// leaves it to its normal exit.
-fn end_the_turn(scope: &mut Scope) {
+fn end_the_turn(scope: &mut Scope) -> Lowered<()> {
     if scope.resolution == super::bindings::Resolution::Spell
         && scope.extent == super::bindings::Extent::Branch
     {
@@ -2719,6 +2718,7 @@ fn end_the_turn(scope: &mut Scope) {
         apply(scope, ActionKind::MoveResolvingSpell, vec![exile], 1);
     }
     apply(scope, ActionKind::EndTheTurn, Vec::new(), 1);
+    Ok(())
 }
 
 fn lose_game(lowering: &mut Lowering, scope: &mut Scope, actor: &ir::PlayerSet) -> Lowered<()> {

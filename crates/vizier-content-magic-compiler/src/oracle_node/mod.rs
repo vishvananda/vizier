@@ -393,6 +393,9 @@ mod difference;
 mod difference_tests;
 #[cfg(test)]
 mod digital_tests;
+mod door_choice;
+#[cfg(test)]
+mod door_choice_tests;
 mod each_player_choice;
 mod each_player_tested;
 #[cfg(test)]

@@ -999,7 +999,9 @@ pub enum ProgramEffect {
     RoomDoorChange {
         target: TargetRef,
         selection: vizier_content_magic::RoomUnlock,
-        unlock: bool,
+        /// `None` locks the chosen door if it is unlocked and unlocks it if
+        /// it is locked.
+        unlock: Option<bool>,
         player: vizier_core::PlayerId,
     },
     AdvanceClassLevel {
