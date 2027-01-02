@@ -377,7 +377,6 @@ pub(super) fn lower(
             operation,
             ir::Operation::CreateDelayedTrigger {
                 start: ir::DelayedStart::Immediately,
-                intervening_if: None,
                 ..
             }
         ) {

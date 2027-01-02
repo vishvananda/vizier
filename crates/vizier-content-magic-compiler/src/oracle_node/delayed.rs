@@ -1447,9 +1447,26 @@ fn source_boundary_captures_incarnation_and_checks_timing_and_actor() {
             ..
         }
     )));
-    let mut wrong = delayed.clone();
-    wrong["args"]["expires"] = serde_json::json!("EndOfTurn");
-    assert!(!lower(wrong).0);
+    // "The next end step this turn" is a watcher that ends with the turn.
+    let mut bounded = delayed.clone();
+    bounded["args"]["expires"] = serde_json::json!("EndOfTurn");
+    let (accepted, scope) = lower(bounded);
+    assert!(accepted);
+    let program = scope.emitter.finish(ProgramKind::Resolution);
+    assert!(program.operations.iter().any(|operation| matches!(
+        operation,
+        Operation::ConstDuration {
+            value: vizier_rules::DurationKind::UntilEndOfTurn,
+            ..
+        }
+    )));
+    assert!(!program.operations.iter().any(|operation| matches!(
+        operation,
+        Operation::ApplyAction {
+            kind: ActionKind::ScheduleProgram,
+            ..
+        }
+    )));
     let mut wrong = delayed.clone();
     wrong["args"]["event"]["Turn"]["point"] = serde_json::json!("CombatEnds");
     assert!(!lower(wrong).0);
