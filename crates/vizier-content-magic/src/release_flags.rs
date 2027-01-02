@@ -6,7 +6,7 @@
 use vizier_rules::{
     ActionKind, CapturedRuleKind, DamageParty, HistoryEvent, ObjectPredicate, ObjectStateFact,
     Operation, PairAct, PlayWindow, PlayerFact, ProhibitedAct, QueryKind, RestrictionKind,
-    SpellAbility, SpellChange, SpellFrequency, StandingSpan,
+    SpellFrequency, StandingSpan,
 };
 
 use crate::{
@@ -146,14 +146,16 @@ fn asks_cast_origin(operation: &Operation) -> bool {
     {
         return reads_cast_origin(predicate);
     }
-    // Rebound acts on a spell that was cast from a hand (rule 702.88a). The
-    // spell that gains it keeps that fact for a root.
-    if let Operation::ChangeSpell { changes, .. } = operation {
-        return changes
-            .iter()
-            .any(|change| matches!(change, SpellChange::GrantAbility(SpellAbility::Rebound)));
-    }
-    false
+    // Rebound acts on a spell that was cast from a hand (rule 702.88a). A
+    // printed, granted or gained rebound runs this action at the next upkeep,
+    // and a root needs the hand of the cast as long as one can.
+    matches!(
+        operation,
+        Operation::ApplyAction {
+            kind: ActionKind::ReboundChoice,
+            ..
+        }
+    )
 }
 
 fn reads_cast_origin(predicate: &ObjectPredicate) -> bool {
