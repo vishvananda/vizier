@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FUT.nix-paid";
+case = "A spell that mana was spent to cast is not countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Nix"];
+covers = ["601.2h", "608.2c"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1 };
+  mana B = { red: 1 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "fe1a9af0-1774-4d54-b59f-f42dc8afcbe9" as $nix { owner = A; controller = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; controller = B; zone = hand; }
+}
+
+actions {
+  B cast $shock hold choosing { target_group 1 = [A]; };
+  B pass priority;
+  A cast $nix choosing { target_group 1 = [$shock]; };
+}

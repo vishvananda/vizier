@@ -70,6 +70,9 @@ pub enum ResolveInstead {
     Suspended(u16),
     /// The owner's hand (Soulfire Grand Master).
     Hand,
+    /// Exile. The card goes on the record of the source of the change
+    /// (rule 607.2a).
+    Exiled,
 }
 
 /// The keyword cost that a spell is cast for.
@@ -321,7 +324,9 @@ impl SpellChange {
             | Self::EntersTapped
             | Self::ReduceGenericRead
             | Self::EntersWithCountersRead { .. }
-            | Self::ResolvesInstead(ResolveInstead::Plotted | ResolveInstead::Hand) => true,
+            | Self::ResolvesInstead(
+                ResolveInstead::Plotted | ResolveInstead::Hand | ResolveInstead::Exiled,
+            ) => true,
             Self::CantBeCounteredBySpells { colors } => (1..=31).contains(colors),
             Self::ResolvesInstead(ResolveInstead::Suspended(counters)) => *counters > 0,
             Self::ReduceGeneric(amount)

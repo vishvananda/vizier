@@ -1,7 +1,8 @@
 //! "Exile that spell instead of putting it into your graveyard as it
 //! resolves" (rules 608.2m and 614.6). A record of the spell names where it
-//! goes. An exiled card then becomes plotted or gains suspend; a record can
-//! also send the card to its owner's hand. A spell that
+//! goes. An exiled card then becomes plotted or gains suspend, or goes on the
+//! record of exiled cards; a record can also send the card to its owner's
+//! hand. A spell that
 //! is countered or fizzles does not resolve, so no record moves it.
 //!
 //! Work: one pass over the effects for each resolving spell, and one for each
@@ -18,8 +19,8 @@ use super::EngineFault;
 use super::query::RulesQuery;
 use crate::CardPack;
 use crate::state::{
-    CharacteristicRules, MagicEventKind, MagicState, ObjectRole, RegionPlacement, RuleTag,
-    ZoneChangeBatch, ZoneChangeRequest, ZoneDestination, ZoneKind,
+    CharacteristicRules, MagicEventKind, MagicState, ObjectReference, ObjectRole, RegionPlacement,
+    RuleTag, RulesSource, ZoneChangeBatch, ZoneChangeRequest, ZoneDestination, ZoneKind,
 };
 
 const PLOTTED_AS_RESOLVED: RuleTag = RuleTag(608_201);
@@ -41,8 +42,17 @@ pub(super) fn replacement_move(
     if !query.has_effects() {
         return Ok(None);
     }
-    let Some(instead) = super::spell_change::resolves_instead(query, object)? else {
+    let Some((instead, source)) = super::spell_change::resolves_instead(query, object)? else {
         return Ok(None);
+    };
+    let exile = |object| {
+        ZoneChangeRequest::move_to(
+            object,
+            query.address().game,
+            query.location(ZoneKind::Exile, None),
+            RegionPlacement::Top,
+            ObjectRole::ZoneCard,
+        )
     };
     let (marker, counters) = match instead {
         ResolveInstead::Hand => {
@@ -56,15 +66,21 @@ pub(super) fn replacement_move(
         }
         ResolveInstead::Plotted => (PLOTTED_AS_RESOLVED, 0),
         ResolveInstead::Suspended(counters) => (SUSPENDED_AS_RESOLVED, counters),
+        ResolveInstead::Exiled => {
+            let mut request = exile(object);
+            // Rule 607.2a: the card is on the record of the object whose
+            // ability exiles it.
+            if let RulesSource::Object(ObjectReference::Live(source)) = source {
+                request.exiled_with = super::exile_record::reading_card(
+                    query.magic_state(),
+                    query.pack.catalog(),
+                    *source,
+                );
+            }
+            return Ok(Some(request));
+        }
     };
-    let request = ZoneChangeRequest::move_to(
-        object,
-        query.address().game,
-        query.location(ZoneKind::Exile, None),
-        RegionPlacement::Top,
-        ObjectRole::ZoneCard,
-    )
-    .with_cast_method(Some(marker));
+    let request = exile(object).with_cast_method(Some(marker));
     Ok(Some(if counters > 0 {
         request.with_counters(BTreeMap::from([(
             super::TIME_COUNTER,

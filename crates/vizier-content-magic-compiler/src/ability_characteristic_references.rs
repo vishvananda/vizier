@@ -46,6 +46,7 @@ fn characteristic_permanent_types(
                 | CharacteristicCount::AllGraveyardCards
                 | CharacteristicCount::OpponentsWhiteNontokenPermanentsAndGraveyardCards
                 | CharacteristicCount::ActivePlayerChosenColorNontokenPermanents
+                | CharacteristicCount::ManaSpentToCast
                 | CharacteristicCount::SourceControllerHandSize
                 | CharacteristicCount::AttachedAurasAndEquipment
                 | CharacteristicCount::AttachedEquipment
@@ -103,6 +104,7 @@ fn characteristic_subtypes<'a>(
             | CharacteristicCount::AllGraveyardCards
             | CharacteristicCount::OpponentsWhiteNontokenPermanentsAndGraveyardCards
             | CharacteristicCount::ActivePlayerChosenColorNontokenPermanents
+            | CharacteristicCount::ManaSpentToCast
             | CharacteristicCount::SourceControllerHandSize
             | CharacteristicCount::AttachedAurasAndEquipment
             | CharacteristicCount::OtherCreaturesSharingCreatureType

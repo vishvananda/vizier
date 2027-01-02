@@ -170,6 +170,7 @@ pub(super) fn render(
                 | CharacteristicCount::OpponentsSwamps
                 | CharacteristicCount::OpponentsWhiteNontokenPermanentsAndGraveyardCards
                 | CharacteristicCount::ActivePlayerChosenColorNontokenPermanents
+                | CharacteristicCount::ManaSpentToCast
                 | CharacteristicCount::SourceControllerForests
                 | CharacteristicCount::SourceControllerLands
                 | CharacteristicCount::SourceControllerSnowLands

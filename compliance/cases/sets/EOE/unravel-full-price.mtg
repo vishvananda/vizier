@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.EOE.unravel-full-price";
+case = "A spell that cost its full mana value is countered and no card is drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Unravel"];
+covers = ["601.2h", "202.3", "608.2c"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = { red: 1 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "1525cbc1-0d95-4f58-99fb-136e54c4d486" as $unravel { owner = A; controller = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; controller = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $under; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  B cast $shock hold choosing { target_group 1 = [A]; };
+  B pass priority;
+  A cast $unravel choosing { target_group 1 = [$shock]; };
+}

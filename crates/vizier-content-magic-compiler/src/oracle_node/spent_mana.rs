@@ -23,6 +23,13 @@ pub(super) fn lower(
     else {
         return Err(lowering.refuse("Expr", expr, NodeCapability::Slot("spent mana")));
     };
+    if matches!(object, ir::ObjectRef::Target { .. })
+        && matches!(aggregation, Count)
+        && colors.is_none()
+        && !*snow
+    {
+        return target_total(lowering, scope, expr, object);
+    }
     if !matches!(object, ir::ObjectRef::Source) {
         return Err(lowering.refuse(
             "Expr",
@@ -110,6 +117,49 @@ pub(super) fn lower(
     scope.emitter.require(Capability::StateQuery);
     let out = scope.emitter.register(ValueType::Int);
     scope.emitter.push(Operation::Query { out, kind, inputs });
+    Ok(out)
+}
+
+/// "The amount of mana spent to cast that spell", of an announced target
+/// spell (rule 601.2h). The spell can have left the stack, as a countered one
+/// has; its payment is then last known information (rule 608.2h).
+fn target_total(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    expr: &ir::Expr,
+    object: &ir::ObjectRef,
+) -> Lowered<Register> {
+    let spell = super::objects::lower_object(lowering, scope, object)?;
+    if !scope.bindings.spell_targets.contains(&spell) {
+        return Err(lowering.refuse(
+            "Expr",
+            expr,
+            NodeCapability::Binding("spell payment of another object"),
+        ));
+    }
+    scope.emitter.require(Capability::StateQuery);
+    let held = scope.emitter.register(ValueType::Object);
+    let selector = scope.emitter.register(ValueType::Int);
+    let out = scope.emitter.register(ValueType::Int);
+    // Read with the properties of the object, before an instruction counters
+    // the spell.
+    let reads = vec![
+        Operation::ConstInt {
+            out: selector,
+            value: crate::CharacteristicCount::ManaSpentToCast.runtime_tag(),
+        },
+        Operation::Query {
+            out: held,
+            kind: QueryKind::TargetObject,
+            inputs: vec![spell],
+        },
+        Operation::Query {
+            out,
+            kind: QueryKind::ObjectCharacteristicCount,
+            inputs: vec![held, selector],
+        },
+    ];
+    scope.emitter.read_properties(spell, reads);
     Ok(out)
 }
 

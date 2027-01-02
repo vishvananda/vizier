@@ -382,6 +382,7 @@ fn render_count(
         CharacteristicCount::ActivePlayerChosenColorNontokenPermanents => {
             output.text("nontoken permanents of the chosen color that player controls");
         }
+        CharacteristicCount::ManaSpentToCast => output.text("mana spent to cast it"),
         CharacteristicCount::SourceControllerHandSize => output.text("cards in your hand"),
         CharacteristicCount::AttachedAurasAndEquipment => {
             output.text("Auras and Equipment attached to it");

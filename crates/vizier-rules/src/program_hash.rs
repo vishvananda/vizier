@@ -690,6 +690,7 @@ fn hash_spell_change(hash: &mut CanonicalHasher, change: &crate::SpellChange) {
             hash.u32(u32::from(*counters));
         }
         crate::SpellChange::ResolvesInstead(crate::ResolveInstead::Hand) => hash.tag(3),
+        crate::SpellChange::ResolvesInstead(crate::ResolveInstead::Exiled) => hash.tag(4),
         crate::SpellChange::KeywordCost {
             cast,
             increase,
