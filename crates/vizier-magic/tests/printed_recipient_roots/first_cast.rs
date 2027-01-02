@@ -90,10 +90,15 @@ pub(super) fn resolve(game: &mut MagicEngine, id: &mut u64) {
 pub(super) fn prompt(game: &mut MagicEngine, id: &mut u64) {
     committed(&pass(game, id));
     let outcome = pass(game, id);
+    // The offer of a cast can follow the committed exile of a cascade.
     assert!(
-        matches!(&outcome, MagicOutcome::SuspendedObjectChoice(_)),
+        matches!(
+            &outcome,
+            MagicOutcome::Committed(_) | MagicOutcome::SuspendedObjectChoice(_)
+        ),
         "{outcome:?}"
     );
+    assert!(game.pending_object_choice_decision().is_some());
 }
 
 pub(super) fn answer(game: &mut MagicEngine, accept: bool) -> u64 {
