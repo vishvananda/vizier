@@ -404,11 +404,12 @@ pub(super) fn copy_on_stack(
         };
         // One copy of a target spell has its own action, which the resolution
         // cannot pause in front of a later instruction or in a branch, or
-        // after another copy. Those, several copies and a copy of an ability
+        // after another copy or new targets. Those, several copies and a copy of an ability
         // are made by the action that copies an object.
         let followed = (!scope.final_step
             || scope.extent == Extent::Branch
-            || scope.emitter.applies(ActionKind::CopyStackObject))
+            || scope.emitter.applies(ActionKind::CopyStackObject)
+            || scope.emitter.applies(ActionKind::RetargetStackObject))
             && colors.is_none()
             && listed.is_none();
         if !spell || !once || followed {

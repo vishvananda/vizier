@@ -517,7 +517,7 @@ fn copy_needs_targets(program: &vizier_rules::Program) -> bool {
 pub(super) fn handles(program: &vizier_rules::Program) -> bool {
     use vizier_rules::{ActionKind, Capability};
     // A copy beside other effects is one instruction of the sequence.
-    if stack_copy::sequenced(program) {
+    if stack_copy::sequenced(program) || retarget::sequenced(program) {
         return true;
     }
     if copy_needs_targets(program) {

@@ -167,6 +167,8 @@ impl InFlightAction {
                     evaluation.requests.front(),
                     Some(
                         crate::state::EvaluationRequest::EntryInteger(_)
+                            // New targets follow a paid or refused cost.
+                            | crate::state::EvaluationRequest::Retarget(_)
                             | crate::state::EvaluationRequest::RegionCardMove(
                                 crate::state::RegionCardMoveInstruction {
                                     entering_aura: Some(_),

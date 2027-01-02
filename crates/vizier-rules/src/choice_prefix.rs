@@ -1579,6 +1579,8 @@ const STAGED_ACTIONS: &[ActionKind] = &[
     ActionKind::DistributeCountersAtResolution,
     // The controller of the copies chooses their new targets (707.10c).
     ActionKind::CopyStackObject,
+    // Its controller chooses the new targets of a spell (rule 115.7).
+    ActionKind::RetargetStackObject,
     ActionKind::ConductBidding,
     // The voters answer inside it (rule 701.38).
     ActionKind::ConductVote,
@@ -1751,6 +1753,11 @@ pub fn staged_sequence(program: &Program) -> bool {
 /// The compiler names it in its refusal. One pass over the waiting positions.
 #[must_use]
 pub fn staged_gap(program: &Program) -> Option<StagedGap> {
+    // New targets with draws and life changes behind them commit with the
+    // answer, so no rebuild takes them.
+    if beside_retarget(program) {
+        return Some(StagedGap::Action(ActionKind::RetargetStackObject));
+    }
     let Some(positions) = waiting_positions(program) else {
         return Some(StagedGap::Loop);
     };
