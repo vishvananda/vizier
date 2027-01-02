@@ -1104,19 +1104,18 @@ fn lower_production(
         && resolution::resolves(lowering, scope)
         && let Some(choice) = resolution::choice(production)
     {
-        // A computed number of separate choices has no loop to run in. Of two
-        // colors, one choice states how many are of each. An amount that is a
-        // mana value has its split below.
+        // A computed number of separate choices has no loop to run in. The
+        // player states how many are of each color. Of two colors, an amount
+        // that is a mana value has its split below.
         if !choice.each
-            || matches!(choice.amount, ir::Expr::Constant(_))
-            || choice.colors.len() == 2
-                && !matches!(
-                    choice.amount,
-                    ir::Expr::ObjectProperty {
-                        property: ir::Property::ManaValue,
-                        ..
-                    }
-                )
+            || choice.colors.len() != 2
+            || !matches!(
+                choice.amount,
+                ir::Expr::ObjectProperty {
+                    property: ir::Property::ManaValue,
+                    ..
+                }
+            )
         {
             return resolution::lower_choice(lowering, scope, player, &choice, None);
         }
