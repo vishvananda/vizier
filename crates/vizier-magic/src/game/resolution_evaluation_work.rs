@@ -64,9 +64,6 @@ pub(super) fn begin(
         resume_hash: Hash256::ZERO,
     };
     retained.resume_hash = retained.calculate_hash();
-    // A resolution that asked before cannot begin again after an owner's
-    // answer.
-    let retained_revision = retained.last_decision_revision;
     let mut work = BoundaryWork {
         meta,
         working_state: engine.state.clone(),
@@ -85,13 +82,6 @@ pub(super) fn begin(
         work_budget: engine.work_budget,
         evaluation: Some(retained),
     };
-    if retained_revision.is_none() {
-        match crate::game::commander_redirect::ask_in_work(engine, meta, object, &initial) {
-            Ok(Some(outcome)) => return outcome,
-            Ok(None) => {}
-            Err(error) => return faulted(error),
-        }
-    }
     if let Err(error) = append_slice(engine, &mut work, object, initial) {
         return faulted(error);
     }
@@ -150,20 +140,6 @@ pub(in crate::game) fn resume(engine: &mut MagicEngine, mut work: BoundaryWork) 
     };
     retained.object = object;
     retained.initial_remaining_work = baseline;
-    // The mark of the resolving spell is all that such slices hold.
-    let unchanged = work.events.iter().all(|event| {
-        matches!(
-            event.kind,
-            crate::state::MagicEventKind::StackResolvingChanged { .. }
-        )
-    });
-    if decision.is_none() && unchanged && retained.last_decision_revision.is_none() {
-        match crate::game::commander_redirect::ask_in_work(engine, work.meta, object, &initial) {
-            Ok(Some(outcome)) => return outcome,
-            Ok(None) => {}
-            Err(error) => return faulted(error),
-        }
-    }
     if let Err(error) = append_slice(engine, &mut work, retained.object, initial) {
         return faulted(error);
     }

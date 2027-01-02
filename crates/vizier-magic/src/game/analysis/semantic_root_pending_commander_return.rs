@@ -64,8 +64,8 @@ pub(super) fn restore(
     Ok(())
 }
 
-/// CR 903.9b. The question of a resolving object. Its commanders and the
-/// earlier answers are public, so every recipient restores it.
+/// CR 903.9b. The question of a resolving object. Each recipient who sees the
+/// commanders restores it. For the others it is a private wait.
 pub(super) fn restore_redirect(
     engine: &mut MagicEngine,
     bindings: &BTreeMap<AnalysisHandle, ObjectId>,
@@ -96,6 +96,12 @@ pub(super) fn restore_redirect(
     )
     .map_err(|_| Invalid)?;
     cursor.object_group_selections = prior;
+    crate::game::resolution_evaluation::commander::restore(
+        engine,
+        &mut cursor,
+        group.mode_position,
+    )
+    .map_err(|_| Invalid)?;
     cursor.refresh_hash();
     engine.in_flight = Some(cursor);
     engine.validate_in_flight().map_err(|_| Invalid)?;

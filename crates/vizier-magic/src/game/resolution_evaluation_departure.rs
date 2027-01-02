@@ -85,6 +85,7 @@ pub(in crate::game) fn concede(
     if let Some(outcome) = copy_departure(engine, meta, departure)
         .or_else(|| concede_draw(engine, meta, departure))
         .or_else(|| super::kept_question::reask(engine, meta, departure))
+        .or_else(|| super::commander::concede(engine, meta, departure))
     {
         return Some(outcome);
     }
@@ -810,7 +811,7 @@ fn declined_pick(
 }
 
 /// The departure removes the resolving object, so no instruction continues.
-fn commit_departure(
+pub(super) fn commit_departure(
     engine: &mut MagicEngine,
     meta: MagicCommandMeta,
     departure: &[MagicEventKind],

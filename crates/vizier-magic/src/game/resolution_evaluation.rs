@@ -298,6 +298,8 @@ pub(in crate::game) use resource_payment::venture;
 #[cfg(test)]
 pub(super) use source_choice::source_choices_include_referred_departed_incarnations_without_unrelated_history;
 pub(in crate::game) use venture::resume as resume_venture;
+#[path = "resolution_evaluation_commander.rs"]
+pub(in crate::game) mod commander;
 #[path = "resolution_evaluation_creature_types.rs"]
 pub(in crate::game) mod creature_types;
 #[path = "resolution_evaluation_staged_prefix.rs"]
@@ -1304,6 +1306,10 @@ pub(super) fn validate(engine: &MagicEngine, cursor: &InFlightAction) -> Result<
             destruction::validate_bound(engine, cursor)?;
         }
         None if matches!(cursor.stage, InFlightStage::DiscardPlacementChoice { .. }) => {}
+        None if commander::active(cursor) => {
+            crate::game::commander_redirect::pending_choice(engine)
+                .ok_or(EngineFault::InvalidInFlightChoices)?;
+        }
         None => return Err(EngineFault::InvalidInFlightCursor),
     }
     let (program, report) = engine
@@ -1370,7 +1376,10 @@ pub(in crate::game) fn run(
         cause: CauseRef::Command(meta.command_id),
         available: crate::game::commander_redirect::evaluation_credit(engine),
         cursor: (prefix.is_some()
-            || engine.in_flight.as_ref().is_some_and(token_order::active)
+            || engine
+                .in_flight
+                .as_ref()
+                .is_some_and(asks_before_instruction)
             || !evaluation.requests.is_empty()
             || evaluation.awaits_discard_placement)
             .then(|| engine.in_flight.clone())
@@ -1473,6 +1482,12 @@ pub(in crate::game) fn resolution_prefix(view: &MagicEngine, object: ObjectId) -
     }
 }
 
+/// Whether the answer of this cursor evaluates the next instruction again, so
+/// that the instruction reads the answer.
+fn asks_before_instruction(cursor: &InFlightAction) -> bool {
+    token_order::active(cursor) || commander::active(cursor)
+}
+
 struct Prepared {
     initial: InitialPlan,
     decision: Option<Choice>,
@@ -1508,7 +1523,7 @@ fn prepare(
         mut cursor,
     } = preparation;
     let mut initial = InitialPlan::default();
-    let mut retain_answers = cursor.as_ref().is_some_and(token_order::active)
+    let mut retain_answers = cursor.as_ref().is_some_and(asks_before_instruction)
         || !evaluation.requests.is_empty()
         || evaluation.awaits_discard_placement
         || matches!(pending, Some(Prefix::ResumeHandRestock));
@@ -1528,8 +1543,8 @@ fn prepare(
         let before_coins = object_coins::charged(evaluation);
         let before_mill = library_mill::charged(evaluation);
         let before_replenished = evaluation.clash_replenished_work;
-        let held = evaluation
-            .awaits_discard_placement
+        let answering = cursor.as_ref().is_some_and(commander::active);
+        let held = (evaluation.awaits_discard_placement || answering)
             .then(|| cursor.clone())
             .flatten();
         // One plan can hold the moves of several resolutions, but it commits
@@ -1660,16 +1675,26 @@ fn prepare(
             // card) must not inherit answers from the completed draw.
             retain_answers = false;
         }
-        // The answers of a held discard are in the cursor, which a work slice
-        // does not keep. The answering command repeats the bounded
-        // instructions before the discard, so it takes their work itself.
-        if evaluation.awaits_discard_placement
+        // The answers of a held discard or move are in the cursor, which a
+        // work slice does not keep. The answering command repeats the bounded
+        // instructions before it, so it takes their work itself.
+        if (evaluation.awaits_discard_placement || answering)
             && let Some(required) = step.work_required
         {
             available = available.max(required);
             state = step.state;
             cursor = held;
             continue;
+        }
+        // The next owner of the same move answers beside the earlier ones. No
+        // other question inherits their answers.
+        if answering
+            && step
+                .decision
+                .as_ref()
+                .is_none_or(|(_, stage)| !commander::asks(stage))
+        {
+            retain_answers = false;
         }
         let mut next_state = step.state;
         let stopped = step.decision.is_some() || step.work_required.is_some();
@@ -2017,6 +2042,29 @@ fn evaluate_step(
         return Ok(step);
     }
     let before = evaluation.clone();
+    let step = evaluate_instruction(
+        view,
+        object,
+        context,
+        (evaluation, &before),
+        cause,
+        available,
+        reconstructing_entry,
+    )?;
+    commander::hold(view, object, context, (evaluation, before), cause, step)
+}
+
+/// The next instruction with an effect. `before` is the evaluation that has
+/// not yet reached it.
+fn evaluate_instruction(
+    view: &MagicEngine,
+    object: ObjectId,
+    context: &context::Context<'_>,
+    (evaluation, before): (&mut ProgramEvaluation, &ProgramEvaluation),
+    cause: CauseRef,
+    available: u64,
+    reconstructing_entry: bool,
+) -> Result<Step, EngineFault> {
     let mut chunk = context.resume(view.rules_query(), object, evaluation, available)?;
     if !matches!(chunk.stop, super::evaluator::sequence::Stop::Work { .. }) {
         evaluation.awaits_discard_placement = false;
@@ -2085,7 +2133,7 @@ fn evaluate_step(
             chunk.complete && modal::next(view.rules_query(), context, evaluation)?.is_none();
         return Ok(step);
     }
-    if let Some(step) = destruction::step(view, object, evaluation, &before, cause, &chunk.effects)?
+    if let Some(step) = destruction::step(view, object, evaluation, before, cause, &chunk.effects)?
     {
         return Ok(step);
     }
@@ -2177,7 +2225,7 @@ fn evaluate_step(
         else {
             return Err(EngineFault::InvalidInFlightChoices);
         };
-        *evaluation = before;
+        evaluation.clone_from(before);
         let (state, initial, events) =
             stage_prepared(view, object, cause, resolution_prefix(view, object))?;
         return Ok(Step {
@@ -2270,6 +2318,7 @@ pub(in crate::game) fn stage_prepared(
     plan: BoundaryPlan,
 ) -> Result<(MagicState, InitialPlan, Vec<CommittedEvent>), EngineFault> {
     let mut initial = initial_mutations(plan);
+    crate::game::commander_redirect::redirect_answered(view, &mut initial.mutations)?;
     // A question that reaches this point has no continuation: refuse it.
     entry_integer::admit_unasked(view, &mut initial.mutations)?;
     let preview = |mutations: &[InitialMutation]| {

@@ -32,8 +32,36 @@ pub(super) enum Redirect {
     },
 }
 
-/// The commander that this request would put into a hand or a library.
-fn redirected(engine: &MagicEngine, request: &ZoneChangeRequest) -> Option<ObjectId> {
+fn in_public_zone(engine: &MagicEngine, object: &ObjectState) -> bool {
+    engine
+        .state
+        .instances
+        .get(object.game)
+        .and_then(|instance| instance.regions.get(object.location.region))
+        .is_some_and(|region| {
+            matches!(
+                region.kind,
+                ZoneKind::Battlefield | ZoneKind::Graveyard | ZoneKind::Exile | ZoneKind::Stack
+            )
+        })
+}
+
+/// Whether a question or an answer about these commanders names a card in a
+/// hidden zone. Then only the owner sees it, because the move shows the card
+/// to no other player (rule 400.2).
+pub(super) fn names_hidden_card(engine: &MagicEngine, commanders: &[ObjectId]) -> bool {
+    commanders.iter().any(|&commander| {
+        !engine
+            .state
+            .objects()
+            .get(commander)
+            .is_some_and(|object| in_public_zone(engine, object))
+    })
+}
+
+/// The commander that this request would put into a hand or a library. Without
+/// `hidden`, the card must come from a public zone.
+fn redirected(engine: &MagicEngine, request: &ZoneChangeRequest, hidden: bool) -> Option<ObjectId> {
     let ZoneDestination::Move { location, game, .. } = request.destination else {
         return None;
     };
@@ -48,18 +76,7 @@ fn redirected(engine: &MagicEngine, request: &ZoneChangeRequest) -> Option<Objec
         return None;
     }
     let object = engine.state.objects().get(request.object)?;
-    // A card in a hidden zone would make its owner's question show it.
-    let public = matches!(
-        engine
-            .state
-            .instances
-            .get(object.game)?
-            .regions
-            .get(object.location.region)?
-            .kind,
-        ZoneKind::Battlefield | ZoneKind::Graveyard | ZoneKind::Exile | ZoneKind::Stack
-    );
-    (public
+    ((hidden || in_public_zone(engine, object))
         && object.location.region != location.region
         && is_commander(&engine.state, object)
         && single_card(object))
@@ -79,16 +96,143 @@ fn single_card(object: &ObjectState) -> bool {
     })
 }
 
-fn move_requests(
-    mutations: &mut [ResolutionMutation],
-) -> impl Iterator<Item = &mut ZoneChangeRequest> {
-    mutations.iter_mut().flat_map(|mutation| {
-        if let ResolutionMutation::ZoneChanges(requests) = mutation {
-            requests.as_mut_slice()
-        } else {
-            &mut []
+/// What the owners of the commanders in one plan have said.
+struct Answers {
+    /// The next owner who has not answered, in turn order (rule 101.4).
+    ask: Option<(PlayerId, ObjectGroupChoiceSpec)>,
+    /// The commanders that go to the command zone instead.
+    accepted: Vec<ObjectId>,
+}
+
+/// Whether an owner has answered about each of these commanders. The ones that
+/// they accepted can be gone from the plan already.
+fn answers_for(selection: &ObjectGroupSelection, candidates: &[ObjectId]) -> bool {
+    selection.choice.kind == ObjectGroupChoiceKind::CommanderReturn
+        && candidates
+            .iter()
+            .all(|candidate| selection.choice.candidates.contains(candidate))
+}
+
+/// One pass over the move requests of the plan. A plan that moves no
+/// commander into a hand or a library gives no answers.
+fn answers(
+    engine: &MagicEngine,
+    mutations: &[ResolutionMutation],
+    hidden: bool,
+) -> Result<Option<Answers>, EngineFault> {
+    let mut owners = BTreeMap::<PlayerId, Vec<ObjectId>>::new();
+    for mutation in mutations {
+        let ResolutionMutation::ZoneChanges(requests) = mutation else {
+            continue;
+        };
+        for request in requests {
+            if let Some(object) = redirected(engine, request, hidden)
+                && let Some(owner) = engine.rules_query().owner(object)
+            {
+                let objects = owners.entry(owner).or_default();
+                if !objects.contains(&object) {
+                    objects.push(object);
+                }
+            }
         }
-    })
+    }
+    if owners.is_empty() {
+        return Ok(None);
+    }
+    let mut accepted = Vec::new();
+    for player in engine.rules_query().players_in_apnap_order_iter() {
+        let Some(candidates) = owners.remove(&player) else {
+            continue;
+        };
+        let spec = ObjectGroupChoiceSpec {
+            source: None,
+            kind: ObjectGroupChoiceKind::CommanderReturn,
+            minimum: 0,
+            maximum: u32::try_from(candidates.len())
+                .map_err(|_| EngineFault::InvalidResolutionEffect)?,
+            ordered: false,
+            candidates,
+        };
+        let answer = engine
+            .in_flight
+            .as_ref()
+            .into_iter()
+            .flat_map(|cursor| &cursor.object_group_selections)
+            .find(|selection| answers_for(selection, &spec.candidates));
+        let Some(answer) = answer else {
+            return Ok(Some(Answers {
+                ask: Some((player, spec)),
+                accepted,
+            }));
+        };
+        accepted.extend_from_slice(&answer.objects);
+    }
+    Ok(Some(Answers {
+        ask: None,
+        accepted,
+    }))
+}
+
+/// Move the accepted commanders to the command zone instead (rule 903.9b).
+fn redirect(
+    engine: &MagicEngine,
+    mutations: &mut [ResolutionMutation],
+    accepted: &[ObjectId],
+) -> Result<(), EngineFault> {
+    if accepted.is_empty() {
+        return Ok(());
+    }
+    let context = engine
+        .state
+        .active_flow_context()
+        .map_err(|_| EngineFault::InvalidResolutionEffect)?;
+    let command = context
+        .location(ZoneKind::Command, None)
+        .ok_or(EngineFault::InvalidResolutionEffect)?;
+    let game = engine.state.active_game_id();
+    for mutation in mutations {
+        let ResolutionMutation::ZoneChanges(requests) = mutation else {
+            continue;
+        };
+        for request in requests {
+            if accepted.contains(&request.object) {
+                let mut moved = ZoneChangeRequest::move_to(
+                    request.object,
+                    game,
+                    command,
+                    RegionPlacement::Top,
+                    ObjectRole::ZoneCard,
+                );
+                moved.reason = request.reason;
+                *request = moved;
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The next question before one step of a resolution moves its cards.
+pub(super) fn unanswered(
+    engine: &MagicEngine,
+    mutations: &[ResolutionMutation],
+) -> Result<Option<(PlayerId, ObjectGroupChoiceSpec)>, EngineFault> {
+    Ok(answers(engine, mutations, true)?.and_then(|answers| answers.ask))
+}
+
+/// Give the step of a resolution the moves that its answers say.
+pub(super) fn redirect_answered(
+    engine: &MagicEngine,
+    mutations: &mut [ResolutionMutation],
+) -> Result<(), EngineFault> {
+    if engine
+        .in_flight
+        .as_ref()
+        .is_some_and(super::resolution_evaluation::commander::active)
+        && let Some(answers) = answers(engine, mutations, true)?
+    {
+        redirect(engine, mutations, &answers.accepted)?;
+    }
+    Ok(())
 }
 
 /// Ask the next owner who has not answered, or rewrite the accepted moves.
@@ -117,104 +261,48 @@ pub(super) fn plan(
         )
         | None => return Ok(Redirect::Complete),
     };
-    let mut owners = BTreeMap::<PlayerId, Vec<ObjectId>>::new();
-    for request in move_requests(&mut initial.mutations) {
-        if let Some(object) = redirected(engine, request)
-            && let Some(owner) = engine.rules_query().owner(object)
-        {
-            let objects = owners.entry(owner).or_default();
-            if !objects.contains(&object) {
-                objects.push(object);
-            }
+    // A resolution by instructions asks before each move that it reaches.
+    // Here it can name a card that an answer of this resolution moved, so
+    // only a resolution that is planned at once asks about a hidden card.
+    let evaluated = engine
+        .in_flight
+        .as_ref()
+        .is_some_and(|cursor| cursor.evaluation.is_some());
+    Ok(match answers(engine, &initial.mutations, !evaluated)? {
+        Some(Answers {
+            ask: Some((player, spec)),
+            ..
+        }) => Redirect::Ask {
+            subject,
+            player,
+            spec,
+        },
+        Some(Answers {
+            ask: None,
+            accepted,
+        }) => {
+            redirect(engine, &mut initial.mutations, &accepted)?;
+            Redirect::Complete
         }
-    }
-    if owners.is_empty() {
-        return Ok(Redirect::Complete);
-    }
-    let mut accepted = Vec::new();
-    for player in engine.rules_query().players_in_apnap_order_iter() {
-        let Some(candidates) = owners.remove(&player) else {
-            continue;
-        };
-        let spec = ObjectGroupChoiceSpec {
-            source: None,
-            kind: ObjectGroupChoiceKind::CommanderReturn,
-            minimum: 0,
-            maximum: u32::try_from(candidates.len())
-                .map_err(|_| EngineFault::InvalidResolutionEffect)?,
-            ordered: false,
-            candidates,
-        };
-        let answer = engine
-            .in_flight
-            .as_ref()
-            .into_iter()
-            .flat_map(|cursor| &cursor.object_group_selections)
-            .find(|selection| selection.choice == spec);
-        let Some(answer) = answer else {
-            return Ok(Redirect::Ask {
-                subject,
-                player,
-                spec,
-            });
-        };
-        accepted.extend_from_slice(&answer.objects);
-    }
-    if accepted.is_empty() {
-        return Ok(Redirect::Complete);
-    }
-    let context = engine
-        .state
-        .active_flow_context()
-        .map_err(|_| EngineFault::InvalidResolutionEffect)?;
-    let command = context
-        .location(ZoneKind::Command, None)
-        .ok_or(EngineFault::InvalidResolutionEffect)?;
-    let game = engine.state.active_game_id();
-    for request in move_requests(&mut initial.mutations) {
-        if accepted.contains(&request.object) {
-            let mut moved = ZoneChangeRequest::move_to(
-                request.object,
-                game,
-                command,
-                RegionPlacement::Top,
-                ObjectRole::ZoneCard,
-            );
-            moved.reason = request.reason;
-            *request = moved;
-        }
-    }
-    Ok(Redirect::Complete)
+        None => Redirect::Complete,
+    })
 }
 
 /// The work that a resolution may do before it yields. The replay after an
 /// owner's answer runs at once: the answers stay on the cursor, and a yield
-/// ends it. That work was done once before the question.
+/// ends it. That work was done once before the question. A question before one
+/// instruction does not replay the resolution.
 pub(super) fn evaluation_credit(engine: &MagicEngine) -> u64 {
-    if pending_choice(engine).is_some() {
+    if pending_choice(engine).is_some()
+        && engine
+            .in_flight
+            .as_ref()
+            .is_some_and(|cursor| cursor.evaluation.is_none())
+    {
         u64::MAX
     } else {
         u64::from(engine.work_budget)
     }
-}
-
-/// Ask an owner before a slice of a resolution that yielded moves their
-/// commander, while no earlier slice has changed anything.
-pub(super) fn ask_in_work(
-    engine: &mut MagicEngine,
-    meta: MagicCommandMeta,
-    object: ObjectId,
-    initial: &InitialPlan,
-) -> Result<Option<MagicOutcome>, EngineFault> {
-    let source = RulesSource::Object(ObjectReference::Live(object));
-    Ok(match plan(engine, &source, &mut initial.clone())? {
-        Redirect::Complete => None,
-        Redirect::Ask {
-            subject,
-            player,
-            spec,
-        } => Some(suspend(engine, meta, subject, player, spec)),
-    })
 }
 
 pub(super) fn suspend(
@@ -236,7 +324,10 @@ pub(super) fn clear_completed_cursor(engine: &mut MagicEngine) -> Option<InFligh
 /// command that resolves it.
 pub(super) fn interrupted(engine: &MagicEngine) -> Option<Interrupted> {
     pending_choice(engine)?;
-    let cursor = engine.in_flight.as_ref()?;
+    let cursor = engine
+        .in_flight
+        .as_ref()
+        .filter(|cursor| cursor.evaluation.is_none())?;
     Some(Interrupted {
         meta: cursor.meta,
         object: cursor.subject.object(),

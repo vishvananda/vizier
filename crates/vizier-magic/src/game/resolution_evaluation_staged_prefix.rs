@@ -19,6 +19,7 @@ use vizier_rules::{
 
 use super::super::evaluator::RuntimeValue;
 use crate::game::analysis::SemanticRecordedValue;
+use crate::game::in_flight::InFlightAction;
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::{
     DecisionValue, EvaluationBlockStep, EvaluationBranch, EvaluationContinuation, EvaluationCursor,
@@ -26,7 +27,7 @@ use crate::state::{
 };
 
 #[path = "resolution_evaluation_staged_act.rs"]
-pub(super) mod act;
+pub(in crate::game) mod act;
 
 /// Where a resolution waits, and what a rebuild cannot evaluate again.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -84,16 +85,17 @@ pub(in crate::game) fn progress(engine: &MagicEngine) -> Option<ResolutionRecord
     if super::held_discard::from_state(engine, cursor) {
         return None;
     }
-    waiting_progress(engine, cursor.evaluation.as_ref()?)
+    waiting_progress(engine, cursor, cursor.evaluation.as_ref()?)
 }
 
 /// The progress of an evaluation that waits after a choice, or before an
-/// instruction whose discard is held.
+/// instruction whose discard or move is held.
 fn waiting_progress(
     engine: &MagicEngine,
+    cursor: &InFlightAction,
     evaluation: &ProgramEvaluation,
 ) -> Option<ResolutionRecord> {
-    if evaluation.awaits_discard_placement {
+    if evaluation.awaits_discard_placement || super::commander::active(cursor) {
         act::progress(engine, evaluation)
     } else {
         evaluated_progress(engine, evaluation)
@@ -243,11 +245,11 @@ fn recorded(engine: &MagicEngine, evaluation: &ProgramEvaluation) -> Option<Reso
     engine
         .in_flight
         .as_ref()
-        .and_then(|cursor| cursor.evaluation.as_ref())
-        .filter(|waiting| waiting.program == evaluation.program)
+        .and_then(|cursor| Some((cursor, cursor.evaluation.as_ref()?)))
+        .filter(|(_, waiting)| waiting.program == evaluation.program)
         .map_or_else(
             || engine.resolution_progress.as_deref().cloned(),
-            |waiting| waiting_progress(engine, waiting),
+            |(cursor, waiting)| waiting_progress(engine, cursor, waiting),
         )
 }
 

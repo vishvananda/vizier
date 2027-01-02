@@ -252,6 +252,11 @@ impl InFlightAction {
                             ))
                         )
                 }
+                // The owner answers before the next instruction does anything.
+                InFlightStage::ObjectGroupChoice {
+                    kind: crate::ObjectGroupChoiceKind::CommanderReturn,
+                    ..
+                } => evaluation.requests.is_empty(),
                 InFlightStage::ObjectGroupChoice { .. }
                     if effect_entry && matches!(evaluation.requests.front(), Some(EvaluationRequest::EntryDevour(_))) => true,
                 InFlightStage::ObjectGroupChoice { .. }

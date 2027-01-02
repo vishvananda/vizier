@@ -1,8 +1,10 @@
 //! Where a resolution waits before it does an instruction.
 //!
 //! A player can choose where a discarded card goes before the instruction
-//! discards it (rules 614.1 and 701.9a). The program has no instruction for
-//! this question, so the wait names the instruction that the answer changes.
+//! discards it (rules 614.1 and 701.9a). The owner of a commander answers
+//! before an instruction puts it into a hand or a library (rule 903.9b). The
+//! program has no instruction for these questions, so the wait names the
+//! instruction that the answer changes.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use super::{ChoicePosition, Pause, StagedChoice, collect, read_only, rebuild, split};

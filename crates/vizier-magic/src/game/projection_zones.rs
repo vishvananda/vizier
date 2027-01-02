@@ -1266,8 +1266,9 @@ const fn project_color(value: Color) -> vizier_content_magic::ManaColor {
     }
 }
 
-/// The cards of an offer to cast that waits, for the player who got it.
-/// A card that a search found is still in its library then.
+/// The cards of an offer to cast that waits, for the player who got it, and
+/// the commanders that their owner is asked about (rule 903.9b). A card that
+/// a search found is still in its library then.
 pub(in crate::game) fn offered_cards_inspection(
     engine: &MagicEngine,
     viewer: PlayerId,
@@ -1279,6 +1280,13 @@ pub(in crate::game) fn offered_cards_inspection(
         .is_none_or(|in_flight| in_flight.address != query.address())
     {
         return Vec::new();
+    }
+    if let Some((owner, question)) = crate::game::commander_redirect::pending_choice(engine) {
+        return if engine.decision_authority(owner) == Some(viewer) {
+            question.candidates
+        } else {
+            Vec::new()
+        };
     }
     crate::game::resolution_evaluation::draw_cast::instruction(engine)
         .filter(|request| {

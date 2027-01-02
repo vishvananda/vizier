@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.loops80.commander_in_hand_taken_by_opponent";
+case = "The owner answers when an opponent puts the commander from the hand into the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "commander", "foundation:5", "persistence:loops80-commander_in_hand_taken_by_opponent"];
+covers = ["903.9b", "608.2c"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { blue: 2, colorless: 1 };
+  card oracle "244d4807-0802-41bc-9460-55ac38a28a72" as $clique { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $cmd { owner = B; zone = hand; commander = B; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m2 { owner = B; } }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $n1 { owner = C; } }
+}
+
+actions {
+  A cast $clique;
+  A choose for $clique choice 0 = B;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $clique choice 0 = true;
+  A choose for $clique choice 0 = $cmd;
+  checkpoint;
+  B choose for $clique choice 0 = [$cmd];
+  A pass priority;
+}
