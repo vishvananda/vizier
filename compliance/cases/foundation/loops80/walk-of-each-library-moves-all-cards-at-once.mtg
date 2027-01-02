@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.loops80.walk_of_each_library_moves_all_cards_at_once";
+case = "Each player who shuffled a creature in reveals their own cards, and no other player does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 7;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["608.2e", "701.20a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { red: 1, colorless: 6 };
+  mana B = {};
+  mana C = {};
+  card oracle "40cbf2c0-041a-44df-a775-580012caab67" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $c1 { owner = B; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1 { owner = A; }
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2 { owner = A; }
+  }
+  zone C.library bottom_to_top {
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $c2 { owner = C; }
+  }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority; B pass priority; C pass priority;
+}

@@ -1,0 +1,49 @@
+compliance = 5;
+id = "set.OPC2.morphic-tide";
+case = "Planeswalkers enter with the creatures, tokens count, and instants go to the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OPC2", "Morphic Tide"];
+covers = ["608.2c", "608.2e", "111.7"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "208c0d17-de21-4441-bdf0-0c4554db02c7" as $nest { owner = A; zone = command; }
+  zone A.planar_deck bottom_to_top {
+    card oracle "c5f0da12-b76f-42fb-a52e-cd09535e72fb" as $next { owner = A; }
+    card oracle "302e4ac2-522b-4a0a-850a-d856639ea2a4" as $card { owner = A; }
+  }
+  card oracle "31b72bcc-2f45-4ff8-8e4b-27c020ff0e32" as $tardis { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1 { owner = A; }
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2 { owner = A; }
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l3 { owner = A; }
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; }
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; }
+  }
+}
+
+actions {
+  A pass priority;
+  B cast $alarm hold;
+  B pass priority; A pass priority;
+  A cast $tardis hold;
+  A pass priority; B pass priority;
+  A choose for $tardis choice 0 = ordered [$l3, $l2];
+  A choose for $tardis choice 0 = true;
+  A pass priority; B pass priority;
+  B choose for $card choice 0 = ordered [$s1, $s2];
+}

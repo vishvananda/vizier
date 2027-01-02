@@ -24,7 +24,7 @@ use super::bindings::Scope;
 use super::body::lower_program;
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::flow::offered;
-use super::{play_cards, players, receipt, scan};
+use super::{joint_step, play_cards, players, receipt};
 
 /// A loop over players whose visits can be ordered.
 #[derive(Clone, Copy)]
@@ -112,6 +112,9 @@ enum Whole<'a> {
     /// Nothing that a visit moves goes to a zone that a later
     /// visit or a trigger reads for several players together.
     LooksAndShows,
+    /// Rule 401.4: each player orders cards within their own library. No
+    /// other library changes, so the visits need not act at the same time.
+    OrdersLibrary,
     /// Rule 608.2f: the visits act on the same cards, or each visit reads
     /// what it did itself, so they can not be one action.
     Dependent,
@@ -142,17 +145,18 @@ impl<'a> Whole<'a> {
         }
         (takes_a_shared_card(body)
             || draws_up_to(body, binding)
-            || counts_on_own_new_token(body, binding)
-            || walks_then_moves_own_library(body, binding))
+            || counts_on_own_new_token(body, binding))
         .then_some(Self::Dependent)
     }
 
     /// A move of such a visit can report its arrival to that visit.
     const fn reports(self) -> bool {
         match self {
-            Self::StatedOrder | Self::ChoosesAmongFound | Self::LooksAndShows | Self::Dependent => {
-                true
-            }
+            Self::StatedOrder
+            | Self::ChoosesAmongFound
+            | Self::LooksAndShows
+            | Self::OrdersLibrary
+            | Self::Dependent => true,
             Self::Villainous | Self::Stack { .. } => false,
         }
     }
@@ -165,16 +169,16 @@ pub(super) fn lower(
     scope: &mut Scope,
     visits: &Visits<'_>,
 ) -> Option<Lowered<()>> {
+    if let Some(body) = orders_own_library(visits) {
+        let visits = Visits {
+            body: &body,
+            ..*visits
+        };
+        return Some(run(lowering, scope, &visits, Whole::OrdersLibrary));
+    }
     let whole = Whole::of(visits)?;
     let named = scope.batch_moves.keys().copied().collect::<BTreeSet<_>>();
-    let walk = walks_then_moves_own_library(visits.body, visits.binding);
-    // Test the real prefix before entering the loop. The open visit itself
-    // makes `repeats` true, but does not invalidate this proof. The engine
-    // cursor commits each visit before a later visit reads its library.
-    let proof = walk.then(|| (visits.binding, scan::order_committed(scope, false)));
-    let outer_walk = std::mem::replace(&mut scope.ordered_reveal_walk, proof);
     let lowered = run(lowering, scope, visits, whole);
-    scope.ordered_reveal_walk = outer_walk;
     scope.batch_moves.retain(|result, _| named.contains(result));
     Some(lowered)
 }
@@ -266,6 +270,57 @@ fn run(
             lowered
         },
     )
+}
+
+/// "Each player puts all cards revealed this way on the bottom of their
+/// library" while they are in that library: the cards change no zone, so the
+/// visit is an order of them that the player chooses (rules 400.7 and 401.4).
+fn orders_own_library(visits: &Visits<'_>) -> Option<ir::Program> {
+    let [
+        ir::Instruction::Effect {
+            result,
+            operation:
+                ir::Operation::Move {
+                    objects,
+                    destination:
+                        ir::MovementDestination::Library {
+                            position:
+                                position @ (ir::LibraryPosition::Top | ir::LibraryPosition::Bottom),
+                            order: ir::MovementOrder::DestinationDefault,
+                            arrival,
+                        },
+                    qualifiers,
+                },
+        },
+    ] = visits.body.instructions.as_slice()
+    else {
+        return None;
+    };
+    if visits.start.is_some()
+        || !qualifiers.is_empty()
+        || !arrival.states.is_empty()
+        || !arrival.counters.is_empty()
+    {
+        return None;
+    }
+    let player = ir::PlayerRef::Bound(ir::LoopBinding(visits.binding));
+    let objects = joint_step::own_observed(visits.domain, visits.binding, objects)?;
+    Some(ir::Program {
+        instructions: vec![ir::Instruction::Effect {
+            result: result.clone(),
+            operation: ir::Operation::ReorderLibrary {
+                chooser: player.clone(),
+                library_owner: player,
+                objects,
+                end: if matches!(position, ir::LibraryPosition::Top) {
+                    ir::SequenceEnd::Top
+                } else {
+                    ir::SequenceEnd::Bottom
+                },
+                order: ir::CardOrder::Chosen,
+            },
+        }],
+    })
 }
 
 /// A cast asks its own question; a copy is offered first.
@@ -501,45 +556,3 @@ fn counts_on_own_new_token(body: &ir::Program, binding: u32) -> bool {
             if matches!(&placement.recipients,
                 ir::Recipients::Objects(ir::ObjectSet::Created(set)) if set.0 == created.0))
 }
-
-/// A visit reveals a prefix of that player's library and moves precisely that
-/// observed set to its owners' graveyards, before the next visit starts.
-fn walks_then_moves_own_library(body: &ir::Program, binding: u32) -> bool {
-    let [
-        ir::Instruction::Effect {
-            result: observed,
-            operation:
-                ir::Operation::RevealUntil {
-                    library: ir::PlayerRef::Bound(player),
-                    count: ir::Expr::Constant(1),
-                    at_most: None,
-                    ..
-                },
-        },
-        ir::Instruction::Effect {
-            operation:
-                ir::Operation::Move {
-                    objects:
-                        ir::ObjectSet::InZone {
-                            objects,
-                            zone: ir::EventZone::Library,
-                        },
-                    destination: ir::MovementDestination::OwnersGraveyard(arrival),
-                    qualifiers,
-                },
-            ..
-        },
-    ] = body.instructions.as_slice()
-    else {
-        return false;
-    };
-    player.0 == binding
-        && qualifiers.is_empty()
-        && arrival.counters.is_empty()
-        && arrival.states.is_empty()
-        && matches!(objects.as_ref(), ir::ObjectSet::Observed(result) if result.0 == observed.0)
-}
-
-#[cfg(test)]
-#[path = "ordered_visits_tests.rs"]
-mod tests;

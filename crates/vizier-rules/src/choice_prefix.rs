@@ -701,13 +701,24 @@ fn rebuild(
     if retained {
         dice_captures(program, &before, &mut kept_captures);
     }
-    // A total holds what the completed instructions did.
+    // A total holds what the completed instructions did. One that nothing
+    // reads later stays out of the record: it can name cards that the player
+    // who rebuilds the pause cannot see.
     kept_captures.extend(
         program
             .captures
             .iter()
             .map(|capture| capture.tag)
-            .filter(|tag| crate::performed_total_capture(*tag)),
+            .filter(|tag| crate::performed_total_capture(*tag))
+            .filter(|tag| {
+                retained
+                    || remaining.iter().any(|operation| {
+                        within(operation, &|operation| {
+                            matches!(operation, Operation::LoadCapture { capture_tag, .. }
+                                if capture_tag == tag)
+                        })
+                    })
+            }),
     );
     if retained {
         for (_, _, operation) in &before {
@@ -1848,7 +1859,12 @@ pub fn staged_gap(program: &Program) -> Option<StagedGap> {
                             )
                         })
             }));
-    (!sequence).then_some(StagedGap::OneEffect)
+    // A replaced draw in a visit waits after a batch of several players. That
+    // batch is committed, so the record of the pause says which visit waits.
+    let drawing_visits = choices == 0
+        && positions.iter().any(ChoicePosition::in_loop)
+        && batch_among_effects(program);
+    (!sequence && !drawing_visits).then_some(StagedGap::OneEffect)
 }
 
 /// The instructions that change the game or wait. To look at the top cards is
@@ -2555,14 +2571,29 @@ const fn discards(operation: &Operation) -> bool {
     )
 }
 
-/// Whether the operation can take the values that the program captured.
+/// Whether the operation can take the values that the program captured. A
+/// choice of objects only gives an answer, and an action that changes the
+/// order of a library creates no effect, so they take none.
 fn takes_captures(operation: &Operation) -> bool {
-    matches!(
+    let creates_nothing = matches!(
         operation,
-        Operation::ApplyAction { .. } | Operation::NativeCall { .. }
-    ) || blocks(operation)
-        .into_iter()
-        .any(|block| block.iter().any(takes_captures))
+        Operation::ApplyAction {
+            kind: ActionKind::ObjectSelection
+                | ActionKind::PlayersObjectSelection
+                | ActionKind::BindLibrarySelection
+                | ActionKind::ReorderLibraryObjects
+                | ActionKind::ShuffleLibrary,
+            ..
+        }
+    );
+    !creates_nothing
+        && matches!(
+            operation,
+            Operation::ApplyAction { .. } | Operation::NativeCall { .. }
+        )
+        || blocks(operation)
+            .into_iter()
+            .any(|block| block.iter().any(takes_captures))
 }
 
 /// Whether the operation can change the state. A choice of a value or of

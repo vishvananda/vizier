@@ -1683,8 +1683,8 @@ pub(super) mod elected;
 #[path = "receipt_count.rs"]
 mod counts;
 pub(super) use counts::{
-    Counted, before_one, cannot_discard, count, departed, discarded_one, graveyard_set, members,
-    sacrifice_matches, tapped_set, turned_set,
+    Counted, before_one, cannot_discard, count, departed, discarded_one, graveyard_set, keep_moved,
+    members, sacrifice_matches, tapped_set, turned_set,
 };
 
 #[test]

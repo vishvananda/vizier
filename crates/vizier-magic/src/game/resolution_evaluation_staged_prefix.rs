@@ -197,7 +197,13 @@ fn record(
             return Some(RecordedValue::Absent);
         }
         // A total with nothing in it says nothing, so it can also be absent.
-        if vizier_rules::performed_total_capture(*tag) && value.is_some_and(is_empty_record) {
+        // So can a total whose objects all left unseen.
+        let empty = |value: &EvaluationValue| {
+            is_empty_record(value)
+                || matches!(value, EvaluationValue::ObjectSet(objects)
+                    if objects.iter().all(|object| left_unseen(engine, object)))
+        };
+        if vizier_rules::performed_total_capture(*tag) && value.is_some_and(empty) {
             return Some(RecordedValue::Absent);
         }
         value.map_or(Some(RecordedValue::Absent), RecordedValue::from_evaluation)

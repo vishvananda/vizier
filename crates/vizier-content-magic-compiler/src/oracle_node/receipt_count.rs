@@ -17,7 +17,8 @@ use oracle_ir_grammar::model::ir;
 use oracle_ir_grammar::model::mtg_types::CardType;
 use vizier_rules::{
     ActionKind, Capability, CaptureKind, CaptureSpec, MAXIMUM_BOUNDED_ITEMS, Operation,
-    ProposalKind, QueryKind, RegionKind, Register, SelectorKind, ValueType,
+    ProposalKind, QueryKind, RegionKind, Register, SelectorKind, TALLIED_PLAYERS_CAPTURE,
+    ValueType,
 };
 
 use super::super::bindings::Scope;
@@ -298,7 +299,9 @@ pub(in crate::oracle_node) fn count(
     if let Some(zone) = named.zone {
         return count_reached(lowering, scope, &named, zone);
     }
-    let counted = bound(scope, named.result)?;
+    let Some(counted) = bound(scope, named.result) else {
+        return count_departed(lowering, scope, &named);
+    };
     if let Some(player) = named.player {
         return share(lowering, scope, &named, counted, (set, player));
     }
@@ -313,6 +316,134 @@ pub(in crate::oracle_node) fn count(
             super::super::performed::departed(scope, named.result, None).map(Members::LastKnown)
         });
     Some(filtered(lowering, scope, members, filter))
+}
+
+/// Keep how many objects each of these players moved by the loop of `result`.
+///
+/// The numbers are public. A card that leaves a hand for a library is not: the
+/// other players do not know it, so a resolution that waits later holds the
+/// number and not the card (rules 400.7, 401.2 and 608.2h). A permanent that a
+/// replacement sent elsewhere moved too (ruling on Warp World). Of the cards
+/// that a player shuffled into a library, only those count that reached it
+/// (ruling on Winds of Change).
+///
+/// Work: one pass over the moved objects for each player.
+pub(in crate::oracle_node) fn keep_moved(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    domain: &ir::PlayerSet,
+    result: u32,
+) -> Lowered<()> {
+    if !scope.own_card_moves.contains(&result)
+        || scope.emitter.declares_capture(TALLIED_PLAYERS_CAPTURE)
+    {
+        return Ok(());
+    }
+    let moved = if scope.cards_to_library.contains(&result) {
+        super::super::performed::sent(scope, result, RegionKind::Library)
+    } else {
+        super::super::performed::departed(scope, result, None)
+    };
+    let Some(moved) = moved else {
+        return Ok(());
+    };
+    scope.emitter.capture(CaptureSpec {
+        tag: TALLIED_PLAYERS_CAPTURE,
+        kind: CaptureKind::ChosenValue,
+        value_type: ValueType::PlayerSet,
+    });
+    let visited = lowering.field("players", |lowering| {
+        players::visited_players(lowering, scope, domain)
+    })?;
+    players::each_player(
+        scope,
+        visited,
+        players::Timing::TurnOrder,
+        |scope, player| {
+            let own = owned(scope, moved, player);
+            let number = scope.emitter.register(ValueType::Int);
+            scope.emitter.push(size(number, own));
+            let copies = scope.emitter.register(ValueType::PlayerSet);
+            scope.emitter.require(Capability::StateQuery);
+            scope.emitter.push(Operation::Query {
+                out: copies,
+                kind: QueryKind::PlayerCopies,
+                inputs: vec![player, number],
+            });
+            scope.emitter.push(Operation::Capture {
+                capture_tag: TALLIED_PLAYERS_CAPTURE,
+                value: copies,
+            });
+        },
+    );
+    scope.moved_tally = Some(result);
+    Ok(())
+}
+
+/// The members that the player owns.
+fn owned(scope: &mut Scope, objects: Register, player: Register) -> Register {
+    let own = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.require(Capability::CandidateSelection);
+    scope.emitter.push(Operation::Select {
+        out: own,
+        selector: SelectorKind::ObjectsInSetOwnedByPlayer,
+        inputs: vec![objects, player],
+        maximum: MAXIMUM_BOUNDED_ITEMS,
+    });
+    own
+}
+
+/// "That many" after a move to any zone: the objects that left their zones by
+/// it, as they last existed. One player's share is what the loop kept for that
+/// player, or the public objects of the move that the player owns. `None` is an
+/// instruction without that record.
+///
+/// Work: one pass over the moved objects.
+fn count_departed(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    named: &Named<'_>,
+) -> Option<Lowered<Register>> {
+    if let Some(player) = named.player
+        && named.filter.is_none()
+        && scope.moved_tally == Some(named.result)
+    {
+        return Some((|| {
+            let player = players::lower_player(lowering, scope, player)?;
+            let kept = super::load(scope, TALLIED_PLAYERS_CAPTURE, ValueType::PlayerSet);
+            let number = scope.emitter.register(ValueType::Int);
+            scope.emitter.require(Capability::StateQuery);
+            scope.emitter.push(Operation::Query {
+                out: number,
+                kind: QueryKind::PlayerCount,
+                inputs: vec![player, kept],
+            });
+            Ok(number)
+        })());
+    }
+    // No later wait can hold the cards that a library hides.
+    if scope.cards_to_library.contains(&named.result)
+        || named.player.is_some() && !scope.own_card_moves.contains(&named.result)
+    {
+        return None;
+    }
+    let all = super::super::performed::departed(scope, named.result, None)?;
+    Some((|| {
+        let own = if let Some(player) = named.player {
+            let player = players::lower_player(lowering, scope, player)?;
+            owned(scope, all, player)
+        } else {
+            all
+        };
+        let own = if let Some(filter) = named.filter.as_ref() {
+            matched(lowering, scope, Members::LastKnown(own), filter)?
+        } else {
+            own
+        };
+        let number = scope.emitter.register(ValueType::Int);
+        scope.emitter.push(size(number, own));
+        Ok(number)
+    })())
 }
 
 /// A choice from a revealed set can split that set across several moves.

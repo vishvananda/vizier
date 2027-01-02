@@ -1144,6 +1144,77 @@ fn a_total_read_before_an_effect_is_kept_in_the_record() {
     assert_eq!(staged.kept, [before]);
 }
 
+/// A total that nothing reads later is not in the record: it can name cards
+/// that the player who rebuilds the pause cannot see.
+#[test]
+fn a_total_is_in_the_record_only_for_a_later_reader() {
+    let chosen = Register::new(5, ValueType::ObjectSet);
+    let tag = crate::PERFORMED_DEPARTURES_CAPTURE;
+    let pause = |later: Vec<Operation>| {
+        let mut operations = vec![
+            Operation::ProposeEvent {
+                kind: ProposalKind::ZoneMove,
+                inputs: vec![PLAYER],
+            },
+            act(ActionKind::ObjectSelection, vec![PLAYER], true),
+        ];
+        operations.extend(later);
+        operations.push(Operation::Return);
+        let mut program = program(operations);
+        program.captures = vec![crate::CaptureSpec {
+            tag,
+            kind: crate::CaptureKind::ChosenValue,
+            value_type: ValueType::ObjectSet,
+        }];
+        staged_choice(&program, &ChoicePosition::root(1))
+            .unwrap()
+            .kept_captures
+    };
+    let order = || act(ActionKind::ReorderLibraryObjects, vec![PLAYER], false);
+    let load = Operation::LoadCapture {
+        out: chosen,
+        capture_tag: tag,
+    };
+    assert!(pause(vec![order()]).is_empty());
+    assert_eq!(pause(vec![order(), load]), [tag]);
+    // An effect that is created later takes every captured value.
+    let effect = act(ActionKind::CreateContinuousEffect, vec![PLAYER], false);
+    assert_eq!(pause(vec![effect]), [tag]);
+}
+
+/// A loop that only draws pauses at a replaced draw. After a batch of several
+/// players the state cannot tell which visit waits, so the pause has a record.
+#[test]
+fn draws_of_each_player_after_a_batch_are_a_sequence() {
+    let visit = |kind, inputs| Operation::ForEach {
+        collection: PLAYERS,
+        item: ITEM,
+        maximum: 4,
+        authority: crate::IterationAuthority::FiniteCollection,
+        operations: vec![Operation::ProposeEvent { kind, inputs }],
+    };
+    let batch = Operation::Simultaneous {
+        maximum: 4,
+        operations: vec![visit(ProposalKind::ZoneMove, vec![ITEM])],
+    };
+    let draws = visit(ProposalKind::Draw, vec![ITEM, COUNT]);
+    let start = vec![
+        number(COUNT, 1),
+        Operation::Select {
+            out: PLAYERS,
+            selector: SelectorKind::PlayersInTurnOrder,
+            inputs: Vec::new(),
+            maximum: 4,
+        },
+    ];
+    let sequence = |later: Vec<Operation>| {
+        let operations = [start.clone(), later, vec![Operation::Return]].concat();
+        staged_sequence(&program(operations))
+    };
+    assert!(sequence(vec![batch, draws.clone()]));
+    assert!(!sequence(vec![draws]));
+}
+
 #[test]
 fn a_loop_of_reads_runs_again_but_a_branch_alone_does_not() {
     let one = Operation::ConstInt {

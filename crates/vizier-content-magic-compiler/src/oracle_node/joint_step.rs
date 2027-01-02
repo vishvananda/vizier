@@ -49,6 +49,7 @@ pub(super) fn lower(
         binding,
         domain,
         keeps_libraries: super::library_top::tops_unmoved(scope),
+        walked: None,
     };
     // The cards that all players moved in an earlier loop are each player's
     // own cards, only if that loop also visited all players.
@@ -81,6 +82,54 @@ pub(super) fn lower(
         }
     }
     Some(lowered)
+}
+
+/// The cards of an observation that are in the library of the visited player,
+/// named without that player. `None` is another set.
+pub(super) fn own_observed(
+    domain: &ir::PlayerSet,
+    binding: u32,
+    objects: &ir::ObjectSet,
+) -> Option<ir::ObjectSet> {
+    let each = Each {
+        binding,
+        domain,
+        keeps_libraries: false,
+        walked: None,
+    };
+    each.observed_in_libraries(objects)
+}
+
+/// One move of the cards that all players revealed from their own libraries by
+/// the instruction `walked`. `None` is another step, or one that reads
+/// something else of one player.
+pub(super) fn after_walk(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    (domain, binding): (&ir::PlayerSet, u32),
+    walked: u32,
+    instruction: &ir::Instruction,
+) -> Option<Lowered<()>> {
+    if !matches!(
+        instruction,
+        ir::Instruction::Effect {
+            operation: ir::Operation::Move { .. },
+            ..
+        }
+    ) {
+        return None;
+    }
+    let each = Each {
+        binding,
+        domain,
+        keeps_libraries: false,
+        walked: Some(walked),
+    };
+    let step = each.step(instruction, &BTreeSet::new())?;
+    let program = ir::Program {
+        instructions: vec![step.instruction],
+    };
+    Some(lowering.field("body", |lowering| lower_program(lowering, scope, &program)))
 }
 
 /// The instruction result of "each opponent who can't", when `players` is that
@@ -149,6 +198,9 @@ pub(super) struct Each<'a> {
     /// No earlier instruction of the program may have changed a library, so
     /// a top card can be read where the program stands (rule 608.2c).
     pub keeps_libraries: bool,
+    /// The result of a walk in which each player revealed cards of their own
+    /// library, whose cards this step can name.
+    pub walked: Option<u32>,
 }
 
 /// Whose cards a set holds after the rewrite.
@@ -441,6 +493,10 @@ impl Each<'_> {
 
     /// Replace each player's part of a set by the parts of all players.
     fn joint_set(&self, objects: &mut ir::ObjectSet, moved: &BTreeSet<u32>) -> Option<Held> {
+        // A library holds its owner's cards (rule 400.3).
+        if self.walked.is_some() && super::card_sets::observed_result(objects) == self.walked {
+            return Some(Held::Owned);
+        }
         if let ir::ObjectSet::Union(parts) = objects {
             let mut held = None;
             for part in parts {
