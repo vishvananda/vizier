@@ -51,15 +51,12 @@ fn a_count_of_milled_cards_is_not_refused_after_a_card_moved() {
 }
 
 #[test]
-fn a_count_over_every_pass_of_a_repeated_process_is_refused() {
-    assert!(
-        compile(
-            "Exile the top card of your library. Exile the top card of your library. Exile \
-             the top card of your library. If the last card exiled isn't a land card, repeat \
-             this process. Create a 1/1 red Warrior creature token for each nonland card \
-             exiled this way."
-        )
-        .is_none()
+fn a_count_over_every_pass_of_a_repeated_process_reads_the_total() {
+    verified(
+        "Exile the top card of your library. Exile the top card of your library. Exile \
+         the top card of your library. If the last card exiled isn't a land card, repeat \
+         this process. Create a 1/1 red Warrior creature token for each nonland card \
+         exiled this way.",
     );
 }
 
