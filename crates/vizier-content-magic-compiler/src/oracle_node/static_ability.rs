@@ -2833,6 +2833,28 @@ fn combine_contributions(
                 event_body: None,
             })
         }
+        // A spell that can't be copied has the rule while it is on the
+        // stack (rule 101.2). A copy effect reads it from the spell.
+        (Affected::SourceSpell, [Change::Rule(Rule::Uncopiable)]) => {
+            Rule::Uncopiable.emit(&mut emitter);
+            Ok(NodeStatic {
+                contribution: None,
+                effects: Vec::new(),
+                program: emitter.finish(ProgramKind::ContinuousContribution),
+                zones: None,
+                grant: None,
+                additional_costs: Vec::new(),
+                event_body: None,
+            })
+        }
+        // A copy effect reads the rule from a spell only.
+        (_, changes)
+            if changes
+                .iter()
+                .any(|change| matches!(change, Change::Rule(Rule::Uncopiable))) =>
+        {
+            Err(refuse(lowering, "copy prohibition"))
+        }
         (Affected::SourceSpell | Affected::CastSpell(_), _) => {
             Err(refuse(lowering, "static spell change"))
         }
