@@ -5,20 +5,19 @@ pub(super) fn register_profile(
     rules: &mut crate::state::CharacteristicRules,
     mut values: crate::state::CopiableValues,
 ) {
-    let Some(mechanic) = pack
-        .catalog()
-        .registries
-        .mechanics
-        .id_for("disguise.ward")
-        .or_else(|| pack.catalog().registries.mechanics.id_for("cloak.ward"))
-    else {
-        return;
-    };
-    let Some(ward) = pack
-        .catalog()
-        .abilities
-        .iter()
-        .find(|ability| ability.mechanic == mechanic)
+    // A disguise card has the ward of "disguise.ward" and a card that cloaks
+    // has that of "cloak.ward". A match pack can have the cards of only one,
+    // while the registry names both.
+    let catalog = pack.catalog();
+    let Some(ward) = ["disguise.ward", "cloak.ward"]
+        .into_iter()
+        .filter_map(|name| catalog.registries.mechanics.id_for(name))
+        .find_map(|mechanic| {
+            catalog
+                .abilities
+                .iter()
+                .find(|ability| ability.mechanic == mechanic)
+        })
     else {
         return;
     };
