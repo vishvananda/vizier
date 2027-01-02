@@ -1,7 +1,9 @@
 //! A resolution that waits at one instruction and goes on with the next ones
 //! (rule 608.2c).
 use crate::{CardSource, OracleGrammarCompiler, default_ruleset};
-use vizier_rules::{ActionKind, Operation, Program, choice_prefix};
+use vizier_rules::{
+    ActionKind, DISCARDED_CARDS_CAPTURE, Operation, Program, ValueType, choice_prefix,
+};
 
 fn source(type_line: &str, oracle_text: &str) -> CardSource {
     let creature = type_line.contains("Creature");
@@ -93,10 +95,12 @@ fn a_paid_offer_waits_before_its_search() {
     assert_eq!(waits(&ability.program), vec![search]);
 }
 
-/// Rules 608.2c and 608.2h. The search waits after the discard is complete
-/// and reads what it captured, so the record of the pause holds it.
+/// Rules 608.2c and 608.2h. The search waits after the discard is complete.
+/// The rebuild computes the filter again from the register of the discarded
+/// card, so the record of the pause holds that register. No later instruction
+/// loads the capture of the discard, so the record does not need it.
 #[test]
-fn a_search_that_reads_the_paid_objects_keeps_their_capture() {
+fn a_search_that_reads_the_paid_objects_keeps_their_register() {
     let program = program(
         "Creature — Elf",
         "When this creature enters, you may discard a card. If you do, search your library for a creature card with mana value equal to the discarded card's mana value, reveal it, put it into your hand, then shuffle.",
@@ -112,9 +116,21 @@ fn a_search_that_reads_the_paid_objects_keeps_their_capture() {
         "{program:?}"
     );
     let positions = choice_prefix::waiting_positions(&program).unwrap();
-    let search = choice_prefix::staged_choice(&program, positions.last().unwrap()).unwrap();
-    assert!(search.captures, "{search:?}");
-    assert!(!search.kept_captures.is_empty(), "{search:?}");
+    let waiting = positions.last().unwrap();
+    let search = choice_prefix::staged_choice(&program, waiting).unwrap();
+    let [paid] = search.kept.as_slice() else {
+        panic!("the search reads one earlier value: {search:?}");
+    };
+    assert_eq!(paid.value_type, ValueType::ObjectSet);
+    let loads_paid = |operation: &Operation| {
+        matches!(operation, Operation::LoadCapture { out, capture_tag }
+            if out == paid && *capture_tag == DISCARDED_CARDS_CAPTURE)
+    };
+    let blocks = waiting.blocks(&program).unwrap();
+    assert!(
+        blocks.iter().any(|block| block.iter().any(loads_paid)),
+        "{program:?}"
+    );
 }
 
 /// Rules 608.2c and 608.2g. The earlier effects are done when the offer of a
