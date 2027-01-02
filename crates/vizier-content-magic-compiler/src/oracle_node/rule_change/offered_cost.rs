@@ -531,12 +531,10 @@ pub(in crate::oracle_node) fn hand_permission(
             "terms of a permission over the hand other than its cost",
         ));
     }
-    if lowering.origin == AbilityOrigin::Emblem
-        || !matches!(
-            lowering.zones.as_deref(),
-            None | Some([crate::AbilityZone::Battlefield])
-        )
-    {
+    if !matches!(
+        lowering.zones.as_deref(),
+        None | Some([crate::AbilityZone::Battlefield | crate::AbilityZone::Command])
+    ) {
         return Err(refuse_hand(
             lowering,
             rule,

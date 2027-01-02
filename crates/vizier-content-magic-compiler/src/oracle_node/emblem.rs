@@ -667,6 +667,7 @@ fn unsupported_static(node: &NodeStatic) -> Option<&'static str> {
             vizier_content_magic::decode_static_restriction(program),
             Ok(StaticRestriction::UntapMaximum { .. })
         ) || vizier_content_magic::has_static_play_permission(program)
+            || vizier_content_magic::decode_spell_cost_offer(program).is_some()
             || vizier_content_magic::emblem_cost_modifier_supported(program))
     {
         return None;

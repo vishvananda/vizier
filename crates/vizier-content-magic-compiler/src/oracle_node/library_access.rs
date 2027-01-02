@@ -452,13 +452,17 @@ pub(super) fn timed_permission(
         ));
     }
     let permission = play_permission::lower(lowering, rule, play_permission::ScopeKind::Timed)?;
-    // Only the permanents' abilities are read for offers.
-    if vizier_content_magic::decode_spell_cost_offer(&permission.program).is_some() {
-        return Err(lowering.refuse(
-            "PlayerRule",
-            rule,
-            NodeCapability::Engine("permission to cast from the hand for a time"),
-        ));
+    // A permission over the hand is the offered cost of the static sentence.
+    // Its reader takes no use limit or added part of a rule of a resolution.
+    if let Some(offer) = vizier_content_magic::decode_spell_cost_offer(&permission.program) {
+        if offer.once_each_turn || offer.computed || !permission.added.is_empty() {
+            return Err(lowering.refuse(
+                "PlayerRule",
+                rule,
+                NodeCapability::Engine("limit or part of a timed offered cost"),
+            ));
+        }
+        return Ok(permission.program);
     }
     let priced = vizier_content_magic::decode_permission_price(&permission.program).is_some();
     if !permission.added.is_empty() || priced {

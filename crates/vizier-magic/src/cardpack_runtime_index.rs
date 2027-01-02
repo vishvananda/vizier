@@ -5,9 +5,9 @@ use vizier_content_magic::{
     AbilityDefId, AbilityDefinition, AbilityKind, AbilityTrait, AbilityZone, ActivationAuthority,
     ActivationManaCost, ActivationSourceDisposition, ActivationTiming, ActivationTracking,
     AdditionalCostDefinition, CardDefId, CastingBranch, CatalogTable, DefinitionCatalog, FaceDefId,
-    FaceDefinition, Layout, StaticCostModifier, StaticOperation, StaticRestriction, TriggerCapture,
-    TriggerEventKind, decode_affinity, decode_static_cost_modifier, decode_static_operation,
-    decode_static_operations,
+    FaceDefinition, Layout, ProgramId, StaticCostModifier, StaticOperation, StaticRestriction,
+    TriggerCapture, TriggerEventKind, decode_affinity, decode_static_cost_modifier,
+    decode_static_operation, decode_static_operations,
 };
 use vizier_rules::{
     ActionKind, Capability, CapturedRuleKind, Operation, Program, ProgramKind, ProhibitedAct,
@@ -155,11 +155,23 @@ pub(crate) struct PackRuntimeIndex {
     pub(crate) has_activation_spending_grants: bool,
     /// The abilities that state a static goad, in order of their ids.
     static_goads: Vec<AbilityDefId>,
+    /// The abilities whose resolution gives a player an offered cost, by the
+    /// program of that rule, in order of the programs.
+    offering: Vec<(ProgramId, AbilityDefId)>,
     face_spell_info: CatalogTable<FaceSpellInfo>,
     card_ability_flags: CatalogTable<u16>,
 }
 
 impl PackRuntimeIndex {
+    /// The first ability that states the offered cost of `program`.
+    pub(crate) fn offering(&self, program: ProgramId) -> Option<AbilityDefId> {
+        let place = self
+            .offering
+            .binary_search_by_key(&program, |(named, _)| *named)
+            .ok()?;
+        Some(self.offering[place].1)
+    }
+
     pub(crate) fn build(
         catalog: &DefinitionCatalog,
         static_restrictions: &CatalogTable<Option<StaticRestriction>>,
@@ -172,6 +184,7 @@ impl PackRuntimeIndex {
         let mut has_activation_spending_grants = false;
         flags |= scan_programs(catalog, &mut has_activation_spending_grants);
         let static_goads = collect_static_goads(catalog);
+        let offering = collect_offering(catalog);
         if !static_goads.is_empty() || catalog.programs.iter().any(goads) {
             flags |= HAS_GOADERS | HAS_ATTACK_REQUIREMENTS;
         }
@@ -258,6 +271,7 @@ impl PackRuntimeIndex {
             grants_freerunning,
             has_activation_spending_grants,
             static_goads,
+            offering,
             face_spell_info,
             card_ability_flags,
         }
@@ -1205,6 +1219,28 @@ fn collect_static_goads(catalog: &DefinitionCatalog) -> Vec<AbilityDefId> {
         .collect::<Vec<_>>();
     static_goads.sort_unstable();
     static_goads
+}
+
+fn collect_offering(catalog: &DefinitionCatalog) -> Vec<(ProgramId, AbilityDefId)> {
+    let mut offering = catalog
+        .abilities
+        .iter()
+        .flat_map(|ability| {
+            ability
+                .programs
+                .continuous
+                .iter()
+                .filter(|id| {
+                    catalog.program(**id).is_some_and(|program| {
+                        vizier_content_magic::decode_contributed_spell_cost_offer(program).is_some()
+                    })
+                })
+                .map(|id| (*id, ability.id))
+        })
+        .collect::<Vec<_>>();
+    offering.sort_unstable();
+    offering.dedup_by_key(|(program, _)| *program);
+    offering
 }
 
 fn build_face_spell_info(

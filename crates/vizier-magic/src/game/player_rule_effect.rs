@@ -82,6 +82,13 @@ pub(super) fn effect(
             .ok_or(EngineFault::Characteristics)?;
         values.push(TypedValue::CardName(name));
     }
+    // A cast names the ability of an offered cost: the one that states the
+    // rule, whatever its source is then (rule 611.2a). The pack indexes it.
+    if matches!(stated, Some((_, PlayerRuleContribution::CostOffer)))
+        && engine.pack.runtime_index.offering(contribution).is_none()
+    {
+        return Err(EngineFault::AbilityDefinition);
+    }
     Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.address().game,
@@ -229,6 +236,7 @@ pub(super) fn restrictions(
             | PlayerRuleContribution::AttackDirection(_)
             | PlayerRuleContribution::LandPlays(_)
             | PlayerRuleContribution::Play
+            | PlayerRuleContribution::CostOffer
             | PlayerRuleContribution::LibraryLook => continue,
         };
         let RulesSource::Object(source) = &effect.source else {
@@ -270,6 +278,7 @@ pub(super) fn land_plays(
                 | PlayerRuleContribution::NamedProhibition(..)
                 | PlayerRuleContribution::AttackDirection(_)
                 | PlayerRuleContribution::Play
+                | PlayerRuleContribution::CostOffer
                 | PlayerRuleContribution::LibraryLook => None,
             }
         })
@@ -287,6 +296,17 @@ pub(super) fn play_permissions(
             &effect.source,
             effect.program,
         ))
+    })
+}
+
+/// The offered costs that a resolution gave `player`.
+pub(super) fn cost_offers(
+    query: RulesQuery<'_>,
+    player: PlayerId,
+) -> impl Iterator<Item = (&RulesSource, ProgramId)> + '_ {
+    active(query).filter_map(move |(effect, named, stated)| {
+        (named == player && matches!(stated, Ok(PlayerRuleContribution::CostOffer)))
+            .then_some((&effect.source, effect.program))
     })
 }
 

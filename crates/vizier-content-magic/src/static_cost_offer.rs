@@ -96,6 +96,38 @@ pub fn decode_spell_cost_offer(program: &Program) -> Option<SpellCostOffer<'_>> 
     if program.kind != ProgramKind::ContinuousContribution || !program.captures.is_empty() {
         return None;
     }
+    let (Operation::Return, operations) = program.operations.split_last()? else {
+        return None;
+    };
+    decode_offer(program, operations)
+}
+
+/// The offer that a rule of a resolution states for its fixed player: the
+/// static program, which also loads the capture that names the player.
+#[must_use]
+pub fn decode_contributed_spell_cost_offer(program: &Program) -> Option<SpellCostOffer<'_>> {
+    if program.kind != ProgramKind::ContinuousContribution
+        || program.captures.len() != 1
+        || !program.parameters.is_empty()
+    {
+        return None;
+    }
+    let [
+        operations @ ..,
+        Operation::LoadCapture { .. },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    else {
+        return None;
+    };
+    decode_offer(program, operations)
+}
+
+/// The offer of the operations of `program` before its end.
+fn decode_offer<'a>(
+    program: &'a Program,
+    operations: &'a [Operation],
+) -> Option<SpellCostOffer<'a>> {
     // A computed bound reads the source and its controller.
     let computed = !program.parameters.is_empty();
     if computed
@@ -105,9 +137,6 @@ pub fn decode_spell_cost_offer(program: &Program) -> Option<SpellCostOffer<'_>> 
     {
         return None;
     }
-    let (Operation::Return, operations) = program.operations.split_last()? else {
-        return None;
-    };
     let (
         Operation::EmitRestriction {
             kind: RestrictionKind::SpellCostOffer,
