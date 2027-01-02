@@ -1018,6 +1018,9 @@ pub struct OfferCast {
     pub subtype: Option<String>,
     /// The bound of the mana value, which `face` reads.
     pub maximum_mana_value: Option<i64>,
+    /// The object that a spell must share a card type with, as it is or as
+    /// it last was (rule 608.2h).
+    pub shares_card_type: Option<super::ObjectReference>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -1,13 +1,13 @@
 //! Legal land and spell faces of an exact card offered during resolution.
 use super::{can_play_land, draw_cast, draw_cast::CastFace, play_land};
 use crate::game::command::{faulted, rejected};
-use crate::game::evaluator::PredicateInput;
+use crate::game::evaluator::{PredicateInput, QualityValue, RuntimeQueries};
 use crate::game::in_flight::{InFlightAction, InFlightStage, InFlightSubject};
 use crate::game::{CommandRejection, EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
-use crate::state::{EvaluationRequest, ModeId, OfferCast, StackChoices};
+use crate::state::{EvaluationRequest, ModeId, ObjectReference, OfferCast, StackChoices};
 use vizier_content_magic::{CardDefId, ExpansionCode, FaceDefId};
 use vizier_core::{ObjectId, PlayerId, StateRevision};
-use vizier_rules::{FaceTypes, ObjectPredicate};
+use vizier_rules::{FaceTypes, ObjectPredicate, ObjectQuality, SharedQuality};
 
 const FRONT: ModeId = ModeId(264_001);
 const BACK: ModeId = ModeId(264_002);
@@ -201,6 +201,10 @@ fn accepts(
             })
         };
         offered_types_hold(pack, face, terms, subtype)
+            && offer
+                .shares_card_type
+                .as_ref()
+                .is_none_or(|object| shares_a_card_type(engine, face, object))
             && (!terms.nonlegendary
                 || !holds(
                     ObjectPredicate::Supertype(
@@ -226,6 +230,23 @@ fn accepts(
                     })
             })
     })
+}
+
+/// Whether the face has a card type of the object, which can be Kindred
+/// (rules 205.2a, 308.1 and 608.2h). Work: the card types of both.
+fn shares_a_card_type(engine: &MagicEngine, face: FaceDefId, object: &ObjectReference) -> bool {
+    let Some(face) = engine.pack.catalog().face(face) else {
+        return false;
+    };
+    engine
+        .rules_query()
+        .object_shared_values(object, SharedQuality::Of(ObjectQuality::CardType))
+        .unwrap_or_default()
+        .iter()
+        .any(|value| {
+            matches!(value, QualityValue::CardType(kind)
+                if face.type_line.card_types.contains(kind))
+        })
 }
 
 /// The card types and the subtype of the offered face, joined as the offer

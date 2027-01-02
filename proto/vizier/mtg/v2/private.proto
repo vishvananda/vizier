@@ -1960,6 +1960,8 @@ message EvaluationOfferCast {
   optional sint64 maximum_mana_value = 2;
   uint32 terms = 3;
   optional string subtype = 4;
+  // The object that the spell must share a card type with.
+  optional vizier.mtg.v2.ObjectReference shares_card_type = 5;
 }
 
 // Devour records choices before either sacrificing or introducing the entrant.

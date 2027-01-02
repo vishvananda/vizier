@@ -292,3 +292,17 @@ fn owner_and_face_of_an_exiled_card_select_it_before_the_offer() {
         "You may cast up to three spells from among face-down cards your opponents own from exile without paying their mana costs.",
     );
 }
+
+#[test]
+fn a_shared_card_type_passes_the_other_object_to_the_offer() {
+    let text = "Counter target spell. You may cast a spell that shares a card type with it from your hand without paying its mana cost.";
+    // The bound and the subtype stay open; the object follows them.
+    assert_eq!(
+        offers("Instant", text),
+        [one(FREE, 0, Bound::Printed(i64::from(u32::MAX)))]
+    );
+    // The offer reads card types of another object, no other shared value.
+    for quality in ["a color", "a creature type", "a name"] {
+        refused(&text.replace("a card type", quality));
+    }
+}

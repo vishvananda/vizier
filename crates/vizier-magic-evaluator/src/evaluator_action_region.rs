@@ -120,10 +120,17 @@ fn evaluate_region_action(
                 .first()
                 .map(|maximum| int_value(registers, maximum.index))
                 .transpose()?;
-            let subtype = bounds
-                .get(1)
-                .map(|word| super::subtype_value(registers, word.index).map(str::to_owned))
-                .transpose()?;
+            let (subtype, shares_card_type) = match bounds.get(1) {
+                Some(object) if object.value_type == ValueType::Object => {
+                    let object = super::object_value(registers, object.index)?;
+                    (None, Some(object.clone()))
+                }
+                Some(word) => {
+                    let word = super::subtype_value(registers, word.index)?;
+                    (Some(word.to_owned()), None)
+                }
+                None => (None, None),
+            };
             let count = int_value(registers, plays.index)?;
             let offered = object_set_value(registers, cards.index)?;
             // A card that left is no longer the card that the instruction
@@ -157,6 +164,7 @@ fn evaluate_region_action(
                         .ok_or(EvaluationError::InvalidActionCount(mask))?,
                     subtype,
                     maximum_mana_value,
+                    shares_card_type,
                 },
             });
             return Ok(());

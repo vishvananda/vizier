@@ -205,6 +205,7 @@ pub(super) fn encode(request: &EvaluationRequest) -> private::EvaluationRequest 
                         .map(|offer| private::EvaluationOfferCast {
                             card_types: offer.face.code(),
                             subtype: offer.subtype.clone(),
+                            shares_card_type: offer.shares_card_type.as_ref().map(encode_reference),
                             maximum_mana_value: offer.maximum_mana_value,
                             terms: u32::try_from(offer.terms.code()).unwrap_or_default(),
                         }),
@@ -1221,6 +1222,7 @@ fn decode_draw_cast(
                 face: vizier_rules::OfferFace::from_code(offer.card_types)
                     .ok_or_else(super::invalid)?,
                 subtype: offer.subtype,
+                shares_card_type: offer.shares_card_type.map(decode_reference).transpose()?,
                 maximum_mana_value: offer.maximum_mana_value,
             })
         })
