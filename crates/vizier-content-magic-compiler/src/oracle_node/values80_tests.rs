@@ -52,3 +52,13 @@ fn a_delayed_trigger_keeps_the_mana_spent_on_a_countered_spell() {
 fn each_creature_can_damage_its_controller() {
     admitted("Instant", "Each creature deals 1 damage to its controller.");
 }
+
+#[test]
+fn a_villainous_choice_can_have_two_clauses_in_one_option() {
+    admitted(
+        "Artifact",
+        "Whenever this artifact deals combat damage to a player, that player faces a villainous \
+         choice — They sacrifice a nontoken creature of their choice, or they lose 2 life and you \
+         draw two cards.",
+    );
+}
