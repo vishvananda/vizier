@@ -1144,6 +1144,8 @@ mod fugitive_of_the_judoon;
 
 #[path = "printed_recipient_roots/copy_and_return.rs"]
 mod copy_and_return;
+#[path = "printed_recipient_roots/created_payloads.rs"]
+mod created_payloads;
 #[path = "printed_recipient_roots/hidden_strings.rs"]
 mod hidden_strings;
 #[path = "printed_recipient_roots/library_search_ban.rs"]

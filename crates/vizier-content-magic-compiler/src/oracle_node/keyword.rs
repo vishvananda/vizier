@@ -606,6 +606,7 @@ fn printed_protection(
         }),
         syntax_form: Some(syntax_form),
         mechanic_id: Some(mechanic_id),
+        depth: 0,
     }
 }
 
@@ -1028,6 +1029,7 @@ fn ward(cost: ResolutionPaymentCostSpec) -> NodePart {
         ability: triggered(spec, false, body(program, Vec::new())),
         syntax_form: Some("keyword.ward"),
         mechanic_id: Some("ward.counter_unless_paid"),
+        depth: 0,
     }
 }
 
@@ -1183,6 +1185,7 @@ fn prowess() -> NodePart {
         ability: triggered(spec, true, body(program, continuous)),
         syntax_form: Some("keyword.prowess"),
         mechanic_id: Some("keyword.prowess"),
+        depth: 0,
     }
 }
 
@@ -1224,6 +1227,7 @@ fn flanking() -> NodePart {
         ability: triggered(spec, false, body(program, continuous)),
         syntax_form: Some("keyword.flanking"),
         mechanic_id: Some("keyword.flanking"),
+        depth: 0,
     }
 }
 

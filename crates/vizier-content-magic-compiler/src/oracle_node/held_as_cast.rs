@@ -126,6 +126,7 @@ fn beside(
         condition,
         effects: Vec::new(),
         duration: None,
+        depth: 0,
     };
     // A scoped rule already has a guard. Keep it on its printed part,
     // separately from the condition that the caster records.

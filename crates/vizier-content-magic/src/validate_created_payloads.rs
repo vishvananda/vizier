@@ -1,6 +1,8 @@
 //! The two payloads of an ability whose resolution creates two different
-//! triggered abilities. The first is armed as a single one is. The action
-//! that arms the second names it by its index.
+//! triggered abilities. The first is armed as a single one is, or by its
+//! index, zero. The action that arms the second names it by its index, one.
+
+use std::collections::BTreeSet;
 
 use vizier_rules::{ActionKind, Capability, Operation, Program};
 
@@ -17,22 +19,28 @@ struct Armed {
 }
 
 impl Armed {
-    fn read(&mut self, operations: &[Operation]) {
+    fn read(&mut self, operations: &[Operation], ones: &mut BTreeSet<u16>) {
         for operation in operations {
+            if let Operation::ConstInt { out, value: 1 } = operation {
+                ones.insert(out.index);
+            }
             if let Operation::ApplyAction {
                 kind: ActionKind::CreateDelayedTriggeredAbility,
                 inputs,
                 ..
             } = operation
             {
-                if inputs.len() == 4 {
+                if inputs
+                    .get(3)
+                    .is_some_and(|index| ones.contains(&index.index))
+                {
                     self.second = true;
                 } else {
                     self.first = true;
                 }
             }
             for block in vizier_rules::register_flow::blocks(operation) {
-                self.read(block);
+                self.read(block, ones);
             }
         }
     }
@@ -54,7 +62,7 @@ fn armed(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> Armed {
         .filter_map(|id| catalog.program(id))
         .filter(|program| program.required_capabilities.contains(&creates))
     {
-        armed.read(&program.operations);
+        armed.read(&program.operations, &mut BTreeSet::new());
     }
     armed
 }

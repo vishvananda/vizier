@@ -5,7 +5,8 @@
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{ActionKind, Operation, Program, Register, ValueType};
 
-use super::NodeBody;
+use super::{NodeAbility, NodeBody};
+use crate::TriggerEventKind;
 use crate::oracle_node::context::{Lowered, Lowering, NodeCapability};
 use crate::oracle_node::group::{self, NodePart};
 use crate::oracle_node::{emit, staged_actions};
@@ -18,10 +19,22 @@ pub(in crate::oracle_node) fn creates_only(program: &Program) -> bool {
         .all(|operation| matches!(operation, Operation::Return) || emit::silent(operation))
 }
 
+/// Whether each trigger that the modes create watches only casts, and no mode
+/// casts a spell.
+fn misses_no_cast(modes: &[NodeBody]) -> bool {
+    modes.iter().all(|mode| {
+        mode.program.operations.iter().all(emit::casts_nothing)
+            && mode.scheduled.as_ref().is_none_or(|part| {
+                matches!(&part.ability, NodeAbility::Triggered(watcher)
+                    if watcher.trigger.spec.event == TriggerEventKind::SpellCast)
+            })
+    })
+}
+
 /// Take the watchers of the modes and return the one that the whole ability
 /// holds. With one chosen mode no other mode runs beside its creation. With
-/// several, a mode that creates a second payload does nothing but create, so
-/// no watcher misses an event of another mode (rule 603.7a).
+/// several, or with one mode chosen several times, no mode does a thing that
+/// a watcher observes, so none misses an event of another mode (rule 603.7a).
 pub(super) fn merge(
     lowering: &mut Lowering,
     selection: &ir::ModeSelection,
@@ -29,7 +42,7 @@ pub(super) fn merge(
     modes: &mut [NodeBody],
 ) -> Lowered<Option<Box<NodePart>>> {
     let mut held: Option<Box<NodePart>> = None;
-    let creation_only = modes.iter().all(|mode| creates_only(&mode.program));
+    let unobserved = modes.iter().all(|mode| creates_only(&mode.program)) || misses_no_cast(modes);
     for mode in modes {
         let Some(part) = mode.scheduled.take_if(|part| part.is_created_watch()) else {
             continue;
@@ -46,7 +59,7 @@ pub(super) fn merge(
         }
     }
     let several = maximum > 1 || allow_repetition;
-    if held.is_some() && several && (allow_repetition || !creation_only) {
+    if held.is_some() && several && !unobserved {
         return Err(lowering.refuse(
             "ModeSelection",
             selection,
@@ -81,6 +94,8 @@ fn add_index(operations: &mut [Operation], index: Register) {
             ..
         } = operation
         {
+            // An index of the first payload gives way.
+            inputs.truncate(3);
             inputs.push(index);
         } else if let Operation::ForEach { operations, .. } = operation {
             add_index(operations, index);

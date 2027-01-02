@@ -240,8 +240,10 @@ impl ProgramAction for ActionKind {
             // Index zero is implicit. The only other link is the second payload.
             constants.get(&inputs[2].index) == Some(&1)
         } else if self == Self::CreateDelayedTriggeredAbility && inputs.len() == 4 {
-            // The first payload has no index, so the only one is one.
-            constants.get(&inputs[3].index) == Some(&1)
+            // Without an index the creation arms the first payload with every
+            // value that the program captured. With one it takes only the value
+            // that was captured for it.
+            matches!(constants.get(&inputs[3].index), Some(0 | 1))
         } else {
             true
         }
@@ -307,7 +309,7 @@ impl ProgramAction for ActionKind {
                 ValueType::ScheduleBoundary,
                 ValueType::Int,
             ],
-            // A fourth operand names the second payload of the ability.
+            // A fourth operand is the index of the payload of the ability.
             Self::CreateDelayedTriggeredAbility
                 if matches!(
                     kind,

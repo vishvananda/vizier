@@ -681,7 +681,12 @@ fn check_child(
     operation: &ir::Operation,
     child: &NodeBody,
 ) -> Lowered<()> {
-    let slot = if child.payment.is_some() || child.scheduled.is_some() {
+    let slot = if child.payment.is_some()
+        || child
+            .scheduled
+            .as_ref()
+            .is_some_and(|part| !part.can_nest())
+    {
         "staged reflexive trigger"
     } else if child.cast_spell.is_some() {
         "cast in a reflexive trigger"

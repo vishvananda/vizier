@@ -68,6 +68,38 @@ pub(super) fn silent(operation: &Operation) -> bool {
     )
 }
 
+/// Whether the instruction casts no spell. A proposal casts nothing. Actions
+/// not named here are refused.
+pub(super) fn casts_nothing(operation: &Operation) -> bool {
+    if let Operation::ApplyAction { kind, .. } = operation {
+        return matches!(
+            kind,
+            vizier_rules::ActionKind::ShuffleLibrary
+                | vizier_rules::ActionKind::SearchRegion
+                | vizier_rules::ActionKind::ObjectSelection
+                | vizier_rules::ActionKind::CreateContinuousEffect
+                | vizier_rules::ActionKind::SetObjectTapped
+                | vizier_rules::ActionKind::DestroyObject
+                | vizier_rules::ActionKind::DestroyObjects
+                | vizier_rules::ActionKind::SacrificeObject
+                | vizier_rules::ActionKind::BatchSacrifice
+                | vizier_rules::ActionKind::DiscardChosen
+                | vizier_rules::ActionKind::AddResource
+                | vizier_rules::ActionKind::AddValidatedResource
+                | vizier_rules::ActionKind::CreateDelayedTriggeredAbility
+        );
+    }
+    if matches!(operation, Operation::ProposeEvent { .. }) {
+        return true;
+    }
+    !matches!(
+        operation,
+        Operation::NativeCall { .. } | Operation::ProposeZoneMoveThen { .. }
+    ) && vizier_rules::register_flow::blocks(operation)
+        .into_iter()
+        .all(|block| block.iter().all(casts_nothing))
+}
+
 /// A position in an unfinished program.
 #[derive(Debug, Clone, Copy)]
 pub(super) struct Mark {
@@ -885,42 +917,12 @@ impl Emitter {
     }
 
     /// Whether the body so far, with its open branches, cast no spell, so a
-    /// later created trigger that watches casts has missed none. A proposal
-    /// casts nothing. Actions not named here are refused.
+    /// later created trigger that watches casts has missed none.
     pub(super) fn casts_no_spell(&self) -> bool {
-        fn quiet(operation: &Operation) -> bool {
-            if let Operation::ApplyAction { kind, .. } = operation {
-                return matches!(
-                    kind,
-                    vizier_rules::ActionKind::ShuffleLibrary
-                        | vizier_rules::ActionKind::SearchRegion
-                        | vizier_rules::ActionKind::ObjectSelection
-                        | vizier_rules::ActionKind::CreateContinuousEffect
-                        | vizier_rules::ActionKind::SetObjectTapped
-                        | vizier_rules::ActionKind::DestroyObject
-                        | vizier_rules::ActionKind::DestroyObjects
-                        | vizier_rules::ActionKind::SacrificeObject
-                        | vizier_rules::ActionKind::BatchSacrifice
-                        | vizier_rules::ActionKind::DiscardChosen
-                        | vizier_rules::ActionKind::AddResource
-                        | vizier_rules::ActionKind::AddValidatedResource
-                        | vizier_rules::ActionKind::CreateDelayedTriggeredAbility
-                );
-            }
-            if matches!(operation, Operation::ProposeEvent { .. }) {
-                return true;
-            }
-            !matches!(
-                operation,
-                Operation::NativeCall { .. } | Operation::ProposeZoneMoveThen { .. }
-            ) && vizier_rules::register_flow::blocks(operation)
-                .into_iter()
-                .all(|block| block.iter().all(quiet))
-        }
         self.operations[self.prelude_end..]
             .iter()
             .chain(self.blocks.iter().flatten())
-            .all(quiet)
+            .all(casts_nothing)
     }
 
     /// Whether the body so far can have tapped no permanent, so that a later
