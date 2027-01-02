@@ -56,8 +56,9 @@ pub struct HistoryMove {
     /// The keywords the spell had as it was cast, in ascending order, each
     /// once.
     pub keywords: SmallVec<[KeywordAbilityId; 4]>,
-    /// The public names of the spell at casting, in face order. A face-down
-    /// spell has none (rules 201.2a and 708.2a).
+    /// The public names of the spell at casting, or of a permanent as it left
+    /// the battlefield, in face order. A face-down object has none (rules
+    /// 201.2a, 603.10a and 708.2a).
     pub cast_names: [Option<CardNameId>; 2],
     /// The controller on the battlefield or the stack; a card elsewhere has
     /// none.
@@ -119,8 +120,8 @@ impl HistoryMove {
                     && self.controller.is_some()
                     && (self.face_down || self.cast_names[0].is_some()))
             && (self.cast_names == [None, None]
-                || self.to == Some(HistoryZone::Stack)
-                    && !self.departed
+                || (self.to == Some(HistoryZone::Stack) && !self.departed
+                    || self.departed && self.from == Some(HistoryZone::Battlefield))
                     && !self.face_down
                     && self.controller.is_some()
                     && self.cast_names[0].is_some()

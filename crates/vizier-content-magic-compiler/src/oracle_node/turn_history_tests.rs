@@ -212,10 +212,10 @@ fn a_history_no_record_answers_is_refused() {
     }
 }
 
-/// The record of a cast keeps the names of the spell; the record of a death
-/// keeps no name (rule 201.2a).
+/// The records of a cast and of a departure from the battlefield keep names
+/// (rules 201.2a and 603.10a). The record of an entry keeps none.
 #[test]
-fn a_cast_of_a_named_spell_is_read_from_the_turn() {
+fn a_named_spell_or_departed_permanent_is_read_from_the_turn() {
     let rules = crate::default_ruleset().unwrap();
     let compiler = crate::OracleGrammarCompiler::shared().unwrap();
     let lowered = |text| {
@@ -225,8 +225,14 @@ fn a_cast_of_a_named_spell_is_read_from_the_turn() {
     assert!(lowered(
         "If you've cast a spell named Peer Through Depths this turn, draw a card."
     ));
+    let cast_again = crate::default_ruleset().unwrap();
+    let source = probe_source(
+        "Creature",
+        "You may cast this card from your graveyard if a creature not named Node Probe died this turn.",
+    );
+    assert!(compiler.compile_with_path(&source, &cast_again).1.is_ok());
     assert!(!lowered(
-        "If a creature named Grizzly Bears died this turn, draw a card."
+        "If a creature named Grizzly Bears entered the battlefield under your control this turn, draw a card."
     ));
 }
 

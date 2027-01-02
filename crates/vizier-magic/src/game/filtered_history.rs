@@ -242,6 +242,12 @@ fn departed(
     change.from = from;
     change.to = to;
     change.departed = true;
+    // Only a departure from the battlefield is asked its name.
+    if from == Some(HistoryZone::Battlefield) && query.pack.tracks_departed_names() {
+        change.cast_names = query
+            .object_card_names(&object)
+            .ok_or(EngineFault::Characteristics)?;
+    }
     change.sacrificed = from == Some(HistoryZone::Battlefield)
         && matches!(
             transition.reason,
