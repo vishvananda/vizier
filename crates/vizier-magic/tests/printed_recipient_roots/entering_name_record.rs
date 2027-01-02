@@ -83,7 +83,7 @@ fn the_name_chosen_on_entering_survives_both_recipient_roots() {
                 .get(*name)
                 .is_some_and(|entry| entry.external_id.contains("Evolving Wilds"))
         })
-        .cloned()
+        .copied()
         .expect("a land card name");
     id = game.pending_command_id().expect("name command").0;
     let outcome = submit(

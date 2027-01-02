@@ -215,11 +215,13 @@ fn kept_value(role: EventRole, capture: &ProgramCapture) -> Option<TypedValue> {
     }
 }
 
+type Values<O, C> = [TypedValue<O, C>];
+
 /// The values of the event or of the watched object, and after the marker
 /// those that the creator kept.
 pub(in crate::game) fn split_kept<O, C>(
     captured: &[TypedValue<O, C>],
-) -> (&[TypedValue<O, C>], &[TypedValue<O, C>]) {
+) -> (&Values<O, C>, &Values<O, C>) {
     captured
         .iter()
         .position(|value| matches!(value, TypedValue::Rule(KEPT_VALUES)))
