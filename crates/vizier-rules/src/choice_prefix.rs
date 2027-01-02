@@ -1693,7 +1693,24 @@ pub fn staged_gap(program: &Program) -> Option<StagedGap> {
                 .any(|capture| capture.tag == crate::PROLIFERATE_TOTAL_CAPTURE)
             || effects(program) > 1
             || each::visit_effects(&program.operations) > 1
-            || positions.iter().any(ChoicePosition::conditional));
+            || positions.iter().any(ChoicePosition::conditional)
+            // Each visit of a loop that copies waits after the copies of the
+            // earlier visits, and the copy alone has no loop of its own.
+            || positions.iter().any(|position| {
+                position.in_loop()
+                    && position
+                        .blocks(program)
+                        .and_then(|blocks| blocks.last()?.get(position.at))
+                        .is_some_and(|operation| {
+                            matches!(
+                                operation,
+                                Operation::ApplyAction {
+                                    kind: ActionKind::CopyStackObject,
+                                    ..
+                                }
+                            )
+                        })
+            }));
     (!sequence).then_some(StagedGap::OneEffect)
 }
 
