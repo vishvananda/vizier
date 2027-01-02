@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WHO.sibylline-soothsayer";
+case = "The first nonland card with mana value three or greater is exiled with three time counters and gains suspend";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Sibylline Soothsayer"];
+covers = ["603.6a", "701.20a", "702.62a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "70718e4a-c3c2-4fcd-96f8-98cd7fee257c" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $later; card oracle "4c9f5359-249e-488b-9a7e-db1a43c2b1f4" as $found; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $small; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $card;
+}

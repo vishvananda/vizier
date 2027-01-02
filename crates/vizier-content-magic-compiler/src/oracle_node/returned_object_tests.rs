@@ -37,3 +37,19 @@ fn a_returned_card_is_named_by_later_instructions() {
                 == NodeCapability::Engine("one object of a group of targets"))
     );
 }
+
+#[test]
+fn a_card_exiled_with_counters_is_named_by_later_instructions() {
+    // Rule 122.6: the counters come with the card that the move brought.
+    lowers("Exile target creature with three time counters on it. Tap it.");
+    let creature = "When this creature enters, reveal cards from the top of your library until \
+                    you reveal a nonland card with mana value 3 or greater. Exile that card with \
+                    three time counters on it. If it doesn't have suspend, it gains suspend. Put \
+                    the rest of the revealed cards on the bottom of your library in a random \
+                    order.";
+    let audits = audit("Creature \u{2014} Human", creature);
+    assert!(
+        audits.iter().all(|audit| audit.lowered.is_some()),
+        "{creature}"
+    );
+}

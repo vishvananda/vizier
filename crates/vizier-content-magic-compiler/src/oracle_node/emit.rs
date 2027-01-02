@@ -14,6 +14,7 @@ pub(super) use vizier_content_magic::token_copy_program::EXPLICIT_SOURCE;
 mod first_move;
 #[path = "emit_receipt.rs"]
 mod receipt_rewrites;
+pub(super) use receipt_rewrites::countered_loop;
 
 /// An operation that only reads, or creates a continuous or rule effect.
 pub(super) fn silent(operation: &Operation) -> bool {

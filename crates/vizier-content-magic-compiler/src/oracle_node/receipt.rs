@@ -330,6 +330,8 @@ pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation, ma
         return;
     }
     let single = move_results::batch_move(&made).is_some_and(|batch| batch.maximum == 1)
+        || matches!(&made, Operation::ForEach { maximum: 1, .. })
+            && super::emit::countered_loop(&made).is_some()
         || matches!(
             did,
             Did::Move {
@@ -951,6 +953,23 @@ fn makes(did: Did, made: &Operation) -> bool {
                 ..
             } | Did::Move { zone: None, .. }
         ) && chosen_hand_cards(made).is_some()
+    {
+        return true;
+    }
+    // One object put into exile with counters (rule 122.6).
+    if matches!(
+        did,
+        Did::Move {
+            zone: Some(RegionKind::Exile),
+            ..
+        }
+    ) && (matches!(
+        made,
+        Operation::ApplyAction {
+            kind: ActionKind::CounteredObjectRelocation,
+            ..
+        }
+    ) || super::emit::countered_loop(made).is_some())
     {
         return true;
     }
