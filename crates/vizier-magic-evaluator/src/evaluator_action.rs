@@ -1729,26 +1729,14 @@ fn evaluate_effect_action(
                 let boundary = schedule_boundary_value(registers, boundary.index)?;
                 // A movement receipt is one typed capture, including when no
                 // objects arrived. Only scheduling can export this group.
-                let captures = if let Some(RuntimeValue::ObjectSet(objects)) =
+                let turn_player = scheduled_turn_player(kind, boundary, captures)?;
+                let mut captures = if let Some(RuntimeValue::ObjectSet(objects)) =
                     captures.get(&vizier_rules::SCHEDULED_SET_CAPTURE)
                 {
-                    let mut group = vec![ProgramCapture {
+                    vec![ProgramCapture {
                         tag: vizier_rules::SCHEDULED_SET_CAPTURE,
                         value: ProgramCaptureValue::ObjectSet(objects.clone()),
-                    }];
-                    if boundary.step == vizier_rules::ScheduleStep::CapturedPlayerNextTurnEnd {
-                        let tag = vizier_rules::SCHEDULED_TURN_PLAYER_CAPTURE;
-                        let Some(RuntimeValue::Target(TargetRef::Player(player))) =
-                            captures.get(&tag)
-                        else {
-                            return Err(EvaluationError::UnsupportedAction(kind));
-                        };
-                        group.push(ProgramCapture {
-                            tag,
-                            value: ProgramCaptureValue::Target(TargetRef::Player(*player)),
-                        });
-                    }
-                    group
+                    }]
                 } else if let Some(RuntimeValue::ObjectSet(objects)) =
                     captures.get(&vizier_rules::CREATED_OBJECTS_CAPTURE)
                 {
@@ -1764,6 +1752,7 @@ fn evaluate_effect_action(
                 } else {
                     program_captures(captures)?
                 };
+                captures.extend(turn_player);
                 effects.push(ProgramEffect::ScheduleProgram {
                     ability: ability_value(registers, ability.index)?,
                     second: false,
@@ -2067,6 +2056,28 @@ fn evaluate_public_decision(
         (kind, _) => return Err(EvaluationError::UnsupportedAction(kind)),
     }
     Ok(())
+}
+
+/// The player whose turn a schedule waits for, when its boundary names one
+/// that the program captured.
+fn scheduled_turn_player(
+    kind: ActionKind,
+    boundary: vizier_rules::ScheduleBoundaryKind,
+    captures: &BTreeMap<u16, RuntimeValue>,
+) -> Result<Option<ProgramCapture>, EvaluationError> {
+    if boundary.step != vizier_rules::ScheduleStep::CapturedPlayerNextTurnEnd
+        && boundary.player != Some(vizier_rules::DurationPlayer::PermittedPlayer)
+    {
+        return Ok(None);
+    }
+    let tag = vizier_rules::SCHEDULED_TURN_PLAYER_CAPTURE;
+    let Some(RuntimeValue::Target(TargetRef::Player(player))) = captures.get(&tag) else {
+        return Err(EvaluationError::UnsupportedAction(kind));
+    };
+    Ok(Some(ProgramCapture {
+        tag,
+        value: ProgramCaptureValue::Target(TargetRef::Player(*player)),
+    }))
 }
 
 fn program_captures(

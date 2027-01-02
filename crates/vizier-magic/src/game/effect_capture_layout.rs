@@ -9,7 +9,7 @@ use crate::state::{
 mod scheduled;
 
 pub(super) use scheduled::boundary as scheduled_public_capture_boundary;
-pub(super) use scheduled::retained_boundary as scheduled_capture_boundary;
+pub(super) use scheduled::fired_boundary as scheduled_capture_boundary;
 
 /// Returns every capture shape a producer creates for this query kind and tag.
 ///

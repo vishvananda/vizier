@@ -370,7 +370,13 @@ pub(super) fn lower(
     body: &ir::Program,
     token_body: bool,
 ) -> Lowered<()> {
-    let Some(boundary) = boundary(operation) else {
+    let named = turn_player::of(operation);
+    let stated = named.map(|(_, player)| turn_player::in_their_turn(body, player));
+    let body = stated.as_ref().unwrap_or(body);
+    let Some(boundary) = named
+        .map(|(boundary, _)| boundary)
+        .or_else(|| boundary(operation))
+    else {
         // The ordinary observer of the event takes a delayed trigger that no
         // schedule states.
         if matches!(
@@ -390,6 +396,7 @@ pub(super) fn lower(
     };
     if (scope.resolution == Resolution::Spell || scope.spell_mode)
         && scope.loop_player.is_none()
+        && named.is_none()
         && let Some(result) = players::lower(lowering, scope, operation, body, boundary)
     {
         return result;
@@ -514,6 +521,9 @@ pub(super) fn lower(
         register_keywords(scope, granted);
         let step = crate::TriggerStep::from(boundary.step);
         scope.scheduled = Some(Box::new(super::super::group::scheduled_part(step, program)));
+        if let Some((_, player)) = named {
+            turn_player::capture(lowering, scope, operation, player)?;
+        }
         register(scope, boundary);
         return Ok(());
     }
@@ -595,6 +605,9 @@ pub(super) fn lower(
     }
     keep_continuous(lowering, scope, operation, continuous)?;
     scope.scheduled = Some(Box::new(scheduled));
+    if let Some((_, player)) = named {
+        turn_player::capture(lowering, scope, operation, player)?;
+    }
     register(scope, boundary);
     Ok(())
 }
@@ -692,6 +705,8 @@ mod predecessor_tests;
 
 #[path = "delayed_players.rs"]
 mod players;
+#[path = "delayed_turn_player.rs"]
+pub(super) mod turn_player;
 
 /// The delayed registration and continuous contributions name the same
 /// resolving ability, including its announced variables.

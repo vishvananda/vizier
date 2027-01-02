@@ -533,3 +533,82 @@ fn rebound_registration_requires_exact_successor_and_upkeep() {
         &captures
     ));
 }
+
+/// A producer that keeps a card, and the owner of it as the player whose step
+/// the registration waits for.
+#[test]
+fn the_player_who_gates_a_registration_is_no_value_of_the_fired_ability() {
+    use vizier_rules::{
+        ActionKind, CaptureKind, CaptureSpec, Operation, Program, ProgramKind, QueryKind, Register,
+        SCHEDULED_TURN_PLAYER_CAPTURE, ScheduleBoundaryKind, ScheduleStep, ValueType,
+    };
+    let register = Register::new;
+    let card = register(0, ValueType::Object);
+    let ability = register(1, ValueType::Ability);
+    let owner = register(2, ValueType::Player);
+    let kept = register(3, ValueType::Target);
+    let boundary = register(4, ValueType::ScheduleBoundary);
+    let capture = |tag, value: Register| {
+        let spec = CaptureSpec {
+            tag,
+            kind: CaptureKind::ChosenValue,
+            value_type: value.value_type,
+        };
+        let write = Operation::Capture {
+            capture_tag: tag,
+            value,
+        };
+        (spec, write)
+    };
+    let (card_spec, card_write) = capture(0, card);
+    let (gate_spec, gate_write) = capture(SCHEDULED_TURN_PLAYER_CAPTURE, kept);
+    let step = ScheduleBoundaryKind::captured_player(ScheduleStep::Upkeep);
+    let program = Program {
+        version: vizier_rules::IR_VERSION,
+        continuation_version: vizier_rules::CONTINUATION_VERSION,
+        kind: ProgramKind::TriggerResolution,
+        parameters: vec![card, ability],
+        captures: vec![card_spec, gate_spec],
+        required_capabilities: std::collections::BTreeSet::new(),
+        operations: vec![
+            card_write,
+            Operation::Query {
+                out: owner,
+                kind: QueryKind::ObjectOwner,
+                inputs: vec![card],
+            },
+            Operation::AsTarget {
+                out: kept,
+                input: owner,
+            },
+            gate_write,
+            Operation::ConstScheduleBoundary {
+                out: boundary,
+                value: step,
+            },
+            Operation::ApplyAction {
+                kind: ActionKind::ScheduleProgram,
+                inputs: vec![ability, boundary],
+                continuation_slot: None,
+                item_bound: 1,
+            },
+            Operation::Return,
+        ],
+    };
+    let object = || TypedValue::<(), ()>::Object(());
+    let player = || TypedValue::<(), ()>::Player(vizier_core::PlayerId(1));
+    let waiting = [object(), player()];
+    assert_eq!(scheduled::retained_boundary(&program, &waiting), Some(step));
+    assert_eq!(
+        scheduled::retained_boundary(&program, &waiting[..1]),
+        None,
+        "a registration without its player waits for nobody"
+    );
+    let fired = scheduled::fired_boundary(&program, &waiting[..1]);
+    assert_eq!(fired, Some(step));
+    assert_eq!(scheduled::fired_boundary(&program, &waiting), None);
+    assert_eq!(scheduled::fired_boundary(&program, &[player()]), None);
+    let mut ungated = program.clone();
+    ungated.operations.remove(3);
+    assert_eq!(scheduled::fired_boundary(&ungated, &waiting[..1]), None);
+}
