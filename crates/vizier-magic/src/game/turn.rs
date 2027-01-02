@@ -325,7 +325,9 @@ impl MagicEngine {
             after: Vec::new(),
             mana_activations: Vec::new(),
         };
-        if self.pack.has_miracle()
+        // The draw of the turn asks for a miracle card and for a permanent
+        // that offers to reveal the card.
+        if (self.pack.has_miracle() || self.pack.reveals_first_draws())
             && let Some(outcome) = super::miracle::draw::begin_turn(self, meta, plan.clone())
         {
             return outcome;
