@@ -222,6 +222,9 @@ pub enum CharacteristicCount {
     /// Nontoken permanents of the source's chosen color controlled by the
     /// active player.
     ActivePlayerChosenColorNontokenPermanents,
+    /// The mana that was spent to cast this spell (rule 601.2h). A copy and an
+    /// object that is no spell had none.
+    ManaSpentToCast,
     SourceControllerForests,
     /// Land permanents controlled by the source's current controller.
     SourceControllerLands,

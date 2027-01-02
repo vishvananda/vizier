@@ -2055,6 +2055,10 @@ impl RuntimeQueries for RulesQuery<'_> {
     fn object_characteristic_count(&self, object: &ObjectReference, selector: i64) -> Option<i64> {
         let source = self.reference_object(object)?;
         let selector = vizier_content_magic::CharacteristicCount::from_runtime_tag(selector)?;
+        // The payment stays with the spell also after it left the stack.
+        if selector == vizier_content_magic::CharacteristicCount::ManaSpentToCast {
+            return Some(crate::game::mana_spent::source_payment(*self, object).total());
+        }
         match object {
             ObjectReference::Live(object) => crate::state::object_characteristic_count(
                 self.state,

@@ -129,6 +129,7 @@ pub(super) fn encode_spell_changes<E: From<CodecError>>(
                 encoder.u16(*counters);
             }
             SpellChange::ResolvesInstead(ResolveInstead::Hand) => encoder.u8(3),
+            SpellChange::ResolvesInstead(ResolveInstead::Exiled) => encoder.u8(4),
         }
         Ok(())
     })
@@ -256,6 +257,7 @@ pub(super) fn decode_spell_change<E: From<CodecError>>(
             1 => ResolveInstead::Plotted,
             2 => ResolveInstead::Suspended(decoder.u16()?),
             3 => ResolveInstead::Hand,
+            4 => ResolveInstead::Exiled,
             tag => return Err(unknown::<E>("resolve_instead", tag)),
         }),
         12 => {

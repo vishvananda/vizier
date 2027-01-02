@@ -1,0 +1,40 @@
+//! A spell that is exiled as it resolves, and the mana spent on a target
+//! spell (rules 601.2h, 607.2a and 614.6).
+
+use super::tests::probe_source;
+use crate::oracle_node::CompilePath;
+
+fn admitted(type_line: &str, text: &str) {
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let (path, card) = compiler.compile_with_path(&probe_source(type_line, text), &rules);
+    assert_eq!(
+        path,
+        CompilePath::Node,
+        "{text}: {:?}",
+        super::tests::audit(type_line, text)
+    );
+    card.unwrap_or_else(|error| panic!("{text}: {error:?}"));
+}
+
+#[test]
+fn a_cast_spell_can_be_exiled_as_it_resolves() {
+    admitted(
+        "Artifact",
+        "Whenever a player casts an instant or sorcery spell from their hand, exile it instead of \
+         putting it into a graveyard as it resolves.",
+    );
+}
+
+#[test]
+fn the_mana_spent_on_a_target_spell_is_read() {
+    admitted(
+        "Instant",
+        "Counter target spell if no mana was spent to cast it.",
+    );
+    admitted(
+        "Instant",
+        "Counter target spell. If the amount of mana spent to cast that spell was less than its \
+         mana value, you draw a card.",
+    );
+}

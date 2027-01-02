@@ -890,12 +890,12 @@ fn changes_to(query: RulesQuery<'_>, spell: ObjectId) -> Result<Vec<&SpellChange
     Ok(changes)
 }
 
-/// Where this spell goes as it resolves instead of its owner's graveyard. One
-/// pass over the bound records.
-pub(super) fn resolves_instead(
-    query: RulesQuery<'_>,
+/// Where this spell goes as it resolves instead of its owner's graveyard, and
+/// the source of the record that says so. One pass over the bound records.
+pub(super) fn resolves_instead<'a>(
+    query: RulesQuery<'a>,
     spell: ObjectId,
-) -> Result<Option<ResolveInstead>, EngineFault> {
+) -> Result<Option<(ResolveInstead, &'a RulesSource)>, EngineFault> {
     for (_, record) in records(query, BOUND_SPELL_CHANGE) {
         if !matches!(
             record.captured.first(),
@@ -914,8 +914,8 @@ pub(super) fn resolves_instead(
                     None
                 }
             });
-        if found.is_some() {
-            return Ok(found);
+        if let Some(instead) = found {
+            return Ok(Some((instead, &record.source)));
         }
     }
     Ok(None)

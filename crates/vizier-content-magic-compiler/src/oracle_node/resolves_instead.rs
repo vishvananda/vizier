@@ -1,6 +1,6 @@
 //! "Exile that spell instead of putting it into your graveyard as it
-//! resolves", where the card then becomes plotted or gains suspend (rules
-//! 608.2m, 614.6, 702.62 and 702.170).
+//! resolves", where the card only goes to exile, or then becomes plotted or
+//! gains suspend (rules 608.2m, 614.6, 702.62 and 702.170).
 //!
 //! Work: one visit of the effect.
 
@@ -43,6 +43,9 @@ fn read(effects: &[ir::Operand]) -> Option<ResolveInstead> {
     };
     if family != "ResolveAction" {
         return None;
+    }
+    if form == "ExileResolvingSpell" && operands.is_empty() {
+        return Some(ResolveInstead::Exiled);
     }
     if form == "ExileResolvingSpellAndPlotIt" && operands.is_empty() {
         return Some(ResolveInstead::Plotted);

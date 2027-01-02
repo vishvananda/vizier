@@ -529,7 +529,8 @@ fn battlefield_characteristic_count(
                         .is_some_and(|subtype| candidate.type_line.subtypes.contains(&subtype))
             }
             CharacteristicCount::OpponentsWhiteNontokenPermanentsAndGraveyardCards
-            | CharacteristicCount::ActivePlayerChosenColorNontokenPermanents => false,
+            | CharacteristicCount::ActivePlayerChosenColorNontokenPermanents
+            | CharacteristicCount::ManaSpentToCast => false,
         };
         if matches {
             count = count
