@@ -252,6 +252,24 @@ impl ProgramAction for ActionKind {
     }
     fn alternate_inputs(self, kind: ProgramKind) -> &'static [ValueType] {
         match self {
+            // An offer with a greatest mana value and an object that a spell
+            // must share a card type with, in place of a subtype.
+            Self::OfferPlays
+                if matches!(
+                    kind,
+                    ProgramKind::Resolution | ProgramKind::TriggerResolution
+                ) =>
+            {
+                &[
+                    ValueType::Player,
+                    ValueType::ObjectSet,
+                    ValueType::Int,
+                    ValueType::Int,
+                    ValueType::Int,
+                    ValueType::Int,
+                    ValueType::Object,
+                ]
+            }
             // Two disjoint ordered sets entering libraries simultaneously.
             Self::ObjectSetZoneChange
                 if matches!(

@@ -87,7 +87,7 @@ fn bool_value(registers: &RegisterFile, register: u16) -> Result<bool, Evaluatio
     Ok(*value)
 }
 
-fn object_value(
+pub fn object_value(
     registers: &RegisterFile,
     register: u16,
 ) -> Result<&ObjectReference, EvaluationError> {

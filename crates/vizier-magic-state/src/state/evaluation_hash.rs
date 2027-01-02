@@ -1037,6 +1037,11 @@ impl CanonicalEncode for super::DrawCastInstruction {
                 }
                 None => hash.tag(0),
             }
+            // An offer without the test keeps its bytes.
+            if let Some(object) = &offer.shares_card_type {
+                hash.tag(2);
+                hash.value(object);
+            }
         } else {
             hash.tag(0);
         }

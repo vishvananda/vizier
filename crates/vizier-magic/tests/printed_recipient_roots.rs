@@ -48,6 +48,8 @@ mod loot;
 mod ninja;
 #[path = "printed_recipient_roots/obosh.rs"]
 mod obosh;
+#[path = "printed_recipient_roots/shared_type_offer.rs"]
+mod shared_type_offer;
 #[path = "printed_recipient_roots/specimen.rs"]
 mod specimen;
 #[path = "printed_recipient_roots/sporeweb.rs"]
