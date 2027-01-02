@@ -1574,14 +1574,18 @@ impl Closure<'_> {
                 .chain(&top.beneath)
                 .any(|layer| layer.copied_from == *reference)
         }) && self.context.bound_object(*source).is_err()
-            && self.engine.rules_query().object(*source).is_some_and(|state| {
-                self.engine
-                    .rules_query()
-                    .active_game()
-                    .regions
-                    .get(state.location.region)
-                    .is_some_and(|region| region.kind == ZoneKind::Library)
-            })
+            && self
+                .engine
+                .rules_query()
+                .object(*source)
+                .is_some_and(|state| {
+                    self.engine
+                        .rules_query()
+                        .active_game()
+                        .regions
+                        .get(state.location.region)
+                        .is_some_and(|region| region.kind == ZoneKind::Library)
+                })
     }
 
     fn designations(
