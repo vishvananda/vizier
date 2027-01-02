@@ -133,9 +133,11 @@ pub(super) fn for_program(
     }
     // A test on the source's characteristics reads its last-known
     // information after it leaves, for any event (rules 113.7a and 608.2h).
+    // A test that never reads the source needs it even less.
     if trigger.subject != vizier_content_magic::TriggerSubject::AttachedObject
         && matches!(source, ObjectReference::LastKnown(_))
-        && vizier_content_magic::tests_source_object(program)
+        && (vizier_content_magic::tests_source_object(program)
+            || vizier_content_magic::ignores_source_object(program))
     {
         return Ok(query.reference_object(source).map(|_| {
             vec![
