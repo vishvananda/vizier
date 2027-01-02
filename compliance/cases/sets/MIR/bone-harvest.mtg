@@ -21,6 +21,7 @@ state {
 
 actions {
   A cast $bh choosing { target_group 1 = [$b1, $m1]; };
+  A choose for $bh choice 0 = ordered [2, 1];
   A pass priority;
   B pass priority;
   B pass priority;

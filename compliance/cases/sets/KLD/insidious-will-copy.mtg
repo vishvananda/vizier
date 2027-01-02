@@ -10,7 +10,7 @@ covers = ["707.10", "115.7d"];
 state {
   turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   mana A = { blue: 2, colorless: 2 };
-  mana B = { red: 1, green: 1, blue: 1, colorless: 4 };
+  mana B = { red: 1 };
   card oracle "8088d110-2314-45c3-b6ee-3f55d1f388e4" as $w { owner = A; zone = hand; }
   card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bo { owner = B; zone = hand; }
   card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $dv { owner = B; zone = hand; }
