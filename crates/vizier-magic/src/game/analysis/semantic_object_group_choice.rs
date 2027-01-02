@@ -77,6 +77,8 @@ pub(super) fn export(
     let commander = *kind == crate::ObjectGroupChoiceKind::CommanderReturn
         || *kind == crate::ObjectGroupChoiceKind::FaceUpHost
             && cursor.subject == InFlightSubject::TurnBoundary;
+    let public_commander =
+        commander && !crate::game::commander_redirect::names_hidden_card(engine, candidates);
     if !(evidence
         || (miracle && cursor.subject == InFlightSubject::TurnBoundary)
         || combat
@@ -86,8 +88,7 @@ pub(super) fn export(
             InFlightSubject::ResolutionSpell(_) | InFlightSubject::ResolutionAbility(_)
         ))
         || (!resource
-            && !(commander
-                && !crate::game::commander_redirect::names_hidden_card(engine, candidates))
+            && !public_commander
             && !public_order
             && !public_reveal
             && !cursor.evaluation.as_ref().is_some_and(|evaluation| {

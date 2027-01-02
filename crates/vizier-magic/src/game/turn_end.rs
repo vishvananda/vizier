@@ -157,14 +157,11 @@ pub(super) fn leave_for_exile(
 /// left combat phase removes its combat too, so the caller also asks `waiting`
 /// or `combat_ended`.
 pub(super) fn began(event: &MagicEventKind) -> bool {
-    match event {
-        MagicEventKind::TurnChanged { before, after, .. } => {
-            after.step == Some(StepKind::Cleanup)
-                && after.cleanup_iteration == 0
-                && (before.step != after.step || before.cleanup_iteration != 0)
-        }
-        event => removes_combat(event),
-    }
+    let cleanup = matches!(event, MagicEventKind::TurnChanged { before, after, .. }
+        if after.step == Some(StepKind::Cleanup)
+            && after.cleanup_iteration == 0
+            && (before.step != after.step || before.cleanup_iteration != 0));
+    cleanup || removes_combat(event)
 }
 
 fn removes_combat(event: &MagicEventKind) -> bool {
