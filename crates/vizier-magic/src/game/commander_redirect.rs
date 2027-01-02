@@ -32,17 +32,20 @@ pub(super) enum Redirect {
     },
 }
 
-fn in_public_zone(engine: &MagicEngine, object: &ObjectState) -> bool {
+/// Whether a commander in the zone of this object gives a question. Without
+/// `hidden`, the card must come from a public zone. Rule 903.9b reads "from
+/// anywhere", but for a card that is in the command zone already, the answer
+/// would leave the card where it is, so it gives no question.
+fn asks_from_zone(engine: &MagicEngine, object: &ObjectState, hidden: bool) -> bool {
     engine
         .state
         .instances
         .get(object.game)
         .and_then(|instance| instance.regions.get(object.location.region))
-        .is_some_and(|region| {
-            matches!(
-                region.kind,
-                ZoneKind::Battlefield | ZoneKind::Graveyard | ZoneKind::Exile | ZoneKind::Stack
-            )
+        .is_some_and(|region| match region.kind {
+            ZoneKind::Battlefield | ZoneKind::Graveyard | ZoneKind::Exile | ZoneKind::Stack => true,
+            ZoneKind::Library | ZoneKind::Hand | ZoneKind::Ante => hidden,
+            ZoneKind::Command => false,
         })
 }
 
@@ -55,12 +58,12 @@ pub(super) fn names_hidden_card(engine: &MagicEngine, commanders: &[ObjectId]) -
             .state
             .objects()
             .get(commander)
-            .is_some_and(|object| in_public_zone(engine, object))
+            .is_some_and(|object| asks_from_zone(engine, object, false))
     })
 }
 
-/// The commander that this request would put into a hand or a library. Without
-/// `hidden`, the card must come from a public zone.
+/// The commander that this request would put into a hand or a library, if its
+/// owner gets a question about it.
 fn redirected(engine: &MagicEngine, request: &ZoneChangeRequest, hidden: bool) -> Option<ObjectId> {
     let ZoneDestination::Move { location, game, .. } = request.destination else {
         return None;
@@ -76,7 +79,7 @@ fn redirected(engine: &MagicEngine, request: &ZoneChangeRequest, hidden: bool) -
         return None;
     }
     let object = engine.state.objects().get(request.object)?;
-    ((hidden || in_public_zone(engine, object))
+    (asks_from_zone(engine, object, hidden)
         && object.location.region != location.region
         && is_commander(&engine.state, object)
         && single_card(object))
