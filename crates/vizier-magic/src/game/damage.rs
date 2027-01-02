@@ -52,6 +52,18 @@ impl RulesQuery<'_> {
                     self.plan_power_damage_from(*source, &TargetRef::Object(*source), assignments)?;
                 }
             }
+            PowerDamageSources::ToControllers { sources, amount } => {
+                for source in sources {
+                    let ObjectReference::Live(source) = source else {
+                        return Err(EngineFault::InvalidResolutionEffect);
+                    };
+                    let controller = self
+                        .controller(*source)
+                        .ok_or(EngineFault::InvalidResolutionEffect)?;
+                    let recipient = TargetRef::Player(controller);
+                    self.append_power_damage(*source, &recipient, *amount, assignments)?;
+                }
+            }
         }
         Ok(())
     }

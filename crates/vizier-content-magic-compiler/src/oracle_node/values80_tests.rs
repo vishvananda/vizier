@@ -47,3 +47,8 @@ fn a_delayed_trigger_keeps_the_mana_spent_on_a_countered_spell() {
          of mana spent to cast that spell at the beginning of your next main phase.",
     );
 }
+
+#[test]
+fn each_creature_can_damage_its_controller() {
+    admitted("Instant", "Each creature deals 1 damage to its controller.");
+}

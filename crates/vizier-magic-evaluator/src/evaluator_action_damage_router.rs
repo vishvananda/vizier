@@ -25,6 +25,9 @@ pub(super) fn evaluate(
         ActionKind::ApplyObjectPowerDamageToSelf => Some(from_each_object_to_itself(
             inputs, registers, item_bound, effects,
         )),
+        ActionKind::ApplySourceAmountDamageToController => Some(from_each_to_its_controller(
+            inputs, registers, item_bound, effects,
+        )),
         ActionKind::DealSacrificedPowerDamageAndExile => {
             Some(super::evaluate_sacrificed_creatures_power_damage_and_exile(
                 inputs, registers, item_bound, effects,
@@ -126,6 +129,31 @@ fn from_each_object_to_itself(
     if !sources.is_empty() {
         effects.push(ProgramEffect::DamageFromEach(
             PowerDamageSources::ToThemselves(sources.to_vec()),
+        ));
+    }
+    Ok(())
+}
+
+fn from_each_to_its_controller(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    item_bound: u16,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let [sources, amount] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(
+            ActionKind::ApplySourceAmountDamageToController,
+        ));
+    };
+    let sources = object_set_value(registers, sources.index)?;
+    check_bound(sources.len(), item_bound)?;
+    let amount = int_value(registers, amount.index)?;
+    if !sources.is_empty() {
+        effects.push(ProgramEffect::DamageFromEach(
+            PowerDamageSources::ToControllers {
+                sources: sources.to_vec(),
+                amount,
+            },
         ));
     }
     Ok(())
