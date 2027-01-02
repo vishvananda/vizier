@@ -15,6 +15,7 @@ const DRUID: &str = "6c2e6447-c32b-4b92-a3e6-4d770e3dd250";
 /// Wandering Archaic // Explore the Vastlands.
 const VASTLANDS: &str = "6556c4c0-b10d-4208-821b-0c0a49abd188";
 const MUTALITH: &str = "7e6ca948-a66d-46a9-9174-ac7b75d7b348";
+const SUCCESSION: &str = "1b95970c-e7eb-41c4-a8d2-9889b64b3c63";
 const MOUNTAIN: &str = "a3fb7228-e76b-4e96-a40e-20b5fed75685";
 const FOREST: &str = "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6";
 const ISLAND: &str = "b2c6aa39-2d2a-459c-a555-fb48ba993373";
@@ -25,6 +26,11 @@ const C: PlayerId = PlayerId(3);
 /// Three players with four basic lands in each library. A holds the card and
 /// controls the lands that it needs.
 fn open(card: &str, lands: &[&str]) -> MagicEngine {
+    open_beside(card, lands, &[])
+}
+
+/// The same game with a creature for each of these players.
+fn open_beside(card: &str, lands: &[&str], creatures: &[PlayerId]) -> MagicEngine {
     let pack = wire_pack(SOURCE);
     let mut topology = TopologyDescriptor::standard_two_player([A, B], 20_i64.into());
     topology.players.push(PlayerTopology {
@@ -51,6 +57,11 @@ fn open(card: &str, lands: &[&str]) -> MagicEngine {
         .iter()
         .map(|land| add(land, A, EditorZone::Battlefield))
         .collect();
+    edits.extend(
+        creatures
+            .iter()
+            .map(|player| add(MUTALITH, *player, EditorZone::Battlefield)),
+    );
     edits.push(add(card, A, EditorZone::Hand(A)));
     edits.push(PositionEdit::Turn {
         player: A,
@@ -94,14 +105,14 @@ fn private_question(game: &MagicEngine, chooser: PlayerId, seen: usize) {
     }
 }
 
-fn answers(game: &mut MagicEngine, id: &mut u64, player: PlayerId, accept: bool) {
+fn answers(game: &mut MagicEngine, id: &mut u64, player: PlayerId, value: DecisionValue) {
     *id = game.pending_command_id().unwrap().0;
     let question = game.pending_value_decision().unwrap();
     assert_eq!(question.player, player);
     let command = MagicCommand::ChooseValue {
         decision_id: question.id,
         decision_revision: question.expected_revision,
-        value: DecisionValue::Bool(accept),
+        value,
     };
     let outcome = issued(game, id, player, &command);
     assert!(!matches!(outcome, MagicOutcome::Rejected(_)), "{outcome:?}");
@@ -127,7 +138,7 @@ fn each_question_of_a_visit_is_private_to_the_visited_player() {
         pass(&mut game, &mut id);
     }
     private_question(&game, B, 0);
-    answers(&mut game, &mut id, B, true);
+    answers(&mut game, &mut id, B, DecisionValue::Bool(true));
     private_question(&game, B, 4);
     let library = game.pending_object_group_decision().unwrap().candidates;
     assert_eq!(library.len(), 4);
@@ -143,7 +154,7 @@ fn each_question_of_a_visit_is_private_to_the_visited_player() {
     picks(&mut game, &mut id, B, vec![found[0]]);
     // The visit of B is complete before C is asked.
     private_question(&game, C, 0);
-    answers(&mut game, &mut id, C, false);
+    answers(&mut game, &mut id, C, DecisionValue::Bool(false));
     for viewer in [A, B, C] {
         root_with_graph(&game, viewer, |graph| {
             assert!(graph.visible_library.is_empty());
@@ -197,7 +208,37 @@ fn each_call_of_a_visit_belongs_to_the_controller() {
     }
     for _ in [B, C] {
         private_question(&game, A, 0);
-        answers(&mut game, &mut id, A, true);
+        answers(&mut game, &mut id, A, DecisionValue::Bool(true));
+    }
+    for viewer in [A, B, C] {
+        root_with_graph(&game, viewer, |_| {})
+            .unwrap_or_else(|error| panic!("{viewer:?}: {error:?}"));
+    }
+}
+
+/// The controller chooses the right side, so the last player in turn order
+/// chooses second. Each player answers for themselves, and the choices are
+/// open to all.
+#[test]
+fn visits_in_a_chosen_direction_ask_their_own_player() {
+    let mut game = open_beside(SUCCESSION, &[ISLAND; 4], &[A, B, C]);
+    let mut id = 1;
+    let object = object_in(&game, Some(A), ZoneKind::Hand, SUCCESSION);
+    let cast = issued(&mut game, &mut id, A, &MagicCommand::CastSpell { object });
+    finish_payment(&mut game, &mut id, cast);
+    for _ in 0..3 {
+        pass(&mut game, &mut id);
+    }
+    private_question(&game, A, 0);
+    answers(&mut game, &mut id, A, DecisionValue::VoteOption(1));
+    for player in [A, C, B] {
+        let question = game.pending_object_group_decision().unwrap();
+        assert_eq!(question.player, player);
+        let [creature] = question.candidates[..] else {
+            panic!("one creature of the neighbour: {question:?}");
+        };
+        private_question(&game, player, 0);
+        picks(&mut game, &mut id, player, vec![creature]);
     }
     for viewer in [A, B, C] {
         root_with_graph(&game, viewer, |_| {})

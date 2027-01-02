@@ -120,17 +120,89 @@ pub(super) fn lower_ordered(
     scope: &mut Scope,
     instruction: &ir::Instruction,
 ) -> Option<Lowered<()>> {
+    let (domain, binding, pick) = ordered_pick(instruction)?;
+    Some(lower_picks(lowering, scope, domain, binding, &pick))
+}
+
+/// Such a loop together with the next one, in which each player gains control
+/// of the permanent they chose. All control effects start at the same time
+/// (ruling of Order of Succession), so they are one action after the last
+/// choice. The answer is the number of lowered instructions.
+pub(super) fn lower_passed(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    instructions: &[ir::Instruction],
+) -> Option<Lowered<usize>> {
+    let [
+        choice,
+        ir::Instruction::ForEachPlayer {
+            players: ir::PlayerSet::All,
+            binding: taker,
+            starting_with: None,
+            in_chosen_direction: false,
+            body,
+        },
+        ..,
+    ] = instructions
+    else {
+        return None;
+    };
+    let (domain, binding, mut pick) = ordered_pick(choice)?;
+    // Each player chooses among the permanents of another one, so no
+    // permanent is chosen twice.
+    if !matches!(pick.chooser, Chooser::VisitedPlayer)
+        || pick.maximum != 1
+        || !pick.kinds.is_empty()
+        || !matches!(domain, ir::PlayerSet::All)
+        || !of_next_player(&pick.objects, binding)
+        || !passes_control(&body.instructions, taker.0, pick.result)
+    {
+        return None;
+    }
+    pick.passes = true;
+    Some(lower_picks(lowering, scope, domain, binding, &pick).map(|()| 2))
+}
+
+/// Whether the filter names permanents that the next player in the chosen
+/// direction controls.
+fn of_next_player(objects: &ir::ObjectSet, binding: u32) -> bool {
+    let ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        filter,
+        ..
+    } = objects
+    else {
+        return false;
+    };
+    let parts = if let ir::ObjectFilter::AllOf(parts) = filter {
+        parts.as_slice()
+    } else {
+        std::slice::from_ref(filter)
+    };
+    parts.iter().any(|part| {
+        matches!(part, ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(
+            ir::PlayerRef::InChosenDirection { from: Some(from), among: None },
+        )) if matches!(from.as_ref(), ir::PlayerRef::Bound(id) if id.0 == binding))
+    })
+}
+
+/// The choice of each visit of such a loop, with its players and its binding.
+fn ordered_pick(instruction: &ir::Instruction) -> Option<(&ir::PlayerSet, u32, Pick<'_>)> {
     let ir::Instruction::ForEachPlayer {
         players: domain,
         binding,
         starting_with: Some(first),
-        in_chosen_direction: false,
+        in_chosen_direction,
         body,
     } = instruction
     else {
         return None;
     };
-    let start = Start::of(first)?;
+    let start = if *in_chosen_direction {
+        matches!(first, ir::PlayerRef::AbilityController).then_some(Start::InChosenDirection)?
+    } else {
+        Start::of(first)?
+    };
     let [visit] = body.instructions.as_slice() else {
         return None;
     };
@@ -177,7 +249,7 @@ pub(super) fn lower_ordered(
         passes: false,
         after: &[],
     };
-    Some(lower_picks(lowering, scope, domain, binding.0, &pick))
+    Some((domain, binding.0, pick))
 }
 
 /// The choice of one visit of an ordered loop.
@@ -583,7 +655,16 @@ fn lower_picks(
             },
         )?;
     }
-    let order = pick.start.map(|start| start.order(scope));
+    let order = pick.start.map(|start| {
+        start.order(scope).ok_or_else(|| {
+            lowering.refuse(
+                "PlayerSet",
+                domain,
+                NodeCapability::Engine("direction that this resolution did not choose"),
+            )
+        })
+    });
+    let order = order.transpose()?;
     players::each_player_with_order(
         scope,
         visited,
@@ -606,7 +687,7 @@ fn lower_picks(
     let mut chosen = receipt::load(scope, set, ValueType::ObjectSet);
     // One object can be the choice of several kinds or players, and the
     // instructions act on it once.
-    if !pick.unchosen && (pick.start.is_some() || !pick.kinds.is_empty()) {
+    if !pick.passes && !pick.unchosen && (pick.start.is_some() || !pick.kinds.is_empty()) {
         chosen = once_each(scope, chosen);
     }
     scope

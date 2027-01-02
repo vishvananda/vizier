@@ -44,6 +44,9 @@ pub(super) enum Start {
     /// The player after the controller in turn order, who is to the left
     /// (rule 103.1).
     AfterController,
+    /// The controller, and then on in the direction that this resolution
+    /// chose.
+    InChosenDirection,
 }
 
 impl Start {
@@ -61,21 +64,24 @@ impl Start {
         matches!(of.as_ref(), ir::PlayerRef::AbilityController).then_some(Self::AfterController)
     }
 
-    /// The players of the game in turn order from this one.
-    pub(super) fn order(self, scope: &mut Scope) -> Register {
-        let mut first = scope.controller();
-        if self == Self::AfterController {
-            first = players::seated(scope, first, true);
-        }
+    /// The players of the game in turn order from this one, or in the chosen
+    /// direction. `None` is a direction that this resolution did not choose.
+    pub(super) fn order(self, scope: &mut Scope) -> Option<Register> {
+        let controller = scope.controller();
+        let inputs = match self {
+            Self::Controller => vec![controller],
+            Self::AfterController => vec![players::seated(scope, controller, true)],
+            Self::InChosenDirection => vec![controller, players::direction_step(scope)?],
+        };
         let order = scope.emitter.register(ValueType::PlayerSet);
         scope.emitter.require(Capability::CandidateSelection);
         scope.emitter.push(Operation::Select {
             out: order,
             selector: SelectorKind::PlayersInTurnOrderFrom,
-            inputs: vec![first],
+            inputs,
             maximum: MAXIMUM_BOUNDED_ITEMS,
         });
-        order
+        Some(order)
     }
 }
 
@@ -197,7 +203,13 @@ fn run(
     let mut visited = lowering.field("players", |lowering| {
         players::visited_players(lowering, scope, domain)
     })?;
-    let mut order = start.map(|start| start.order(scope));
+    let order = start.map(|start| {
+        start.order(scope).ok_or_else(|| {
+            let gap = "direction that this resolution did not choose";
+            lowering.refuse("Instruction", instruction, NodeCapability::Engine(gap))
+        })
+    });
+    let mut order = order.transpose()?;
     // A test of the players is read once, before the first choice changes
     // anything (rule 608.2h).
     if !matches!(
