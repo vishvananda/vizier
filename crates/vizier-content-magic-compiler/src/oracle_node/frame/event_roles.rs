@@ -307,8 +307,9 @@ fn finish_event_player(
             // parameter names the registration, not a second player.
             let cancellable = cancellable_payer == Some(player)
                 && body.scheduled.is_some()
-                && matches!(body.program.parameters.as_slice(), [ability, recipient]
-                    if ability.value_type == vizier_rules::ValueType::Ability && *recipient == player)
+                && body.program.parameters.iter().all(|parameter| {
+                    *parameter == player || parameter.value_type == vizier_rules::ValueType::Ability
+                })
                 && body.program.captures.is_empty();
             // A reflexive trigger reads only what this program captured for
             // it, and a payment by "you" resumes this program with the same

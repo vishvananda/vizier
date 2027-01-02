@@ -580,15 +580,52 @@ pub fn scheduled_spell_cast_duration(
     schedule_decode::spell_cast_schedule(program)
 }
 
-/// The pinned producer of a delayed trigger that a named player may cancel.
+/// The boundary and the cost of a delayed trigger that a named player may
+/// cancel. Only the last instruction of its producer states them, so the
+/// instructions before it need no proof. The registration keeps the payer
+/// alone.
 #[must_use]
 pub fn scheduled_cancellation(
     program: &vizier_rules::Program,
 ) -> Option<(vizier_rules::ScheduleBoundaryKind, u32)> {
-    decode::ProgramDecoder::new(program)
-        .ok()?
-        .scheduled_cancellation()
-        .ok()
+    use vizier_rules::{ActionKind, Operation, ProgramKind, ValueType};
+    let [
+        ..,
+        Operation::ConstScheduleBoundary { out: when, value },
+        Operation::ConstInt {
+            out: price,
+            value: cost,
+        },
+        Operation::ApplyAction {
+            kind: ActionKind::ScheduleCancellableProgram,
+            inputs,
+            continuation_slot: None,
+            item_bound: 1,
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    else {
+        return None;
+    };
+    let [ability, boundary, payer, amount] = inputs.as_slice() else {
+        return None;
+    };
+    let bound = |register: &vizier_rules::Register, kind| {
+        register.value_type == kind && program.parameters.contains(register)
+    };
+    if program.kind != ProgramKind::TriggerResolution
+        || !program.captures.is_empty()
+        || boundary != when
+        || amount != price
+        || !bound(ability, ValueType::Ability)
+        || !bound(payer, ValueType::Player)
+    {
+        return None;
+    }
+    let cost = u32::try_from(*cost).ok()?;
+    (1..=u32::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS))
+        .contains(&cost)
+        .then_some((*value, cost))
 }
 
 /// The pinned top-library face-down move and its delayed registration.
