@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.THB.ashiok-nightmare-muse-token";
+case = "The token of the first ability makes each opponent exile the top two cards when it blocks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Ashiok, Nightmare Muse"];
+covers = ["111.3", "606.3", "606.4", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ebc9ff52-c914-4c48-9d35-0e4cd07741cb" as $ashiok { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  A activate $ashiok ability printed 1;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [$bear] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$created_token_1 -> $bear];
+  B pass priority;
+  A pass priority;
+}

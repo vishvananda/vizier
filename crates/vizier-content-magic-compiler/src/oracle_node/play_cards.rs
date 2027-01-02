@@ -612,12 +612,24 @@ fn read(
     })
 }
 
-/// Whether a condition asks what the card is, whichever face is cast.
+/// Whether a condition asks what the card is, whichever face is cast. Who
+/// owns a card and whether it lies face up are facts of the card too (rules
+/// 108.3 and 406.3).
 fn condition_of_the_card(condition: &ir::ObjectFilter) -> bool {
+    if let ir::ObjectFilter::AllOf(parts) = condition {
+        return parts.iter().all(condition_of_the_card);
+    }
+    if let ir::ObjectFilter::Not(inner) = condition {
+        return matches!(
+            inner.as_ref(),
+            ir::ObjectFilter::State(ir::ObjectState::FaceDown)
+        );
+    }
     matches!(
         condition,
         ir::ObjectFilter::Counters { .. }
             | ir::ObjectFilter::InSet(_)
+            | ir::ObjectFilter::OwnedBy(_)
             | ir::ObjectFilter::State(ir::ObjectState::Commander)
     )
 }
