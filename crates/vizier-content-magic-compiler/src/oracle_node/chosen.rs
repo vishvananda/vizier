@@ -206,6 +206,24 @@ fn record_source_color(scope: &mut Scope, source: vizier_rules::Register) {
     });
 }
 
+/// Ask the controller for a card name and record it on the source.
+fn record_source_name(
+    scope: &mut Scope,
+    source: vizier_rules::Register,
+    restriction: crate::NameRestriction,
+) {
+    use vizier_rules::{Capability, Operation, ProposalKind};
+    scope.choice = Some(Choice::CardName(restriction));
+    let name = super::chosen_filter::card_name(scope).expect("the open name choice");
+    scope.choice = None;
+    let source = super::objects::as_target(scope, source);
+    scope.emitter.require(Capability::ChoiceRecordProposal);
+    scope.emitter.push(Operation::ProposeEvent {
+        kind: ProposalKind::RecordChosenValue,
+        inputs: vec![source, name],
+    });
+}
+
 /// Ask for the basic land type of an activated change of a target.
 fn ask_activated_land_type(scope: &mut Scope) -> vizier_rules::Register {
     use vizier_rules::{Capability, DecisionKind, Operation, SelectorKind, ValueType};
@@ -309,6 +327,24 @@ pub(super) fn bind(
         && let Some(source) = scope.source_counter_choice.take()
     {
         record_source_color(scope, source);
+        return Ok(());
+    }
+    // The name of an enters trigger is a record of the source, which its
+    // static abilities read.
+    if matches!(kind, ir::ValueKind::CardName)
+        && scope.resolution == Resolution::Triggered
+        && scope.source_entry
+        && scope.final_step
+        && scope.emitter.body_is_empty()
+        && scope.choice.is_none()
+        && public_controller(choosers, terms)
+        && let Some(restriction) = named_cards(&terms.options)
+        && matches!(lowering.entry_value, Some(super::replacement::EntryChoice::Single(
+            crate::EntryValueKind::CardName(declared),
+        )) if declared == restriction)
+        && let Some(source) = scope.source_object()
+    {
+        record_source_name(scope, source, restriction);
         return Ok(());
     }
     if kind == ir::ValueKind::Recipient {
