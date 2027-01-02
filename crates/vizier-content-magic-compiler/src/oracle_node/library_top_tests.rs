@@ -293,15 +293,26 @@ fn a_read_after_a_possible_library_change_refuses() {
             Some(Err(_))
         )
     };
-    assert!(refused(&mut Scope {
-        extent: Extent::Step,
-        ..Scope::default()
-    }));
-    for (kind, stops) in [
-        (ActionKind::InspectLibraryTop, false),
-        (ActionKind::ShuffleLibrary, true),
+    // The cursor of a resolution commits each instruction. No cursor commits
+    // the parts of a cost (rule 601.2h).
+    for paying_cost in [false, true] {
+        let mut scope = Scope {
+            extent: Extent::Step,
+            paying_cost,
+            ..Scope::default()
+        };
+        assert_eq!(refused(&mut scope), paying_cost);
+    }
+    for (kind, paying_cost, stops) in [
+        (ActionKind::InspectLibraryTop, false, false),
+        (ActionKind::ShuffleLibrary, false, false),
+        (ActionKind::InspectLibraryTop, true, false),
+        (ActionKind::ShuffleLibrary, true, true),
     ] {
-        let mut scope = Scope::default();
+        let mut scope = Scope {
+            paying_cost,
+            ..Scope::default()
+        };
         let player = scope.controller();
         scope.emitter.push(Operation::ApplyAction {
             kind,
@@ -309,7 +320,7 @@ fn a_read_after_a_possible_library_change_refuses() {
             continuation_slot: None,
             item_bound: 1,
         });
-        assert_eq!(refused(&mut scope), stops, "{kind:?}");
+        assert_eq!(refused(&mut scope), stops, "{kind:?} {paying_cost}");
     }
 }
 
