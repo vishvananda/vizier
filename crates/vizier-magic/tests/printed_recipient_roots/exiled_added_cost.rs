@@ -1,8 +1,9 @@
 //! A card that a permission plays from exile for an added cost: the root of
 //! its owner keeps the cost, and the card stays public to both players.
-use crate::common::{pass, submit, wire_pack};
-use crate::knight::{object_in, resolve, root, tap_mana};
+use crate::common::{finish_payment, pass, submit, wire_pack};
+use crate::knight::{card_definition, object_in, root, tap_mana};
 use vizier_core::{MatchId, PlayerId};
+use vizier_magic_wire::state::ObjectRole;
 use vizier_magic_wire::state::ZoneKind;
 use vizier_magic_wire::{MagicCommand, MagicEngine, MagicOutcome, PuzzleCard, PuzzleSetup, Target};
 
@@ -52,61 +53,74 @@ fn exiled() -> (MagicEngine, u64) {
         A,
         MagicCommand::CastSpell { object: card },
     );
-    assert!(matches!(cast, MagicOutcome::Committed(_)), "{cast:?}");
-    let mut entered = pass(&mut game, &mut id);
-    if matches!(entered, MagicOutcome::Committed(_)) {
-        entered = pass(&mut game, &mut id);
+    finish_payment(&mut game, &mut id, cast);
+    // The spell resolves, then its trigger. The trigger can name B alone.
+    for _ in 0..6 {
+        if game.pending_object_group_decision().is_some() {
+            break;
+        }
+        if let Some(choice) = game.pending_target_decision() {
+            let command = choice.choose_single(Target::Player(B)).unwrap();
+            id = game.pending_command_id().unwrap().0;
+            submit(&mut game, &mut id, A, command);
+        } else {
+            let passed = pass(&mut game, &mut id);
+            assert!(
+                matches!(
+                    passed,
+                    MagicOutcome::Committed(_)
+                        | MagicOutcome::Suspended(_)
+                        | MagicOutcome::SuspendedObjectGroup(_)
+                ),
+                "{passed:?}"
+            );
+        }
     }
-    let MagicOutcome::Suspended(choice) = entered else {
-        panic!("the trigger names its opponent: {entered:?}")
-    };
-    let command = choice.choose_single(Target::Player(B)).unwrap();
-    submit(&mut game, &mut id, A, command);
-    resolve(&mut game, &mut id);
-    let decision = game.pending_object_choice_decision().unwrap();
+    let decision = game
+        .pending_object_group_decision()
+        .expect("the exile offer");
     let viper = object_in(&game, Some(B), ZoneKind::Hand, VIPER);
-    let command = decision.choose(viper).unwrap();
-    let mut answer = game.pending_command_id().unwrap().0;
-    let moved = submit(&mut game, &mut answer, A, command);
+    let command = decision.choose(vec![viper]).unwrap();
+    let mut id = game.pending_command_id().unwrap().0;
+    let moved = submit(&mut game, &mut id, A, command);
     assert!(matches!(moved, MagicOutcome::Committed(_)), "{moved:?}");
-    let mut id = answer;
     let passed = pass(&mut game, &mut id);
     assert!(matches!(passed, MagicOutcome::Committed(_)), "{passed:?}");
     (game, id)
+}
+
+fn untapped_forests(engine: &MagicEngine) -> usize {
+    let forest = engine.card_pack().id_for_oracle(FOREST).unwrap();
+    let flow = engine.state().active_flow_context().unwrap();
+    flow.objects()
+        .filter(|(object, state)| {
+            card_definition(engine, *object) == Some(forest)
+                && matches!(
+                    &state.role,
+                    ObjectRole::Permanent(permanent)
+                        if permanent.base_controller == B && !permanent.tapped
+                )
+        })
+        .count()
 }
 
 #[test]
 fn the_owner_pays_the_added_cost_in_the_game_and_in_the_root() {
     let (game, id) = exiled();
     let copy = root(&game, B).expect("owner root");
-    for (mut engine, who) in [(game.clone(), "game"), (copy, "root")] {
+    for (mut engine, who) in [(game, "game"), (copy, "root")] {
         let mut id = id + 100;
-        // The Viper costs two mana. The grant adds two.
-        tap_mana(&mut engine, &mut id, B, FOREST, 2);
+        assert_eq!(untapped_forests(&engine), 4, "{who}");
         let card = object_in(&engine, None, ZoneKind::Exile, VIPER);
-        let mut short = engine.clone();
-        let mut short_id = id;
-        let refused = submit(
-            &mut short,
-            &mut short_id,
-            B,
-            MagicCommand::CastSpell { object: card },
-        );
-        assert!(
-            !matches!(refused, MagicOutcome::Committed(_)),
-            "{who}: {refused:?}"
-        );
-        tap_mana(&mut engine, &mut id, B, FOREST, 2);
+        // The Viper costs two mana and the grant adds two: each Forest pays.
         let cast = submit(
             &mut engine,
             &mut id,
             B,
             MagicCommand::CastSpell { object: card },
         );
-        assert!(
-            matches!(cast, MagicOutcome::Committed(_)),
-            "{who}: {cast:?}"
-        );
+        finish_payment(&mut engine, &mut id, cast);
+        assert_eq!(untapped_forests(&engine), 0, "{who}");
         for viewer in [A, B] {
             root(&engine, viewer).expect("root with the spell on the stack");
         }
