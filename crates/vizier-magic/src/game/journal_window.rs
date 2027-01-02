@@ -19,6 +19,9 @@ impl MagicEngine {
     /// # Errors
     /// Rejects a journal that does not replay to the new base. The engine is
     /// then unchanged.
+    ///
+    /// # Panics
+    /// Panics if another thread panicked while it held the base state.
     pub fn forget_journal_before(&mut self, revision: StateRevision) -> Result<(), ReplayError> {
         if self.in_flight.is_some() || self.boundary_work.is_some() {
             return Ok(());

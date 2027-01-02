@@ -452,13 +452,14 @@ fn fact_kind(
                 present(*object)?;
             }
         }
-        HistoryFactKind::FriendlyTargeted { object } => present(*object)?,
         // The observation names a live permanent. Only a later departure can
         // make the retained fact name its snapshot.
         HistoryFactKind::Happened { object, happening } if happening.outlives_object() => {
             reference(*object)?;
         }
-        HistoryFactKind::Happened { object, .. } => present(*object)?,
+        HistoryFactKind::FriendlyTargeted { object } | HistoryFactKind::Happened { object, .. } => {
+            present(*object)?;
+        }
         HistoryFactKind::PermanentAcquired {
             permanent,
             controller,
