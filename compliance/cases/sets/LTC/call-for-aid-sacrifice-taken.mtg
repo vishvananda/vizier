@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LTC.call-for-aid-sacrifice-taken";
+case = "A creature taken by Call for Aid cannot be sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "attack", "sacrifice"];
+covers = ["701.21a", "101.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "6d650eef-1156-4e3b-8fa8-90a6ee04d9a8" as $aid { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4d18bcba-a346-445e-a182-6cc30b7e066d" as $altar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A cast $aid targeting B;
+  A activate $altar ability printed 1 choosing { sacrifice = $bear; };
+}

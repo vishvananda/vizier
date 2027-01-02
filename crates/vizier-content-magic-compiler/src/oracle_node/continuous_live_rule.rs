@@ -238,6 +238,57 @@ pub(super) fn create_attack_requirement(
     state(lowering, scope, operation, effect, stated, second)
 }
 
+/// "You can't attack that player this turn": the effect captures the player
+/// (rules 508.1c and 611.2c).
+pub(super) fn create_attack_ban(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    effect: &Effect<'_>,
+    player: &ir::PlayerRef,
+) -> Lowered<()> {
+    let stated = Stated::Rule(LiveRule::CantAttackCapturedPlayer);
+    let second = Second::Player(player);
+    state(lowering, scope, operation, effect, stated, second)
+}
+
+/// "You can't sacrifice those creatures this turn": each member keeps the
+/// rule and captures the player (rules 101.2 and 611.2c).
+pub(super) fn create_sacrifice_ban(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    effect: &Effect<'_>,
+    set: &ir::ObjectSet,
+    player: &ir::PlayerRef,
+) -> Lowered<()> {
+    let stated = Stated::Rule(LiveRule::CantBeSacrificedByCapturedPlayer);
+    let members = lowering.field("changes", |lowering| {
+        objects::lower_objects(lowering, scope, set)
+    })?;
+    match members {
+        objects::Objects::One(member) => {
+            let second = Second::Barred(member, player);
+            state(lowering, scope, operation, effect, stated, second)
+        }
+        objects::Objects::Set(collection, maximum) => {
+            let item = scope.emitter.register(ValueType::Object);
+            scope.emitter.open_block();
+            let second = Second::Barred(item, player);
+            let created = state(lowering, scope, operation, effect, stated, second);
+            let operations = scope.emitter.close_block();
+            scope.emitter.push(Operation::ForEach {
+                collection,
+                item,
+                maximum,
+                authority: IterationAuthority::FiniteCollection,
+                operations,
+            });
+            created
+        }
+    }
+}
+
 /// "Each creature those players control attacks the other chosen player":
 /// one effect for each pair of two different players of the group, which
 /// captures the attacked one and describes the creatures of the other one
@@ -453,6 +504,8 @@ enum Second<'a> {
     Amount(Register),
     /// The player that the permanent attacks, or who can target it.
     Player(&'a ir::PlayerRef),
+    /// One member of a fixed set, and the player whom the rule binds.
+    Barred(Register, &'a ir::PlayerRef),
     /// One permanent, already in a register, that the description leaves out.
     Except(Register),
     /// The permanents of one player, and the player that they attack.
@@ -472,9 +525,14 @@ fn state(
 ) -> Lowered<()> {
     let members = match effect.affected {
         ir::EffectSubjects::Objects(..)
-            if matches!(second, Second::Member(..) | Second::Item(..)) =>
+            if matches!(
+                second,
+                Second::Member(..) | Second::Item(..) | Second::Barred(..)
+            ) =>
         {
-            let (Second::Member(member, _) | Second::Item(member)) = second else {
+            let (Second::Member(member, _) | Second::Item(member) | Second::Barred(member, _)) =
+                second
+            else {
                 return Err(unsupported(lowering, operation));
             };
             Members::Register(member)
@@ -572,7 +630,7 @@ fn state(
         captured.add(ValueType::Object, attacker);
     }
     // The engine reads the amount of a tax as the second capture.
-    if let Second::Player(player) = second {
+    if let Second::Player(player) | Second::Barred(_, player) = second {
         if captured.captures.len() != 1 {
             return Err(unsupported(lowering, operation));
         }
@@ -603,6 +661,7 @@ fn state(
         | Second::Attacker(..)
         | Second::Member(..)
         | Second::Item(..)
+        | Second::Barred(..)
         | Second::Amount(..)
         | Second::Player(..)
         | Second::Except(..)

@@ -336,16 +336,39 @@ pub(super) fn attacked_players<'a>(
     engine: impl Into<RulesQuery<'a>>,
     attacker: ObjectId,
 ) -> impl Iterator<Item = PlayerId> {
-    binding_acts(engine.into(), attacker, None, |act| {
-        matches!(
-            act,
-            ProhibitedAct::Live(LiveRule::AttacksCapturedPlayerIfAble, _)
-        )
-    })
+    captured_players(
+        engine.into(),
+        attacker,
+        LiveRule::AttacksCapturedPlayerIfAble,
+    )
+}
+
+/// The second captures of the effects that state `wanted` for `object`.
+fn captured_players<'a>(
+    engine: RulesQuery<'a>,
+    object: ObjectId,
+    wanted: LiveRule,
+) -> impl Iterator<Item = PlayerId> {
+    binding_acts(
+        engine,
+        object,
+        None,
+        move |act| matches!(act, ProhibitedAct::Live(rule, _) if rule == wanted),
+    )
     .filter_map(|(_, effect)| match effect.captured.get(1) {
         Some(TypedValue::Player(player)) => Some(*player),
         Some(_) | None => None,
     })
+}
+
+/// Whether a live rule keeps the controller of the permanent from
+/// sacrificing it (rule 101.2).
+pub(super) fn keeps_from_sacrifice(query: RulesQuery<'_>, object: ObjectId) -> bool {
+    let Some(controller) = query.controller(object) else {
+        return false;
+    };
+    captured_players(query, object, LiveRule::CantBeSacrificedByCapturedPlayer)
+        .any(|barred| barred == controller)
 }
 
 /// The players who can target `object` as though it didn't have shroud, each
@@ -441,6 +464,12 @@ pub(super) fn prohibits_defender<'a>(
         }
         DefenderRef::Battle(ObjectReference::LastKnown(_)) => return false,
     };
+    if matches!(target, DefenderRef::Player(_))
+        && captured_players(engine, attacker, LiveRule::CantAttackCapturedPlayer)
+            .any(|barred| barred == defender)
+    {
+        return true;
+    }
     requirements(engine, attacker, move |rule| {
         rule == LiveRule::CantAttackControllerOrPermanents
             || (battle.is_none()

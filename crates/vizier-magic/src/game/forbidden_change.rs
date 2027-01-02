@@ -59,6 +59,7 @@ pub(super) fn can_get(
 /// of a rule and of a cost that its controller chose to pay.
 pub(super) fn can_be_sacrificed(query: RulesQuery<'_>, object: ObjectId) -> bool {
     !super::object_change::prohibited(query, object, ObjectChange::Sacrifice)
+        && !super::live_rules::keeps_from_sacrifice(query, object)
 }
 
 /// Whether the spell or ability that resolves can make the controller of the

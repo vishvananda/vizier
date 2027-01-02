@@ -699,6 +699,13 @@ pub enum LiveRule {
     /// The opponents of the controller of the effect can't target it with
     /// spells or abilities (rule 115.4).
     CantBeTargetedByOpponents,
+    /// It can't attack the player that the effect captured, its second
+    /// capture (rule 508.1c). That player's planeswalkers and battles stay
+    /// open to it.
+    CantAttackCapturedPlayer,
+    /// The player that the effect captured, its second capture, can't
+    /// sacrifice it (rule 101.2). Another player who controls it can.
+    CantBeSacrificedByCapturedPlayer,
 }
 
 /// When within the duration of its effect a live rule applies.
@@ -860,6 +867,8 @@ impl LiveRule {
             Self::AssignsDamageAsUnblocked => 18,
             Self::CantAttackControllerOrPermanents => 19,
             Self::CantBeTargetedByOpponents => 28,
+            Self::CantAttackCapturedPlayer => 29,
+            Self::CantBeSacrificedByCapturedPlayer => 30,
         }
     }
 
@@ -887,6 +896,8 @@ impl LiveRule {
             18 => Some(Self::AssignsDamageAsUnblocked),
             19 => Some(Self::CantAttackControllerOrPermanents),
             28 => Some(Self::CantBeTargetedByOpponents),
+            29 => Some(Self::CantAttackCapturedPlayer),
+            30 => Some(Self::CantBeSacrificedByCapturedPlayer),
             _ => None,
         }
     }
