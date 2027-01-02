@@ -211,3 +211,12 @@ fn an_added_generic_cost_of_a_permitted_cast_is_a_cost_of_the_grant() {
     // The grant holds one increase of generic mana and no other added cost.
     assert!(compiled("Creature — Cleric", &format!("{exile}{{B}} more to cast.")).is_none());
 }
+
+#[test]
+fn a_repeated_process_at_the_start_counts_what_every_pass_moved() {
+    let process = "Exile the top card of your library. Exile the top card of your library. Exile the top card of your library. If the last card exiled isn't a land card, repeat this process. Create a 1/1 red Warrior creature token for each nonland card exiled this way.";
+    compiled("Sorcery", process).expect("process");
+    // A process after another instruction does not go back to its start, so
+    // no running total holds its passes alone.
+    assert!(compiled("Sorcery", &format!("Draw a card. {process}")).is_none());
+}

@@ -27,6 +27,28 @@ pub(super) fn matches(scope: &Scope, set: &ir::ObjectSet) -> Option<Register> {
     scope.scan_matches.get(&result.0).copied()
 }
 
+/// "If the card's mana value is 4 or greater": a test of the cards that the
+/// scan stops at, for a reader of their number or qualities.
+pub(super) fn tested(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects_set: &ir::ObjectSet,
+) -> Option<Lowered<Register>> {
+    let ir::ObjectSet::Matching { objects, filter } = objects_set else {
+        return None;
+    };
+    let held = matches(scope, objects)?;
+    Some(
+        lowering
+            .field("filter", |lowering| {
+                super::move_results::card_filter(lowering, scope, filter, None)
+            })
+            .and_then(|test| {
+                objects::select_matching(lowering, scope, held, MAXIMUM_BOUNDED_ITEMS, test)
+            }),
+    )
+}
+
 /// "That card" of a scan that stops at one card: the set of that card, which
 /// is empty when the library held none.
 pub(super) fn one(scope: &Scope, set: &ir::ObjectSet) -> Option<Register> {
