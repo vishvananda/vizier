@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.LTR.grishn-kh-brash-instigator";
+case = "A creature with power up to that of the amassed Army is taken and attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Grishnákh, Brash Instigator"];
+covers = ["701.47c", "603.12a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "1f139012-fa71-4f5f-8c57-6847bff95678" as $grish { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 2 };
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $rune { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card oracle "508248d1-09a4-4e41-a4c9-286618e5061e" as $wraith { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1 { owner = A; }
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1 { owner = B; }
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2 { owner = B; }
+  }
+}
+
+actions {
+  A cast $grish;
+  A choose for $grish choice 0 = [$rune];
+  A pass priority;
+  B pass priority;
+  A attack [$rune] at B;
+}

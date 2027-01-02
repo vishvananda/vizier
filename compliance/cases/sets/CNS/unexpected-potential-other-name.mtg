@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CNS.unexpected-potential-other-name";
+case = "A spell of another name needs its own color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Unexpected Potential"];
+covers = ["315.5", "609.4b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "1acbbf61-edf7-4f67-968b-6832c2dd54d1" as $unx { owner = A; zone = command; agenda = ["Grizzly Bears"]; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $spell { owner = A; zone = hand; }
+  mana A = { blue: 2 };
+  zone A.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1 { owner = A; }
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1 { owner = B; }
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2 { owner = B; }
+  }
+}
+
+actions {
+  A activate $unx ability printed 1;
+  A cast $spell;
+}

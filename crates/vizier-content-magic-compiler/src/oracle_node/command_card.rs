@@ -13,8 +13,8 @@ use crate::{
 };
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    Capability, ContributionKind, Operation, Program, ProhibitedAct, ProposalKind, RegionKind,
-    RestrictionKind, ValueType,
+    Capability, ContributionKind, Operation, Program, ProhibitedAct, ProposalKind, QueryKind,
+    RegionKind, RestrictionKind, ValueType,
 };
 
 /// Moves the abilities of a scheme, a plane or a conspiracy to the command
@@ -80,6 +80,12 @@ fn changes_characteristics(operation: &Operation) -> bool {
         Operation::ConstInt { .. }
             | Operation::ConstBool { .. }
             | Operation::ConstSubtype { .. }
+            // A value that each permanent counts for itself.
+            | Operation::Query {
+                kind: QueryKind::ObjectCharacteristicCount,
+                ..
+            }
+            | Operation::CheckedMultiply { .. }
             | Operation::EmitContribution {
                 kind: ContributionKind::ModifyPowerToughness
                     | ContributionKind::GrantKeyword
@@ -97,6 +103,7 @@ fn changes_characteristics(operation: &Operation) -> bool {
                     | RestrictionKind::AdditionalLandPlays
                     | RestrictionKind::EachPlayerAdditionalLandPlays
                     | RestrictionKind::MaximumHandSize
+                    | RestrictionKind::PlayersPlayWithTopCardsRevealed
                     | RestrictionKind::PlayersSkipUntapSteps
                     | RestrictionKind::CantAttack
                     | RestrictionKind::CantBlockAttackerPowerAtLeast
@@ -104,7 +111,11 @@ fn changes_characteristics(operation: &Operation) -> bool {
                 ..
             }
             | Operation::EmitProhibition {
-                act: ProhibitedAct::DeclaredAtMost(_) | ProhibitedAct::CastSpell(_),
+                act: ProhibitedAct::DeclaredAtMost(_)
+                    | ProhibitedAct::CastSpell(_)
+                    | ProhibitedAct::ReplaceCount
+                    | ProhibitedAct::SpendAsAny(..)
+                    | ProhibitedAct::UntapInOtherSteps,
                 ..
             }
             | Operation::Return

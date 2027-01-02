@@ -124,3 +124,17 @@ fn an_opponent_chooses_between_two_named_instruction_lists() {
     );
     assert!(program.is_ok());
 }
+
+/// Rules 901.7 and 904.8: the untap step rule, the revealed top cards and a
+/// counted bonus function from the command zone.
+#[test]
+fn a_plane_states_rules_about_untaps_libraries_and_counted_bonuses() {
+    for text in [
+        "All permanents untap during each player's untap step.",
+        "Players play with the top card of their libraries revealed.\nSpells that share a card type with the top card of a library can't be cast.",
+        "Each creature gets +1/+1 for each other creature on the battlefield that shares at least one creature type with it.",
+    ] {
+        let text = format!("{text}\nWhenever chaos ensues, you draw a card.");
+        compile("planar", "Plane — Dominaria", &text).expect(&text);
+    }
+}

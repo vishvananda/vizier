@@ -171,7 +171,18 @@ impl SemanticReferenceGraph {
         self.validate_library_top_look_shape()?;
         let catalog = pack.catalog();
         // "Players play with the top card of their libraries revealed" is a
-        // static rule about each player, whoever controls its source.
+        // static rule about each player, whoever controls its source. A
+        // face-up plane states it from the command zone (rule 901.7).
+        let command = self
+            .zones
+            .iter()
+            .filter(|zone| {
+                self.locations.regions.iter().any(|region| {
+                    region.handle == zone.location.region
+                        && region.configuration.kind == crate::state::ZoneKind::Command
+                })
+            })
+            .flat_map(|zone| &zone.cards);
         let all_revealed = !self.library_top_look.is_empty()
             && self
                 .battlefield
@@ -181,6 +192,7 @@ impl SemanticReferenceGraph {
                         .as_ref()
                         .is_some_and(|permanent| !permanent.phased_out)
                 })
+                .chain(command)
                 .flat_map(|row| &row.characteristics.abilities)
                 .filter_map(|id| catalog.ability(*id))
                 .flat_map(|ability| &ability.programs.continuous)

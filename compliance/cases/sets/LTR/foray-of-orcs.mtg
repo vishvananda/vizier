@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.LTR.foray-of-orcs";
+case = "The damage is the power of the amassed Army";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Foray of Orcs"];
+covers = ["701.47c", "603.12a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "60bfcaef-9014-4707-b681-cc3920bf223e" as $foray { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 3 };
+  card oracle "508248d1-09a4-4e41-a4c9-286618e5061e" as $wraith { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1 { owner = A; }
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1 { owner = B; }
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2 { owner = B; }
+  }
+}
+
+actions {
+  A cast $foray;
+  A choose for $foray choice 0 = [$wraith];
+  A pass priority;
+  B pass priority;
+}

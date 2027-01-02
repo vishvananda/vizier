@@ -454,6 +454,9 @@ fn created(
     } else {
         (None, condition.as_ref(), named)
     };
+    let amassed = super::amass_result::read_by(scope, operation)
+        .filter(|&result| named.is_none_or(|named| named == result));
+    let named = named.or(amassed);
     let (test, intervening) = receipt_test(lowering, scope, operation, condition, named)?;
     let several = matches!(given, Some(Given::Set(_)));
     check_creator(lowering, scope, operation, several)?;
@@ -546,6 +549,10 @@ fn created(
     let performed = performance(lowering, scope, operation, (test, given), reads)?;
     let (happened, object) = performed.map_or((None, None), |performed| {
         (performed.happened, performed.object)
+    });
+    let object = object.or_else(|| {
+        let army = amassed.filter(|_| reads)?;
+        scope.selections.get(&army).map(|&(army, _)| army)
     });
     if reads && object.is_none() && !dealer {
         return Err(refuse(lowering, operation, "value of the first ability"));

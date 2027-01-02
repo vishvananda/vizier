@@ -705,6 +705,8 @@ pub struct Scope {
     /// The result of the amass being lowered, when a later instruction names
     /// it.
     pub(super) amass_read: Option<u32>,
+    /// The result that names the Army of the last amass (rule 701.47c).
+    pub(super) amassed: Option<u32>,
     /// An amass of this program is staged, so only the instruction cursor
     /// runs it.
     pub(super) amass_staged: bool,

@@ -34,6 +34,16 @@ pub(super) fn note_readers(
     .then_some(result);
 }
 
+/// The amass whose Army a later part of the same text reads: "When you do,
+/// ... the amassed Army's power". The amass always happens, so the text names
+/// no performance.
+pub(super) fn read_by(scope: &Scope, operation: &ir::Operation) -> Option<u32> {
+    let result = scope.amassed?;
+    serde_json::to_value(operation)
+        .is_ok_and(|operation| names(&operation, result))
+        .then_some(result)
+}
+
 /// Whether an object reference of the tree names `result`.
 fn names(node: &serde_json::Value, result: u32) -> bool {
     match node {
@@ -141,5 +151,20 @@ pub(super) fn emit(
     });
     scope.selections.insert(result, (amassed, 1));
     scope.chosen_results.insert(result);
+    scope.amassed = Some(result);
     true
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::oracle_node::tests::audit;
+
+    /// "When you do" reads the Army of the amass (rules 603.12a and 701.47c).
+    #[test]
+    fn a_reflexive_ability_reads_the_amassed_army() {
+        let text = "Amass Orcs 2. When you do, Node Probe deals X damage to target creature an \
+                    opponent controls, where X is the amassed Army's power.";
+        let audits = audit("Sorcery", text);
+        assert!(audits.iter().all(|audit| audit.lowered.is_some()), "{text}");
+    }
 }
