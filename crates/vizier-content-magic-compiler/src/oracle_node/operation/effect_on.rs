@@ -67,6 +67,22 @@ pub(super) fn effect_on(
     ) {
         return lowered;
     }
+    if let [ir::Operand::Vocabulary { family, form }] = effects
+        && family == "PermanentRule"
+        && form == "AttacksEachCombatIfAble"
+        && let ir::EffectSubject::Objects(ir::ObjectSet::One(object)) = subject
+        && let Some(
+            until @ ir::Duration::UntilNext {
+                point: ir::TurnPoint::CombatEnds,
+                players: ir::PlayerSet::One(ir::PlayerRef::ControllerOf(named)),
+            },
+        ) = until
+        && crate::oracle_node::context::same_ir(named.as_ref(), object)
+    {
+        return crate::oracle_node::continuous::live::create_next_combat_attack(
+            lowering, scope, operation, object, until,
+        );
+    }
     let tap_on_return = matches!(effects, [ir::Operand::Vocabulary { family, form }]
         if family == "PhasedOutEffect" && form == "TapAsPhasesIn");
     if !tap_on_return {

@@ -469,6 +469,33 @@ pub(super) fn create_block_restriction(
     )
 }
 
+/// "That creature attacks during its controller's next combat phase if
+/// able" (rule 508.1d).
+pub(in crate::oracle_node) fn create_next_combat_attack(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    object: &ir::ObjectRef,
+    until: &ir::Duration,
+) -> Lowered<()> {
+    let affected = ir::EffectSubjects::Objects(ir::ObjectSet::One(object.clone()));
+    let effect = Effect {
+        source: &ir::ObjectRef::Source,
+        affected: &affected,
+        changes: &[],
+        duration: until,
+        evaluation: &ir::EffectEvaluation::LiveObjects,
+    };
+    state(
+        lowering,
+        scope,
+        operation,
+        &effect,
+        Stated::Rule(LiveRule::AttacksIfAble),
+        Second::None,
+    )
+}
+
 /// "Creatures that match can't attack planeswalkers that match" (rules
 /// 508.1c and 611.2c): each set is described, and neither is fixed.
 pub(super) fn create_described_attack_ban(
@@ -561,6 +588,7 @@ fn state(
                 stated,
                 Stated::Rule(
                     LiveRule::DoesNotUntap
+                        | LiveRule::AttacksIfAble
                         | LiveRule::AttacksOtherThanControllerIfAble
                         | LiveRule::BlocksCapturedIfAble
                         | LiveRule::CantAttackController
@@ -950,6 +978,19 @@ fn timing<'a>(
                 None => refuse(lowering, "untap restriction for this duration"),
             };
         }
+    }
+    // "Attacks during its controller's next combat phase if able."
+    if stated == Stated::Rule(LiveRule::AttacksIfAble)
+        && let ir::Duration::UntilNext {
+            point: ir::TurnPoint::CombatEnds,
+            players: ir::PlayerSet::One(player),
+        } = effect.duration
+    {
+        return Ok((
+            LiveWindow::NamedPlayerCombat,
+            Some(player),
+            DurationKind::UntilEndOfTurn,
+        ));
     }
     // The creation names the capture of the player (`create`).
     if let ir::Duration::DuringNextTurn(player) = effect.duration {
