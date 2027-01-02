@@ -1947,7 +1947,10 @@ pub(super) fn take_library_top(
     // A later instruction must see the committed library order. A
     // multi-step producer needs an arrival receipt and a commit boundary.
     // The moves of all visits of a player loop are one event.
-    if scope.extent != Extent::Whole && !super::take::own_zone_of_a_visit(scope, player) {
+    if scope.extent != Extent::Whole
+        && !super::take::own_zone_of_a_visit(scope, player)
+        && !super::library_top::reads_committed(scope)
+    {
         return Err(lowering.refuse(
             "ObjectSet",
             set,

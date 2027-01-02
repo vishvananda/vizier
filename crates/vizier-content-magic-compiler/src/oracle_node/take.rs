@@ -108,6 +108,9 @@ fn current(
     let current = scope.extent == Extent::Whole
         || scope.emitter.reading_initial_state()
         || library && library_top::libraries_unchanged(scope)
+        // The cursor commits each earlier instruction before it reads the
+        // library again.
+        || library && library_top::reads_committed(scope)
         // The cursor commits an earlier move before the selection from a
         // filtered graveyard.
         || filtered

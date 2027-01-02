@@ -207,6 +207,17 @@ pub fn lower_player(
     scope: &mut Scope,
     player: &ir::PlayerRef,
 ) -> Lowered<Register> {
+    // A countered spell is no longer on the stack. Its controller is the
+    // player who cast it, whom the event of a cast names (rule 608.2h).
+    if event_subject_controller(player)
+        && matches!(
+            scope.event_player,
+            EventPlayer::CaptureOnRead | EventPlayer::Requested | EventPlayer::SpellCaster(_)
+        )
+        && countered(scope)
+    {
+        return lower_event_subject_player(lowering, scope, &ir::PlayerRef::EventSubject);
+    }
     match player {
         ir::PlayerRef::Prior(ir::PriorPlayer::Remembered) => {
             super::player_link::read(lowering, scope, player)
@@ -890,6 +901,19 @@ fn related_player(
         inputs: vec![object],
     });
     Ok(out)
+}
+
+/// Whether an instruction so far counters an object on the stack.
+fn countered(scope: &Scope) -> bool {
+    scope.emitter.effects().any(|operation| {
+        matches!(
+            operation,
+            Operation::ApplyAction {
+                kind: ActionKind::CounterStackObject,
+                ..
+            }
+        )
+    })
 }
 
 /// The player a query of one object returns. Keep the early read for a
