@@ -545,15 +545,12 @@ fn drop_departed_candidates(
     }
 }
 
-/// Whether the loop visits this player now and they have left the game.
-/// Work: one pass of the frames of the program.
-pub(super) fn departed_visit(
-    engine: &MagicEngine,
-    evaluation: &ProgramEvaluation,
-    player: vizier_core::PlayerId,
-) -> bool {
-    visited(evaluation) == Some(&EvaluationValue::Player(player))
-        && !engine.rules_query().player_is_playing(player)
+/// Whether the player whom the loop visits now has left the game. Nobody
+/// chooses for that visit, also not the controller. Work: one pass of the
+/// frames of the program.
+pub(super) fn departed_visit(engine: &MagicEngine, evaluation: &ProgramEvaluation) -> bool {
+    matches!(visited(evaluation), Some(EvaluationValue::Player(player))
+        if !engine.rules_query().player_is_playing(*player))
 }
 
 /// What the innermost loop visits now.

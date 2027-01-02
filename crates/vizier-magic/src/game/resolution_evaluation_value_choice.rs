@@ -313,7 +313,7 @@ pub(super) fn step(
     request: ValueChoiceInstruction,
 ) -> Result<Step, EngineFault> {
     validate_instruction(view, evaluation, request)?;
-    if super::departure::departed_visit(view, evaluation, request.player)
+    if super::departure::departed_visit(view, evaluation)
         && let Some(answer) = super::departure::departed_answer(request.domain, true)
     {
         evaluation.continuation.registers.values[usize::from(request.result)] = Some(answer);

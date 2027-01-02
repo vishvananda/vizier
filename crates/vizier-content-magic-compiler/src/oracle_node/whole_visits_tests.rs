@@ -1,7 +1,11 @@
-//! Loops whose visits are whole.
+//! Loops whose visits are whole, and choices of one player for each visit
+//! that end in one action.
 use super::CompilePath;
 use super::tests::probe_source;
-use vizier_rules::{ActionKind, Operation, Program, ProposalKind, Register, SelectorKind};
+use vizier_rules::{
+    ActionKind, GATHERED_OBJECTS_CAPTURE, GATHERED_PLAYERS_CAPTURE, Operation, Program,
+    ProposalKind, QueryKind, Register, SelectorKind,
+};
 
 fn compile(type_line: &str, text: &str) -> Result<Program, String> {
     let source = probe_source(type_line, text);
@@ -120,6 +124,77 @@ fn a_search_whose_cards_part_ways_is_one_visit() {
     assert_eq!(applies(visit, ActionKind::ObjectSelection), 1);
     assert_eq!(applies(visit, ActionKind::ShuffleLibrary), 1);
     assert_eq!(moves(visit), 2);
+}
+
+/// The controller picks for each player in turn order, and one action passes
+/// control of all the picks to those players (rule 608.2e).
+#[test]
+fn picks_for_each_player_pass_control_at_once() {
+    for (side, seats) in [("right", -1), ("left", 1)] {
+        let program = compile(
+            "Sorcery",
+            &format!(
+                "Each player gains control of a nonland permanent of your choice controlled by \
+                 the player to their {side}."
+            ),
+        )
+        .unwrap();
+        let [(_, visit)] = loops(&program)[..] else {
+            panic!("one loop: {program:?}");
+        };
+        let beside = visit.iter().find_map(|operation| {
+            if let Operation::Query {
+                kind: QueryKind::PlayerSeatedAfter,
+                inputs,
+                ..
+            } = operation
+            {
+                inputs.last().copied()
+            } else {
+                None
+            }
+        });
+        assert!(visit.iter().any(|operation| matches!(
+            operation,
+            Operation::ConstInt { out, value } if Some(*out) == beside && *value == seats
+        )));
+        assert_eq!(applies(visit, ActionKind::ObjectSelection), 1);
+        assert_eq!(applies(visit, ActionKind::PassControl), 0);
+        for gathered in [GATHERED_OBJECTS_CAPTURE, GATHERED_PLAYERS_CAPTURE] {
+            assert!(all(visit).iter().any(|operation| matches!(
+                operation,
+                Operation::Capture { capture_tag, .. } if *capture_tag == gathered
+            )));
+        }
+        let passes = program
+            .operations
+            .iter()
+            .filter_map(|operation| {
+                if let Operation::ApplyAction {
+                    kind: ActionKind::PassControl,
+                    inputs,
+                    ..
+                } = operation
+                {
+                    Some(inputs.as_slice())
+                } else {
+                    None
+                }
+            })
+            .collect::<Vec<_>>();
+        let [[objects, players]] = passes[..] else {
+            panic!("one pass of control: {program:?}");
+        };
+        for (held, gathered) in [
+            (objects, GATHERED_OBJECTS_CAPTURE),
+            (players, GATHERED_PLAYERS_CAPTURE),
+        ] {
+            assert!(program.operations.iter().any(|operation| matches!(
+                operation,
+                Operation::LoadCapture { out, capture_tag } if out == held && *capture_tag == gathered
+            )));
+        }
+    }
 }
 
 #[test]

@@ -1360,6 +1360,8 @@ tagged_kinds! {
         OfferCraftedCreatureAttacking = 302 => crate::crafted_attacker_action_contract::contract(),
         WinGame = 305 => crate::game_action_contract::win(),
         ExchangeControl = 306 => crate::game_action_contract::exchange_control(),
+        /// Each permanent goes to the player at its place in a list of players.
+        PassControl = 1460 => crate::game_action_contract::pass_control(),
         SkipTurnPart = 307 => crate::game_action_contract::skip(),
         AddTurnPhases = 308 => crate::game_action_contract::add_phases(),
         /// CR 724.1.
