@@ -84,7 +84,11 @@ pub(super) fn permitted(graph: &SemanticReferenceGraph) -> bool {
         }
         match trigger.captures.as_slice() {
             [SemanticTriggerCapture::Object(_), extra @ ..]
-                if extra.is_empty()
+                // A group of observed objects, such as the attackers of a
+                // discover that reads the greatest power among them.
+                if extra
+                    .iter()
+                    .all(|capture| matches!(capture, SemanticTriggerCapture::Object(_)))
                     || matches!(extra, [SemanticTriggerCapture::Player(caster), SemanticTriggerCapture::Integer(value)] if value.get() == 1 && *caster == trigger.controller) =>
                 {}
             // The number of a player's act, which a computed discover reads, or
