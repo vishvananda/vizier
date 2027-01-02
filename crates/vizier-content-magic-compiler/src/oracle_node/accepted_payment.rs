@@ -18,8 +18,8 @@ use super::{
 };
 use crate::gather::Gather as _;
 use crate::oracle_node::{
-    move_results, movement, operation, operation::sacrifice, paid, player_facts, players, receipt,
-    values, zone_groups,
+    move_results, movement, operation, operation::sacrifice, paid, performed, player_facts,
+    players, receipt, values, zone_groups,
 };
 use vizier_rules::{
     CaptureKind, CaptureSpec, CounterKind, DISCARDED_CARDS_CAPTURE, GATHERED_DISCARDS_CAPTURE,
@@ -2233,23 +2233,9 @@ fn act_on(
     if scope.recorded_payment == Some(receipt) && part == Some(0) {
         // Read the actual departures across the whole move, including its
         // per-owner loop. The total is scoped to this instruction.
-        let previous = scope.performed.remove(&receipt);
-        let was_mover = scope.movers.remove(&receipt);
-        let was_unnamed = scope.unnamed.remove(&receipt);
-        crate::oracle_node::performed::note(scope, receipt, &operation, mark);
-        let departed = crate::oracle_node::performed::departed(scope, receipt, None);
-        scope.performed.remove(&receipt);
-        if let Some(previous) = previous {
-            scope.performed.insert(receipt, previous);
-        }
-        scope.movers.remove(&receipt);
-        if was_mover {
-            scope.movers.insert(receipt);
-        }
-        scope.unnamed.remove(&receipt);
-        if was_unnamed {
-            scope.unnamed.insert(receipt);
-        }
+        let departed = performed::of_one_move(scope, receipt, &operation, mark, |scope| {
+            performed::departed(scope, receipt, None)
+        });
         let departed = departed.ok_or_else(|| {
             lowering.refuse(
                 "Cost",
@@ -2268,7 +2254,25 @@ fn act_on(
             entered: false,
         }));
     }
-    Ok(read.then(|| moved(scope, chosen, start, destination, one)))
+    if !read {
+        return Ok(None);
+    }
+    let mut taken = moved(scope, chosen, start, destination, one);
+    // An entry that asks a question has no result of its own. Its permanents
+    // are those that this instruction put onto the battlefield.
+    if taken.after.is_err()
+        && matches!(destination, ir::MovementDestination::Battlefield { .. })
+        && let Some(set) = performed::of_one_move(scope, receipt, &operation, mark, |scope| {
+            performed::entries(scope, receipt)
+        })
+    {
+        taken.after = Ok(paid::Side {
+            set,
+            facts: paid::Facts::LastKnown,
+        });
+        taken.entered = true;
+    }
+    Ok(Some(taken))
 }
 
 /// A move without a selection can take one announced target or the whole
