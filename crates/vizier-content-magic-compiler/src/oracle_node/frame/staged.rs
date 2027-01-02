@@ -799,9 +799,23 @@ pub(super) fn finish_trigger(
             .copied()
             .filter(|p| p.value_type == vizier_rules::ValueType::Object && marked != Some(*p));
         let role = super::super::event_subject::Role::of(trigger);
+        // The mana spent on the spell stands beside it when the program names
+        // both by their event roles. Its capture was then given to the trigger
+        // on a cast alone.
+        let paid = |payment| {
+            [
+                (vizier_content_magic::EventRole::Amount, payment),
+                (vizier_content_magic::EventRole::Object, spell),
+            ]
+            .iter()
+            .all(|(role, value)| {
+                vizier_content_magic::event_parameter(&body.program, *role) == Some(*value)
+            })
+        };
         // "When you cast this spell" supplies the spell too.
         let correct_role = (role.observes_spell()
-            || role == super::super::event_subject::Role::OwnCast)
+            || role == super::super::event_subject::Role::OwnCast
+            || body.spell_payment.is_some_and(paid))
             // The caster can stand beside the spell when the program names
             // both by their event roles (CR 603.2).
             && (body.event_player.is_none()
@@ -813,7 +827,7 @@ pub(super) fn finish_trigger(
                 .all(|role| {
                     vizier_content_magic::event_parameter(&body.program, *role).is_some()
                 }))
-            && body.spell_payment.is_none()
+            && body.spell_payment.is_none_or(paid)
             && !body.uses_attached_object
             // A spell named by its role can stand beside the source. Else it
             // is the only object input of the event.

@@ -191,7 +191,7 @@ pub(super) fn bind_event_captures(
     lowering: &mut Lowering,
     ability: &ir::Ability,
     trigger: &mut trigger::NodeTrigger,
-    body: &NodeBody,
+    body: &mut NodeBody,
     // A requested player is named by role, so it takes no capture.
     requested: bool,
     // The body reads the defender of the described creature that attacked.
@@ -372,16 +372,6 @@ pub(super) fn bind_event_captures(
         ));
     }
     if let Some(payment) = body.spell_payment {
-        // The engine gives each object of such a program the source.
-        if read_cast_spell(body).is_some() {
-            return Err(lowering.refuse(
-                TYPE,
-                ability,
-                NodeCapability::Engine(
-                    "the mana spent on a triggering spell beside another value of the event",
-                ),
-            ));
-        }
         if body.event_player.is_some()
             || event_subject::Role::of(trigger) != event_subject::Role::CastSpell
             || !body
@@ -397,6 +387,13 @@ pub(super) fn bind_event_captures(
                 ability,
                 NodeCapability::Binding("triggering spell payment"),
             ));
+        }
+        // The engine gives each untagged object of such a program the source,
+        // so a body that reads the spell too names both values by role.
+        if let Some(spell) = read_cast_spell(body) {
+            use vizier_content_magic::{EventRole, tag_event_parameter};
+            tag_event_parameter(&mut body.program, EventRole::Object, spell);
+            tag_event_parameter(&mut body.program, EventRole::Amount, payment);
         }
         trigger.captures = Some(vec![spell_capture(lowering)]);
     }
