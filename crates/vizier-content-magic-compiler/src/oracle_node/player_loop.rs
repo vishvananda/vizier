@@ -151,6 +151,12 @@ pub(super) fn lower(
     {
         return lowered;
     }
+    // The controller answers for each player, and then creates once.
+    if let Some(lowered) =
+        super::controller_offers::lower(lowering, scope, instruction, (domain, binding.0), body)
+    {
+        return lowered;
+    }
     // Each player answers, and then those who accepted act.
     if let Some(lowered) =
         super::loop_offers::lower(lowering, scope, instruction, domain, binding.0, body)
