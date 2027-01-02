@@ -24,6 +24,25 @@ const fn is_region_action(kind: ActionKind) -> bool {
     )
 }
 
+/// The second optional operand of an offer of plays: the subtype that the
+/// spell must have, or the object that it must share a card type with.
+fn offered_restriction(
+    registers: &RegisterFile,
+    bounds: &[Register],
+) -> Result<(Option<String>, Option<crate::state::ObjectReference>), EvaluationError> {
+    Ok(match bounds.get(1) {
+        Some(object) if object.value_type == ValueType::Object => {
+            let object = super::object_value(registers, object.index)?;
+            (None, Some(object.clone()))
+        }
+        Some(word) => {
+            let word = super::subtype_value(registers, word.index)?;
+            (Some(word.to_owned()), None)
+        }
+        None => (None, None),
+    })
+}
+
 fn evaluate_region_action(
     kind: ActionKind,
     inputs: &[Register],
@@ -120,17 +139,7 @@ fn evaluate_region_action(
                 .first()
                 .map(|maximum| int_value(registers, maximum.index))
                 .transpose()?;
-            let (subtype, shares_card_type) = match bounds.get(1) {
-                Some(object) if object.value_type == ValueType::Object => {
-                    let object = super::object_value(registers, object.index)?;
-                    (None, Some(object.clone()))
-                }
-                Some(word) => {
-                    let word = super::subtype_value(registers, word.index)?;
-                    (Some(word.to_owned()), None)
-                }
-                None => (None, None),
-            };
+            let (subtype, shares_card_type) = offered_restriction(registers, bounds)?;
             let count = int_value(registers, plays.index)?;
             let offered = object_set_value(registers, cards.index)?;
             // A card that left is no longer the card that the instruction
