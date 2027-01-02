@@ -92,6 +92,7 @@ pub(in crate::game) fn supports(engine: &MagicEngine, object: ObjectId) -> bool 
             super::modal::occurrence_program(query, &context, ordinal)
                 .is_ok_and(|(program, _)| holds(program))
         })
+        || super::splice::programs(query, &context).any(|(_, program, _)| holds(program))
 }
 
 fn selects_by_players(operation: &vizier_rules::Operation) -> bool {
@@ -716,8 +717,14 @@ pub(in crate::game) fn initial(
     if !supports(engine, object) {
         return Err(EngineFault::InvalidInFlightCursor);
     }
-    let mode = super::modal_prefix::position(engine, &context, object, mode, &selects_by_players)?;
-    let mut evaluation = super::modal_prefix::rebuild(engine, object, mode)?;
+    let spliced = super::splice::waiting(engine, &context, object, &selects_by_players)?;
+    let mut evaluation = if let Some(evaluation) = spliced {
+        evaluation
+    } else {
+        let mode =
+            super::modal_prefix::position(engine, &context, object, mode, &selects_by_players)?;
+        super::modal_prefix::rebuild(engine, object, mode)?
+    };
     super::staged_prefix::reach(
         engine,
         &context,

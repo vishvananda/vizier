@@ -512,6 +512,10 @@ fn rebuild_at_mode(
             return Err(EngineFault::InvalidInFlightChoices);
         }
         super::modal_prefix::rebuild(engine, object, Some(position))?
+    } else if let Some(spliced) = super::splice::waiting(engine, &context, object, &|operation| {
+        terminal_operation(family, operation)
+    })? {
+        spliced
     } else {
         let position =
             super::modal_prefix::position(engine, &context, object, mode_position, &|operation| {
