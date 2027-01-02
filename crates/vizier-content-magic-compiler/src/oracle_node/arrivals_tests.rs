@@ -126,3 +126,13 @@ fn refused(kind: &str, text: &str, capability: &str) {
     let rows = format!("{:?}", audit(kind, text));
     assert!(rows.contains(capability), "{text}: {rows}");
 }
+
+/// The count of the hand is read before the move, and the permission still
+/// finds the move by its place.
+#[test]
+fn a_counted_exile_of_a_hand_keeps_its_arrivals() {
+    lowers(
+        "Creature — Horror",
+        "Whenever this creature attacks a player, exile all cards from that player's hand, then they draw that many cards. You may play lands and cast spells from among the exiled cards for as long as they remain exiled. If you cast a spell this way, you may spend mana as though it were mana of any color to cast it.",
+    );
+}

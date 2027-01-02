@@ -587,6 +587,12 @@ impl Emitter {
             return false;
         };
         let added = replacement.len().saturating_sub(1);
+        // Reads that go before the operation move it, and with it the place
+        // that a pending move of it names.
+        let lead = replacement
+            .iter()
+            .position(|operation| operation == made)
+            .unwrap_or(0);
         self.replaced.push((made.clone(), replacement.clone()));
         block.splice(index..=index, replacement);
         if !inner && index >= self.prelude_end {
@@ -598,6 +604,8 @@ impl Emitter {
             {
                 if *position > offset {
                     *position += added;
+                } else if *position == offset {
+                    *position += lead;
                 }
             }
         }
