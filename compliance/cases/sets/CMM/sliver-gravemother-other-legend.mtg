@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CMM.sliver-gravemother-other-legend";
+case = "The legend rule applies to a legendary creature that is no Sliver";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Sliver Gravemother"];
+covers = ["704.5j"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "0d59f010-9669-4ad2-9ae9-cd88b85f282c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0d59f010-9669-4ad2-9ae9-cd88b85f282c" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $next { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba0 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba1 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libb0 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libb1 { owner = B; } }
+}
+
+actions {
+  A cast $next;
+  A choose for $first choice 0 = $next;
+}

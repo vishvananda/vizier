@@ -1562,6 +1562,7 @@ fn activation_spec(
             Some(
                 crate::ActivationManaCost::AttachedObjectManaCost
                     | crate::ActivationManaCost::SourceObjectManaCost
+                    | crate::ActivationManaCost::SourceObjectManaValue
             )
         )
         || mana_ability

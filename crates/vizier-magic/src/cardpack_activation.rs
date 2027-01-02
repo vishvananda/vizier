@@ -16,6 +16,16 @@ impl CardPack {
         object_mana_cost: Option<vizier_content_magic::CostExprId>,
     ) -> Option<Vec<crate::state::ManaRequirement>> {
         let activation = ability.activation.as_ref()?;
+        if activation.dynamic_mana_cost
+            == Some(vizier_content_magic::ActivationManaCost::SourceObjectManaValue)
+        {
+            let value = self.catalog().cost_mana_value(object_mana_cost?, 0)?;
+            return Some(if value > 0 {
+                vec![crate::state::ManaRequirement::Generic(value.into())]
+            } else {
+                Vec::new()
+            });
+        }
         if matches!(
             activation.dynamic_mana_cost,
             Some(

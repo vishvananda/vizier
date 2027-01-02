@@ -1811,6 +1811,7 @@ impl MagicEngine {
             Some(
                 ActivationManaCost::AttachedObjectManaCost
                     | ActivationManaCost::SourceObjectManaCost
+                    | ActivationManaCost::SourceObjectManaValue
             )
         ) && self
             .activation_dynamic_mana_cost(activation.source, ability)

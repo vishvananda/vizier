@@ -164,7 +164,8 @@ pub(super) fn valid_activated_ability_shape(ability: &AbilityDefinition) -> bool
         None => true,
         Some(
             crate::ActivationManaCost::AttachedObjectManaCost
-            | crate::ActivationManaCost::SourceObjectManaCost,
+            | crate::ActivationManaCost::SourceObjectManaCost
+            | crate::ActivationManaCost::SourceObjectManaValue,
         ) => activation.mana_cost.is_none(),
         Some(crate::ActivationManaCost::Waterbend) => activation.mana_cost.is_some(),
     };

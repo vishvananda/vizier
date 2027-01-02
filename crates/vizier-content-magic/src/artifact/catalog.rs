@@ -747,7 +747,12 @@ fn encode_ability(
             | match activation.dynamic_mana_cost {
                 None => 0,
                 Some(crate::ActivationManaCost::AttachedObjectManaCost) => 4,
-                Some(crate::ActivationManaCost::Waterbend) => 8,
+                // The flags are full. A waterbend cost has a mana cost, and
+                // a cost equal to a mana value has none.
+                Some(
+                    crate::ActivationManaCost::Waterbend
+                    | crate::ActivationManaCost::SourceObjectManaValue,
+                ) => 8,
                 Some(crate::ActivationManaCost::SourceObjectManaCost) => 12,
             }
             | (u8::from(activation.loyalty_cost.is_some()) << 4)
@@ -947,7 +952,8 @@ fn decode_ability(
                 let dynamic_mana_cost = match flags & 0b1100 {
                     0 => None,
                     4 => Some(crate::ActivationManaCost::AttachedObjectManaCost),
-                    8 => Some(crate::ActivationManaCost::Waterbend),
+                    8 if mana_cost.is_some() => Some(crate::ActivationManaCost::Waterbend),
+                    8 => Some(crate::ActivationManaCost::SourceObjectManaValue),
                     12 => Some(crate::ActivationManaCost::SourceObjectManaCost),
                     tag => return Err(unknown("activation mana cost", tag)),
                 };

@@ -114,6 +114,9 @@ pub enum ActivationManaCost {
     /// Pay the mana cost of the activating source card itself.
     /// The catalog encoding is provisional until the next versioned wave.
     SourceObjectManaCost,
+    /// "{X}, where X is its mana value": generic mana equal to the mana
+    /// value of the card that has the ability.
+    SourceObjectManaValue,
 }
 
 /// Generic mana that an activated ability's own text adds to or takes from

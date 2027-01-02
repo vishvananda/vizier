@@ -961,6 +961,7 @@ fn activation_cost_prefix(
         Some(
             crate::ActivationManaCost::AttachedObjectManaCost
                 | crate::ActivationManaCost::SourceObjectManaCost
+                | crate::ActivationManaCost::SourceObjectManaValue
         )
     ) {
         match activation
@@ -969,6 +970,10 @@ fn activation_cost_prefix(
         {
             crate::ActivationManaCost::AttachedObjectManaCost => {
                 output.text("Pay enchanted creature's mana cost");
+                separator = ", ";
+            }
+            crate::ActivationManaCost::SourceObjectManaValue => {
+                output.text("Pay generic mana equal to this card's mana value");
                 separator = ", ";
             }
             crate::ActivationManaCost::SourceObjectManaCost => {

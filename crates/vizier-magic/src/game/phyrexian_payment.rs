@@ -120,6 +120,19 @@ impl MagicEngine {
                     activation.ability_ordinal,
                 )?;
                 let activation_cost = ability.activation.as_ref()?;
+                if activation_cost.dynamic_mana_cost
+                    == Some(vizier_content_magic::ActivationManaCost::SourceObjectManaValue)
+                {
+                    // Generic mana only, so no life pays for a symbol.
+                    let mut requirements = self.locked_activation_mana_cost_for_source(
+                        activation.source,
+                        ability,
+                        &choices.variables,
+                    )?;
+                    let modifiers =
+                        self.apply_static_cost_modifiers(subject, choices, &mut requirements)?;
+                    return Some(vec![(requirements, modifiers, 0)]);
+                }
                 let cost = if activation_cost.dynamic_mana_cost.is_some() {
                     self.activation_dynamic_mana_cost(activation.source, ability)?
                 } else {
@@ -264,6 +277,12 @@ impl MagicEngine {
                     activation.ability_ordinal,
                 )?;
                 let activation_cost = ability.activation.as_ref()?;
+                if activation_cost.dynamic_mana_cost
+                    == Some(vizier_content_magic::ActivationManaCost::SourceObjectManaValue)
+                {
+                    // Generic mana only, so no life pays for a symbol.
+                    return Some(Vec::new());
+                }
                 let cost = if activation_cost.dynamic_mana_cost.is_some() {
                     self.activation_dynamic_mana_cost(activation.source, ability)?
                 } else {

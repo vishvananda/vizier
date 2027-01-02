@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.rules80.encore-for-the-mana-value-waits";
+case = "An encore paid with the mana value waits while the third player concedes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:rules80-encore_for_the_mana_value_waits"];
+covers = ["702.141a", "800.4a"];
+
+state {
+  player C { life = 20; }
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  mana C = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "93438939-3909-4e59-bfe4-760ec73eb57d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "00225c40-27ff-410f-a591-5c788c6a2bd6" as $knave { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba0 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba1 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libb0 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libb1 { owner = B; } }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libc0 { owner = C; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libc1 { owner = C; } }
+}
+
+actions {
+  A activate $knave ability granted $card slot 1 hold;
+  checkpoint;
+  B concede;
+  checkpoint;
+  A pass priority;
+  C pass priority;
+  A attack [$created_token_1] at C;
+}

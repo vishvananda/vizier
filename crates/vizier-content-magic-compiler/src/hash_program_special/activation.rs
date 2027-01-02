@@ -18,6 +18,7 @@ pub(in super::super) fn hash_activation_spec(
                     crate::ActivationManaCost::AttachedObjectManaCost => 1,
                     crate::ActivationManaCost::Waterbend => 2,
                     crate::ActivationManaCost::SourceObjectManaCost => 3,
+                    crate::ActivationManaCost::SourceObjectManaValue => 4,
                 });
             }
             hash.tag(if activation.untaps_source {

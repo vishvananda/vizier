@@ -53,6 +53,13 @@ pub(super) fn activation_kind(
         || ability
             .and_then(|ability| ability.activation.as_ref())
             .is_some_and(|definition| {
+                // "{X}, where X is its mana value" is a cost with {X}.
+                definition.dynamic_mana_cost
+                    == Some(vizier_content_magic::ActivationManaCost::SourceObjectManaValue)
+            })
+        || ability
+            .and_then(|ability| ability.activation.as_ref())
+            .is_some_and(|definition| {
                 definition.dynamic_mana_cost
                     == Some(vizier_content_magic::ActivationManaCost::SourceObjectManaCost)
             })

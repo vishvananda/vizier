@@ -17,6 +17,22 @@ use crate::{
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{ActionKind, DurationKind, ProgramKind};
 
+/// "{X}, where X is its mana value", for the card that has the ability.
+fn own_mana_value_x(cost: &ir::Cost) -> bool {
+    let [ir::CostPart::ManaWithX { mana, x: Some(x) }] = cost.parts.as_slice() else {
+        return false;
+    };
+    let its = matches!(
+        *x,
+        ir::Expr::ObjectProperty {
+            ref object,
+            property: ir::Property::ManaValue,
+            ..
+        } if matches!(*object, ir::ObjectRef::Source)
+    );
+    its && matches!(mana.as_slice(), [ir::ManaSymbol::X])
+}
+
 fn activated(
     lowering: &mut Lowering,
     ability: &ir::Ability,
@@ -38,6 +54,8 @@ fn activated(
     // (rules 702.128a and 702.141a).
     if crate::oracle_node::casting_grant::own_mana_cost(cost) {
         activation.dynamic_mana_cost = Some(crate::ActivationManaCost::SourceObjectManaCost);
+    } else if own_mana_value_x(cost) {
+        activation.dynamic_mana_cost = Some(crate::ActivationManaCost::SourceObjectManaValue);
     } else {
         activation.mana_cost = Some(mana_only(lowering, ability, cost)?);
     }
@@ -462,4 +480,30 @@ fn graveyard_move(destination: crate::ZoneMoveDestination) -> vizier_rules::Prog
         },
     );
     program
+}
+
+#[cfg(test)]
+mod mana_value_cost_tests {
+    use crate::oracle_node::CompilePath;
+
+    fn compiles(number: &str) -> bool {
+        let source: crate::CardSource = serde_json::from_value(serde_json::json!({
+            "oracle_id":"93438939-3909-4e59-bfe4-760ec73eb57d", "name":"Generic Fixer",
+            "layout":"normal", "mana_cost":"{2}", "type_line":"Creature — Lizard",
+            "keywords":[], "power":"1", "toughness":"1",
+            "oracle_text":format!("Each creature card in your graveyard has encore {{X}}, where X is its {number}.")
+        }))
+        .unwrap();
+        let rules = crate::default_ruleset().unwrap();
+        let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+        let (path, card) = compiler.compile_with_path(&source, &rules);
+        path == CompilePath::Node && card.is_ok()
+    }
+
+    /// The payment reads the mana value of the card, and no other number.
+    #[test]
+    fn an_encore_cost_of_x_is_the_mana_value_of_the_card() {
+        assert!(compiles("mana value"));
+        assert!(!compiles("power"));
+    }
 }

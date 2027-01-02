@@ -1183,7 +1183,8 @@ impl MagicEngine {
             | vizier_content_magic::ActivationManaCost::Waterbend => {
                 self.rules_query().attached_object(source)?
             }
-            vizier_content_magic::ActivationManaCost::SourceObjectManaCost => {
+            vizier_content_magic::ActivationManaCost::SourceObjectManaCost
+            | vizier_content_magic::ActivationManaCost::SourceObjectManaValue => {
                 // A split card's mana cost in a graveyard includes both halves;
                 // the face-cost lookup cannot yet represent their combination.
                 if self
