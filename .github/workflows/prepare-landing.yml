@@ -1,0 +1,50 @@
+name: Prepare landing
+
+# Builds the packs, the census and the test lists of a landing and gives them
+# back as patches. A push to a prep/ branch starts it.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'prep/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prepare-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  corpus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.98.0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Build the release adapter
+        run: >-
+          cargo build --locked --release -p vizier-compliance
+          --features oracle-grammar --bin vizier-compliance-adapter
+      - name: Restore pinned research snapshots
+        run: python3 scripts/sync_research.py restore comprehensive_rules
+      - name: Run all published cases on both boundaries
+        run: |
+          mkdir -p target/verify
+          python3 scripts/prepare-compliance-corpus.py \
+            --output-root target/full-corpus --run test all \
+            --adapter target/release/vizier-compliance-adapter \
+            --adapter-arg=--oracle-pack \
+            --adapter-arg=fixtures/cardpacks/supported-playtest \
+            --transport batch --jobs 4 \
+            --json-report target/verify/native-all.json \
+            --also-player-view-report target/verify/player-all.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports-all
+          path: target/verify/*.json
+          if-no-files-found: error
