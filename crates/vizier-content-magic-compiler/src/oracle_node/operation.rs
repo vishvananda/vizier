@@ -2310,7 +2310,11 @@ fn inspect(
     let own = matches!(player, ir::PlayerRef::AbilityController);
     // "Target opponent looks at the top cards of your library", before they
     // separate them.
-    if !own && (random_card || !super::card_sets::own_library_top(objects)) {
+    // A visited player looks at the top cards of their own library.
+    let visited = scope.whole_visit
+        && scope.visits(player)
+        && super::card_sets::library_top_of(objects).is_some_and(|owner| scope.visits(owner));
+    if !own && (random_card || !(visited || super::card_sets::own_library_top(objects))) {
         return Err(lowering.refuse(
             "PlayerRef",
             player,
@@ -2332,7 +2336,9 @@ fn inspect(
     let viewer = if own {
         scope.controller()
     } else {
-        scope.piles.seen_by_another();
+        if !visited {
+            scope.piles.seen_by_another();
+        }
         lowering.field("player", |lowering| {
             players::lower_player(lowering, scope, player)
         })?

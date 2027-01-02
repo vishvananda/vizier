@@ -24,6 +24,7 @@ use vizier_rules::{
 
 use super::bindings::{JointChoice, Scope};
 use super::context::{Lowered, Lowering, NodeCapability};
+use super::ordered_visits::Start;
 use super::{
     card_choice, each_player_tested, filter, movement, objects, operation, players, receipt,
 };
@@ -128,7 +129,7 @@ pub(super) fn lower_ordered(
     else {
         return None;
     };
-    let start = start_of(first)?;
+    let start = Start::of(first)?;
     let [visit] = body.instructions.as_slice() else {
         return None;
     };
@@ -274,29 +275,6 @@ fn own_graveyard_cards(filter: &ir::ObjectFilter) -> Option<ir::ObjectSet> {
         kind: ir::ObjectKind::Card,
         filter,
     })
-}
-
-/// Who the visits of a loop start with, when the loop states it.
-#[derive(Clone, Copy)]
-enum Start {
-    Controller,
-    /// The player after the controller in turn order, who is to the left
-    /// (rule 103.1).
-    AfterController,
-}
-
-fn start_of(first: &ir::PlayerRef) -> Option<Start> {
-    if matches!(first, ir::PlayerRef::AbilityController) {
-        return Some(Start::Controller);
-    }
-    let ir::PlayerRef::Seat {
-        of,
-        side: ir::SeatSide::Next,
-    } = first
-    else {
-        return None;
-    };
-    matches!(of.as_ref(), ir::PlayerRef::AbilityController).then_some(Start::AfterController)
 }
 
 /// The body of a loop in which each visit chooses objects for one player.
@@ -513,21 +491,7 @@ fn lower_picks(
             },
         )?;
     }
-    let order = pick.start.map(|start| {
-        let mut first = scope.controller();
-        if let Start::AfterController = start {
-            first = players::seated(scope, first, true);
-        }
-        let order = scope.emitter.register(ValueType::PlayerSet);
-        scope.emitter.require(Capability::CandidateSelection);
-        scope.emitter.push(Operation::Select {
-            out: order,
-            selector: SelectorKind::PlayersInTurnOrderFrom,
-            inputs: vec![first],
-            maximum: MAXIMUM_BOUNDED_ITEMS,
-        });
-        order
-    });
+    let order = pick.start.map(|start| start.order(scope));
     players::each_player_with_order(
         scope,
         visited,

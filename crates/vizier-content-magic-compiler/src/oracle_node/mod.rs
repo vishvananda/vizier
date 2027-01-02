@@ -616,7 +616,6 @@ pub(crate) mod parity;
 pub(crate) mod partner;
 #[cfg(test)]
 mod partner_tests;
-mod pass_loop;
 #[cfg(test)]
 mod payment_actions_tests;
 mod payment_input;
@@ -835,11 +834,12 @@ mod turned_face_up;
 mod union_sets;
 mod untap_share;
 pub(crate) mod values;
-mod villainous_loop;
 mod visit_unpaid;
 pub(crate) mod vocabulary;
 pub(crate) mod voting;
 mod voting_choices;
+#[cfg(test)]
+mod whole_visits_tests;
 
 use oracle_ir_grammar::model::ir;
 

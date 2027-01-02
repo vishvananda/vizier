@@ -1819,9 +1819,10 @@ pub(super) fn lower_instruction(
                 })
                 .map(|()| 1)
         }
-        ir::Instruction::If { .. }
-        | ir::Instruction::Optional { .. }
-        | ir::Instruction::ForEachPlayerInTurnOrder { .. } => {
+        ir::Instruction::ForEachPlayerInTurnOrder { .. } => {
+            super::player_loop::lower(lowering, scope, instruction).map(|()| 1)
+        }
+        ir::Instruction::If { .. } | ir::Instruction::Optional { .. } => {
             Err(lowering.refuse("Instruction", instruction, NodeCapability::Lowering))
         }
     }
@@ -2144,11 +2145,17 @@ fn loop_bindings_are_lexical_and_require_the_declared_turn_order() {
     let mut lowering = Lowering::default();
     assert!(for_each_player(&mut lowering, &mut scope, &visit(8, None, false)).is_ok());
     assert!(players::lower_player(&mut lowering, &mut scope, &player).is_err());
-    for refused in [
-        visit(7, None, false),
-        visit(8, Some(ir::PlayerRef::AbilityController), false),
-        visit(8, None, true),
-    ] {
+    // A stated first player is the order of the visits (rule 101.4).
+    assert!(
+        for_each_player(
+            &mut lowering,
+            &mut scope,
+            &visit(8, Some(ir::PlayerRef::AbilityController), false)
+        )
+        .is_ok()
+    );
+    assert!(scope.loop_player.is_none());
+    for refused in [visit(7, None, false), visit(8, None, true)] {
         assert!(for_each_player(&mut lowering, &mut scope, &refused).is_err());
         assert!(scope.loop_player.is_none());
     }
