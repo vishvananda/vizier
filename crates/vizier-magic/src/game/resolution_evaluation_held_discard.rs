@@ -8,10 +8,10 @@
 
 use vizier_core::ObjectId;
 
-use super::{Step, context, resolution_prefix, stage_prepared};
+use super::{Step, context, resolution_prefix, stage_prepared, staged_prefix};
 use crate::game::command::{BoundaryPlan, BoundaryPreparation};
-use crate::game::evaluator::{CoreActionEffect, ProgramEffect};
-use crate::game::in_flight::InFlightStage;
+use crate::game::evaluator::{CoreActionEffect, ObjectSetZoneChange, ProgramEffect};
+use crate::game::in_flight::{InFlightAction, InFlightStage};
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::{CauseRef, EvaluationRequest, ObjectReference, ProgramEvaluation, ZoneKind};
 
@@ -37,7 +37,11 @@ pub(super) fn step(
             cards,
             ..
         } => {
-            *evaluation = before;
+            // The instructions before the discard change nothing, so the
+            // cursor can stand directly before it.
+            let context = context::Context::load(view.rules_query(), object)?;
+            *evaluation = staged_prefix::act::before_effect(view, &context, object, before.clone())
+                .unwrap_or(before);
             evaluation.awaits_discard_placement = true;
             (
                 resolution_prefix(view, object),
@@ -75,16 +79,53 @@ pub(super) struct Rebuilt {
     pub(super) revealed: bool,
 }
 
-/// Evaluate the resolution from its start to the instruction that discards
-/// `cards`, without performing anything. The earlier instructions are part of
-/// the state. The one choice that can lie between is the object choice whose
-/// answer is the discarded cards. `None` is a resolution that does not wait at
-/// a held discard of these cards.
+/// Whether `cursor` holds a discard that a rebuild reaches from the state, so
+/// that the pause needs no record.
+pub(super) fn from_state(engine: &MagicEngine, cursor: &InFlightAction) -> bool {
+    let InFlightStage::DiscardPlacementChoice { cards, .. } = &cursor.stage else {
+        return false;
+    };
+    cursor
+        .evaluation
+        .as_ref()
+        .is_some_and(|evaluation| evaluation.awaits_discard_placement)
+        && cursor
+            .subject
+            .object_opt()
+            .is_some_and(|object| from_start(engine, object, cards).is_some())
+}
+
+/// The evaluation that waits before the instruction that discards `cards`.
 pub(super) fn rebuild(
     engine: &MagicEngine,
     object: ObjectId,
     cards: &[ObjectId],
 ) -> Option<Rebuilt> {
+    from_start(engine, object, cards).or_else(|| from_record(engine, object, cards))
+}
+
+/// An answer or an effect before the discard is in the record of the pause.
+fn from_record(engine: &MagicEngine, object: ObjectId, cards: &[ObjectId]) -> Option<Rebuilt> {
+    let mode = super::modal_prefix::retained_position(engine, object);
+    let mut evaluation = staged_prefix::act::rebuild(engine, object, mode).ok()?;
+    let query = engine.rules_query();
+    let chunk = context::Context::load(query, object)
+        .ok()?
+        .resume(query, object, &mut evaluation.clone(), REBUILD_WORK)
+        .ok()?;
+    evaluation.awaits_discard_placement = true;
+    discards(engine, &chunk.effects, cards).then_some(Rebuilt {
+        evaluation,
+        revealed: false,
+    })
+}
+
+/// Evaluate the resolution from its start to the instruction that discards
+/// `cards`, without performing anything. The earlier instructions are part of
+/// the state. The one choice that can lie between is the object choice whose
+/// answer is the discarded cards. `None` is a resolution that does not wait at
+/// a held discard of these cards.
+fn from_start(engine: &MagicEngine, object: ObjectId, cards: &[ObjectId]) -> Option<Rebuilt> {
     let query = engine.rules_query();
     if !query.is_resolving_object(object) {
         return None;
@@ -175,7 +216,8 @@ pub(in crate::game) fn same_point(
     rebuilt == waiting
         || rebuilt.awaits_discard_placement
             && waiting.awaits_discard_placement
-            && next(rebuilt).is_some_and(|reached| next(waiting) == Some(reached))
+            && (staged_prefix::act::same_pending(engine, rebuilt, waiting)
+                || next(rebuilt).is_some_and(|reached| next(waiting) == Some(reached)))
 }
 
 /// Whether these effects discard each of `cards`.
@@ -194,6 +236,13 @@ fn discards(engine: &MagicEngine, effects: &[ProgramEffect], cards: &[ObjectId])
                             .objects_in(engine.location(ZoneKind::Hand, Some(*player)))
                             .contains(card)
                     })
+                } else if let CoreActionEffect::ObjectSetZoneChange {
+                    objects,
+                    procedure:
+                        ObjectSetZoneChange::Discard | ObjectSetZoneChange::SacrificeAndDiscard,
+                } = action
+                {
+                    objects.contains(&ObjectReference::Live(*card))
                 } else {
                     false
                 }
