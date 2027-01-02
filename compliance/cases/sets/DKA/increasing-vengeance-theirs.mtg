@@ -10,7 +10,7 @@ covers = ["115.1"];
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
-  mana A = { red: 7, blue: 1, colorless: 5 };
+  mana A = { red: 3 };
   mana B = { red: 1 };
   card oracle "a5ca7bd9-0964-405f-adb9-7c27153595e6" as $card { owner = A; zone = hand; }
   card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
@@ -20,6 +20,7 @@ state {
 }
 
 actions {
+  A cast $bolt targeting B hold;
   A pass priority;
   B cast $theirs targeting A hold;
   B pass priority;

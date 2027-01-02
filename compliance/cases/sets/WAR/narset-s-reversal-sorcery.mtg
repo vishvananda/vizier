@@ -10,7 +10,7 @@ covers = ["707.10", "707.10c", "608.2c"];
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
-  mana A = { blue: 3, red: 1, green: 1, colorless: 3 };
+  mana A = { blue: 3, colorless: 2 };
   mana B = {};
   card oracle "d55f6c70-321f-4fb4-bd33-0850ae1a7c36" as $card { owner = A; zone = hand; }
   card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
