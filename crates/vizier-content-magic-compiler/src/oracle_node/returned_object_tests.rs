@@ -79,3 +79,16 @@ fn an_offered_exile_is_named_by_a_later_instruction() {
         assert!(audits.iter().all(|audit| audit.lowered.is_some()), "{text}");
     }
 }
+
+#[test]
+fn a_search_of_the_block_was_made_when_its_program_reads_it() {
+    // Rule 701.23a: "if you search your library this way".
+    let creature = "When this creature enters, you may search your library for a basic land card \
+                    and put it onto the battlefield tapped. If you search your library this way, \
+                    put this creature on the bottom of its owner's library, then shuffle.";
+    let audits = audit("Creature \u{2014} Human", creature);
+    assert!(
+        audits.iter().all(|audit| audit.lowered.is_some()),
+        "{creature}"
+    );
+}
