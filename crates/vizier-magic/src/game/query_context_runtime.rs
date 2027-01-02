@@ -52,15 +52,18 @@ impl RulesQuery<'_> {
     ) -> Option<CardNames> {
         let object = self.reference_object(reference)?;
         let card = object.representation.card_like();
-        if card.is_some_and(|card| card.face.face_down.is_some()) {
-            return Some([None, None]);
-        }
         let current_name = match reference {
             ObjectReference::Live(object) => {
                 self.current_characteristics_shared(*object).ok()?.name
             }
             ObjectReference::LastKnown(known) => self.last_known(*known)?.characteristics.name,
         };
+        // The name field of the listed characteristics of a face-down object is
+        // only a placeholder (rule 708.2a). An effect can still give it a name.
+        if let Some(rule) = card.and_then(|card| card.face.face_down) {
+            let listed = self.characteristic_rules.face_down_values(rule)?.name;
+            return Some([(current_name != listed).then_some(current_name), None]);
+        }
         // A copy of a face-down object takes the listed characteristics, which
         // have no name (rule 708.2a). Their name field is only a placeholder.
         if card

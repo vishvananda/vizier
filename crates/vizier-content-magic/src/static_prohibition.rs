@@ -33,6 +33,8 @@ pub fn blocker_predicate_is_supported(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::ControlledByMonarch => true,
         ObjectPredicate::Supertype(tag) => Supertype::from_runtime_tag(*tag).is_some(),
         ObjectPredicate::Keyword(tag) => GrantedKeyword::from_runtime_tag(*tag).is_some(),
+        // The engine reads the name of the blocker as it is then.
+        ObjectPredicate::State(ObjectStateFact::Nameless) => true,
         ObjectPredicate::Compare { number, .. } => match number {
             ObjectNumber::Power
             | ObjectNumber::Toughness

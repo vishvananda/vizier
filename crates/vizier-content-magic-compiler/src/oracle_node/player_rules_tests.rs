@@ -527,3 +527,21 @@ fn an_enters_trigger_records_the_name_that_it_chooses() {
         "When this land leaves the battlefield, choose a land card name."
     ));
 }
+
+/// A creature that has no name is a description that a block restriction can
+/// read (rules 509.1b and 708.2a). A history that no record holds stays
+/// refused.
+#[test]
+fn a_block_restriction_can_describe_creatures_without_a_name() {
+    let lowers = |text: &str| {
+        super::tests::audit("Creature — Human", text)
+            .iter()
+            .all(|row| row.refusals.is_empty())
+    };
+    assert!(lowers(
+        "This creature can't be blocked by creatures that don't have a name."
+    ));
+    assert!(!lowers(
+        "This creature can't be blocked by creatures that blocked this turn."
+    ));
+}

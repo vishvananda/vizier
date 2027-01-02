@@ -54,6 +54,7 @@ impl Atoms {
                 .is_some(),
             // No object state names this fact, so no selector reaches it.
             ObjectStateFact::LandCouldProduceColorless
+            | ObjectStateFact::Nameless
             | ObjectStateFact::EnteredThisTurn
             | ObjectStateFact::AttackedThisTurn
             | ObjectStateFact::TurnedFaceUpThisTurn

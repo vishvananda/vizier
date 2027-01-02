@@ -116,7 +116,8 @@ fn unread(fact: ObjectStateFact, reads: Reads) -> Option<&'static str> {
         | ObjectStateFact::RingBearer
         | ObjectStateFact::Goaded
         | ObjectStateFact::LandCouldProduceColorless
-        | ObjectStateFact::NoAbilities => None,
+        | ObjectStateFact::NoAbilities
+        | ObjectStateFact::Nameless => None,
     }
 }
 
@@ -195,6 +196,7 @@ fn fact(state: ir::ObjectState) -> Result<ObjectStateFact, &'static str> {
         S::Paired | S::HauntedBySource => Err("object relation"),
         S::TributeNotPaid | S::MostVotes | S::ReceivedAVote => Err("choice record"),
         S::HasSticker | S::Sticker(_) | S::UnlockedDoor => Err("sticker or door"),
-        S::Nameless | S::NonBasicLandType => Err("name or land type"),
+        S::Nameless => Ok(ObjectStateFact::Nameless),
+        S::NonBasicLandType => Err("name or land type"),
     }
 }
