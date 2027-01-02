@@ -22,6 +22,9 @@ pub(super) fn evaluated_requests(
     if let Some(requests) = super::stack_copy::evaluated_request(effects, controller) {
         return Some(requests);
     }
+    if let Some(requests) = super::retarget::evaluated_request(effects, controller) {
+        return Some(requests);
+    }
     if let Some(requests) = super::draw_cast::evaluated_requests(effects) {
         return Some(requests);
     }
@@ -404,6 +407,9 @@ pub(super) fn step(
         EvaluationRequest::StackCopy(request) => {
             super::stack_copy::step(view, object, evaluation, cause, &request)
         }
+        EvaluationRequest::Retarget(request) => {
+            super::retarget::step(view, object, evaluation, cause, &request)
+        }
         EvaluationRequest::SimultaneousSacrifice(request) => {
             super::simultaneous_sacrifice::step(view, object, evaluation, cause, request)
         }
@@ -642,6 +648,10 @@ pub(super) fn validate(
             }
             EvaluationRequest::AttackingCopies(request) => {
                 super::attacking_copy::groups(engine, request)?;
+                continue;
+            }
+            EvaluationRequest::Retarget(request) => {
+                super::retarget::validate_instruction(engine, request)?;
                 continue;
             }
             EvaluationRequest::StackCopy(request) => {

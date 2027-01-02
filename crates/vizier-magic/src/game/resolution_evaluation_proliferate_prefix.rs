@@ -60,6 +60,14 @@ pub(super) fn rebuild_stack_copy(
     rebuild_repetition(engine, object, chooser, 1, ActionKind::CopyStackObject)
 }
 
+pub(super) fn rebuild_retarget(
+    engine: &MagicEngine,
+    object: ObjectId,
+    chooser: PlayerId,
+) -> Result<ProgramEvaluation, EngineFault> {
+    rebuild_repetition(engine, object, chooser, 1, ActionKind::RetargetStackObject)
+}
+
 pub(in crate::game) fn rebuild_venture(
     engine: &MagicEngine,
     object: ObjectId,
@@ -246,6 +254,9 @@ fn rebuild_repetition_at_mode(
                 }
                 EvaluationRequest::StackCopy(request)
                     if kind == ActionKind::CopyStackObject && request.controller == chooser => {}
+                EvaluationRequest::Retarget(request)
+                    if kind == ActionKind::RetargetStackObject
+                        && request.deciding_player() == chooser => {}
                 EvaluationRequest::Venture(request)
                     if matches!(
                         kind,
@@ -281,6 +292,7 @@ fn rebuild_repetition_at_mode(
                 | EvaluationRequest::PublicLibraryPiles(_)
                 | EvaluationRequest::CounterDistribution(_)
                 | EvaluationRequest::StackCopy(_)
+                | EvaluationRequest::Retarget(_)
                 | EvaluationRequest::CounterChoice(_)
                 | EvaluationRequest::SimultaneousSacrifice(_)
                 | EvaluationRequest::PlayersObjectSelection(_)

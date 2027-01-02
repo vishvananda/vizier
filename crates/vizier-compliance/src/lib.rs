@@ -459,6 +459,8 @@ mod restraint_packet_tests;
 #[cfg(test)]
 mod restricted_destruction_card_tests;
 #[cfg(test)]
+mod return_the_favor_root_tests;
+#[cfg(test)]
 mod reviewed_card_packet_tests;
 #[cfg(test)]
 mod ritual_of_steel_packet_tests;

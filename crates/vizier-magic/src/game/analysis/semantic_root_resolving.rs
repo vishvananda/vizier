@@ -2,8 +2,8 @@
 //! Stage the public stack-resolution identity as a root fact, not cursor history.
 
 use super::{
-    RootBinder, SemanticEffectBinder, SemanticReferenceGraph, SemanticSetup, SimulationError,
-    setup_error,
+    RootBinder, SemanticEffectBinder, SemanticParticipation, SemanticReferenceGraph, SemanticSetup,
+    SimulationError, setup_error,
 };
 use crate::state::{
     MagicEventKind, ObjectLocation, ObjectReference, PriorityState, RegionPlacement, ZoneKind,
@@ -172,7 +172,14 @@ fn install_live(
             source.is_some() && exile_play::proves_suspended_casts(engine, object, player, &above)
                 || exile_play::proves_offered_casts(engine, object, player, &above)
         });
-        if !graph.pending
+        // A game that ends in a wait keeps the resolving object and its
+        // copies where they were, and no player has a choice left.
+        let playing = graph
+            .players
+            .iter()
+            .filter(|player| matches!(player.participation, SemanticParticipation::Playing))
+            .count();
+        if !(graph.pending || playing < 2)
             || graph.priority != crate::SemanticPriorityState::Unavailable
             || !(casts
                 || crate::game::demonstrate_copy::proves_own_copy(engine, object, &above)

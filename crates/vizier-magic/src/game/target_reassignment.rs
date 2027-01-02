@@ -81,14 +81,14 @@ enum Change {
     One { slots: Vec<Slot>, named: TargetRef },
 }
 
-struct ReassignmentContext {
-    chooser: PlayerId,
+pub(super) struct ReassignmentContext {
+    pub(super) chooser: PlayerId,
     /// The spell that the chooser takes first, and who controls it now.
     taken: Option<(ObjectId, PlayerId)>,
     target: Option<ObjectId>,
     before: StackChoices,
-    groups: Vec<PendingTargetGroup>,
-    base_choices: StackChoices,
+    pub(super) groups: Vec<PendingTargetGroup>,
+    pub(super) base_choices: StackChoices,
     is_ability: bool,
     change: Change,
 }
@@ -257,6 +257,25 @@ fn context(
     }
 }
 
+/// The choice of one change that waits in a sequence of effects.
+pub(super) fn instruction_context(
+    engine: &MagicEngine,
+    request: &crate::state::RetargetInstruction,
+) -> Option<ReassignmentContext> {
+    context_for_request(
+        engine,
+        &Request {
+            controller: request.controller,
+            target: &request.target,
+            chooser: request.chooser,
+            rule: request.rule,
+            named: request.named.as_ref(),
+            player_only_x: false,
+        },
+        false,
+    )
+}
+
 fn context_for_effect(
     engine: &MagicEngine,
     controller: PlayerId,
@@ -411,7 +430,23 @@ fn context_for_request(
 }
 
 impl ReassignmentContext {
-    fn take_control(&self) -> Option<MagicEventKind> {
+    /// The events of the answer, or `None` for a bad answer.
+    pub(super) fn changes(&self, selected: Option<&StackChoices>) -> Option<Vec<MagicEventKind>> {
+        let choices = changed_choices(self, selected)?;
+        let mut events: Vec<_> = self.take_control().into_iter().collect();
+        if let Some(target) = self.target
+            && choices != self.before
+        {
+            events.push(MagicEventKind::StackChoicesChanged {
+                object: target,
+                before: Box::new(self.before.clone()),
+                after: Box::new(choices),
+            });
+        }
+        Some(events)
+    }
+
+    pub(super) fn take_control(&self) -> Option<MagicEventKind> {
         self.taken
             .map(|(object, before)| MagicEventKind::SpellControllerChanged {
                 object,
@@ -693,7 +728,7 @@ fn finish(
     selected: Option<&StackChoices>,
     beside: Vec<ProgramEffect>,
 ) -> MagicOutcome {
-    let Some(choices) = changed_choices(context, selected) else {
+    let Some(mut after) = context.changes(selected) else {
         return faulted(EngineFault::ProgramEvaluation);
     };
     let stack_exit = if context.is_ability {
@@ -707,16 +742,6 @@ fn finish(
             Err(error) => return faulted(error),
         }
     };
-    let mut after: Vec<_> = context.take_control().into_iter().collect();
-    if let Some(target) = context.target
-        && choices != context.before
-    {
-        after.push(MagicEventKind::StackChoicesChanged {
-            object: target,
-            before: Box::new(context.before.clone()),
-            after: Box::new(choices),
-        });
-    }
     if !beside.is_empty() {
         return finish_with_effects(engine, meta, stack_object, after, beside);
     }

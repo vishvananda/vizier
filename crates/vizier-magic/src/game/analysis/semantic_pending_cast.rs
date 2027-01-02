@@ -123,6 +123,7 @@ pub(super) fn pending_targets(
             && aura.is_none()
             && !crate::game::resolution_evaluation::counter_distribution::public(engine, cursor)
             && !crate::game::resolution_evaluation::stack_copy::public(engine, cursor)
+            && !crate::game::resolution_evaluation::retarget::public(engine, cursor)
             && !crate::game::resolution_evaluation::public_discover_cast(engine, cursor)
             && crate::game::resolution_evaluation::draw_cast::instruction(engine).is_none()
             && !crate::game::resolution_evaluation::attacking_copy::public(engine, cursor))

@@ -190,6 +190,20 @@ impl CanonicalEncode for super::EvaluationRequest {
                 }
                 hash.bool(request.permanent_exceptions);
             }
+            Self::Retarget(request) => {
+                hash.bytes(b"resolution-retarget-v1");
+                hash.value(&request.controller);
+                hash.value(&request.target);
+                hash.bool(request.chooser.is_some());
+                if let Some(chooser) = request.chooser {
+                    hash.value(&chooser);
+                }
+                hash.i64(request.rule.operand());
+                hash.bool(request.named.is_some());
+                if let Some(named) = &request.named {
+                    hash.value(named);
+                }
+            }
             Self::CounterChoice(request) => hash_resolution_counter_choice(hash, request),
             Self::SimultaneousSacrifice(request) => {
                 hash.bytes(b"resolution-simultaneous-sacrifice-v1");
