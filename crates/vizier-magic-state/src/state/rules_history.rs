@@ -448,6 +448,32 @@ const FIRST_ACTOR_CODE: u32 = 1 << 30;
 const FIRST_PLAYER_CODE: u32 = 1 << 31;
 
 impl Happening {
+    /// Whether the record stays with the last known information of its object
+    /// after that object leaves (rule 608.2h). Each other record is lost.
+    #[must_use]
+    pub fn outlives_object(self) -> bool {
+        match self {
+            // "Each player this creature attacked this turn" still asks about
+            // an attacker that left. A trigger of damage reads the excess of a
+            // creature that the damage destroyed. A damage source is read on
+            // the same incarnation.
+            Self::AttackedPlayer(_)
+            | Self::ExcessDamaged(_)
+            | Self::TurnedFaceUp
+            | Self::NoncombatDamaged => true,
+            // A permission of a Saga can ask who put a lore counter on it
+            // after the Saga was sacrificed (rule 714.4).
+            Self::CountersPutBy { kind, .. } => kind == crate::counter_kind::LORE_COUNTER,
+            Self::Targeted
+            | Self::Tapped
+            | Self::Milled
+            | Self::RetainedDraw
+            | Self::Discarded
+            | Self::CountersPut(_)
+            | Self::TargetedBy(_) => false,
+        }
+    }
+
     /// The number that hashes and wire messages carry.
     #[must_use]
     pub const fn code(self) -> u32 {
@@ -1090,26 +1116,9 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                     // this exact source incarnation damaged before it left.
                     follow(source);
                 }
-                // "Each player this creature attacked this turn" still asks
-                // about an attacker that left (rule 608.2h).
-                HistoryFactKind::Happened {
-                    object,
-                    // A trigger of the damage reads the excess of a creature
-                    // that the damage destroyed (rule 608.2h).
-                    // A damage source is read on the same incarnation even
-                    // when only its last known information remains.
-                    happening:
-                        Happening::AttackedPlayer(_)
-                        | Happening::ExcessDamaged(_)
-                        | Happening::TurnedFaceUp
-                        | Happening::NoncombatDamaged,
-                } => follow(object),
-                // A permission of a Saga can ask who put a lore counter on it
-                // after the Saga was sacrificed (rules 608.2h and 714.4).
-                HistoryFactKind::Happened {
-                    object,
-                    happening: Happening::CountersPutBy { kind, .. },
-                } if *kind == crate::counter_kind::LORE_COUNTER => follow(object),
+                HistoryFactKind::Happened { object, happening } if happening.outlives_object() => {
+                    follow(object);
+                }
                 HistoryFactKind::FriendlyTargeted { object }
                 | HistoryFactKind::Happened { object, .. } => {
                     if object == old {

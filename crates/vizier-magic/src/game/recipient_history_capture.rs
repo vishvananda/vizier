@@ -1,7 +1,7 @@
 //! Trusted committed-batch capture. Replay only the supplied batch, with no
 //! journal retained in the scratch engine and no presentation export per event.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::control_continuity::acquisition;
 use super::recipient_committed_replay::CommittedReplay;
@@ -46,6 +46,8 @@ impl RecipientHistoryBindings {
         let mut replay = CommittedReplay::new(base, batch)?;
         check_epoch(&staged, replay.engine(), &mut staged_projection)?;
         let mut captured = BTreeSet::new();
+        // The excess of each damage event, read before that event.
+        let mut excess = BTreeMap::new();
         let mut output = Capture {
             batch: HistoryBatch {
                 projection_epoch: projection.epoch(),
@@ -70,19 +72,27 @@ impl RecipientHistoryBindings {
                 MagicEventKind::RulesHistoryChanged { .. }
                     | MagicEventKind::RulesHistoryAppended { .. }
             ) {
-                let source =
-                    super::rules_history_source_event::source_for_marker(&batch.events, index)
-                        .ok_or(HistorySourceError::UnavailableEvidence)?;
+                let engine = replay.engine();
+                let source = super::rules_history_source_event::source_for_marker(
+                    (
+                        &engine.state,
+                        engine.card_pack(),
+                        &engine.characteristic_rules,
+                    ),
+                    &batch.events,
+                    index,
+                )
+                .ok_or(HistorySourceError::UnavailableEvidence)?;
                 // A single-active-flow primitive must have only one marker.
                 // Never apply its draw occurrences twice from duplicate markers.
                 if !captured.insert(source.sequence) {
                     return Err(HistorySourceError::UnavailableEvidence);
                 }
-                let facts = staged.capture_marker(
+                let none = super::turn_history::Excess::new();
+                let facts = staged.capture_with_excess(
                     replay.engine(),
                     &mut staged_projection,
-                    &batch.events,
-                    index,
+                    (&source.kind, excess.get(&source.sequence).unwrap_or(&none)),
                 )?;
                 if output.awaiting_turn.is_some() && begins_turn(&source.kind) {
                     output.begin_turn(facts)?;
@@ -107,6 +117,13 @@ impl RecipientHistoryBindings {
                     return Err(HistorySourceError::UnavailableEvidence);
                 }
                 output.awaiting_turn = Some(Vec::new());
+            }
+            if let MagicEventKind::DamageDealt(damage) = &event.kind
+                && engine.card_pack().watches_excess_damage()
+            {
+                let dealt = super::damage_triggers::excess_before(engine.rules_query(), damage)
+                    .map_err(|_| HistorySourceError::Engine)?;
+                excess.insert(event.sequence, dealt);
             }
             replay.advance(event)?;
             output.append(staged.capture_departures(

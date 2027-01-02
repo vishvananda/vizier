@@ -197,11 +197,6 @@ const fn declares(before: &CombatState, after: &CombatState) -> bool {
         && matches!(after.stage, CombatStage::AttackersDeclared)
 }
 
-/// Whether this change of the combat is an attack declaration.
-pub(super) fn declares_attacks(before: Option<&CombatState>, after: Option<&CombatState>) -> bool {
-    matches!((before, after), (Some(before), Some(after)) if declares(before, after))
-}
-
 /// Each creature that this attack declaration names attacks in this combat
 /// (rule 508.1), also one that attacked in an earlier combat of the turn.
 pub(super) fn declared(

@@ -231,10 +231,18 @@ pub(super) fn observations(
     rules: &crate::state::CharacteristicRules,
     event: &MagicEventKind,
 ) -> Result<BTreeMap<GameInstanceId, Vec<HistoryObservation>>, EngineFault> {
-    // The excess damage of an event is read before the event and is not
-    // here.
+    observations_with_excess(state, pack, rules, (event, &Excess::new()))
+}
+
+/// As `observations`, with the excess damage that was read before the event.
+pub(super) fn observations_with_excess(
+    state: &MagicState,
+    pack: &crate::CardPack,
+    rules: &crate::state::CharacteristicRules,
+    event: (&MagicEventKind, &Excess),
+) -> Result<BTreeMap<GameInstanceId, Vec<HistoryObservation>>, EngineFault> {
     let mut observed = GameObservations::default();
-    observe_into(state, pack, rules, (event, &Excess::new()), &mut observed)?;
+    observe_into(state, pack, rules, event, &mut observed)?;
     Ok(observed.into_btree_map())
 }
 

@@ -221,6 +221,51 @@ pub(super) fn family_digest(facts: &[StreamHistoryFact], family: RulesHistoryFam
     }
     hash.finish()
 }
+
+/// Whether two histories have the same moves, each with the subject that a
+/// view gives it. A view names the subject of a move only while something else
+/// names it, and a spell that became a permanent by that permanent.
+pub(super) fn moves_agree(kept: &[StreamHistoryFact], given: &[StreamHistoryFact]) -> bool {
+    let unnamed = |facts: &[StreamHistoryFact]| {
+        facts
+            .iter()
+            .cloned()
+            .map(|mut fact| {
+                if let HistoryFactKind::Moved { object, .. } = &mut fact.kind {
+                    *object = None;
+                }
+                fact
+            })
+            .collect::<Vec<_>>()
+    };
+    let moved = RulesHistoryFamily::Moved;
+    family_digest(&unnamed(kept), moved) == family_digest(&unnamed(given), moved)
+        && given.iter().all(|fact| {
+            let HistoryFactKind::Moved {
+                object: Some(named),
+                change,
+            } = &fact.kind
+            else {
+                return true;
+            };
+            kept.iter().any(|known| {
+                let HistoryFactKind::Moved {
+                    object: Some(object),
+                    change: other,
+                } = &known.kind
+                else {
+                    return false;
+                };
+                let departed = matches!(object, HistoryReference::Snapshot(_));
+                let became_permanent = change.to == Some(vizier_rules::HistoryZone::Stack);
+                other == change
+                    && (object == named
+                        || departed
+                            && (became_permanent || matches!(named, HistoryReference::Snapshot(_))))
+            })
+        })
+}
+
 fn history_move(hash: &mut CanonicalHasher, value: &HistoryMove) {
     hash.tag(value.from.map_or(0, vizier_rules::HistoryZone::tag));
     hash.tag(value.to.map_or(0, vizier_rules::HistoryZone::tag));

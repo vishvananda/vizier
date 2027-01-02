@@ -325,9 +325,13 @@ impl RulesHistoryFold {
         let mut complete = true;
         for family in RulesHistoryFamily::ALL {
             if kept.coverage[family.index()] == HistoryCoverage::Complete {
-                if hash::family_digest(&kept.summary.facts.to_vec(), family)
-                    != hash::family_digest(facts, family)
-                {
+                let evidence = kept.summary.facts.to_vec();
+                let agrees = if family == RulesHistoryFamily::Moved {
+                    hash::moves_agree(&evidence, facts)
+                } else {
+                    hash::family_digest(&evidence, family) == hash::family_digest(facts, family)
+                };
+                if !agrees {
                     return Err(HistoryError::SummaryMismatch(family));
                 }
             } else {

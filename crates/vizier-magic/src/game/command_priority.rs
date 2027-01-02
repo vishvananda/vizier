@@ -1069,6 +1069,19 @@ impl MagicEngine {
             MagicEventKind::ZoneChanged(batch),
             &mut combined_change,
             |journal, _seq, staged_kind, cause, parent, combined_change, sink| {
+                if self.pack.tracks_control_acquisition()
+                    && let MagicEventKind::ZoneChanged(batch) = staged_kind
+                {
+                    stage_settled_control_acquisition(
+                        journal,
+                        game,
+                        batch,
+                        cause,
+                        parent,
+                        combined_change,
+                        sink,
+                    )?;
+                }
                 sink.apply_turn_history(
                     journal,
                     &self.pack,
@@ -2351,6 +2364,29 @@ mod tests {
 
     #[test]
     fn settled_land_phase_draw_and_turn_advance_match_checked() {
+        let plain = CardPack::from_json_lines(include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../fixtures/cards/vertical-slice.jsonl"
+        )))
+        .expect("pack");
+        // A pack whose cards ask who gained control of a permanent this turn.
+        let mut catalog = plain.catalog().clone();
+        catalog
+            .programs
+            .push(vizier_content_magic::source_control_damage_program(2));
+        let tracking = CardPack::from_compiled_catalog(
+            catalog,
+            plain.ruleset().clone(),
+            plain.canonical_hash(),
+        )
+        .expect("tracking pack");
+        assert!(tracking.tracks_control_acquisition());
+        for pack in [plain, tracking] {
+            settled_turn_matches_checked(pack);
+        }
+    }
+
+    fn settled_turn_matches_checked(pack: CardPack) {
         fn step(
             engine: &mut MagicEngine,
             checked: &mut MagicEngine,
@@ -2388,11 +2424,6 @@ mod tests {
             );
         }
 
-        let pack = CardPack::from_json_lines(include_str!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../fixtures/cards/vertical-slice.jsonl"
-        )))
-        .expect("pack");
         let mountain = pack.id_for_name("Mountain").expect("Mountain");
         let forest = pack.id_for_name("Forest").expect("Forest");
         let mut engine = MagicEngine::new_puzzle(

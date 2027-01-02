@@ -85,6 +85,54 @@ fn next_turn() -> HistoryRecord {
 }
 
 #[test]
+fn what_happened_to_an_object_that_left_is_kept_or_dropped_as_a_valid_fact() {
+    use crate::state::Happening;
+    let lore = crate::game::saga::LORE_COUNTER;
+    for (happening, kept_after) in [
+        (Happening::Targeted, false),
+        (Happening::Tapped, false),
+        (Happening::CountersPut(lore), false),
+        (Happening::TargetedBy(PlayerId(2)), false),
+        (Happening::TurnedFaceUp, true),
+        (Happening::NoncombatDamaged, true),
+        (Happening::AttackedPlayer(PlayerId(2)), true),
+        (Happening::ExcessDamaged(1), true),
+        (
+            Happening::CountersPutBy {
+                player: PlayerId(1),
+                kind: lore,
+            },
+            true,
+        ),
+    ] {
+        let mut kept = fold(HistoryStart::Game);
+        apply(
+            &mut kept,
+            vec![
+                event(HistoryObservationKind::Happened {
+                    object: HistoryReference::Present(20),
+                    happening,
+                }),
+                event(HistoryObservationKind::Departed {
+                    old: HistoryReference::Present(20),
+                    snapshot: HistoryReference::Snapshot(HistorySnapshotHandle(120)),
+                }),
+            ],
+        );
+        let given = RulesHistoryFamily::ALL
+            .into_iter()
+            .flat_map(|family| facts(&kept, family))
+            .collect::<Vec<_>>();
+        assert_eq!(given.len(), usize::from(kept_after), "{happening:?}");
+        assert_eq!(
+            kept.reconcile(kept.position(), HistoryFlowHandle(1), &given),
+            Ok(HistoryReconciliation::Complete),
+            "{happening:?}"
+        );
+    }
+}
+
+#[test]
 fn complete_primitive_history_matches_shared_reducer_without_summaries() {
     let records = vec![
         damage(),
