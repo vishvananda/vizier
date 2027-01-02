@@ -232,3 +232,13 @@ fn one_target_for_each_opponent_is_assimilated_in_one_move() {
     let text = "For each opponent, assimilate up to one target creature card from that player's graveyard that was put there from the battlefield this turn. (Put it onto the battlefield under your control with a +1/+1 counter. It's a Borg artifact creature and loses all other creature types.)";
     compiled("Instant", text).expect("assimilate");
 }
+
+#[test]
+fn the_cast_spell_and_the_cards_exiled_after_it_move_as_one_set() {
+    let storm = "Whenever a player casts a spell from their hand, that player exiles it, then exiles cards from the top of their library until they exile a card that shares a card type with it. That player may cast that card without paying its mana cost. Then they put all cards exiled with this enchantment on the bottom of their library in a random order.";
+    compiled("Enchantment", storm).expect("the record holds the moved spell");
+    // The target of a spell is not the spell of the event: what "counter it"
+    // took from the stack has no record that names that origin.
+    let other = "Counter target spell. Then put all cards exiled from the stack this way on the bottom of their owner's library.";
+    assert!(compiled("Instant", other).is_none());
+}

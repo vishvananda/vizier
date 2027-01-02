@@ -816,6 +816,8 @@ pub struct Scope {
     /// The parameter that holds the spell or ability that chose the target
     /// of the triggering event.
     pub(super) targeting_stack: Option<Register>,
+    /// The instructions that move the cast spell of the event.
+    pub(super) stack_movers: BTreeSet<u32>,
     /// The parameter that holds the cast spell which a copy names.
     pub(super) observed_stack_object: Option<Register>,
     /// The triggering event is the source entering the battlefield.
