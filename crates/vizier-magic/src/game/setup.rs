@@ -491,21 +491,21 @@ impl MagicEngine {
             MatchHeader::playtest(
                 match_id,
                 pack.ruleset().hash(),
-                pack.canonical_hash(),
+                pack.pinned_hash(),
                 rng.algorithm(),
             )
         } else if topology.enabled_shared_zones.contains(&ZoneKind::Ante) {
             MatchHeader::ante(
                 match_id,
                 pack.ruleset().hash(),
-                pack.canonical_hash(),
+                pack.pinned_hash(),
                 rng.algorithm(),
             )
         } else {
             MatchHeader::standard(
                 match_id,
                 pack.ruleset().hash(),
-                pack.canonical_hash(),
+                pack.pinned_hash(),
                 rng.algorithm(),
             )
         };

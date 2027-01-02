@@ -124,7 +124,7 @@ impl PositionDraft {
             }
         }
         engine.state.header.match_id = match_id;
-        engine.state.header.cardpack_hash = pack.canonical_hash();
+        engine.state.header.cardpack_hash = pack.pinned_hash();
         engine.state.header.ruleset_hash = pack.ruleset().hash();
         engine.state.rng = engine.state.rng.for_match_fork(match_id);
         rebase(&mut engine);

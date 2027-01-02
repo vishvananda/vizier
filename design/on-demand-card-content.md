@@ -2,7 +2,7 @@
 
 Status: active
 
-Updated: 2026-10-22
+Updated: 2027-01-02
 
 ## Implementation progress, October 22
 
@@ -132,7 +132,39 @@ a directory wherever they accept a pack. In Python,
 the small packs stay single artifacts. `PreparedMtgCompiler` takes one whole
 artifact, so it cannot take a release above the artifact limits.
 
-The stage-1 JSON delivery work and stage-3 host/client switch remain separate.
+### The content of one match in one file
+
+A host without a file system cannot read the release directory. It gives the
+engine one byte string, the match content file, and `CardPack::from_content`
+takes that file or a whole artifact. `content_parts::match_file(release, cards)`
+writes it from Oracle IDs in any order.
+
+The file starts with the magic `VZMATCH1`. Every number in it is a
+little-endian `u32`, and a section is a length and its bytes:
+
+1. the descriptor section and the core section. These bytes are the same for
+   every match of a release, so a host keeps them once;
+2. a count of index shards, and for each its prefix byte and its section;
+3. a count of fragments, and for each its Oracle ID and its section.
+
+A host can therefore assemble the file without an engine. It writes the shared
+head, the needed shards in prefix order, and the fragments in Oracle ID order.
+The loader makes the same checks as for the directory, and refuses another
+order, a repeated card and trailing bytes.
+
+### The public and the private identity of a match
+
+- `CardPack::canonical_hash` is the release root. It is the same for every
+  match of the release. Players, bots, decks and create requests use it.
+- `CardPack::pinned_hash` is the hash of the closure. Only the state header
+  holds it, and no player view may show it: a player who knows it can test a
+  guess at the other deck.
+
+Definition, face, ability, name and token IDs are release-wide. They are equal
+in every match, so an ID that a player sees means the same card to them.
+
+The stage-1 JSON delivery work remains separate, and a host owns its switch to
+match content.
 No deployment or stored-game migration is part of these native changes. Do not
 relink IDs per match or decode the whole pack and prune it: pruning cannot
 recover the WASM linear-memory peak. Existing saved-game runtime tuples remain

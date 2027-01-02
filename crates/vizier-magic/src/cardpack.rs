@@ -982,9 +982,11 @@ impl CardPack {
     /// Admits the release core and the declared cards of one match.
     ///
     /// The rows keep their release-wide IDs, so the tables have gaps. The
-    /// identity of the pack is the closure hash, which commits to the release
-    /// root and the declared definitions. The flags are those of the whole
-    /// release, so a game keeps the same facts as with the whole pack.
+    /// identity of the pack is the release root: a player view carries it, and
+    /// it must not tell one player which cards the other declared. The private
+    /// state pins the closure hash as well (see [`Self::pinned_hash`]). The
+    /// flags are those of the whole release, so a game keeps the same facts as
+    /// with the whole pack.
     ///
     /// # Errors
     /// Refuses permanent types and program invocations the engine cannot serve.
@@ -996,7 +998,7 @@ impl CardPack {
         #[cfg(any(test, feature = "runtime-profiling"))]
         crate::state::profile::record_programs_verified_at_load(catalog.programs.len());
         crate::game::verify_resolution_invocations(&catalog)?;
-        let mut pack = Self::with_verified_programs(catalog, ruleset, closure.0, reports, flags);
+        let mut pack = Self::with_verified_programs(catalog, ruleset, release.0, reports, flags);
         Arc::get_mut(&mut pack.0)
             .expect("newly constructed pack is uniquely owned")
             .match_content = Some((release, closure));
@@ -1289,10 +1291,20 @@ impl CardPack {
         ))
     }
 
+    /// The identity of the content that definition IDs refer to. It is public:
+    /// two packs with the cards of different matches of one release share it.
     #[must_use]
     #[inline]
     pub fn canonical_hash(&self) -> Hash256 {
         self.canonical_hash
+    }
+
+    /// The identity that the private state of a match pins. It also commits to
+    /// the cards that the match declared, so only a host may see it.
+    #[must_use]
+    pub fn pinned_hash(&self) -> Hash256 {
+        self.match_content
+            .map_or(self.canonical_hash, |(_, closure)| closure.0)
     }
 
     #[must_use]
