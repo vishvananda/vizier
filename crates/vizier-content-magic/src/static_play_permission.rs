@@ -250,6 +250,7 @@ fn is_arrival_test(predicate: &ObjectPredicate) -> bool {
             ObjectStateFact::PutIntoGraveyardThisTurn
                 | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
                 | ObjectStateFact::PutIntoGraveyardFromLibraryThisTurn
+                | ObjectStateFact::MilledThisTurn
         )
     )
 }

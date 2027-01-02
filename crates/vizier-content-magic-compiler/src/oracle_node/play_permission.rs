@@ -55,6 +55,41 @@ pub(super) enum ScopeKind {
 }
 
 /// Lower a permission, preserving who may use it.
+/// "During each of your turns, you may play ...": a permission that applies
+/// while its controller is the active player is the permission whose terms
+/// state those turns (rule 611.3a).
+pub(in crate::oracle_node) fn during_own_turn(
+    condition: &ir::Condition,
+    then: &[ir::Ability],
+    otherwise: &[ir::Ability],
+) -> Option<ir::Ability> {
+    if !matches!(
+        condition,
+        ir::Condition::PlayerIsActive(ir::PlayerRef::AbilityController)
+    ) || !otherwise.is_empty()
+    {
+        return None;
+    }
+    let [stated] = then else { return None };
+    let mut stated = stated.clone();
+    let ir::Ability::Static { changes, .. } = &mut stated else {
+        return None;
+    };
+    for change in changes.iter_mut() {
+        let ir::Change::PlayerRule(ir::PlayerRule::PlayPermission {
+            terms: Some(terms), ..
+        }) = change
+        else {
+            return None;
+        };
+        if terms.during.is_some() {
+            return None;
+        }
+        terms.during = Some(ir::PlayerSet::One(ir::PlayerRef::AbilityController));
+    }
+    Some(stated)
+}
+
 pub(super) fn lower(
     lowering: &mut Lowering,
     rule: &ir::PlayerRule,
