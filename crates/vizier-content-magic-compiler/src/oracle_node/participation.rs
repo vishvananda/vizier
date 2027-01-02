@@ -20,7 +20,11 @@ use super::{players, receipt};
 
 /// Who reached an instruction of a player loop, by result number.
 #[derive(Debug, Default)]
-pub(super) struct Receipts(BTreeMap<u32, Participants>);
+pub(super) struct Receipts {
+    done: BTreeMap<u32, Participants>,
+    /// The gathered players of each offer that ended with their own shuffle.
+    shuffled: Vec<u16>,
+}
 
 #[derive(Debug, Clone, Copy)]
 enum Participants {
@@ -43,124 +47,33 @@ impl Receipts {
 
     /// The players under `set` are those who did the instruction `result`.
     pub(super) fn gathered(&mut self, result: u32, set: u16) {
-        self.0.insert(result, Participants::Gathered(set));
+        self.done.insert(result, Participants::Gathered(set));
+    }
+
+    /// The players under `set` are those who accepted an offer whose last
+    /// instruction shuffles the library of the visited player.
+    pub(super) fn shuffled(&mut self, last: &ir::Instruction, visited: u32, set: u16) {
+        if let ir::Instruction::Effect {
+            operation:
+                ir::Operation::Shuffle {
+                    players: ir::PlayerSet::One(ir::PlayerRef::Bound(shuffler)),
+                    ..
+                },
+            ..
+        } = last
+            && shuffler.0 == visited
+        {
+            self.shuffled.push(set);
+        }
     }
 
     fn record(&mut self, instruction: &ir::Instruction, participants: Participants) {
         if let ir::Instruction::Effect { result, .. } = instruction
             && result.0 != u32::MAX
         {
-            self.0.insert(result.0, participants);
+            self.done.insert(result.0, participants);
         }
     }
-}
-
-/// The result that the shuffle of each player's offer takes here. The words
-/// give it none.
-const SHUFFLE_RECORD: u32 = u32::MAX - 100;
-
-/// "Each player may shuffle ... Each player who does draws": the players who
-/// shuffled are those who accepted the offer that holds the shuffle, so the
-/// test is "who did" of that instruction (rule 608.2c). `None` is another
-/// program.
-pub(super) fn shuffled_record(program: &ir::Program) -> Option<ir::Program> {
-    let [
-        ir::Instruction::ForEachPlayer {
-            players: ir::PlayerSet::All,
-            binding: visited,
-            starting_with: None,
-            in_chosen_direction: false,
-            body,
-        },
-        ir::Instruction::Effect {
-            operation:
-                ir::Operation::Draw {
-                    players:
-                        ir::PlayerSet::Matching {
-                            binding: tested,
-                            condition,
-                        },
-                    amount,
-                },
-            result: drawn,
-        },
-        rest @ ..,
-    ] = program.instructions.as_slice()
-    else {
-        return None;
-    };
-    let ir::Condition::PlayerState {
-        player: ir::PlayerRef::Bound(subject),
-        state: ir::PlayerState::ShuffledThisWay,
-    } = condition.as_ref()
-    else {
-        return None;
-    };
-    let offer = offered_shuffle(body, visited.0)?;
-    if subject.0 != tested.0 {
-        return None;
-    }
-    let mut steps = offer.clone();
-    let ir::Instruction::Optional { body: offered, .. } = &mut steps else {
-        return None;
-    };
-    let Some(ir::Instruction::Effect { result, .. }) = offered.instructions.last_mut() else {
-        return None;
-    };
-    result.0 = SHUFFLE_RECORD;
-    let mut record = body.clone();
-    record.instructions = vec![steps];
-    let test = ir::Condition::PlayerTook {
-        player: ir::PlayerRef::Bound(subject.clone()),
-        result: ir::ResultId(SHUFFLE_RECORD),
-    };
-    let mut flat = program.clone();
-    flat.instructions = vec![
-        ir::Instruction::ForEachPlayer {
-            players: ir::PlayerSet::All,
-            binding: visited.clone(),
-            starting_with: None,
-            in_chosen_direction: false,
-            body: record,
-        },
-        ir::Instruction::Effect {
-            operation: ir::Operation::Draw {
-                players: ir::PlayerSet::Matching {
-                    binding: tested.clone(),
-                    condition: Box::new(test),
-                },
-                amount: amount.clone(),
-            },
-            result: drawn.clone(),
-        },
-    ];
-    flat.instructions.extend_from_slice(rest);
-    Some(flat)
-}
-
-/// The sole offer of a visit, which ends with a shuffle by the visited player.
-fn offered_shuffle(body: &ir::Program, visited: u32) -> Option<&ir::Instruction> {
-    let [
-        offer @ ir::Instruction::Optional {
-            decider: ir::PlayerRef::Bound(decider),
-            body: offered,
-        },
-    ] = body.instructions.as_slice()
-    else {
-        return None;
-    };
-    let Some(ir::Instruction::Effect {
-        operation:
-            ir::Operation::Shuffle {
-                players: ir::PlayerSet::One(ir::PlayerRef::Bound(shuffler)),
-                ..
-            },
-        ..
-    }) = offered.instructions.last()
-    else {
-        return None;
-    };
-    (decider.0 == visited && shuffler.0 == visited).then_some(offer)
 }
 
 /// The player and the instruction of a test that the player did it: "who did",
@@ -203,14 +116,34 @@ pub(super) fn condition(
     scope: &mut Scope,
     condition: &ir::Condition,
 ) -> Option<Lowered<Register>> {
-    let (player, result) = who_did(condition)?;
-    let participants = *scope.participation.0.get(&result)?;
+    // "Each player who shuffled this way" names the one earlier offer that
+    // ends with a shuffle (rule 608.2c). With two, the words name neither.
+    let shuffled = if let ir::Condition::PlayerState {
+        player,
+        state: ir::PlayerState::ShuffledThisWay,
+    } = condition
+    {
+        let [set] = scope.participation.shuffled[..] else {
+            return None;
+        };
+        Some((player, None, Participants::Gathered(set)))
+    } else {
+        None
+    };
+    let (player, result, participants) = match shuffled {
+        Some(read) => read,
+        None => {
+            let (player, result) = who_did(condition)?;
+            let participants = *scope.participation.done.get(&result)?;
+            (player, Some(result), participants)
+        }
+    };
     // A gathered player set can answer who could act, but cannot identify
     // the permanent that player actually sacrificed. Let the receipt owner
     // count and bind the same pre-move objects for this guard (rule 608.2h).
     if scope
         .sacrifice_share
-        .is_some_and(|share| share.result == result && share.members.is_none())
+        .is_some_and(|share| result == Some(share.result) && share.members.is_none())
     {
         return None;
     }
