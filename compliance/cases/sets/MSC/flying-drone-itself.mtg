@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MSC.flying-drone-itself";
+case = "The Drone is not another creature, so the cost stays, and its controller cannot pay it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Flying Drone"];
+covers = ["608.2i", "602.2b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "541f7525-a9a4-493d-b724-354ae6d37de5" as $drone { owner = A; zone = hand; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $fervor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $crow { owner = A; zone = hand; }
+  mana A = { blue: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib3 { owner = B; } }
+}
+
+actions {
+  A cast $drone;
+  A activate $drone ability printed 2;
+}

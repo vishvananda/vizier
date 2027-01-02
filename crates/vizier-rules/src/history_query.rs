@@ -8,7 +8,9 @@
 //! then selects among them. It also records each damage dealt, whose amount
 //! one object's read sums, and for each one what its source was.
 
-use crate::{ObjectNumber, ObjectPredicate, ObjectStateFact};
+use crate::{
+    ObjectNumber, ObjectPredicate, ObjectQuality, ObjectStateFact, SharedQuality, SharedWith,
+};
 
 /// A zone as a rules history fact names it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -185,8 +187,11 @@ pub struct HistoryMoveQuery {
 
 impl HistoryMoveQuery {
     /// Whether the records that the query reads can answer `predicate`. A move
-    /// to the stack is a cast, whose record also keeps the spell's keywords and
-    /// whether it was kicked or cast face down (rules 601.2i and 608.2i).
+    /// to the stack is a cast, whose record also keeps the spell's keywords,
+    /// its names and whether it was kicked or cast face down (rules 601.2i and
+    /// 608.2i). The record of a permanent that arrived or left keeps its
+    /// keywords, and the one of a departure also whether it was modified
+    /// (rules 603.10a and 700.9).
     #[must_use]
     pub fn answers(self, predicate: &ObjectPredicate) -> bool {
         let cast = matches!(
@@ -205,7 +210,20 @@ impl HistoryMoveQuery {
                 ..
             }
         );
-        recorded(predicate, cast, entry, cast || self.leaves_battlefield())
+        let kept = if cast {
+            Kept::Cast
+        } else if self.leaves_battlefield() {
+            Kept::Departure
+        } else if matches!(self.event, HistoryEvent::Sacrifice) {
+            Kept::Sacrifice
+        } else if entry {
+            Kept::Arrival
+        } else if matches!(self.event, HistoryEvent::Creation) {
+            Kept::Creation
+        } else {
+            Kept::Common
+        };
+        recorded(predicate, kept)
     }
 
     /// A departure from the battlefield, which reads the permanent as it last
@@ -420,23 +438,47 @@ impl HistoryMoveQuery {
     }
 }
 
+/// Whether a predicate asks for a trait of a permanent that only some
+/// releases keep with its moves: a keyword, or that it was modified.
+#[must_use]
+pub fn reads_moved_traits(predicate: &ObjectPredicate) -> bool {
+    matches!(
+        predicate,
+        ObjectPredicate::Keyword(_) | ObjectPredicate::Modified
+    ) || predicate.children().iter().any(reads_moved_traits)
+}
+
+/// What the records of one event keep.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Kept {
+    /// Only the characteristics that every record has.
+    Common,
+    /// Also the keywords, the names and some states of the spell.
+    Cast,
+    /// Also the keywords of the permanent, and whether it was face down.
+    Arrival,
+    /// Also the keywords of the new token.
+    Creation,
+    /// Also the keywords of the permanent, and whether it was modified.
+    Sacrifice,
+    /// Also the names of the permanent, beside what a sacrifice keeps.
+    Departure,
+}
+
 /// Whether the record of every move can answer every atom of `predicate`. A
 /// move keeps no keyword, counter, combat state, tapped state, other state or
 /// name. The record of a cast keeps the names of the spell (rule 201.2a).
 #[must_use]
 pub fn history_predicate(predicate: &ObjectPredicate) -> bool {
-    recorded(predicate, false, false, false)
+    recorded(predicate, Kept::Common)
 }
 
-/// `named` says that the record keeps the names of its object.
-fn recorded(predicate: &ObjectPredicate, cast: bool, entry: bool, named: bool) -> bool {
+fn recorded(predicate: &ObjectPredicate, kept: Kept) -> bool {
     match predicate {
         ObjectPredicate::All(members) | ObjectPredicate::Any(members) => {
-            members
-                .iter()
-                .all(|member| recorded(member, cast, entry, named))
+            members.iter().all(|member| recorded(member, kept))
         }
-        ObjectPredicate::Not(member) => recorded(member, cast, entry, named),
+        ObjectPredicate::Not(member) => recorded(member, kept),
         ObjectPredicate::CardTypes(_)
         | ObjectPredicate::Supertype(_)
         | ObjectPredicate::Subtype(_)
@@ -462,14 +504,20 @@ fn recorded(predicate: &ObjectPredicate, cast: bool, entry: bool, named: bool) -
             | ObjectNumber::CastPositionThisTurn
             | ObjectNumber::ControllerGraveyardCardCount => false,
         },
-        ObjectPredicate::Keyword(_) => cast,
-        ObjectPredicate::CardName(_) => named,
+        ObjectPredicate::Keyword(_) => kept != Kept::Common,
+        ObjectPredicate::CardName(_) => matches!(kept, Kept::Cast | Kept::Departure),
+        ObjectPredicate::Shares {
+            quality: SharedQuality::Of(ObjectQuality::Name),
+            with: SharedWith::Object | SharedWith::AnyOf,
+            ..
+        } => kept == Kept::Cast,
         ObjectPredicate::State(fact) => {
-            cast && matches!(fact, ObjectStateFact::Kicked | ObjectStateFact::FaceDown)
-                || entry && matches!(fact, ObjectStateFact::FaceDown)
+            kept == Kept::Cast
+                && matches!(fact, ObjectStateFact::Kicked | ObjectStateFact::FaceDown)
+                || kept == Kept::Arrival && matches!(fact, ObjectStateFact::FaceDown)
         }
-        ObjectPredicate::Modified
-        | ObjectPredicate::HasCounter
+        ObjectPredicate::Modified => matches!(kept, Kept::Departure | Kept::Sacrifice),
+        ObjectPredicate::HasCounter
         | ObjectPredicate::CounterCount { .. }
         | ObjectPredicate::Tapped
         | ObjectPredicate::Attacking

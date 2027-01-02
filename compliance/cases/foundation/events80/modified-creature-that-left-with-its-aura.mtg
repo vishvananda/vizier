@@ -1,0 +1,46 @@
+compliance = 5;
+id = "foundation.events80.modified-creature-that-left-with-its-aura";
+case = "Three players: the record keeps that the creature was modified although its Aura left too, and its controller sees it at the end step of another player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:events80-modified_creature_that_left_with_its_aura"];
+covers = ["700.9", "603.4", "608.2h"];
+
+state {
+  player C { life = 20; }
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "6c948f71-5c86-450c-8828-df4d8deaf1dd" as $class { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = B; zone = hand; }
+  card oracle "b81f041d-98db-4408-9472-c483e4a502bc" as $terror { owner = C; zone = hand; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bl0 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bl1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bl2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bl3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bl4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bl5 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $cl0 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $cl1 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib3 { owner = B; } }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib0 { owner = C; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib1 { owner = C; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib2 { owner = C; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib3 { owner = C; } }
+}
+
+actions {
+  B activate $class ability printed 2;
+  B activate $class ability printed 4;
+  B cast $aura targeting $bear;
+  B pass priority;
+  C cast $terror targeting $bear;
+  checkpoint;
+  B attack [] at C;
+  B pass priority; C pass priority; A pass priority;
+  B pass priority; C pass priority; A pass priority;
+  checkpoint;
+  B pass priority; C pass priority; A pass priority;
+}

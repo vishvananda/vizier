@@ -1,13 +1,12 @@
 //! Leaf operations shared by draining and resumable evaluation.
 
 use super::{
-    CoreActionEffect, EvaluationError, EvaluationState, ObjectReference, Operation, PredicateInput,
-    ProgramEffect, RegisterFile, Ruleset, RuntimeQueries, RuntimeValue, TargetRef, ability_value,
-    action, constant, evaluate_capture, evaluate_integer_operation, evaluate_native,
-    evaluate_proposal, evaluate_query, evaluate_resolve_region, evaluate_result_proposal,
-    evaluate_select, evaluate_select_matching, has_invalid_register, int_value, is_runtime_query,
-    object_set_value, object_value, payment, player_value, require, subtype_value,
-    target_reference,
+    CoreActionEffect, EvaluationError, EvaluationState, ObjectReference, Operation, ProgramEffect,
+    RegisterFile, Ruleset, RuntimeQueries, RuntimeValue, TargetRef, ability_value, action,
+    constant, evaluate_capture, evaluate_integer_operation, evaluate_native, evaluate_proposal,
+    evaluate_query, evaluate_resolve_region, evaluate_result_proposal, evaluate_select,
+    evaluate_select_matching, has_invalid_register, int_value, is_runtime_query, object_set_value,
+    object_value, payment, player_value, require, subtype_value, target_reference,
 };
 use crate::payloads::{SpellChangeRequested as Requested, SpellChangeSubject as Subject};
 use vizier_rules::{GrantCost, NextSpell, PlayPermissionCards, Register, SpellChange, ValueType};
@@ -181,7 +180,7 @@ pub(super) fn evaluate_operation(
             } else {
                 let values = inputs
                     .iter()
-                    .map(|register| predicate_input(registers, *register))
+                    .map(|register| super::predicate::input(registers, *register))
                     .collect::<Result<Vec<_>, _>>()?;
                 let count = queries
                     .moves_this_turn(
@@ -430,7 +429,7 @@ fn evaluate_entering_selection(
     }
     let values = inputs
         .iter()
-        .map(|register| predicate_input(registers, *register))
+        .map(|register| super::predicate::input(registers, *register))
         .collect::<Result<Vec<_>, _>>()?;
     let selected = queries
         .entering_matches(
@@ -472,7 +471,7 @@ fn evaluate_outside_choice(
     let player = player_value(registers, player.index)?;
     let values = inputs
         .iter()
-        .map(|register| predicate_input(registers, *register))
+        .map(|register| super::predicate::input(registers, *register))
         .collect::<Result<Vec<_>, _>>()?;
     let exiled = match also {
         Some(set) if !state.invalid_registers.contains(&set.index) => {
@@ -504,30 +503,6 @@ fn evaluate_outside_choice(
         }),
     ));
     Ok(())
-}
-
-/// The value of one input of a counted move's predicate, by its declared type.
-fn predicate_input(
-    registers: &RegisterFile,
-    register: vizier_rules::Register,
-) -> Result<PredicateInput<'_>, EvaluationError> {
-    if register.value_type == ValueType::Object {
-        return object_value(registers, register.index).map(PredicateInput::Object);
-    }
-    if register.value_type == ValueType::Player {
-        return player_value(registers, register.index).map(PredicateInput::Player);
-    }
-    let value = require(registers, register.index, ValueType::Subtype)?;
-    if let RuntimeValue::Subtype(name) = value {
-        return Ok(PredicateInput::SubtypeName(name));
-    }
-    if let RuntimeValue::CreatureTypes(ids) = value {
-        return Ok(PredicateInput::Subtypes(ids));
-    }
-    if let RuntimeValue::CreatureType(id) = value {
-        return Ok(PredicateInput::Subtype(*id));
-    }
-    Err(EvaluationError::MissingPredicateQuery)
 }
 
 /// The grant of a play permission. The operands are the predicate's words,

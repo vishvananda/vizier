@@ -299,7 +299,7 @@ pub fn select(
 }
 
 /// The value of one input register, by its declared type.
-fn input(
+pub(super) fn input(
     registers: &RegisterFile,
     register: Register,
 ) -> Result<PredicateInput<'_>, EvaluationError> {

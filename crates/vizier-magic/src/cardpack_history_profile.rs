@@ -110,6 +110,12 @@ impl CardPack {
         self.flags.tracks_departed_names()
     }
 
+    /// Whether a count of moves asks for the keywords of the permanents, or
+    /// whether they were modified.
+    pub(crate) fn keeps_moved_traits(&self) -> bool {
+        self.flags.keeps_moved_traits()
+    }
+
     /// Whether a program reads the payment of a permanent's spell.
     pub(crate) fn tracks_casting_mana(&self) -> bool {
         self.flags.tracks_casting_mana()

@@ -28,6 +28,7 @@ pub(super) fn encode_history_move(value: &HistoryMove) -> wire::HistoryMove {
         kicked: value.kicked,
         treasure_mana: value.treasure_mana,
         face_down: value.face_down,
+        modified: value.modified,
         keywords: value.keywords.iter().map(|id| id.index()).collect(),
         cast_names: value
             .cast_names
@@ -108,6 +109,7 @@ pub(super) fn decode_history_move(
         kicked: value.kicked,
         treasure_mana: value.treasure_mana,
         face_down: value.face_down,
+        modified: value.modified,
         keywords: value
             .keywords
             .into_iter()

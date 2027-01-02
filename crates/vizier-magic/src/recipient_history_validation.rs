@@ -577,6 +577,7 @@ mod cast_name_tests {
             kicked: false,
             treasure_mana: false,
             face_down: false,
+            modified: false,
             keywords: smallvec::SmallVec::new(),
             cast_names: [None, None],
             controller: Some(PlayerId(1)),

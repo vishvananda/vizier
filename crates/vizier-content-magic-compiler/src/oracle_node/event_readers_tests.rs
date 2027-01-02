@@ -17,7 +17,7 @@ fn compile(type_line: &str, text: &str) -> Result<crate::CompiledCard, String> {
 }
 
 /// The card and its catalog, which the validation takes.
-fn catalogued(
+pub(super) fn catalogued(
     type_line: &str,
     text: &str,
 ) -> (crate::CompiledCard, vizier_content_magic::DefinitionCatalog) {
@@ -29,16 +29,16 @@ fn catalogued(
     (card, catalog)
 }
 
-fn admitted(type_line: &str, text: &str) -> crate::CompiledCard {
+pub(super) fn admitted(type_line: &str, text: &str) -> crate::CompiledCard {
     catalogued(type_line, text).0
 }
 
-fn refused(text: &str, gap: &str) {
+pub(super) fn refused(text: &str, gap: &str) {
     let error = compile("Enchantment", text).expect_err(text);
     assert!(error.contains(gap), "{text}: {error}");
 }
 
-fn triggers(card: &crate::CompiledCard) -> Vec<&crate::TriggerSpec> {
+pub(super) fn triggers(card: &crate::CompiledCard) -> Vec<&crate::TriggerSpec> {
     card.abilities
         .iter()
         .filter_map(|ability| ability.spec.trigger.as_ref())

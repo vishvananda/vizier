@@ -101,7 +101,7 @@ mod hideaway_contract;
 mod history_query;
 pub use history_query::{
     DamageSourceRole, DamagedRole, HistoryEvent, HistoryMoveQuery, HistoryReduction, HistoryZone,
-    history_predicate,
+    history_predicate, reads_moved_traits,
 };
 mod job_select_action_contract;
 pub mod library_pile_action;

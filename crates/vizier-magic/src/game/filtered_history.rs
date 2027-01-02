@@ -17,11 +17,12 @@ use vizier_content_magic::{
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{
     DamageSourceRole, DamagedRole, HistoryEvent, HistoryMoveQuery, HistoryReduction, HistoryZone,
-    ObjectNumber, ObjectPredicate, ObjectStateFact, PairAct, PairRole, RegionKind,
+    ObjectNumber, ObjectPredicate, ObjectQuality, ObjectStateFact, PairAct, PairRole, RegionKind,
+    SharedQuality,
 };
 
 use super::EngineFault;
-use super::evaluator::{PredicateInput, RuntimeQueries, predicate_holds};
+use super::evaluator::{PredicateInput, QualityValue, RuntimeQueries, predicate_holds};
 use super::query::RulesQuery;
 use crate::state::{
     CharacteristicRules, DamageEvent, DamageRecipient, GameInstanceId, GameInt, Happening,
@@ -198,6 +199,7 @@ fn zone_changes(
                 cast_facts(query, &successor.object, &mut change)?;
             } else if to == HistoryZone::Battlefield {
                 change.face_down = face_down(&successor.object);
+                moved_traits(query, &object, &mut change)?;
             }
             change.from = from;
             change.to = Some(to);
@@ -255,6 +257,8 @@ fn departed(
         );
     if from == Some(HistoryZone::Graveyard) {
         change.controller = None;
+    } else {
+        moved_traits(query, &object, &mut change)?;
     }
     push(query, game, object, change, facts);
     Ok(())
@@ -281,6 +285,7 @@ fn created(
     let reference = ObjectReference::Live(object.id);
     let mut change = characteristics(query, &reference)?;
     change.to = Some(HistoryZone::Battlefield);
+    moved_traits(query, &reference, &mut change)?;
     push(query, object.game, reference, change, facts);
     Ok(())
 }
@@ -395,6 +400,7 @@ fn unseen(query: RulesQuery<'_>, object: &ObjectReference) -> Result<HistoryMove
         kicked: false,
         treasure_mana: false,
         face_down: false,
+        modified: false,
         keywords: SmallVec::new(),
         cast_names: [None, None],
         damage: None,
@@ -456,6 +462,37 @@ pub(super) fn first_treasure_cast(
             .and_then(|row| spent_from_subtype(query, row, subtype))
             == Some(true)
     })
+}
+
+/// The keywords of a permanent that arrived or left, and whether the one that
+/// left was modified. They are kept only for a release that asks for them. The
+/// work is linear in the keywords and the attachments of the permanent.
+fn moved_traits(
+    query: RulesQuery<'_>,
+    object: &ObjectReference,
+    change: &mut HistoryMove,
+) -> Result<(), EngineFault> {
+    if !query.pack.keeps_moved_traits() {
+        return Ok(());
+    }
+    let missing = EngineFault::Characteristics;
+    change.keywords = match object {
+        ObjectReference::Live(id) => query
+            .current_characteristics_shared(*id)
+            .map_err(|_| missing)?
+            .keywords
+            .iter()
+            .copied()
+            .collect(),
+        ObjectReference::LastKnown(id) => {
+            change.modified = query.object_is_modified(object).ok_or(missing)?;
+            let known = query.last_known(*id).ok_or(missing)?;
+            known.characteristics.keywords.iter().copied().collect()
+        }
+    };
+    change.keywords.sort_unstable();
+    change.keywords.dedup();
+    Ok(())
 }
 
 /// What only a cast records of its spell (rule 601.2i).
@@ -622,6 +659,7 @@ fn try_fast_static_free_characteristics(
         kicked: false,
         treasure_mana: false,
         face_down: false,
+        modified: false,
         keywords: SmallVec::new(),
         cast_names: [None, None],
         damage: None,
@@ -726,6 +764,7 @@ fn characteristics_slow(
         kicked: false,
         treasure_mana: false,
         face_down: false,
+        modified: false,
         keywords: SmallVec::new(),
         cast_names: [None, None],
         damage: None,
@@ -855,7 +894,11 @@ pub(super) fn count(
         });
         if let Some(predicate) = predicate {
             let subject = subject(query, object, change, inputs, &facts);
-            let recorded = Recorded { query, change };
+            let recorded = Recorded {
+                query,
+                change,
+                subject: &subject,
+            };
             if !predicate_holds(&recorded, &subject, predicate, inputs, substitutions).ok()? {
                 if named {
                     return Some(0);
@@ -1007,7 +1050,11 @@ pub(super) fn cast_earlier(
         }
         if let Some(predicate) = predicate {
             let subject = subject(query, object.as_ref(), change, inputs, &facts);
-            let recorded = Recorded { query, change };
+            let recorded = Recorded {
+                query,
+                change,
+                subject: &subject,
+            };
             if !predicate_holds(&recorded, &subject, predicate, inputs, substitutions).ok()? {
                 continue;
             }
@@ -1229,6 +1276,7 @@ pub(super) fn acted_with(
         let recorded = Recorded {
             query,
             change: face,
+            subject: &subject,
         };
         match test(&recorded, &subject) {
             Ok(false) => {}
@@ -1243,6 +1291,8 @@ pub(super) fn acted_with(
 struct Recorded<'a> {
     query: RulesQuery<'a>,
     change: &'a HistoryMove,
+    /// The recorded object, as the predicate names it.
+    subject: &'a ObjectReference,
 }
 
 impl RuntimeQueries for Recorded<'_> {
@@ -1267,8 +1317,26 @@ impl RuntimeQueries for Recorded<'_> {
             self.change.colors & colors.bits() != 0
         })
     }
-    // Only the record of a cast keeps these, and only a count of casts asks
-    // for them.
+    // The names of the recorded spell, against those of an object that exists
+    // or is known as it last was (rules 201.2a and 608.2h).
+    fn object_shared_values(
+        &self,
+        object: &ObjectReference,
+        quality: SharedQuality,
+    ) -> Option<Vec<QualityValue>> {
+        if object != self.subject {
+            return self.query.object_shared_values(object, quality);
+        }
+        (quality == SharedQuality::Of(ObjectQuality::Name)).then(|| {
+            let names = self.change.cast_names.iter().flatten();
+            names.copied().map(QualityValue::Name).collect()
+        })
+    }
+    fn object_is_modified(&self, _: &ObjectReference) -> Option<bool> {
+        Some(self.change.modified)
+    }
+    // The record keeps these for a cast, and for a permanent that arrived or
+    // left when a count of the release asks for them.
     fn object_has_keyword(&self, _: &ObjectReference, keyword: GrantedKeyword) -> Option<bool> {
         let id = self
             .query
