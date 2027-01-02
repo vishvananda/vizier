@@ -33,6 +33,35 @@ pub(super) fn lower(
         lowering.class_level = Some(level);
         let granted = lowering.each("abilities", &bar.abilities, |lowering, child| {
             let node = frame::lower_ability(lowering, child)?;
+            // A rule with a condition of its own keeps it beside the level.
+            let node = match node {
+                NodeAbility::Group(group)
+                    if group.kind == GroupKind::Conditional
+                        && group.parts.iter().all(|part| {
+                            part.role == PartRole::Printed
+                                && matches!(part.ability, NodeAbility::Static(_))
+                        }) =>
+                {
+                    return Ok(group
+                        .parts
+                        .into_iter()
+                        .map(|mut part| {
+                            part.role = PartRole::ClassLevel(level);
+                            part
+                        })
+                        .collect::<Vec<_>>());
+                }
+                node @ (NodeAbility::Group(_)
+                | NodeAbility::Spell(_)
+                | NodeAbility::Activated(_)
+                | NodeAbility::Triggered(_)
+                | NodeAbility::Keyword(_)
+                | NodeAbility::Prototype
+                | NodeAbility::DeckRule(_)
+                | NodeAbility::Enchant(_)
+                | NodeAbility::Static(_)
+                | NodeAbility::Replacement(_)) => node,
+            };
             // A level bar prints each rule of the level on its own line,
             // so the rules of one sentence node stay separate abilities.
             let nodes = match node {
