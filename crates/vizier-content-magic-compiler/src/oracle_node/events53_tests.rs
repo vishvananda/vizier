@@ -729,13 +729,13 @@ fn a_card_that_was_milled_this_turn_is_selected() {
             "{text}"
         );
     }
-    // A play permission reads the face of a card and no fact of the turn.
+    // A play permission reads the mill of a card beside its face.
     let permitted = refusals(
         "Artifact Creature — Mutant",
         "Once during each of your turns, you may cast a spell from among cards in your graveyard \
          that were milled this turn.",
     );
-    assert!(!permitted.is_empty());
+    assert_eq!(permitted, Vec::<String>::new());
 }
 
 #[test]
