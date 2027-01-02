@@ -1436,6 +1436,10 @@ mod schedule_tests;
 #[path = "content_tests.rs"]
 mod tests;
 
+#[cfg(test)]
+#[path = "content_variant_layout_tests.rs"]
+mod variant_layout_tests;
+
 fn red_target_spell_copy() -> AbilityAst {
     targeted_spell(
         TargetSpecPredicate::SpellCardTypes(vec!["Instant".to_owned(), "Sorcery".to_owned()]),
