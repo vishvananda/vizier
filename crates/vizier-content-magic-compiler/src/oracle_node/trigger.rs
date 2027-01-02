@@ -2815,6 +2815,7 @@ mod damage_event;
 use damage_event::damage_event;
 
 mod ordinal;
+pub(super) use ordinal::cast_place;
 use ordinal::ordinal;
 
 /// An intervening "if" clause (rule 603.4): the trigger checks it as the
