@@ -1,9 +1,11 @@
 //! Decks, engines and a table that plays heuristic bots against each other.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
 use std::sync::OnceLock;
 
 use magic_table_proto::{DecisionAnswer, DecisionPrompt, RedactedEvent, SeatId};
+use vizier_content_magic::content_parts::{load_pack_cards, supported_playtest_pack};
 use vizier_core::{CardDefId, CheckedI64, MatchId, PlayerId};
 use vizier_magic::state::{PlayerTopology, SeatId as EngineSeat, TopologyDescriptor, ZoneKind};
 use vizier_magic::{CardPack, ExecutionMode, MagicEngine};
@@ -61,6 +63,26 @@ pub const TOO_MANY_ANSWERS: usize = 6_000;
 pub fn pack() -> &'static CardPack {
     static PACK: OnceLock<CardPack> = OnceLock::new();
     PACK.get_or_init(|| CardPack::supported_playtest().expect("playtest pack"))
+}
+
+/// A pack with the cards of `decks` and nothing else that has a name.
+pub fn match_pack(decks: &[Deck]) -> CardPack {
+    let names: BTreeSet<&str> = decks
+        .iter()
+        .copied()
+        .flatten()
+        .map(|&(_, name)| name)
+        .collect();
+    let oracles: Vec<&str> = names
+        .into_iter()
+        .map(|name| {
+            let id = pack().id_for_name(name).expect("card");
+            pack().get(id).expect("card").oracle_id.as_str()
+        })
+        .collect();
+    let path = supported_playtest_pack();
+    let content = load_pack_cards(Path::new(&path), &oracles).expect("match cards");
+    CardPack::from_parts(content).expect("match pack")
 }
 
 fn shuffled(pack: &CardPack, deck: Deck, mut seed: u64) -> Vec<CardDefId> {

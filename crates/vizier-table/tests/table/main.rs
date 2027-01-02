@@ -2,4 +2,6 @@
 
 mod heuristic;
 mod prompts;
+mod session;
 mod support;
+mod views;
