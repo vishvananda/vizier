@@ -1164,6 +1164,8 @@ mod library_search_ban;
 mod mana_ability_x;
 #[path = "printed_recipient_roots/observed_actors.rs"]
 mod observed_actors;
+#[path = "printed_recipient_roots/paid_search.rs"]
+mod paid_search;
 #[path = "printed_recipient_roots/tap_state_beside_draw.rs"]
 mod tap_state_beside_draw;
 #[path = "printed_recipient_roots/visits_of_a_loop.rs"]
