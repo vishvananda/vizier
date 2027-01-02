@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.OHOP.raven-s-run-chaos";
+case = "Chaos gives one, two and three -1/-1 counters to three creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 24;
+tags = ["set:OHOP", "Raven's Run"];
+covers = ["311.7", "122.1", "115.3"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b53e06af-be18-4f75-9dd0-7494ec867b13" as $p { owner = A; zone = command; }
+  zone A.planar_deck bottom_to_top { card oracle "208c0d17-de21-4441-bdf0-0c4554db02c7" as $q { owner = A; } }
+  card oracle "af4f192a-9565-4377-b359-835fe4396e85" as $st { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05425f2f-7228-4bf5-8fe1-6fe99107e8e0" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05425f2f-7228-4bf5-8fe1-6fe99107e8e0" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05425f2f-7228-4bf5-8fe1-6fe99107e8e0" as $d { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m3 { owner = B; } }
+}
+
+actions {
+  A activate $st ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $p choice 0 = $a;
+  A choose for $p choice 1 = $b;
+  A choose for $p choice 2 = $d;
+  A pass priority;
+  B pass priority;
+}
