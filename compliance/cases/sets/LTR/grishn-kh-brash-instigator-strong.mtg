@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.LTR.grishn-kh-brash-instigator-strong";
+case = "A creature with more power than the Army is no target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Grishnákh, Brash Instigator"];
+covers = ["701.47c", "115.1"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "1f139012-fa71-4f5f-8c57-6847bff95678" as $grish { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 2 };
+  card oracle "508248d1-09a4-4e41-a4c9-286618e5061e" as $wraith { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1 { owner = A; }
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1 { owner = B; }
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2 { owner = B; }
+  }
+}
+
+actions {
+  A cast $grish;
+}

@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.OHOP.skybreen";
+case = "A spell of another type is cast and chaos takes life by the cards in hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 7;
+tags = ["set:OHOP", "Skybreen"];
+covers = ["311.4", "311.7", "119.3"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "61006acf-de38-420b-ab7a-685fbd64141c" as $plane { owner = A; zone = command; }
+  mana A = { red: 1 };
+  card oracle "af4f192a-9565-4377-b359-835fe4396e85" as $stone { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.planar_deck bottom_to_top { card oracle "c5f0da12-b76f-42fb-a52e-cd09535e72fb" as $paliano { owner = A; } }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $h1 { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $h2 { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $h3 { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1 { owner = B; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2 { owner = B; }
+  }
+}
+
+actions {
+  A activate $stone ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $plane choice 0 = [B];
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting B;
+}
