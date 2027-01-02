@@ -2081,6 +2081,19 @@ impl RuntimeQueries for RulesQuery<'_> {
                     source,
                 )
             }
+            // "The sacrificed creature's mana cost" is read from the object
+            // as it last was (rule 608.2h).
+            ObjectReference::LastKnown(_)
+                if let vizier_content_magic::CharacteristicCount::OwnManaSymbols(color) =
+                    selector =>
+            {
+                crate::state::own_mana_symbols(
+                    source,
+                    self.pack.catalog(),
+                    self.characteristic_rules,
+                    color,
+                )
+            }
             ObjectReference::LastKnown(_) => return None,
         }
         .ok()

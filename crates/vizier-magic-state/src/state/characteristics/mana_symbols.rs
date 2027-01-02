@@ -3,10 +3,41 @@ use super::{
     CharacteristicError, CharacteristicRules, DefinitionCatalog, MagicState, ObjectId, card_owner,
     derive_controller,
 };
-use crate::state::{ObjectRole, RegionScope, ZoneKind};
+use crate::state::{ObjectRole, ObjectState, RegionScope, ZoneKind};
 use vizier_content_magic::{CharacteristicCount, ManaColor, ManaKind};
 use vizier_core::CheckedI64;
 use vizier_engine::query_aggregate::{self, Error, Reduction};
+
+fn kind_of(color: ManaColor) -> ManaKind {
+    match color {
+        ManaColor::White => ManaKind::White,
+        ManaColor::Blue => ManaKind::Blue,
+        ManaColor::Black => ManaKind::Black,
+        ManaColor::Red => ManaKind::Red,
+        ManaColor::Green => ManaKind::Green,
+        ManaColor::Colorless => ManaKind::Colorless,
+    }
+}
+
+/// The symbols of one color in the mana cost of an object state, which can be
+/// one that an object had before it left its zone (rule 608.2h).
+pub fn own_mana_symbols(
+    object: &ObjectState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    color: ManaColor,
+) -> Result<CheckedI64, CharacteristicError> {
+    let values = super::copiable_values_for_object(object, catalog, rules)?;
+    let Some(cost) = values.mana_cost else {
+        return Ok(CheckedI64::new(0));
+    };
+    let cost = catalog
+        .cost(cost)
+        .ok_or(CharacteristicError::UnknownEffectSelector)?;
+    vizier_content_magic::mana_symbol_count::count(&cost.symbols, kind_of(color))
+        .map(CheckedI64::new)
+        .ok_or(CharacteristicError::NumericOverflow)
+}
 
 pub(super) fn count(
     state: &MagicState,
@@ -21,14 +52,7 @@ pub(super) fn count(
         CharacteristicCount::ControllerPermanentManaSymbols(color) => (color, false, false),
         _ => return Err(CharacteristicError::UnknownEffectSelector),
     };
-    let kind = match color {
-        ManaColor::White => ManaKind::White,
-        ManaColor::Blue => ManaKind::Blue,
-        ManaColor::Black => ManaKind::Black,
-        ManaColor::Red => ManaKind::Red,
-        ManaColor::Green => ManaKind::Green,
-        ManaColor::Colorless => ManaKind::Colorless,
-    };
+    let kind = kind_of(color);
     let source_state = state
         .objects()
         .get(source)

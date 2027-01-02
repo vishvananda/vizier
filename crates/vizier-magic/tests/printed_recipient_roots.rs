@@ -40,6 +40,8 @@ mod glistening;
 mod helium;
 #[path = "printed_recipient_roots/hexmage.rs"]
 mod hexmage;
+#[path = "printed_recipient_roots/fiery_bombardment.rs"]
+mod fiery_bombardment;
 #[path = "printed_recipient_roots/knight.rs"]
 mod knight;
 #[path = "printed_recipient_roots/lammasu.rs"]
