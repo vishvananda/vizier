@@ -14,6 +14,10 @@ use magic_table_proto::{
 use super::{legal, offer_key};
 use crate::handles::splitmix64;
 
+/// How many offers the bot takes in a turn before it answers questions in
+/// another way than the one that it likes best.
+const SAME_ANSWERS: u16 = 24;
+
 /// What the seat decides from.
 pub(super) struct View<'a> {
     pub(super) seat: SeatId,
@@ -21,6 +25,8 @@ pub(super) struct View<'a> {
     pub(super) seed: u64,
     /// The bot has done enough this turn: it only passes and declines.
     pub(super) tired: bool,
+    /// How many offers the bot has taken this turn.
+    pub(super) taken: u16,
 }
 
 /// The answer that the seat likes best, or `None` for a prompt on which it
@@ -133,6 +139,15 @@ impl View<'_> {
             && !blocked.contains(&option.choice_id)
         {
             return Some(option.choice_id.clone());
+        }
+        // Two permanents can set each other off for as long as nobody answers
+        // a question in another way. In a long turn each answer has its time.
+        let round = usize::from(self.taken / SAME_ANSWERS);
+        if *purpose == DecisionPurpose::ChooseValue && round > 0 {
+            return options
+                .get(round % options.len().max(1))
+                .filter(|option| !blocked.contains(&option.choice_id))
+                .map(|option| option.choice_id.clone());
         }
         options
             .iter()

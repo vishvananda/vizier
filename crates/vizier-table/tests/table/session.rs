@@ -8,7 +8,7 @@ use vizier_magic_wire::{
 };
 use vizier_table::session::{TableError, TableOptions, TableSession};
 
-use crate::support::{BLUE_BLACK, BURN, Deck, RED_GREEN, Table, WHITE_RED, engine, pack};
+use crate::support::{BLUE_BLACK, BURN, Deck, MADNESS, RED_GREEN, Table, WHITE_RED, engine, pack};
 
 const PUBLIC: TableOptions = TableOptions { public_view: true };
 
@@ -101,6 +101,23 @@ fn a_restored_session_goes_on_with_a_restored_engine() {
         }
         assert_eq!(moved.step, live.step);
     }
+}
+
+#[test]
+fn burn_decks_play_to_the_end_and_whoever_is_asked_is_told() {
+    let engine = engine(pack(), &[MADNESS, MADNESS], 32);
+    let mut table = Table::new(engine, 32, TableOptions::default());
+    let mut given_up = 0;
+    while !table.step.finished {
+        assert!(table.answers.len() < 2_500, "the game has no end");
+        let asked = table.prompt().controller_seat;
+        table.advance();
+        let gave_up = matches!(table.answers.last(), Some(DecisionAnswer::Cancel { .. }));
+        let next = table.step.prompts.first();
+        given_up += usize::from(gave_up && next.is_some_and(|next| next.controller_seat != asked));
+    }
+    assert!(table.rejections.is_empty(), "{:?}", table.rejections);
+    assert!(given_up > 0, "no seat was asked after another gave up");
 }
 
 #[test]

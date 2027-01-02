@@ -49,6 +49,10 @@ pub struct HeuristicBot {
     /// Offers that led to nothing since the last event.
     dead_ends: BTreeSet<u64>,
     last_offer: Option<u64>,
+    /// The first answer since the bot last had priority that it could have
+    /// given otherwise, by [`choice_key`] or [`offer_key`].
+    #[serde(default)]
+    last_choice: Option<u64>,
     /// The prompt that `rejected` belongs to.
     prompt: Option<InteractionId>,
     /// Digests of the answers that the host rejected under that prompt.
@@ -71,6 +75,7 @@ impl HeuristicBot {
             offers_taken: 0,
             dead_ends: BTreeSet::new(),
             last_offer: None,
+            last_choice: None,
             prompt: None,
             rejected: BTreeSet::new(),
         }
@@ -122,6 +127,10 @@ impl HeuristicBot {
     ) -> DecisionAnswer {
         self.note_time(observation, events);
         self.open(prompt);
+        if prompt.purpose == DecisionPurpose::Priority {
+            self.last_offer = None;
+            self.last_choice = None;
+        }
         let answer = self.first_acceptable(seat, observation, prompt, plan);
         match &answer {
             DecisionAnswer::Submit {
@@ -133,9 +142,19 @@ impl HeuristicBot {
                 }
             }
             DecisionAnswer::Cancel { .. } => {
-                if let Some(offer) = self.last_offer.take() {
-                    self.fail(offer);
+                // What is announced when an ability resolves came from a
+                // choice then. To cancel it takes the game back to before the
+                // ability resolved, and the same choice comes again.
+                let choice = self.last_choice.take();
+                if let Some(led_here) = self.last_offer.take().or(choice) {
+                    self.fail(led_here);
                 }
+            }
+            DecisionAnswer::Submit {
+                payload: AnswerSpec::Objects { .. },
+                ..
+            } if prompt.can_cancel => {
+                self.last_choice.get_or_insert(choice_key(prompt));
             }
             DecisionAnswer::Submit { .. } | DecisionAnswer::Concede => {}
         }
@@ -161,7 +180,9 @@ impl HeuristicBot {
         let open = |answer: &DecisionAnswer| !self.rejected.contains(&answer_digest(answer));
         let legal = |shift| submit(legal::answer(prompt, observation, shift));
 
-        if (prompt.cancel_only || is_hopeless(prompt))
+        let led_nowhere = matches!(prompt.spec, PromptSpec::SelectObjects { .. })
+            && self.is_dead_end(choice_key(prompt));
+        if (prompt.cancel_only || led_nowhere || is_hopeless(prompt))
             && let Some(cancel) = cancel().filter(open)
         {
             return cancel;
@@ -175,6 +196,7 @@ impl HeuristicBot {
             observation,
             seed: self.seed,
             tired: self.offers_taken >= MAX_OFFERS,
+            taken: self.offers_taken,
         };
         // A prompt can offer modes that turn out to have no target. Others may
         // have one, so the bot tries them once before it gives up.
@@ -229,6 +251,9 @@ impl HeuristicBot {
             let tally = self.offers.entry(key).or_default();
             tally.taken = tally.taken.saturating_add(1);
             self.last_offer = Some(key);
+        } else if matches!(&prompt.spec, PromptSpec::SelectAction { options } if options.len() > 1)
+        {
+            self.last_choice.get_or_insert(offer_key(option));
         }
     }
 
@@ -239,6 +264,13 @@ impl HeuristicBot {
         if self.last_offer == Some(offer) {
             self.last_offer = None;
         }
+    }
+
+    /// Whether the answer led to nothing since the last event, or too often in
+    /// this turn.
+    fn is_dead_end(&self, key: u64) -> bool {
+        let failed = self.offers.get(&key).map_or(0, |tally| tally.failed);
+        self.dead_ends.contains(&key) || failed >= MAX_FAILURES
     }
 
     /// The choices of a prompt that are not to be taken now.
@@ -253,9 +285,7 @@ impl HeuristicBot {
                 option.semantic.action,
                 Some(ActionCode::ActivateAbility | ActionCode::KeywordBoardAction)
             );
-            self.dead_ends.contains(&key)
-                || tally.failed >= MAX_FAILURES
-                || (ability && tally.taken >= MAX_ACTIVATIONS)
+            self.is_dead_end(key) || (ability && tally.taken >= MAX_ACTIVATIONS)
         };
         options
             .iter()
@@ -310,6 +340,11 @@ fn is_hopeless(prompt: &DecisionPrompt) -> bool {
         | PromptSpec::ChooseValue { .. }
         | PromptSpec::MatchControl { .. } => false,
     }
+}
+
+/// Tells choices of objects apart by what they are for and what they offer.
+fn choice_key(prompt: &DecisionPrompt) -> u64 {
+    json_digest(&(&prompt.purpose, &prompt.spec))
 }
 
 /// Tells offers apart by what they do. The choice ID will not do: it is only

@@ -743,11 +743,20 @@ impl TableSession {
         let gave_up = served.at.command.is_some()
             && at.command != served.at.command
             && at.next_event == served.at.next_event;
-        if gave_up {
+        // Whoever is asked next must be told, also when that is not the seat
+        // that gave its announcement up.
+        if gave_up && self.next_asked(engine) == Some(seat) {
             Delivery::Withdrawn { seat }
         } else {
             Delivery::Everyone
         }
+    }
+
+    /// The seat that the next prompt is for, without opening it.
+    fn next_asked(&self, engine: &MagicEngine) -> Option<SeatId> {
+        let (mut streams, mut number) = (self.streams.clone(), self.decision_seq);
+        build_active_prompt(engine, self.seats, &mut streams, &mut number)
+            .map(|next| next.prompt.controller_seat)
     }
 
     fn show_everyone(

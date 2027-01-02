@@ -54,6 +54,23 @@ pub const BLUE_BLACK: Deck = &[
     (4, "Treasure Cruise"),
 ];
 
+/// Burn with madness: a seat can start to cast a discarded card and then give
+/// it up, and another seat is next to act.
+pub const MADNESS: Deck = &[
+    (18, "Mountain"),
+    (2, "Faithless Looting"),
+    (4, "Fiery Temper"),
+    (4, "Fireblast"),
+    (4, "Grab the Prize"),
+    (4, "Guttersnipe"),
+    (4, "Highway Robbery"),
+    (4, "Lava Dart"),
+    (4, "Lightning Bolt"),
+    (4, "Masked Meower"),
+    (4, "Sneaky Snacker"),
+    (4, "Voldaren Epicure"),
+];
+
 /// Ends the game of a big table in few turns.
 pub const BURN: Deck = &[(24, "Mountain"), (36, "Lightning Bolt")];
 
@@ -221,6 +238,13 @@ impl Table {
 
     pub fn observe(&mut self) {
         self.step = self.session.observe(&self.engine).expect("step");
+        for prompt in &self.step.prompts {
+            let asked = prompt.controller_seat;
+            assert!(
+                !self.step.silent_seats.contains(&asked),
+                "seat {asked:?} is asked and not told"
+            );
+        }
         for (&seat, view) in &self.step.seat_views {
             self.inbox
                 .entry(seat)

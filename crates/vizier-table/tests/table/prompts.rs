@@ -653,6 +653,39 @@ fn a_bot_takes_what_it_gains_and_gives_no_more_than_it_must() {
 }
 
 /// An offer that leads to nothing, and one that is free and always there.
+/// Two permanents can set each other off for as long as their players say no.
+#[test]
+fn a_bot_that_is_asked_the_same_all_turn_changes_its_answer() {
+    let mut bot = HeuristicBot::new(3);
+    let answers: Vec<_> = (1..100)
+        .map(|decision_seq| {
+            let question = DecisionPrompt {
+                decision_seq,
+                interaction_id: InteractionId(format!("question-{decision_seq}")),
+                purpose: DecisionPurpose::ChooseValue,
+                spec: PromptSpec::SelectAction {
+                    options: (0..2)
+                        .map(|at| option(at, Some(ActionCode::Accept)))
+                        .collect(),
+                },
+                ..prompt(0, &mut Draw(1))
+            };
+            bot.choose(SeatId(0), None, &[], &question)
+        })
+        .map(|answer| match answer {
+            DecisionAnswer::Submit {
+                payload: AnswerSpec::Choose { choice_id },
+                ..
+            } => choice_id,
+            other => panic!("{other:?}"),
+        })
+        .collect();
+    let first = &answers[0];
+    assert!(answers[..20].iter().all(|answer| answer == first));
+    let changed = answers.iter().position(|answer| answer != first);
+    assert!(changed.is_some_and(|at| at < 60), "{changed:?}");
+}
+
 #[test]
 fn a_bot_passes_when_its_offers_lead_nowhere() {
     let mut draw = Draw(9);
