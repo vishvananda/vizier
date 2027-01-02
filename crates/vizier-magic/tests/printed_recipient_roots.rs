@@ -1136,6 +1136,8 @@ mod fugitive_of_the_judoon;
 
 #[path = "printed_recipient_roots/copy_and_return.rs"]
 mod copy_and_return;
+#[path = "printed_recipient_roots/spell_observers.rs"]
+mod spell_observers;
 #[path = "printed_recipient_roots/tap_state_beside_draw.rs"]
 mod tap_state_beside_draw;
 #[path = "printed_recipient_roots/vote_after_draw.rs"]
