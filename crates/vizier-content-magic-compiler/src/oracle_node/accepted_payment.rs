@@ -136,6 +136,9 @@ pub(super) fn lower(
     if let Some(exchange) = super::super::exchange_payment::lower(lowering, scope, pair) {
         return Some(exchange);
     }
+    if let Some(offer) = super::super::optional_exile::lower(lowering, scope, pair) {
+        return Some(offer);
+    }
     // The spell is on the stack while it resolves, so it can always be
     // exiled. The rest of the payment decides whether the offer stands, and
     // the spell leaves as that branch ends.

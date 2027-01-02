@@ -78,7 +78,7 @@ fn exchange_control(
     Ok(())
 }
 
-fn exchanged_pair(
+pub(super) fn exchanged_pair(
     scope: &mut Scope,
     first: &ir::ObjectRef,
     second: &ir::ObjectRef,
