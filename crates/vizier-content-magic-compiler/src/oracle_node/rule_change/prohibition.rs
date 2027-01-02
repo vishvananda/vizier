@@ -3,7 +3,8 @@
 //! that the engine reads from its source while it is on the battlefield.
 //!
 //! An act has an owner only where the engine asks one place whether it can
-//! happen. A sacrifice, a counter and a life payment have many places. The other acts keep the refusal of their rule.
+//! happen. A sacrifice, a counter and a life payment have many places.
+//! The other acts keep the refusal of their rule.
 
 #![forbid(clippy::wildcard_enum_match_arm)]
 

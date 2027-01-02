@@ -116,6 +116,7 @@ impl<'a> Subject<'a> {
         object: ObjectId,
         choices: StackChoices,
         effects: Vec<ProgramEffect>,
+        searched: Option<MagicEventKind>,
     ) -> Result<BoundaryPlan, EngineFault> {
         let change = MagicEventKind::StackChoicesChanged {
             object,
@@ -131,7 +132,7 @@ impl<'a> Subject<'a> {
                     object,
                     plan,
                     StagedSpellPrelude {
-                        mutations: vec![change],
+                        mutations: std::iter::once(change).chain(searched).collect(),
                         ..StagedSpellPrelude::default()
                     },
                     false,
@@ -146,6 +147,7 @@ impl<'a> Subject<'a> {
                     false,
                 )?;
                 plan.before.push(change);
+                plan.after.extend(searched);
                 Ok(plan)
             }
         }
@@ -158,35 +160,41 @@ impl<'a> Subject<'a> {
         object: ObjectId,
         choices: StackChoices,
         effects: Vec<ProgramEffect>,
+        searched: Option<MagicEventKind>,
     ) -> MagicOutcome {
         match self {
             Self::Spell(spell) => {
                 let mut bound = spell.clone();
                 bound.choices = choices;
-                if effects.iter().any(|effect| {
+                let moves = effects.iter().any(|effect| {
                     matches!(
                         effect,
                         ProgramEffect::Proposal(EvaluatedProposal::ZoneMoveBatch { .. })
                     )
-                }) {
+                });
+                if moves || searched.is_some() {
                     return engine.resolve_staged_program_spell(
                         meta,
                         object,
                         &bound,
                         effects,
-                        StagedSpellPrelude::default(),
+                        StagedSpellPrelude {
+                            mutations: searched.into_iter().collect(),
+                            ..StagedSpellPrelude::default()
+                        },
                     );
                 }
                 engine.resolve_program_spell(meta, object, &bound, effects)
             }
             Self::Ability(ability) => {
                 let reference = ObjectReference::Live(object);
-                let plan = match crate::game::triggers::plan_evaluated_chunk(
+                let mut plan = match crate::game::triggers::plan_evaluated_chunk(
                     engine, &reference, ability, effects, true,
                 ) {
                     Ok(plan) => plan,
                     Err(error) => return faulted(error),
                 };
+                plan.after.extend(searched);
                 engine.commit_with_state_based_plan(
                     meta,
                     crate::state::RulesSource::Object(reference),
