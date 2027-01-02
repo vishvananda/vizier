@@ -24,6 +24,7 @@ import rust_bot_test_lane as bot_lane
 import validation_timing as timing
 import validation_plan
 import build_cache_guard as cache_guard
+import hosted_parts
 import supported_pack
 import rust_test_manifest as native_inputs
 from repository_paths import ROOT
@@ -923,6 +924,10 @@ def parse_args(arguments: Sequence[str]) -> argparse.Namespace:
         help="run correctness checks on a shared hosted runner with the cold execution budget",
     )
     parser.add_argument(
+        "--part", choices=tuple(hosted_parts.PARTS),
+        help="run one independent part of the hosted checks",
+    )
+    parser.add_argument(
         "--warm",
         action="store_true",
         help="enforce the 60-second warm test-execution limit",
@@ -987,6 +992,9 @@ def main(arguments: Sequence[str] | None = None) -> int:
     environment["VIZIER_REFERENCE_BUDGETS"] = "1" if reference_budgets else "0"
     if options.hosted_ci:
         environment["VIZIER_HOSTED_CI"] = "1"
+    if options.part and not options.hosted_ci:
+        print("--part needs --hosted-ci", file=sys.stderr)
+        return 2
     if options.fast and reference_budgets:
         print(
             "fast verification is unavailable with CI or reference budgets",
@@ -1011,6 +1019,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
             pending_set_cases=options.pending_set_case,
             report_only=options.report_only and not options.enforce_budgets,
         )
+        selected = hosted_parts.select(selected, options.part)
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         print(f'cannot select validation: {error}', file=sys.stderr)
         return 2
@@ -1094,7 +1103,7 @@ def execute_verification(options, environment, selected, reference_budgets, star
             failures.extend(analysis_errors)
         except (ValueError, OSError, KeyError, TypeError) as error:
             failures.append('required analysis report: ' + str(error))
-    elif failed_stage is None:
+    elif failed_stage is None and any(stage.name == analysis_lane.STAGE for stage in selected):
         failures.append('required analysis stage did not run')
     if budgets_enforced and analysis_seconds > analysis_lane.LIMIT_SECONDS:
         failures.append(f'analysis stage took {analysis_seconds:.2f}s; limit is {analysis_lane.LIMIT_SECONDS:.2f}s')
@@ -1139,6 +1148,7 @@ def execute_verification(options, environment, selected, reference_budgets, star
         'total_test_execution_elapsed_seconds': executed_test_seconds + analysis_seconds,
         'analysis_report': analysis_report,
         "failed_stage": failed_stage,
+        "hosted_part": options.part,
         "timing_journal": str(journal),
         "stage_outcomes": {stage.name: next((
             'passed' if result.result_code == 0 else 'failed'
