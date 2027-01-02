@@ -318,7 +318,10 @@ impl MagicEngine {
             return Err(RecipientLibraryError::UnsupportedDomain);
         };
         let size = reorder.before.len();
-        let positions = reorder
+        if reorder.after.len() != size {
+            return Err(RecipientLibraryError::UnsupportedDomain);
+        }
+        let mut positions = reorder
             .affected
             .iter()
             .map(|object| {
@@ -330,6 +333,12 @@ impl MagicEngine {
             })
             .collect::<Option<Vec<_>>>()
             .ok_or(RecipientLibraryError::UnsupportedDomain)?;
+        // A card that goes to the other end moves every card between by one.
+        positions.extend(
+            (0..size)
+                .filter(|index| reorder.before[*index] != reorder.after[*index])
+                .map(|index| size - 1 - index),
+        );
         let (Some(start), Some(end)) = (positions.iter().min(), positions.iter().max()) else {
             return Err(RecipientLibraryError::UnsupportedDomain);
         };

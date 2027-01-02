@@ -150,6 +150,27 @@ fn an_unpositioned_selection_does_not_infer_the_remembered_top_card() {
 }
 
 #[test]
+fn what_is_still_shown_returns_to_a_memory_that_lost_it() {
+    let shown = knowledge();
+    let mut memory = shown.clone();
+    assert!(memory.still_shown(&shown).is_empty());
+    assert_eq!(
+        apply(
+            &mut memory,
+            vec![library(P1, KnowledgeChange::ConcealedChosenOrder)]
+        ),
+        Ok(true)
+    );
+    assert!(!memory.covers(&shown));
+    let records = memory.still_shown(&shown);
+    // The members were never lost, only their places.
+    assert_eq!(records.len(), 3);
+    assert_eq!(apply(&mut memory, records), Ok(true));
+    assert!(memory.covers(&shown));
+    assert_eq!(memory.library(P1), shown.library(P1));
+}
+
+#[test]
 fn an_entry_pairs_only_with_the_adjacent_withdrawal_of_its_library() {
     let mut knowledge = knowledge();
     let records = vec![

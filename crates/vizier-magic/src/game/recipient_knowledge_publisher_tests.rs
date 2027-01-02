@@ -137,6 +137,78 @@ fn remembered_top_card_enters_hand_without_a_current_right() {
     assert_eq!(remembered(&restored(&game, &source)), memory);
 }
 
+/// Lets player two know where the first player's bottom library card is.
+fn knows_the_bottom_card(game: &mut MagicEngine, source: &mut RecipientKnowledgePublisher) {
+    let bottom = game.objects_in(game.location(ZoneKind::Library, Some(PlayerId(1))))[0];
+    let mut reveal = grant(game, ZoneKind::Library, Duration::Permanent);
+    let MagicEventKind::ObjectKnowledgeGranted { grants, .. } = &mut reveal else {
+        unreachable!("a grant");
+    };
+    grants[0].object = bottom;
+    commit(game, reveal);
+    source.capture_to(game).unwrap();
+}
+
+fn library_positions(source: &RecipientKnowledgePublisher) -> BTreeMap<u32, CardDefId> {
+    let memory = remembered(source);
+    let library = memory.library(PlayerId(1)).unwrap().record();
+    library.positions.clone()
+}
+
+#[test]
+fn a_visible_card_keeps_its_place_when_another_leaves_unseen() {
+    let mut game = engine(&["9971", "9972", "9971", "9972"], 0);
+    let mut source = RecipientKnowledgePublisher::new(&game).unwrap();
+    knows_the_bottom_card(&mut game, &mut source);
+    let bottom = truth(&game)[3];
+    assert_eq!(library_positions(&source), BTreeMap::from([(3, bottom)]));
+    // The move itself names no place, so on its own it drops every position.
+    let size = truth(&game).len();
+    move_card(
+        &mut game,
+        ZoneKind::Library,
+        size - 1,
+        ZoneKind::Graveyard,
+        RegionPlacement::Top,
+    );
+    source.capture_to(&game).unwrap();
+    assert_eq!(library_positions(&source), BTreeMap::from([(2, bottom)]));
+    assert_eq!(
+        remembered(&restored(&game, &source)),
+        remembered(&source),
+        "the memory covers what player two may still look at"
+    );
+}
+
+#[test]
+fn a_card_put_on_the_bottom_moves_the_known_ones_up() {
+    let mut game = engine(&["9971", "9972", "9971", "9972"], 0);
+    let mut source = RecipientKnowledgePublisher::new(&game).unwrap();
+    knows_the_bottom_card(&mut game, &mut source);
+    let bottom = truth(&game)[3];
+    let region = game.active_game().players[&PlayerId(1)].regions.library;
+    let state = game.active_game().regions.get(region).expect("library");
+    let before = state.loose_objects.to_vec();
+    let mut after = before.clone();
+    after.rotate_right(1);
+    let identity_epoch = state.identity_epoch;
+    let reorder = MagicEventKind::RegionReordered(RegionReorderEvent {
+        game: game.state.active_game_id(),
+        region,
+        affected: vec![before[3]],
+        before,
+        after,
+        before_identity_epoch: identity_epoch,
+        after_identity_epoch: identity_epoch + 1,
+    });
+    commit(&mut game, reorder);
+    source.capture_to(&game).unwrap();
+    let memory = remembered(&source);
+    let library = memory.library(PlayerId(1)).unwrap();
+    assert!(library.permits_order(&truth(&game)));
+    assert_eq!(library_positions(&source), BTreeMap::from([(2, bottom)]));
+}
+
 #[test]
 fn expired_hand_reveal_in_same_batch_is_retained_at_event_time() {
     let mut game = engine(&["9971", "9972", "9971", "9972"], 1);
