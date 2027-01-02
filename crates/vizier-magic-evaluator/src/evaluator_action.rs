@@ -2100,10 +2100,11 @@ fn program_captures(
         .iter()
         // A set that the resolution named for its schedule belongs to that
         // schedule, and the cards that an instruction chose or passed over
-        // belong to it (rule 608.2c). A later instruction creates its effect
-        // without them.
+        // belong to it (rule 608.2c). So does the winner of a clash. A later
+        // instruction creates its effect without them.
         .filter(|(tag, value)| {
             **tag != vizier_rules::SCHEDULED_TURN_PLAYER_CAPTURE
+                && **tag != vizier_rules::CLASH_WIN_CAPTURE
                 && (!matches!(
                     **tag,
                     vizier_rules::SCHEDULED_SET_CAPTURE

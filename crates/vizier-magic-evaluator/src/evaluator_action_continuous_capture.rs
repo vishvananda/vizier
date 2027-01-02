@@ -150,7 +150,12 @@ fn first_creation<'a>(
 
 /// A scheduled program receives only the object that its creation captured,
 /// when the program captured one for it. No other action receives that object
-/// (rule 603.7c).
+/// (rule 603.7c). A created ability that keeps values of its creator by their
+/// tags also receives nothing else: its body reads no result of another
+/// instruction, such as who won a clash, and an illegal target of another
+/// instruction does not stop its creation (rule 608.2b). A creation whose
+/// program also creates a different ability names its payload, and
+/// `delayed_trigger` has the rule for it.
 fn scheduled_reference<'a>(
     kind: ActionKind,
     captures: Cow<'a, BTreeMap<u16, RuntimeValue>>,
@@ -167,13 +172,12 @@ fn scheduled_reference<'a>(
     }
     let creates = kind == ActionKind::CreateDelayedTriggeredAbility;
     let schedules = creates || kind == ActionKind::ScheduleProgram;
-    // With a captured reference, the action takes nothing else beside what
-    // a created ability keeps.
+    let alone = referred || creates && keeps;
     let takes = |tag: &u16| {
         if kept(tag) {
             creates
         } else {
-            !referred || reference(tag) == schedules
+            !alone || reference(tag) == schedules
         }
     };
     let captures = captures
@@ -183,4 +187,57 @@ fn scheduled_reference<'a>(
         .collect();
     let invalid = invalid.iter().filter(|tag| takes(tag)).copied().collect();
     (Cow::Owned(captures), Cow::Owned(invalid))
+}
+
+/// The creation that keeps a value of its creator takes no result of another
+/// instruction, and an illegal target of one does not stop it (rules 603.7c
+/// and 608.2b). Every other action still takes the other values.
+#[cfg(test)]
+#[test]
+fn a_creation_that_keeps_a_value_takes_no_other_capture() {
+    use vizier_rules::{
+        CLASH_WIN_CAPTURE, KEPT_NUMBER_CAPTURE, KEPT_OBJECT_CAPTURE, KEPT_PLAYER_CAPTURE,
+        SCHEDULED_REFERENCE_CAPTURE,
+    };
+
+    const OTHER: u16 = 7;
+    const ILLEGAL: u16 = 8;
+    let create = ActionKind::CreateDelayedTriggeredAbility;
+    let schedule = ActionKind::ScheduleProgram;
+    let taken = |kind, captured: &[u16], illegal: &[u16]| {
+        let value = |tag: &u16| (*tag, RuntimeValue::Bool(true));
+        let captures = captured.iter().map(value).collect();
+        let invalid = illegal.iter().copied().collect();
+        let (captures, invalid) =
+            scheduled_reference(kind, Cow::Borrowed(&captures), Cow::Borrowed(&invalid));
+        (
+            captures.keys().copied().collect::<Vec<_>>(),
+            invalid.iter().copied().collect::<Vec<_>>(),
+        )
+    };
+    for kept in [
+        KEPT_OBJECT_CAPTURE,
+        KEPT_PLAYER_CAPTURE,
+        KEPT_NUMBER_CAPTURE,
+    ] {
+        let captured = [OTHER, CLASH_WIN_CAPTURE, kept];
+        assert_eq!(taken(create, &captured, &[ILLEGAL]), (vec![kept], vec![]));
+        assert_eq!(
+            taken(schedule, &captured, &[ILLEGAL]),
+            (vec![OTHER, CLASH_WIN_CAPTURE], vec![ILLEGAL])
+        );
+        // The player whose next turn the ability waits for stays beside it.
+        assert_eq!(
+            taken(create, &[kept, SCHEDULED_REFERENCE_CAPTURE, OTHER], &[]),
+            (vec![kept, SCHEDULED_REFERENCE_CAPTURE], vec![])
+        );
+        // An illegal target that the ability itself keeps does stop it.
+        assert_eq!(taken(create, &[OTHER], &[kept]), (vec![], vec![kept]));
+    }
+    for kind in [create, schedule] {
+        assert_eq!(
+            taken(kind, &[OTHER], &[ILLEGAL]),
+            (vec![OTHER], vec![ILLEGAL])
+        );
+    }
 }

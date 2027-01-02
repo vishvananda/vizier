@@ -1,9 +1,11 @@
 //! What a created ability keeps of its creator, in the view of each player:
 //! the card that the creator moved, the player that it targeted and the
-//! number of the cards that it milled.
+//! number of the cards that it milled. A clash can wait between the value and
+//! the creation.
 use crate::attacking_copies::life;
 use crate::common::{
-    advance_quietly, finish_payment, issued, pass, submit, view_roundtrip_and_root, wire_pack,
+    advance_quietly, finish_payment, issued, pass, region, submit, view_roundtrip_and_root,
+    wire_pack,
 };
 use crate::knight::{object_in, root};
 use vizier_core::{MatchId, PlayerId};
@@ -19,16 +21,23 @@ const BEAR: &str = "14c8f55d-d177-4c25-a931-ebeb9e6062a0";
 const GIANT: &str = "342199e0-15b6-4824-83da-25caef2592b3";
 const MEMNITE: &str = "7663ac7c-1de3-4250-b96a-fae9dbd66a27";
 const MOUNTAIN: &str = "a3fb7228-e76b-4e96-a40e-20b5fed75685";
+const KEPT_PLAYER: &str = "00000000-0000-4000-8000-00000000e802";
+const WATCH: &str = "00000000-0000-4000-8000-00000000e803";
+const SCHEDULE: &str = "00000000-0000-4000-8000-00000000e804";
 const A: PlayerId = PlayerId(1);
 const B: PlayerId = PlayerId(2);
 
 /// The cards in the first main phase of A.
 fn open(rows: &[(&str, PlayerId, ZoneKind)]) -> (MagicEngine, u64) {
+    open_with_library(rows, MEMNITE)
+}
+
+fn open_with_library(rows: &[(&str, PlayerId, ZoneKind)], own: &str) -> (MagicEngine, u64) {
     let pack = wire_pack(SOURCE);
     let lands = (0..3).map(|_| (MOUNTAIN, A, ZoneKind::Battlefield));
-    let library = [A, B]
+    let library = [(A, own), (B, MEMNITE)]
         .into_iter()
-        .flat_map(|player| (0..6).map(move |_| (MEMNITE, player, ZoneKind::Library)));
+        .flat_map(|(player, card)| (0..6).map(move |_| (card, player, ZoneKind::Library)));
     let cards = rows
         .iter()
         .copied()
@@ -181,5 +190,97 @@ fn the_number_of_the_creator_is_kept_in_both_recipient_roots() {
         // Three, and one for each of the four milled creature cards.
         assert_eq!(power.unwrap().get(), 7, "{viewer:?}");
         assert_eq!(life(&copied, B), 20);
+    }
+}
+
+/// A wins the clash that waits. Each player answers in turn and has a root of
+/// the wait, and `settled` runs in each of them and in the game itself.
+fn through_clash(mut game: MagicEngine, mut id: u64, settled: impl Fn(&mut MagicEngine, &mut u64)) {
+    fn leave_on_top(game: &mut MagicEngine, id: &mut u64) -> Option<PlayerId> {
+        let choice = game.pending_object_group_decision()?;
+        let answer = choice.choose(vec![]).expect("the card can stay on top");
+        *id = game.pending_command_id().unwrap().0;
+        issued(game, id, choice.player, &answer);
+        Some(choice.player)
+    }
+    let mut answered = Vec::new();
+    while let Some(choice) = game.pending_object_group_decision() {
+        view_roundtrip_and_root(&game, choice.player, "clash", "waiting player");
+        let mut copied = root(&game, choice.player).unwrap();
+        let mut local = 9000;
+        while leave_on_top(&mut copied, &mut local).is_some() {}
+        settled(&mut copied, &mut local);
+        answered.extend(leave_on_top(&mut game, &mut id));
+    }
+    assert_eq!(answered, [A, B]);
+    settled(&mut game, &mut id);
+}
+
+/// A attacks with the Giant, and what triggers then resolves.
+fn attack(game: &mut MagicEngine, id: &mut u64) {
+    advance(game, id, |game| {
+        step(game) == Some(StepKind::DeclareAttackers)
+    });
+    let attackers = vec![object_in(game, None, ZoneKind::Battlefield, GIANT)];
+    let attack = MagicCommand::DeclareAttackers {
+        attackers,
+        defender: B,
+        bands: vec![],
+        attacker_defenders: vec![],
+    };
+    committed(&submit(game, id, A, attack));
+    resolve(game, id);
+}
+
+#[test]
+fn a_player_is_kept_after_a_clash_waited() {
+    let (mut game, mut id) = open_with_library(
+        &[
+            (KEPT_PLAYER, A, ZoneKind::Battlefield),
+            (BOLT, A, ZoneKind::Hand),
+        ],
+        GIANT,
+    );
+    bolt(&mut game, &mut id, KEPT_PLAYER);
+    if game.pending_target_decision().is_some() {
+        committed(&target(&mut game, &mut id, Target::Player(B)));
+    }
+    for _ in 0..2 {
+        pass(&mut game, &mut id);
+    }
+    through_clash(game, id, |game, id| {
+        object_in(game, Some(A), ZoneKind::Graveyard, KEPT_PLAYER);
+        advance(game, id, |game| step(game) == Some(StepKind::End));
+        resolve(game, id);
+        assert_eq!(controller(game, KEPT_PLAYER), Some(B));
+    });
+}
+
+/// The winner of a clash stays with the clash, so an ability that keeps no
+/// value of its creator does not receive it either.
+#[test]
+fn an_ability_that_keeps_nothing_follows_a_clash() {
+    for (oracle, drawn) in [(WATCH, 1), (SCHEDULE, 2)] {
+        let (mut game, mut id) = open_with_library(
+            &[
+                (oracle, A, ZoneKind::Hand),
+                (GIANT, A, ZoneKind::Battlefield),
+            ],
+            GIANT,
+        );
+        let object = object_in(&game, Some(A), ZoneKind::Hand, oracle);
+        submit(&mut game, &mut id, A, MagicCommand::CastSpell { object });
+        for _ in 0..2 {
+            pass(&mut game, &mut id);
+        }
+        through_clash(game, id, |game, id| {
+            if oracle == WATCH {
+                attack(game, id);
+            } else {
+                advance(game, id, |game| step(game) == Some(StepKind::End));
+                resolve(game, id);
+            }
+            assert_eq!(region(game, A, ZoneKind::Hand).len(), drawn, "{oracle}");
+        });
     }
 }
