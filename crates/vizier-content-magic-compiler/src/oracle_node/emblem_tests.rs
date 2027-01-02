@@ -111,6 +111,28 @@ fn emblem_zone_change_trigger_can_target_and_deal_damage() {
 }
 
 #[test]
+fn emblem_schedules_an_ability_that_does_not_read_the_emblem() {
+    for quote in [
+        "Whenever an artifact is put into your graveyard from the battlefield, return that card to the battlefield at the beginning of the next end step.",
+        "Whenever a creature dies, draw a card at the beginning of the next end step.",
+    ] {
+        let card = accepted(&format!("−10: You get an emblem with \"{quote}\""));
+        let children = &card.emblems[&(0, 0)];
+        assert_eq!(children[0].spec.kind, AbilityKind::Triggered, "{quote}");
+        load(card);
+    }
+    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let text = "−10: You get an emblem with \"At the beginning of your upkeep, sacrifice this emblem at the beginning of the next end step.\"";
+    let (_, result) = grammar.compile_with_path(&source(text), &rules);
+    let reason = format!("{:?}", result.unwrap_err());
+    assert!(
+        reason.contains("the source as an object in this frame"),
+        "{reason}"
+    );
+}
+
+#[test]
 fn emblem_grants_abilities_and_counts_for_its_controller() {
     for text in [
         "−6: You get an emblem with \"Creatures you control have haste and '{T}: This creature deals damage equal to its power to any target.'\"",
