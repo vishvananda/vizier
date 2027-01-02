@@ -103,7 +103,8 @@ fn graveyard_cast_observer(ability: &AbilityDefinition) -> bool {
 }
 
 /// Whether the ability waits in a graveyard for an act of a player, a draw, a
-/// change of a life total, day or night, an attack or damage (rule 113.6k).
+/// change of a life total, day or night, an attack, an activation or damage
+/// (rule 113.6k).
 fn graveyard_watch_observer(ability: &AbilityDefinition) -> bool {
     ability.active_zones.zones.contains(&AbilityZone::Graveyard)
         && ability.trigger.as_ref().is_some_and(|trigger| {
@@ -118,6 +119,7 @@ fn graveyard_watch_observer(ability: &AbilityDefinition) -> bool {
                             | TriggerEventKind::LifeChange
                             | TriggerEventKind::DayNightChanged
                             | TriggerEventKind::AttackersDeclared
+                            | TriggerEventKind::AbilityActivated
                             | TriggerEventKind::Damage
                     )
                 })

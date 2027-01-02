@@ -1,6 +1,6 @@
 //! Cards in graveyards whose abilities observe the acts of players, draws,
-//! changes of life totals, day and night, and declarations of attackers (rules
-//! 113.6k and 603.2).
+//! changes of life totals, day and night, activations and declarations of
+//! attackers (rules 113.6k and 603.2).
 //!
 //! The pack indexes the printed faces that have such an ability, so a pack
 //! without one reads no graveyard. Otherwise the work of one watched event is

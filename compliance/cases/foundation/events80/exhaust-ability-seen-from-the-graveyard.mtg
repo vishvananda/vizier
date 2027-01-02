@@ -1,0 +1,41 @@
+compliance = 5;
+id = "foundation.events80.exhaust-ability-seen-from-the-graveyard";
+case = "Three players: the card in the graveyard sees the exhaust ability of its owner and not of another player, and stays away when it left the graveyard first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:events80-exhaust_ability_seen_from_the_graveyard"];
+covers = ["113.6k", "603.2", "400.7"];
+
+state {
+  player C { life = 20; }
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "b4d19e3a-c2f8-4503-bcfa-1b46bde972e5" as $expert { owner = A; zone = graveyard; }
+  card oracle "b4d19e3a-c2f8-4503-bcfa-1b46bde972e5" as $second { owner = B; zone = graveyard; }
+  card oracle "1acb289f-fb7f-4d83-aaef-4e7b9462c593" as $pace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1acb289f-fb7f-4d83-aaef-4e7b9462c593" as $theirs { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 3 };
+  mana B = {};
+  mana C = { red: 3 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib3 { owner = B; } }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib0 { owner = C; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib1 { owner = C; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib2 { owner = C; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib3 { owner = C; } }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  C activate $theirs ability printed 1;
+  checkpoint;
+  A activate $pace ability printed 1 hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  C activate $crypt ability printed 1 targeting A hold;
+  C pass priority; A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+}
