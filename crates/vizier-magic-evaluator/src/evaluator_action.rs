@@ -1370,6 +1370,9 @@ fn evaluate_resumable_action(
         ActionKind::PhaseOutObjects => Some(card_flow::evaluate_phase_out_objects(
             inputs, registers, effects,
         )),
+        ActionKind::PhaseInObjects => Some(card_flow::evaluate_phase_in_objects(
+            inputs, registers, effects,
+        )),
         ActionKind::TurnExiledCardsFaceUp => Some(card_flow::evaluate_turn_exiled_face_up(
             inputs, registers, effects,
         )),

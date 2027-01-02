@@ -146,6 +146,27 @@ fn two_abilities_of_one_creator_keep_the_same_permanent() {
 /// Rule 702.26c: an instruction phases in the permanent that the creator
 /// phased out.
 #[test]
+fn a_kept_permanent_phases_in() {
+    let (_, catalog) = catalogued(
+        "Legendary Artifact",
+        "{1}{W}, {T}: Untap another target nonland permanent, then it phases out. It can't phase \
+         in for as long as Node Probe remains tapped. When Node Probe becomes untapped or leaves \
+         the battlefield, that permanent phases in. Activate only as a sorcery.",
+    );
+    assert!(catalog.programs.iter().any(|program| {
+        program.operations.iter().any(|operation| {
+            matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: ActionKind::PhaseInObjects,
+                    ..
+                }
+            )
+        })
+    }));
+}
+
+#[test]
 fn near_misses_of_kept_values_stay_refused() {
     for (type_line, text, gap) in [
         // A watcher of any death would miss one of this resolution.

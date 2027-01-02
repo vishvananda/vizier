@@ -67,6 +67,7 @@ pub(super) const fn uses_evaluator(kind: ActionKind) -> bool {
             | ActionKind::SubsetPhaseOut
             | ActionKind::PhaseOutControlledPermanents
             | ActionKind::PhaseOutObjects
+            | ActionKind::PhaseInObjects
             | ActionKind::TurnExiledCardsFaceUp
             | ActionKind::GainSuspend
             | ActionKind::PlotExiledCards

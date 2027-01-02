@@ -500,75 +500,114 @@ pub(super) fn release_mutations(
     Ok(mutations)
 }
 
-/// Each phased-out creature phases in, with the permanents that phased out
-/// attached to it (rule 702.26). One that an effect keeps phased out until its
-/// source leaves the battlefield stays. One pass over the battlefield and one
-/// over the attachments.
+/// Each phased-out creature phases in with what phased out because of it, as
+/// [`phase_in_objects_for_state`] does it (rule 702.26c). One pass over the
+/// battlefield.
 pub(super) fn phase_in_creatures(engine: &MagicEngine) -> Result<Vec<MagicEventKind>, EngineFault> {
     let state = &engine.state;
-    let held: BTreeSet<ObjectId> = state
-        .effects()
-        .iter()
-        .filter_map(|(_, effect)| match &effect.kind {
-            EffectKind::Scheduled(scheduled)
-                if effect.game == state.active_game_id()
-                    && scheduled.operation == SOURCE_BOUND_PHASING_OPERATION
-                    && scheduled.event_kind == PHASING_RULE =>
-            {
-                Some(&scheduled.tracked)
-            }
-            EffectKind::Scheduled(_)
-            | EffectKind::Continuous(_)
-            | EffectKind::Replacement(_)
-            | EffectKind::Prevention(_)
-            | EffectKind::Query(_)
-            | EffectKind::DelayedTrigger(_) => None,
-        })
-        .flatten()
-        .filter_map(|reference| match reference {
-            ObjectReference::Live(object) => Some(*object),
-            ObjectReference::LastKnown(_) => None,
-        })
-        .collect();
-    let mut out = BTreeSet::new();
-    let mut returning = Vec::new();
     let battlefield = engine.location(crate::state::ZoneKind::Battlefield, None);
-    for &id in engine.objects_in(battlefield) {
-        let phased_out = state.objects().get(id).is_some_and(
-            |object| matches!(&object.role, ObjectRole::Permanent(value) if value.phased_out),
-        );
-        if !phased_out || held.contains(&id) {
+    let creatures: Vec<_> = engine
+        .objects_in(battlefield)
+        .iter()
+        .copied()
+        .filter(|&id| phased_out_at(state, id).is_some() && engine.is_current_creature(id))
+        .map(ObjectReference::Live)
+        .collect();
+    phase_in_objects_for_state(engine, state, &creatures)
+}
+
+/// Phase in each phased-out permanent of a list with what phased out
+/// because of it (rules 702.26c and 702.26g). One pass over the live effects
+/// and the relations for each permanent of the list and its attachments.
+pub(super) fn phase_in_objects_for_state(
+    engine: &MagicEngine,
+    state: &crate::state::MagicState,
+    objects: &[ObjectReference],
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let mut markers = Vec::new();
+    let mut returned = BTreeSet::new();
+    let mut mutations = Vec::new();
+    for object in objects {
+        let Some(object) = phased_out_object(state, object) else {
+            continue;
+        };
+        // A permanent that is out until a source leaves returns now with its
+        // group, and the source has no more to return.
+        let held = state.effects().iter().find(|(_, effect)| {
+            matches!(&effect.kind, EffectKind::Scheduled(scheduled)
+                if scheduled.operation == SOURCE_BOUND_PHASING_OPERATION
+                    && scheduled.tracked.contains(&ObjectReference::Live(object)))
+        });
+        if let Some((marker, _)) = held {
+            if !markers.contains(&marker) {
+                markers.push(marker);
+            }
             continue;
         }
-        out.insert(id);
-        if engine.is_current_creature(id) {
-            returning.push(id);
-        }
-    }
-    let mut hosted = std::collections::BTreeMap::<ObjectId, Vec<ObjectId>>::new();
-    for (_, relation) in state.relations().iter() {
-        if relation.kind == RelationKind::Attachment
-            && let (RelationEndpoint::Object(from), RelationEndpoint::Object(to)) =
-                (relation.from, relation.to)
-        {
-            hosted.entry(to).or_default().push(from);
-        }
-    }
-    let mut seen: BTreeSet<_> = returning.iter().copied().collect();
-    let mut cursor = 0;
-    while let Some(host) = returning.get(cursor).copied() {
-        cursor += 1;
-        for attached in hosted.get(&host).into_iter().flatten() {
-            if out.contains(attached) && seen.insert(*attached) {
-                returning.push(*attached);
+        for member in phased_out_with(state, object) {
+            if returned.insert(member) {
+                mutations.extend(phase_in_mutations(state, member, false)?);
             }
         }
     }
-    let mut mutations = Vec::new();
-    for id in returning {
-        mutations.extend(phase_in_mutations(state, id, false)?);
-    }
+    mutations.extend(release_mutations(state, &markers)?);
+    let query = super::query::RulesQuery::new(state, &engine.pack, &engine.characteristic_rules);
+    super::phasing_prohibition::withhold_phase_ins(query, &mut mutations)?;
     Ok(mutations)
+}
+
+/// The permanent that the reference names, if it is phased out now. The
+/// information of such a permanent is the record of when it phased out.
+fn phased_out_object(
+    state: &crate::state::MagicState,
+    reference: &ObjectReference,
+) -> Option<ObjectId> {
+    let object = match reference {
+        ObjectReference::Live(object) => *object,
+        ObjectReference::LastKnown(known) => state.last_known.get(*known)?.object.id,
+    };
+    phased_out_at(state, object)?;
+    let information =
+        crate::state::object_information::for_reference(state, &ObjectReference::Live(object))?;
+    (*reference == ObjectReference::Live(object) || *reference == information).then_some(object)
+}
+
+/// When a permanent that is phased out now phased out.
+fn phased_out_at(
+    state: &crate::state::MagicState,
+    object: ObjectId,
+) -> Option<crate::state::Timestamp> {
+    let object = state.active_object(object)?;
+    if !matches!(&object.role, ObjectRole::Permanent(permanent) if permanent.phased_out) {
+        return None;
+    }
+    object
+        .designations
+        .iter()
+        .find(|value| value.kind == crate::state::object_information::LAST_AVAILABLE_INFORMATION)
+        .map(|value| value.created_at)
+}
+
+/// A phased-out permanent and each attachment that phased out in the same
+/// event.
+fn phased_out_with(state: &crate::state::MagicState, object: ObjectId) -> Vec<ObjectId> {
+    let out = phased_out_at(state, object);
+    let mut group = vec![object];
+    let mut cursor = 0;
+    while let Some(host) = group.get(cursor).copied() {
+        cursor += 1;
+        for (_, relation) in state.relations().iter() {
+            if relation.kind == RelationKind::Attachment
+                && relation.to == RelationEndpoint::Object(host)
+                && let RelationEndpoint::Object(attached) = relation.from
+                && !group.contains(&attached)
+                && phased_out_at(state, attached) == out
+            {
+                group.push(attached);
+            }
+        }
+    }
+    group
 }
 
 pub(super) fn phase_in_mutations(

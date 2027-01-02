@@ -60,6 +60,24 @@ pub(super) fn evaluate_phase_out_objects(
     Ok(())
 }
 
+pub(super) fn evaluate_phase_in_objects(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let [objects] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(
+            ActionKind::PhaseInObjects,
+        ));
+    };
+    effects.push(ProgramEffect::CoreAction(
+        CoreActionEffect::PhaseInObjects {
+            objects: super::super::object_set_value(registers, objects.index)?.to_vec(),
+        },
+    ));
+    Ok(())
+}
+
 pub(super) fn evaluate_turn_exiled_face_up(
     inputs: &[Register],
     registers: &RegisterFile,

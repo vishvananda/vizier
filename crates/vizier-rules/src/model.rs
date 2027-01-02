@@ -1151,6 +1151,16 @@ tagged_kinds! {
             base_work: 1,
             per_item_work: 1,
         },
+        /// Phase in each phased-out permanent of a set (rule 702.26c).
+        PhaseInObjects = 1440 => ActionContract {
+            inputs: &[ValueType::ObjectSet],
+            required_capabilities: &[],
+            allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+            visibility: ActionVisibility::Public,
+            suspension: ActionSuspension::Never,
+            base_work: 1,
+            per_item_work: 1,
+        },
         /// Turn each face-down exiled card of a set face up (rule 406.3).
         TurnExiledCardsFaceUp = 868 => ActionContract {
             inputs: &[ValueType::ObjectSet],
