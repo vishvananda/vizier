@@ -884,7 +884,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:this duration of a permission]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2028,7 +2028,7 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:this duration of a permission]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -2208,7 +2208,7 @@
         "ability::mechanic at abilities[{number}].ability [engine:keyword without an owner]",
         "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
         "objectref::attachedtocurrentorlastknown at abilities[{number}].body.instructions[{number}].operation [engine:record of the attachment as the source entered]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
+        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:this duration of a permission]",
         "spellcostmodifier::alternate at abilities[{number}].changes[{number}] [engine:offered cost of another player]"
       ],
       "likely_primitives": [],

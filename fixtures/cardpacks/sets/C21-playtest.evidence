@@ -1355,6 +1355,13 @@
       "ruleset_hash": "2bf8db10c71f17be96c7679bb1ffd252dddbea632fba3b2d825f289697159ef7"
     },
     {
+      "oracle_id": "98492d7d-3b9e-4ae1-ac45-1b508d6d2670",
+      "structured_import_hash": "a814b2cac60d96a0a99d2391625f708ee78bbcec75ce434569ca1e9138d653fa",
+      "catalog_hash": "52779e44212ce3f0ceaa5025bcf339f613e84dfec51813b3d51d81d6bb15d234",
+      "semantic_catalog_hash": "f6561f6517f2f2d357cb10a71d161381ddd5bc98cce39236e4cd99e7f78b1e4d",
+      "ruleset_hash": "0f7ebd11b696241987657a13c5a5f249af0abc1cb7e85815ccb9118c3970f643"
+    },
+    {
       "oracle_id": "986ae327-f433-4c58-93dc-afc544b9bfcb",
       "structured_import_hash": "cb1555c70ada3e6619250b314ee415d63e247ac60f53dead5f44b97ef28d4420",
       "catalog_hash": "0aae296dff8e48caa1cdfb0d8d0087d2f2aba4e1df7f9ab2da8c558555e303e8",
@@ -1726,6 +1733,13 @@
       "ruleset_hash": "eca2064bbab7b06ebecabab1e468f55dbae6b382b67d6a09ee885d9cef36242c"
     },
     {
+      "oracle_id": "c336b735-3e6b-471e-be7a-84d7402ae2f5",
+      "structured_import_hash": "64e98e8ff14da237505a779f0fae3e094e0fed3dba400f03c43925b32c7c07c2",
+      "catalog_hash": "a731f6c74432daba73bf8c6cd44a1458229750838b86a44480c2a7f15602ebc6",
+      "semantic_catalog_hash": "3c7a882e1b307423f14052d57f9b1a2286b5821cb9a39389fdf1f87bdb4c3887",
+      "ruleset_hash": "b25964860e829524db20e5fe729ebd5286c68d43b37ee08be916731d132dec97"
+    },
+    {
       "oracle_id": "c4fe854e-8783-492e-bb2e-9f242ada8a5b",
       "structured_import_hash": "1e3e852b28586dc177abfd85b880edfe66680f54dac147f5a209effaac65906c",
       "catalog_hash": "def9160227c5d94bed661a4d62091ec13c867a7c8ba3df7432f5432b930c5042",
@@ -1990,6 +2004,13 @@
       "catalog_hash": "5bce8419ca6f8641e4b743fef3165455cf69ddd6f0c2684b81260edf6ac88f63",
       "semantic_catalog_hash": "2bd4ab0e2a1a601f6cc84c2a25e1383200ab15563ca4db0999f4f02d40afd2cf",
       "ruleset_hash": "67cccb5d694439a2082054623d366c7132f1b053148026edee828f1b84dc094c"
+    },
+    {
+      "oracle_id": "ea9f4de3-fc35-435a-8dff-a5657d14a9bd",
+      "structured_import_hash": "a82c6f5a7b5d504aedb87b0bfb27abb96db3f1872ae3d2522b93a58db4d8f98a",
+      "catalog_hash": "9797c8f42474fb4818f45a1c67b7cb852b7b98b9d6a2934081948d3b04d37c48",
+      "semantic_catalog_hash": "31587224d8dccc9b500c398b1c2a09eb97f4f484890bcfdd6eaa77ba01397dd8",
+      "ruleset_hash": "7991cca9f67b9d7803504769cc3624330256be2a2f3475a0b97f711fdfda5e1d"
     },
     {
       "oracle_id": "eb735501-19e7-4910-aa6a-6667fff6f4e5",
@@ -2470,6 +2491,27 @@
           "start": 172,
           "end": 190,
           "text": "Suspend 3—{1}{R}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "ea9f4de3-fc35-435a-8dff-a5657d14a9bd",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 3,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.commander",
+        "carrier_hash": "9797c8f42474fb4818f45a1c67b7cb852b7b98b9d6a2934081948d3b04d37c48",
+        "location": "deck-restriction.can-be-commander",
+        "span": {
+          "start": 341,
+          "end": 385,
+          "text": "Daretti, Scrap Savant can be your commander."
         }
       },
       {

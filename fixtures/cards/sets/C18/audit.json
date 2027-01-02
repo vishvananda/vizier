@@ -8,8 +8,8 @@
   },
   "card_count": 297,
   "status_counts": {
-    "parsed": 279,
-    "unsupported": 18
+    "parsed": 281,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -434,37 +434,9 @@
     {
       "name": "Coveted Jewel",
       "oracle_id": "98492d7d-3b9e-4ae1-ac45-1b508d6d2670",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::attackunblocked at abilities[{number}].event [engine:unblocked observer that tests the defender or a group]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Crash of Rhino Beetles",
@@ -1009,19 +981,9 @@
     {
       "name": "Gyrus, Waker of Corpses",
       "oracle_id": "2deae472-3cfe-4d7b-b9cf-a045f07a002e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:one object of a creation that a reference cannot name]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Halimar Depths",
@@ -2506,34 +2468,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:one object of a creation that a reference cannot name]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Gyrus, Waker of Corpses",
-          "oracle_id": "2deae472-3cfe-4d7b-b9cf-a045f07a002e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Gyrus, Waker of Corpses",
-          "oracle_id": "2deae472-3cfe-4d7b-b9cf-a045f07a002e"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].condition.left.countobjects.objects [engine:zone order after an earlier instruction of the program]",
       "semantic_fragments": [
         "ability:activated"
@@ -2560,7 +2494,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::attachchosen at abilities[{number}].body.instructions[{number}] [engine:a choice among permanents of several controllers]",
       "semantic_fragments": [
@@ -2588,7 +2522,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtokens at abilities[{number}].body.instructions[{number}].operation [engine:host of an aura token]",
       "semantic_fragments": [
@@ -2621,7 +2555,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -2649,7 +2583,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::inchosendirection at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}].controlledby [engine:seating order between players]",
       "semantic_fragments": [
@@ -2677,7 +2611,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:use limit of a permission other than once each turn]",
       "semantic_fragments": [
@@ -2705,7 +2639,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::compare at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -2728,7 +2662,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
       "semantic_fragments": [
@@ -2751,7 +2685,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::move at abilities[{number}].ability.cost.parts[{number}] [engine:an exile cost of a permanent by more than its types]",
       "semantic_fragments": [
@@ -2779,7 +2713,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::revealchoice at abilities[{number}].cost.parts[{number}] [engine:a reveal cost part beyond forecast]",
       "semantic_fragments": [
@@ -2802,30 +2736,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::attackunblocked at abilities[{number}].event [engine:unblocked observer that tests the defender or a group]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Coveted Jewel",
-          "oracle_id": "98492d7d-3b9e-4ae1-ac45-1b508d6d2670"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::damage at abilities[{number}].event [engine:this damaged player relation]",
       "semantic_fragments": [
@@ -2853,7 +2764,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:this player relation or object at the observer of the act]",
       "semantic_fragments": [
@@ -2876,7 +2787,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].players.matching.left [engine:measure of cards that an earlier instruction or cost revealed]",
       "semantic_fragments": [
@@ -2899,7 +2810,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -2922,7 +2833,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2945,7 +2856,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.inset [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -2968,7 +2879,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -2991,7 +2902,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:count of a choice by each player]",
       "semantic_fragments": [
@@ -3019,7 +2930,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -3045,7 +2956,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no entry choice that is secret or ordered]",
       "semantic_fragments": [
@@ -3071,7 +2982,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no single entry question for these values]",
       "semantic_fragments": [
@@ -3097,53 +3008,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Coveted Jewel",
-          "oracle_id": "98492d7d-3b9e-4ae1-ac45-1b508d6d2670"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 28,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Coveted Jewel",
-          "oracle_id": "98492d7d-3b9e-4ae1-ac45-1b508d6d2670"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 29,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::otherchosen at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -3166,7 +3031,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -3189,7 +3054,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -3222,22 +3087,18 @@
         "condition::compare at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
         "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
         "costpart::revealchoice at abilities[{number}].cost.parts[{number}] [engine:a reveal cost part beyond forecast]",
-        "eventspec::attackunblocked at abilities[{number}].event [engine:unblocked observer that tests the defender or a group]",
         "eventspec::player at abilities[{number}].event [engine:this player relation or object at the observer of the act]",
         "expr::earlier at abilities[{number}].body.instructions[{number}].players.matching.left [engine:measure of cards that an earlier instruction or cost revealed]",
         "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
         "expr::objectproperty at abilities[{number}].body.body.instructions[{number}].operation.placements[{number}].amount [engine:object recorded by an earlier instruction]",
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation [engine:several color choices in one mana trigger]",
         "movementdestination::library at abilities[{number}].body.instructions[{number}].options[{number}].option.instructions[{number}].operation.destination [engine:chosen library order after a choice by several players]",
-        "objectref::result at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:one object of a creation that a reference cannot name]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::take at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].condition.left.countobjects.objects [engine:zone order after an earlier instruction of the program]",
         "objectset::unselected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.inset [engine:unchosen objects of this choice]",
         "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
         "operation::attachchosen at abilities[{number}].body.instructions[{number}] [engine:a choice among permanents of several controllers]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
-        "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:the player of this event at its observer]",
-        "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
         "playerref::inchosendirection at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}].controlledby [engine:seating order between players]",
         "playerref::otherchosen at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
         "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
@@ -3246,9 +3107,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 17,
-      "complete_unlock_count": 12,
-      "score": 13724,
+      "blocked_count": 15,
+      "complete_unlock_count": 10,
+      "score": 11520,
       "blocked_cards": [
         {
           "name": "Aminatou's Augury",
@@ -3276,11 +3137,6 @@
           "remaining_blocker_count": 1
         },
         {
-          "name": "Coveted Jewel",
-          "oracle_id": "98492d7d-3b9e-4ae1-ac45-1b508d6d2670",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Dawn's Reflection",
           "oracle_id": "362b7838-3b70-4a00-8c26-1c8b8a3b6acf",
           "remaining_blocker_count": 0
@@ -3298,11 +3154,6 @@
         {
           "name": "Ever-Watching Threshold",
           "oracle_id": "c6639b52-b51d-46e7-a83c-c4621b1cecaa",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Gyrus, Waker of Corpses",
-          "oracle_id": "2deae472-3cfe-4d7b-b9cf-a045f07a002e",
           "remaining_blocker_count": 0
         },
         {
@@ -3354,10 +3205,6 @@
           "oracle_id": "07a0cba9-8768-4fd9-a3d5-b0f83b4bf8e8"
         },
         {
-          "name": "Coveted Jewel",
-          "oracle_id": "98492d7d-3b9e-4ae1-ac45-1b508d6d2670"
-        },
-        {
           "name": "Dawn's Reflection",
           "oracle_id": "362b7838-3b70-4a00-8c26-1c8b8a3b6acf"
         },
@@ -3368,10 +3215,6 @@
         {
           "name": "Ever-Watching Threshold",
           "oracle_id": "c6639b52-b51d-46e7-a83c-c4621b1cecaa"
-        },
-        {
-          "name": "Gyrus, Waker of Corpses",
-          "oracle_id": "2deae472-3cfe-4d7b-b9cf-a045f07a002e"
         },
         {
           "name": "Isolated Watchtower",

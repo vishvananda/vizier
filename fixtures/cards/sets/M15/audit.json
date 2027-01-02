@@ -8,8 +8,8 @@
   },
   "card_count": 269,
   "status_counts": {
-    "parsed": 265,
-    "unsupported": 4
+    "parsed": 266,
+    "unsupported": 3
   },
   "cards": [
     {
@@ -1208,22 +1208,9 @@
     {
       "name": "Phytotitan",
       "oracle_id": "2541e0cd-2cc1-4e47-94e3-030c1cb1a6bd",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body that reads an event of its creator]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Pillar of Light",
@@ -2018,37 +2005,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body that reads an event of its creator]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Phytotitan",
-          "oracle_id": "2541e0cd-2cc1-4e47-94e3-030c1cb1a6bd"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Phytotitan",
-          "oracle_id": "2541e0cd-2cc1-4e47-94e3-030c1cb1a6bd"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].intervening_if.left [engine:record of this event]",
       "semantic_fragments": [
         "ability:activated"
@@ -2070,7 +2026,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::activationgrant at abilities[{number}].body.instructions[{number}].operation [engine:additional activation count of a turn]",
       "semantic_fragments": [
@@ -2134,36 +2090,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "ability_clauses": [
-        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body that reads an event of its creator]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Phytotitan",
-          "oracle_id": "2541e0cd-2cc1-4e47-94e3-030c1cb1a6bd",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Phytotitan",
-          "oracle_id": "2541e0cd-2cc1-4e47-94e3-030c1cb1a6bd"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"

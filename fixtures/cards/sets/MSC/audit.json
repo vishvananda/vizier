@@ -8,8 +8,8 @@
   },
   "card_count": 616,
   "status_counts": {
-    "parsed": 583,
-    "unsupported": 33
+    "parsed": 586,
+    "unsupported": 30
   },
   "cards": [
     {
@@ -721,37 +721,9 @@
     {
       "name": "Coveted Jewel",
       "oracle_id": "98492d7d-3b9e-4ae1-ac45-1b508d6d2670",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::attackunblocked at abilities[{number}].event [engine:unblocked observer that tests the defender or a group]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Criminal Enterprise",
@@ -1038,15 +1010,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::result at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.subject.one [engine:new object of a move that places counters]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -1266,22 +1229,9 @@
     {
       "name": "Fight for the Throne",
       "oracle_id": "53129de9-4809-4c8c-9d11-37369899e70a",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger condition]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Firebird, Blazing Ranger",
@@ -1815,13 +1765,17 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.allof[{number}].not [engine:a stored test that compares with a chosen target]",
+          "ability_clause": "operation::createreplacement at abilities[{number}].ability.body.instructions[{number}].operation [engine:no created replacement of damage with this change]",
           "semantic_fragments": [
             "ability:activated",
-            "selection:target"
+            "action:create-token",
+            "action:damage",
+            "proposal:damage"
           ],
           "likely_primitives": [
-            "TargetSpec"
+            "EffectPrimitive::DealDamage",
+            "EffectSpec::CreateToken",
+            "ProposalKind::Damage"
           ],
           "provisional_route": "A"
         },
@@ -2223,37 +2177,9 @@
     {
       "name": "Lady Loki, Agent of Chaos",
       "oracle_id": "6efae65b-5ae5-4f62-97e7-cd4d1249fa9e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.amount.maximum[{number}].subtract[{number}] [engine:no record of the event subject value in this frame]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::anyof at abilities[{number}].event.spells [engine:count of casts that tests each spell with a predicate]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.one [engine:the object of this event in this frame]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Lady Spider, Maybelle Reilly",
@@ -5008,6 +4934,34 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "keywordfamily::suspend at abilities[{number}].ability.body.instructions[{number}].condition.filter.not [engine:suspend ability that an effect gives]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Doom's Time Platform",
+          "oracle_id": "78019626-1154-483f-b862-73982f9ddc7f"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Doom's Time Platform",
+          "oracle_id": "78019626-1154-483f-b862-73982f9ddc7f"
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:attacking entry of several cards or with more state]",
       "semantic_fragments": [
         "ability:activated"
@@ -5034,7 +4988,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:move of a discarded card to this destination]",
       "semantic_fragments": [
@@ -5071,7 +5025,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.event.sources.allof[{number}] [engine:card name chosen for a filter]",
       "semantic_fragments": [
@@ -5099,7 +5053,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shares at abilities[{number}].changes[{number}].grantability.event.spells [engine:trigger subscription that tests its subject with a predicate]",
       "semantic_fragments": [
@@ -5127,7 +5081,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -5155,7 +5109,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::difference at abilities[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
       "semantic_fragments": [
@@ -5183,7 +5137,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].body.instructions[{number}].condition.left.countobjects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -5207,37 +5161,6 @@
         {
           "name": "Helmut Zemo, Mastermind",
           "oracle_id": "657c5473-f153-4dd2-94a0-d477cbc2451d"
-        }
-      ]
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger condition]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Fight for the Throne",
-          "oracle_id": "53129de9-4809-4c8c-9d11-37369899e70a"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Fight for the Throne",
-          "oracle_id": "53129de9-4809-4c8c-9d11-37369899e70a"
         }
       ]
     },
@@ -5542,29 +5465,6 @@
     {
       "rank": 26,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::attackunblocked at abilities[{number}].event [engine:unblocked observer that tests the defender or a group]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Coveted Jewel",
-          "oracle_id": "98492d7d-3b9e-4ae1-ac45-1b508d6d2670"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 27,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firsteachturn at abilities[{number}].ability.event [engine:ordinal of a damage event]",
       "semantic_fragments": [
         "ability:activated",
@@ -5591,7 +5491,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::boundvalue at abilities[{number}].body.instructions[{number}].operation.amount [engine:a number that no event or instruction of this program supplies]",
       "semantic_fragments": [
@@ -5614,7 +5514,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcoinoutcomes at abilities[{number}].body.instructions[{number}].condition.left [engine:no flip receipt in this program]",
       "semantic_fragments": [
@@ -5637,7 +5537,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:share of a division outside its announcement]",
       "semantic_fragments": [
@@ -5660,7 +5560,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -5683,53 +5583,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.amount.maximum[{number}].subtract[{number}] [engine:no record of the event subject value in this frame]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Lady Loki, Agent of Chaos",
-          "oracle_id": "6efae65b-5ae5-4f62-97e7-cd4d1249fa9e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 33,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "keywordfamily::suspend at abilities[{number}].ability.body.instructions[{number}].condition.filter.not [engine:suspend ability that an effect gives]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Doom's Time Platform",
-          "oracle_id": "78019626-1154-483f-b862-73982f9ddc7f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 34,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "mode at abilities[{number}].announcement.modes.options[{number}] [engine:a condition on one mode]",
       "semantic_fragments": [
@@ -5752,7 +5606,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
       "semantic_fragments": [
@@ -5778,102 +5632,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::anyof at abilities[{number}].event.spells [engine:count of casts that tests each spell with a predicate]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Lady Loki, Agent of Chaos",
-          "oracle_id": "6efae65b-5ae5-4f62-97e7-cd4d1249fa9e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 37,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.one [engine:the object of this event in this frame]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Lady Loki, Agent of Chaos",
-          "oracle_id": "6efae65b-5ae5-4f62-97e7-cd4d1249fa9e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 38,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::result at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.subject.one [engine:new object of a move that places counters]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Doom's Time Platform",
-          "oracle_id": "78019626-1154-483f-b862-73982f9ddc7f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 39,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.allof[{number}].not [engine:a stored test that compares with a chosen target]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Heroic Sacrifice",
-          "oracle_id": "03c47f1c-02a7-428c-a126-9e85325ebc71"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 40,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not.inset [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -5896,7 +5655,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::fromhistory at abilities[{number}].body.instructions[{number}].operation.value.objects.union[{number}] [engine:objects of past events]",
       "semantic_fragments": [
@@ -5919,7 +5678,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -5945,7 +5704,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -5971,7 +5730,37 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 37,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createreplacement at abilities[{number}].ability.body.instructions[{number}].operation [engine:no created replacement of damage with this change]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token",
+        "action:damage",
+        "proposal:damage"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::DealDamage",
+        "EffectSpec::CreateToken",
+        "ProposalKind::Damage"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Heroic Sacrifice",
+          "oracle_id": "03c47f1c-02a7-428c-a126-9e85325ebc71"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::flipcoinseries at abilities[{number}].body.instructions[{number}].operation [engine:no series of these coins]",
       "semantic_fragments": [
@@ -5994,53 +5783,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Coveted Jewel",
-          "oracle_id": "98492d7d-3b9e-4ae1-ac45-1b508d6d2670"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 46,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Coveted Jewel",
-          "oracle_id": "98492d7d-3b9e-4ae1-ac45-1b508d6d2670"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 47,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body.instructions[{number}].operation [engine:departed permanent beside these targets]",
       "semantic_fragments": [
@@ -6066,7 +5809,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}].distribute [engine:a division over targets of a later slot or another object]",
       "semantic_fragments": [
@@ -6106,22 +5849,17 @@
         "cost at abilities[{number}].ability [engine:a behold or a reveal of other than one creature subtype]",
         "duration::whilematches at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.duration [engine:counter interval that outlives its source]",
         "effectsubjects::objects at abilities[{number}].body.instructions[{number}].operation.affected [engine:timed rule over a set that no predicate describes]",
-        "eventspec::attackunblocked at abilities[{number}].event [engine:unblocked observer that tests the defender or a group]",
         "expr::boundvalue at abilities[{number}].body.instructions[{number}].operation.amount [engine:a number that no event or instruction of this program supplies]",
         "expr::countcoinoutcomes at abilities[{number}].body.instructions[{number}].condition.left [engine:no flip receipt in this program]",
         "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:share of a division outside its announcement]",
         "expr::eventamount at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].amount [engine:no record of the event amount at this observer]",
         "expr::eventhistory at abilities[{number}].limits.modifiers.condition.left [engine:characteristic that a move does not record]",
-        "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.amount.maximum[{number}].subtract[{number}] [engine:no record of the event subject value in this frame]",
         "keywordfamily::suspend at abilities[{number}].ability.body.instructions[{number}].condition.filter.not [engine:suspend ability that an effect gives]",
         "mode at abilities[{number}].announcement.modes.options[{number}] [engine:a condition on one mode]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:attacking entry of several cards or with more state]",
-        "objectfilter::anyof at abilities[{number}].event.spells [engine:count of casts that tests each spell with a predicate]",
         "objectfilter::chosen at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.event.sources.allof[{number}] [engine:card name chosen for a filter]",
         "objectfilter::shares at abilities[{number}].changes[{number}].grantability.event.spells [engine:trigger subscription that tests its subject with a predicate]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.one [engine:the object of this event in this frame]",
-        "objectref::result at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.subject.one [engine:new object of a move that places counters]",
         "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not.inset [engine:record of the objects that an earlier instruction affected]",
         "objectset::difference at abilities[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
         "objectset::fromhistory at abilities[{number}].body.instructions[{number}].operation.value.objects.union[{number}] [engine:objects of past events]",
@@ -6131,17 +5869,15 @@
         "operation::flipcoinseries at abilities[{number}].body.instructions[{number}].operation [engine:no series of these coins]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "operation::withreflexive at abilities[{number}].body.instructions[{number}].operation [engine:regeneration trigger with these operands]",
-        "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:the player of this event at its observer]",
-        "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
         "playerref::holder at abilities[{number}].body.instructions[{number}].operation.event.defenders.allof.left.countplayers [engine:selector of the player who holds a designation]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:this duration of a permission]",
         "rulechange::requirecombat at abilities[{number}].ability.then[{number}].changes[{number}].rule [engine:attack requirement toward these defenders]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 28,
-      "complete_unlock_count": 25,
-      "score": 27837,
+      "blocked_count": 26,
+      "complete_unlock_count": 23,
+      "score": 25630,
       "blocked_cards": [
         {
           "name": "Captain Marvel, Apex Avenger",
@@ -6151,11 +5887,6 @@
         {
           "name": "Chaos Warp",
           "oracle_id": "07a0cba9-8768-4fd9-a3d5-b0f83b4bf8e8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Coveted Jewel",
-          "oracle_id": "98492d7d-3b9e-4ae1-ac45-1b508d6d2670",
           "remaining_blocker_count": 0
         },
         {
@@ -6201,11 +5932,6 @@
         {
           "name": "Hulk's Thunderclap",
           "oracle_id": "e377059d-a918-462f-920a-6b062bd5fcfd",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Lady Loki, Agent of Chaos",
-          "oracle_id": "6efae65b-5ae5-4f62-97e7-cd4d1249fa9e",
           "remaining_blocker_count": 0
         },
         {
@@ -6294,10 +6020,6 @@
           "oracle_id": "07a0cba9-8768-4fd9-a3d5-b0f83b4bf8e8"
         },
         {
-          "name": "Coveted Jewel",
-          "oracle_id": "98492d7d-3b9e-4ae1-ac45-1b508d6d2670"
-        },
-        {
           "name": "Doom's Time Platform",
           "oracle_id": "78019626-1154-483f-b862-73982f9ddc7f"
         },
@@ -6328,10 +6050,6 @@
         {
           "name": "Hulk's Thunderclap",
           "oracle_id": "e377059d-a918-462f-920a-6b062bd5fcfd"
-        },
-        {
-          "name": "Lady Loki, Agent of Chaos",
-          "oracle_id": "6efae65b-5ae5-4f62-97e7-cd4d1249fa9e"
         },
         {
           "name": "Love on the Battlefield",
@@ -6395,7 +6113,6 @@
       ],
       "ability_clauses": [
         "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
-        "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.allof[{number}].not [engine:a stored test that compares with a chosen target]",
         "objectset::targets at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:this action on a group of targets]",
         "objectset::targets at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:this action on a group of targets]",
         "objectset::zone at abilities[{number}].ability.body.instructions[{number}].operation [engine:connive of each creature of a set that no target group names]",
@@ -6407,13 +6124,13 @@
       ],
       "provisional_route": "A",
       "blocked_count": 4,
-      "complete_unlock_count": 2,
-      "score": 2407,
+      "complete_unlock_count": 1,
+      "score": 1406,
       "blocked_cards": [
         {
           "name": "Heroic Sacrifice",
           "oracle_id": "03c47f1c-02a7-428c-a126-9e85325ebc71",
-          "remaining_blocker_count": 0
+          "remaining_blocker_count": 1
         },
         {
           "name": "Lethal Scheme",
@@ -6432,10 +6149,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Heroic Sacrifice",
-          "oracle_id": "03c47f1c-02a7-428c-a126-9e85325ebc71"
-        },
         {
           "name": "Lethal Scheme",
           "oracle_id": "c4660b3c-a234-4a3e-83e7-e2fa9d556685"
@@ -6483,36 +6196,6 @@
       "rank": 4,
       "semantic_fragments": [
         "ability:activated",
-        "action:create-token"
-      ],
-      "ability_clauses": [
-        "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger condition]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Fight for the Throne",
-          "oracle_id": "53129de9-4809-4c8c-9d11-37369899e70a",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Fight for the Throne",
-          "oracle_id": "53129de9-4809-4c8c-9d11-37369899e70a"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
         "action:discard",
         "action:exile"
       ],
@@ -6542,6 +6225,34 @@
           "oracle_id": "981298e6-ddee-49c0-9377-f47f019b4138"
         }
       ]
+    },
+    {
+      "rank": 5,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token",
+        "action:damage"
+      ],
+      "ability_clauses": [
+        "operation::createreplacement at abilities[{number}].ability.body.instructions[{number}].operation [engine:no created replacement of damage with this change]"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::DealDamage",
+        "EffectSpec::CreateToken",
+        "ProposalKind::Damage"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Heroic Sacrifice",
+          "oracle_id": "03c47f1c-02a7-428c-a126-9e85325ebc71",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
     }
   ]
 }

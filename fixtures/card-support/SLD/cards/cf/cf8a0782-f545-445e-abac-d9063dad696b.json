@@ -5,8 +5,17 @@
   "collector_numbers": [
     "2676"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_created.returns_the_exact_card",
+    "foundation.granted_trigger.combat_damage"
+  ],
+  "set_cases": [
+    "set.M12.hunter-s-insight",
+    "set.M12.hunter-s-insight-mine",
+    "set.M12.hunter-s-insight-other",
+    "set.M12.hunter-s-insight-planeswalker",
+    "set.M12.hunter-s-insight-theirs"
+  ]
 }

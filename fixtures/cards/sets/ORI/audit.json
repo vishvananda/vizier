@@ -1099,17 +1099,8 @@
       "name": "Liliana, Heretical Healer // Liliana, Defiant Necromancer",
       "oracle_id": "b96a8ad2-3d86-459b-a34f-19c9dc07c3c4",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem trigger body]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.objects [engine:transformed return apart from the exile of its source]",
@@ -2215,6 +2206,41 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.objects [engine:transformed return apart from the exile of its source]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:exile",
+        "action:return",
+        "proposal:zone-move"
+      ],
+      "likely_primitives": [
+        "Operation::ProposeEvent",
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Liliana, Heretical Healer // Liliana, Defiant Necromancer",
+          "oracle_id": "b96a8ad2-3d86-459b-a34f-19c9dc07c3c4"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Liliana, Heretical Healer // Liliana, Defiant Necromancer",
+          "oracle_id": "b96a8ad2-3d86-459b-a34f-19c9dc07c3c4"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::requirecombat at abilities[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]",
       "semantic_fragments": [
         "ability:activated"
@@ -2239,29 +2265,6 @@
           "oracle_id": "e49d745c-5130-4b54-bcbb-643b08528456"
         }
       ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem trigger body]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Liliana, Heretical Healer // Liliana, Defiant Necromancer",
-          "oracle_id": "b96a8ad2-3d86-459b-a34f-19c9dc07c3c4"
-        }
-      ],
-      "unlocked_cards": []
     },
     {
       "rank": 5,
@@ -2384,36 +2387,6 @@
     {
       "rank": 10,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.objects [engine:transformed return apart from the exile of its source]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "action:return",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "Operation::ProposeEvent",
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Liliana, Heretical Healer // Liliana, Defiant Necromancer",
-          "oracle_id": "b96a8ad2-3d86-459b-a34f-19c9dc07c3c4"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:transformed return apart from the exile of its source]",
       "semantic_fragments": [
         "ability:activated",
@@ -2442,7 +2415,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].ability.body.instructions[{number}] [engine:temporary exile of objects that may not be permanents]",
       "semantic_fragments": [
@@ -2470,7 +2443,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2493,7 +2466,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::union at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:shuffle of cards outside a graveyard or a hand]",
       "semantic_fragments": [
@@ -2516,7 +2489,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -2542,7 +2515,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::returnafter at abilities[{number}].ability.body.instructions[{number}].operation [engine:temporary exile that is not a face-up exile until the source leaves]",
       "semantic_fragments": [
@@ -2572,7 +2545,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2595,7 +2568,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].operation [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -2618,7 +2591,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -2648,7 +2621,6 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem trigger body]",
         "expr::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount [engine:measure of an earlier instruction or payment of this kind]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this action over several players]",
@@ -2663,9 +2635,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 8,
+      "blocked_count": 7,
       "complete_unlock_count": 4,
-      "score": 4812,
+      "score": 4711,
       "blocked_cards": [
         {
           "name": "Alhammarret, High Arbiter",
@@ -2681,11 +2653,6 @@
           "name": "Kytheon, Hero of Akros // Gideon, Battle-Forged",
           "oracle_id": "e49d745c-5130-4b54-bcbb-643b08528456",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Liliana, Heretical Healer // Liliana, Defiant Necromancer",
-          "oracle_id": "b96a8ad2-3d86-459b-a34f-19c9dc07c3c4",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Nissa's Pilgrimage",
@@ -2731,6 +2698,51 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
+        "action:exile",
+        "action:return"
+      ],
+      "ability_clauses": [
+        "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.objects [engine:transformed return apart from the exile of its source]",
+        "objectset::inzone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:transformed return apart from the exile of its source]",
+        "operation::returnafter at abilities[{number}].ability.body.instructions[{number}].operation [engine:temporary exile that is not a face-up exile until the source leaves]"
+      ],
+      "likely_primitives": [
+        "Operation::ProposeEvent",
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 3,
+      "complete_unlock_count": 1,
+      "score": 1303,
+      "blocked_cards": [
+        {
+          "name": "Chandra, Fire of Kaladesh // Chandra, Roaring Flame",
+          "oracle_id": "6f6b8e14-c247-4dfd-8b39-38c7a5f2f354",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Hixus, Prison Warden",
+          "oracle_id": "02bff648-fbad-4d61-ab09-93993a5fda58",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Liliana, Heretical Healer // Liliana, Defiant Necromancer",
+          "oracle_id": "b96a8ad2-3d86-459b-a34f-19c9dc07c3c4",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Liliana, Heretical Healer // Liliana, Defiant Necromancer",
+          "oracle_id": "b96a8ad2-3d86-459b-a34f-19c9dc07c3c4"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
         "action:create-token",
         "action:exile"
       ],
@@ -2760,46 +2772,6 @@
           "oracle_id": "e9541db2-2874-4307-b896-c403f6d82e68"
         }
       ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "action:return"
-      ],
-      "ability_clauses": [
-        "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.objects [engine:transformed return apart from the exile of its source]",
-        "objectset::inzone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:transformed return apart from the exile of its source]",
-        "operation::returnafter at abilities[{number}].ability.body.instructions[{number}].operation [engine:temporary exile that is not a face-up exile until the source leaves]"
-      ],
-      "likely_primitives": [
-        "Operation::ProposeEvent",
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 0,
-      "score": 303,
-      "blocked_cards": [
-        {
-          "name": "Chandra, Fire of Kaladesh // Chandra, Roaring Flame",
-          "oracle_id": "6f6b8e14-c247-4dfd-8b39-38c7a5f2f354",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Hixus, Prison Warden",
-          "oracle_id": "02bff648-fbad-4d61-ab09-93993a5fda58",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Liliana, Heretical Healer // Liliana, Defiant Necromancer",
-          "oracle_id": "b96a8ad2-3d86-459b-a34f-19c9dc07c3c4",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
     },
     {
       "rank": 4,

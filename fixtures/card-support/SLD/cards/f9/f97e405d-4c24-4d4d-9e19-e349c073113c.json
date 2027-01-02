@@ -6,8 +6,15 @@
     "822",
     "2730"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.targeted-spell-copy.twincast-opponents-spell"
+  ],
+  "set_cases": [
+    "set.M10.hive-mind",
+    "set.M10.hive-mind-creature",
+    "set.M10.hive-mind-sorcery"
+  ]
 }
