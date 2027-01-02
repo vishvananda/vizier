@@ -1,0 +1,119 @@
+name: Match pack conformance
+
+# Every case of the corpus with the pack of its own cards, as a real match
+# loads it, on the native and the PlayerView boundary, in
+# parallel parts. A push to a full/ branch starts it for a landing that is
+# not on main yet.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'full/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: match-conformance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  adapter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.98.0
+      - name: Build the release adapter
+        run: >-
+          cargo build --locked --release -p vizier-compliance
+          --features oracle-grammar --bin vizier-compliance-adapter
+      - name: Check the published pack
+        run: >-
+          target/release/vizier-compliance-adapter
+          --oracle-pack fixtures/cardpacks/supported-playtest check-published-pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adapter
+          path: target/release/vizier-compliance-adapter
+          retention-days: 3
+
+  cases:
+    needs: adapter
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: actions/download-artifact@v4
+        with:
+          name: adapter
+          path: target/release
+      - name: Restore pinned research snapshots
+        run: python3 scripts/sync_research.py restore comprehensive_rules
+      - name: Run the cases of this part
+        run: |
+          chmod +x target/release/vizier-compliance-adapter
+          mkdir -p target/verify
+          python3 scripts/prepare-compliance-corpus.py \
+            --output-root target/full-corpus --run test all \
+            --adapter target/release/vizier-compliance-adapter \
+            --adapter-arg=--oracle-pack \
+            --adapter-arg=fixtures/cardpacks/supported-playtest \
+            --adapter-arg=--match-pack \
+            --transport batch --jobs 4 --shard ${{ matrix.part }}/16 \
+            --json-report target/verify/native-${{ matrix.part }}.json \
+            --also-player-view-report target/verify/player-${{ matrix.part }}.json || echo "cases differ"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports-${{ matrix.part }}
+          path: target/verify/*.json
+          if-no-files-found: error
+
+  result:
+    needs: cases
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: reports-*
+          merge-multiple: true
+          path: reports
+      - name: Count every case once and list the failures
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          # One file can hold several cases, so the parts are compared with
+          # each other and not with the number of files.
+          bad = False
+          names = {}
+          for side in ('native', 'player'):
+              paths = sorted(pathlib.Path('reports').glob(side + '-*.json'))
+              parts = [json.loads(path.read_text())['cases'] for path in paths]
+              rows = [row for part in parts for row in part]
+              names[side] = {row['id'] for row in rows}
+              sizes = [len(part) for part in parts]
+              local = [row for row in rows if row.get('result_code') == 3]
+              failed = [row for row in rows if not row.get('passed') and row.get('result_code') != 3]
+              print(f'{side}: {len(paths)} parts, {len(rows)} results, {len(failed)} failed, {len(local)} unsupported')
+              for row in failed:
+                  reason = row.get('failures') or row.get('diagnostic')
+                  print('  ', row['id'], json.dumps(reason)[:400])
+              complete = len(paths) == 16 and max(sizes) - min(sizes) <= 1
+              if not complete or len(names[side]) != len(rows):
+                  print(f'{side}: a part is missing or a case ran twice', sizes)
+                  bad = True
+              bad |= bool(failed)
+          if names['native'] != names['player']:
+              print('the two boundaries ran different cases')
+              bad = True
+          sys.exit(bad)
+          PY
