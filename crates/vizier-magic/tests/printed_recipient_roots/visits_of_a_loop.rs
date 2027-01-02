@@ -14,6 +14,8 @@ const SOURCE: &str = include_str!("visits_of_a_loop.jsonl");
 const DRUID: &str = "6c2e6447-c32b-4b92-a3e6-4d770e3dd250";
 /// Wandering Archaic // Explore the Vastlands.
 const VASTLANDS: &str = "6556c4c0-b10d-4208-821b-0c0a49abd188";
+const MUTALITH: &str = "7e6ca948-a66d-46a9-9174-ac7b75d7b348";
+const MOUNTAIN: &str = "a3fb7228-e76b-4e96-a40e-20b5fed75685";
 const FOREST: &str = "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6";
 const ISLAND: &str = "b2c6aa39-2d2a-459c-a555-fb48ba993373";
 const A: PlayerId = PlayerId(1);
@@ -22,7 +24,7 @@ const C: PlayerId = PlayerId(3);
 
 /// Three players with four basic lands in each library. A holds the card and
 /// controls the lands that it needs.
-fn open(card: &str) -> MagicEngine {
+fn open(card: &str, lands: &[&str]) -> MagicEngine {
     let pack = wire_pack(SOURCE);
     let mut topology = TopologyDescriptor::standard_two_player([A, B], 20_i64.into());
     topology.players.push(PlayerTopology {
@@ -45,17 +47,16 @@ fn open(card: &str) -> MagicEngine {
         destination,
         placement: RegionPlacement::Top,
     };
-    let edits = [
-        add(FOREST, A, EditorZone::Battlefield),
-        add(FOREST, A, EditorZone::Battlefield),
-        add(FOREST, A, EditorZone::Battlefield),
-        add(card, A, EditorZone::Hand(A)),
-        PositionEdit::Turn {
-            player: A,
-            boundary: EditorTurnBoundary::PrecombatMain,
-            history: EditorTurnHistory::NewTurn,
-        },
-    ];
+    let mut edits: Vec<_> = lands
+        .iter()
+        .map(|land| add(land, A, EditorZone::Battlefield))
+        .collect();
+    edits.push(add(card, A, EditorZone::Hand(A)));
+    edits.push(PositionEdit::Turn {
+        player: A,
+        boundary: EditorTurnBoundary::PrecombatMain,
+        history: EditorTurnHistory::NewTurn,
+    });
     draft.apply(0, &edits).unwrap();
     draft.fork(1, MatchId([94; 16])).unwrap()
 }
@@ -117,7 +118,7 @@ fn picks(game: &mut MagicEngine, id: &mut u64, player: PlayerId, cards: Vec<Obje
 
 #[test]
 fn each_question_of_a_visit_is_private_to_the_visited_player() {
-    let mut game = open(DRUID);
+    let mut game = open(DRUID, &[FOREST; 3]);
     let mut id = 1;
     let object = object_in(&game, Some(A), ZoneKind::Hand, DRUID);
     let cast = issued(&mut game, &mut id, A, &MagicCommand::CastSpell { object });
@@ -153,7 +154,7 @@ fn each_question_of_a_visit_is_private_to_the_visited_player() {
 
 #[test]
 fn a_look_of_a_visit_is_private_until_the_player_reveals() {
-    let mut game = open(VASTLANDS);
+    let mut game = open(VASTLANDS, &[FOREST; 3]);
     let mut id = 1;
     let object = object_in(&game, Some(A), ZoneKind::Hand, VASTLANDS);
     let cast = issued(
@@ -174,6 +175,29 @@ fn a_look_of_a_visit_is_private_until_the_player_reveals() {
         private_question(&game, player, 4);
         let taken = question.candidates[0];
         picks(&mut game, &mut id, player, vec![taken]);
+    }
+    for viewer in [A, B, C] {
+        root_with_graph(&game, viewer, |_| {})
+            .unwrap_or_else(|error| panic!("{viewer:?}: {error:?}"));
+    }
+}
+
+/// The controller calls a coin for each opponent. Both calls come before
+/// either result has an effect, and no call is open to the opponents.
+#[test]
+fn each_call_of_a_visit_belongs_to_the_controller() {
+    let lands = [ISLAND, MOUNTAIN, FOREST, FOREST, FOREST, FOREST];
+    let mut game = open(MUTALITH, &lands);
+    let mut id = 1;
+    let object = object_in(&game, Some(A), ZoneKind::Hand, MUTALITH);
+    let cast = issued(&mut game, &mut id, A, &MagicCommand::CastSpell { object });
+    finish_payment(&mut game, &mut id, cast);
+    for _ in 0..6 {
+        pass(&mut game, &mut id);
+    }
+    for _ in [B, C] {
+        private_question(&game, A, 0);
+        answers(&mut game, &mut id, A, true);
     }
     for viewer in [A, B, C] {
         root_with_graph(&game, viewer, |_| {})
