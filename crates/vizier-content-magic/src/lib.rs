@@ -612,9 +612,9 @@ pub use static_cost_filtered::{
 };
 pub use static_cost_graveyard_name::spell_graveyard_name_reduction_program;
 pub use static_cost_offer::{
-    OfferedActivations, OfferedByValue, OfferedFrom, SpellCostOffer, decode_keyword_cost_offer,
-    decode_permission_price, decode_spell_cost_offer, offer_bound, offered_predicate_is_supported,
-    with_permission_price,
+    OfferedActivations, OfferedByValue, OfferedFrom, SpellCostOffer,
+    decode_contributed_spell_cost_offer, decode_keyword_cost_offer, decode_permission_price,
+    decode_spell_cost_offer, offer_bound, offered_predicate_is_supported, with_permission_price,
 };
 pub use static_count_rule::StaticCountRule;
 pub use static_land_play_permission::{

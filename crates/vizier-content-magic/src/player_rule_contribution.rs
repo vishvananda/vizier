@@ -71,6 +71,9 @@ pub enum PlayerRuleContribution {
     /// A permission to play cards of the player's graveyard, which the reader
     /// of play permissions returns (rule 601.3).
     Play,
+    /// An alternative cost of the player's spells (rule 118.9), which the
+    /// reader of offered costs returns.
+    CostOffer,
     /// The player may look at the top card of their library (rule 401.5),
     /// which the reader of library permissions asks for.
     LibraryLook,
@@ -211,6 +214,10 @@ fn rule(program: &Program) -> Option<PlayerRuleContribution> {
             // A zone permission is a different owner's rule.
             StaticLandPlayPermission::FromGraveyard => None,
         };
+    }
+    // "You may cast spells from your hand without paying their mana costs."
+    if crate::decode_spell_cost_offer(program).is_some() {
+        return Some(PlayerRuleContribution::CostOffer);
     }
     // "You may look at the top card of your library any time."
     if decode_static_library_top_permission(program) == Ok(StaticLibraryTopPermission::Look) {
@@ -444,6 +451,7 @@ fn decode_named(
             | PlayerRuleContribution::AttackDirection(_)
             | PlayerRuleContribution::LandPlays(_)
             | PlayerRuleContribution::Play
+            | PlayerRuleContribution::CostOffer
             | PlayerRuleContribution::LibraryLook,
         ) => None,
     }

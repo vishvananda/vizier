@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.M21.chandra-flame-s-catalyst-damage";
+case = "The first ability deals 3 damage to the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "permission", "cost"];
+covers = ["120.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7721e800-fba6-4ae7-855e-631b2ecc8d6b" as $chandra { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A activate $chandra ability printed 1;
+}

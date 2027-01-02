@@ -13,7 +13,7 @@
 
 use vizier_content_magic::{
     AbilityDefId, AbilityDefinition, FaceDefId, OfferedByValue, OfferedFrom, SpellCostOffer,
-    SpellCostPayer, decode_spell_cost_offer, offer_bound,
+    SpellCostPayer, decode_contributed_spell_cost_offer, decode_spell_cost_offer, offer_bound,
 };
 use vizier_core::{ObjectId, PlayerId};
 
@@ -26,7 +26,8 @@ use super::{
     collect_evidence_cast,
 };
 use crate::state::{
-    Color, GameInt, ManaRequirement, ModeId, RuleTag, StackChoices, VariableId, ZoneKind,
+    Color, GameInt, ManaRequirement, ModeId, ObjectReference, ObjectRole, RuleTag, RulesSource,
+    StackChoices, VariableId, ZoneKind,
 };
 
 /// How a spell that was cast for an offered cost records its cast.
@@ -90,6 +91,89 @@ fn offer_of<'a>(
         .find_map(decode_spell_cost_offer)
 }
 
+/// `offer_of`, and the offer of a rule that a resolution of `ability` gave.
+/// The permanent that has the resolving ability offers nothing itself.
+fn stated_offer<'a>(
+    engine: &'a MagicEngine,
+    ability: &AbilityDefinition,
+) -> Option<SpellCostOffer<'a>> {
+    offer_of(engine, ability).or_else(|| {
+        let catalog = engine.pack.catalog();
+        ability
+            .programs
+            .continuous
+            .iter()
+            .filter_map(|id| catalog.program(*id))
+            .find_map(decode_contributed_spell_cost_offer)
+    })
+}
+
+/// The offers of the emblems of `player` (rule 114.4) and of the rules that
+/// resolutions gave them.
+fn offered_without_permanent(engine: &MagicEngine, player: PlayerId) -> Vec<Offer> {
+    let query = engine.rules_query();
+    let pack: &crate::CardPack = &engine.pack;
+    let mut offers = Vec::new();
+    for emblem in super::triggers::step_sources::command_zone(query) {
+        let Some((controller, definition)) = super::variant_deck::command_source(query, emblem)
+        else {
+            continue;
+        };
+        if controller != player {
+            continue;
+        }
+        offers.extend(
+            pack.default_face(definition)
+                .into_iter()
+                .flat_map(|face| face.abilities.iter())
+                .filter_map(|id| pack.catalog().ability(*id))
+                .filter(|ability| offer_of(engine, ability).is_some())
+                .map(|ability| Offer {
+                    source: emblem,
+                    ability: ability.id,
+                }),
+        );
+    }
+    // The source names the cost in the history of its uses. It need not be
+    // there, or have the ability (rule 611.2a).
+    for (source, program) in super::player_rule_effect::cost_offers(query, player) {
+        let source = match source {
+            RulesSource::Object(source) => Some(source),
+            // A resolution states its rule with an object as the source.
+            RulesSource::Ability(_) | RulesSource::Rule(_) | RulesSource::Format(_) => None,
+        };
+        // The effect of an ability names the ability; the cost is of the
+        // source of that ability.
+        let source = source.and_then(|source| {
+            let stated = match query.reference_object(source).map(|row| &row.role) {
+                Some(ObjectRole::StackAbility(ability)) => ability.source.clone(),
+                Some(
+                    ObjectRole::ZoneCard
+                    | ObjectRole::Permanent(_)
+                    | ObjectRole::Spell(_)
+                    | ObjectRole::InherentAbility(_)
+                    | ObjectRole::Emblem { .. },
+                )
+                | None => source.clone(),
+            };
+            match stated {
+                ObjectReference::Live(object) => Some(object),
+                ObjectReference::LastKnown(known) => {
+                    query.last_known(known).map(|snapshot| snapshot.object.id)
+                }
+            }
+        });
+        // The creation of the effect faults where the pack names no ability.
+        let ability = pack.runtime_index.offering(program);
+        offers.extend(
+            source
+                .zip(ability)
+                .map(|(source, ability)| Offer { source, ability }),
+        );
+    }
+    offers
+}
+
 /// Whether `ability` offers a cost once each turn, with the program that
 /// records the use.
 pub(super) fn limited_program(
@@ -136,6 +220,7 @@ fn offered_by(engine: &MagicEngine, player: PlayerId) -> Vec<Offer> {
                 .map(|ability| Offer { source, ability }),
         );
     }
+    offers.extend(offered_without_permanent(engine, player));
     offers.sort_unstable();
     offers.dedup();
     offers
@@ -215,7 +300,7 @@ fn applies_to(
     let catalog = engine.pack.catalog();
     let Some(stated) = catalog
         .ability(offer.ability)
-        .and_then(|ability| offer_of(engine, ability))
+        .and_then(|ability| stated_offer(engine, ability))
     else {
         return false;
     };
@@ -264,7 +349,16 @@ fn applies_to(
         (&characteristics, face),
         &super::cost_spell_filter::Filter {
             source: offer.source,
-            payer: SpellCostPayer::SourceController,
+            // The rule of a resolution is listed only for its fixed player,
+            // and its source need not be there (rule 611.2a).
+            payer: if catalog
+                .ability(offer.ability)
+                .is_some_and(|ability| offer_of(engine, ability).is_some())
+            {
+                SpellCostPayer::SourceController
+            } else {
+                SpellCostPayer::Any
+            },
             predicate: stated.predicate,
             words: stated.words,
             bound: &[],
@@ -963,7 +1057,7 @@ pub(super) fn valid_cast_cost(
     let Some(ability) = engine.pack.catalog().ability(id) else {
         return false;
     };
-    if offer_of(engine, ability).is_some() {
+    if stated_offer(engine, ability).is_some() {
         return true;
     }
     // A granted keyword price and a granted flashback price are no offers
@@ -1043,7 +1137,7 @@ pub(super) fn payment_options(
             .pack
             .locked_cost_payment_options(cost, &choices.variables);
     }
-    let Some(stated) = offer_of(engine, engine.pack.catalog().ability(ability)?) else {
+    let Some(stated) = stated_offer(engine, engine.pack.catalog().ability(ability)?) else {
         // Recheck the actual waiting record, never a live source or a card
         // name. An expired or spent record cannot authorize payment.
         let caster = super::play_grant::caster(engine, subject)?;
