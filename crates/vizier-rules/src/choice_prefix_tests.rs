@@ -641,6 +641,45 @@ fn a_sacrifice_can_follow_an_effect() {
     assert!(staged_sequence(&program));
 }
 
+/// The encoding of cipher rebuilds its own wait, so after a choice it is a
+/// part of a staged sequence (CR 702.99a). Alone it needs no sequence.
+#[test]
+fn an_encoding_joins_a_sequence_only_after_a_choice() {
+    let options = Register::new(6, ValueType::DecisionOptionSet);
+    let accepted = Register::new(7, ValueType::Bool);
+    let sequence = |action, choice: bool| {
+        let mut operations = Vec::new();
+        if choice {
+            operations.push(Operation::Select {
+                out: options,
+                selector: SelectorKind::BooleanOptions,
+                inputs: Vec::new(),
+                maximum: 2,
+            });
+            operations.push(Operation::Choose {
+                out: accepted,
+                player: PLAYER,
+                options,
+                kind: DecisionKind::Boolean,
+                continuation_slot: 1,
+                maximum: 1,
+            });
+        }
+        operations.push(act(action, Vec::new(), true));
+        operations.push(Operation::Return);
+        program(operations)
+    };
+    assert_eq!(staged_gap(&sequence(ActionKind::CipherEncode, true)), None);
+    assert_eq!(
+        staged_gap(&sequence(ActionKind::CipherEncode, false)),
+        Some(StagedGap::Action(ActionKind::CipherEncode))
+    );
+    assert_eq!(
+        staged_gap(&sequence(ActionKind::CipherCastCopy, true)),
+        Some(StagedGap::Action(ActionKind::CipherCastCopy))
+    );
+}
+
 /// The payment's answer is recorded, and the register of its payer stays
 /// usable after it (rule 118.12).
 #[test]

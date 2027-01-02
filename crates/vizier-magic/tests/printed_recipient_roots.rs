@@ -1150,3 +1150,5 @@ mod library_search_ban;
 mod tap_state_beside_draw;
 #[path = "printed_recipient_roots/vote_after_draw.rs"]
 mod vote_after_draw;
+#[path = "printed_recipient_roots/hidden_strings.rs"]
+mod hidden_strings;
