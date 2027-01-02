@@ -1796,11 +1796,25 @@ pub(super) fn check_damage_watch_condition(
     if printed
         && watches
         && !observed
-        && !condition.is_some_and(|program| program.captures.is_empty())
+        && !condition.is_some_and(|program| {
+            program.captures.is_empty() || asks_damaged_player(trigger, program)
+        })
     {
         return Err(lowering.refuse(TYPE, ability, damage_watch_gap()));
     }
     Ok(())
+}
+
+/// "If that player ...": each observation of every watch of the trigger keeps
+/// the one damaged player, and the condition names nothing else of the event.
+fn asks_damaged_player(trigger: &trigger::NodeTrigger, condition: &vizier_rules::Program) -> bool {
+    vizier_content_magic::reads_event_player_only(condition)
+        && std::iter::once(&trigger.spec)
+            .chain(&trigger.alternatives)
+            .all(|spec| {
+                matches!(spec.subject, crate::TriggerSubject::MatchingDamage(watch)
+                    if watch.stores_player() && !watch.names_dealer_controller())
+            })
 }
 
 fn damage_watch_gap() -> NodeCapability {

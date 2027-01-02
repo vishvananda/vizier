@@ -105,6 +105,32 @@ pub fn reads_damaged_only(program: &Program) -> bool {
             .all(|capture| capture.tag == EventRole::Object.capture_tag())
 }
 
+/// Whether a condition asks only about the one player that the event keeps:
+/// "if that player controls a Swamp". The source and the controller of the
+/// ability can come before that player, in this order.
+#[must_use]
+pub fn reads_event_player_only(program: &Program) -> bool {
+    let Some(observed) = event_parameter(program, EventRole::Player) else {
+        return false;
+    };
+    let [before @ .., last] = program.parameters.as_slice() else {
+        return false;
+    };
+    *last == observed
+        && match before {
+            [] => true,
+            [controller] => controller.value_type == ValueType::Player,
+            [source, controller] => {
+                source.value_type == ValueType::Object && controller.value_type == ValueType::Player
+            }
+            [_, _, _, ..] => false,
+        }
+        && program
+            .captures
+            .iter()
+            .all(|capture| capture.tag == EventRole::Player.capture_tag())
+}
+
 /// Whether `program` binds its event values by role.
 #[must_use]
 pub fn reads_event_values(program: &Program) -> bool {

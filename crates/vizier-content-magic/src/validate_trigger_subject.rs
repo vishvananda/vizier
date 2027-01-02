@@ -779,7 +779,8 @@ fn attack_group_capture(trigger: &crate::TriggerDefinition) -> bool {
 /// A damage watch keeps a condition of the event itself, or an intervening
 /// "if" that reads no value of the event: the boundary tests that one for
 /// each observed trigger (rule 603.4). A watch of one damaged permanent also
-/// keeps a condition about that permanent.
+/// keeps a condition about that permanent, and one of one damaged player a
+/// condition about that player.
 pub(super) fn valid_watch_condition(
     ability: &AbilityDefinition,
     catalog: &crate::DefinitionCatalog,
@@ -790,7 +791,10 @@ pub(super) fn valid_watch_condition(
         };
         trigger.condition_program.is_none_or(|id| {
             catalog.program(id).is_some_and(|program| {
-                let of_damaged = watch.stores_damaged() && crate::reads_damaged_only(program);
+                let of_damaged = watch.stores_damaged() && crate::reads_damaged_only(program)
+                    || watch.stores_player()
+                        && !watch.names_dealer_controller()
+                        && crate::reads_event_player_only(program);
                 program.kind == vizier_rules::ProgramKind::TriggerEventCondition
                     || program.kind == vizier_rules::ProgramKind::TriggerCondition
                         && (of_damaged || !crate::reads_event_values(program))

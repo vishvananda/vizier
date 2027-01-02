@@ -62,3 +62,27 @@ fn backup_can_give_a_trigger_with_two_events() {
 }
 
 /// Rule 603.4: "that player" in the condition is the damaged player.
+#[test]
+fn a_damage_watch_can_ask_about_the_damaged_player() {
+    for text in [
+        "Whenever a creature deals combat damage to a player, if that player controls a Swamp, \
+         draw a card.",
+        "Whenever one or more creatures you control deal combat damage to a player, if that \
+         player has 10 or less life, they lose 1 life.",
+    ] {
+        let card = admitted("Enchantment", text);
+        assert!(
+            triggers(&card)
+                .iter()
+                .all(|trigger| trigger.event == TriggerEventKind::Damage)
+        );
+    }
+    refused(
+        "Whenever a creature deals combat damage to a player, if that creature has flying, \
+         draw a card.",
+        "object of this observed event in a condition",
+    );
+}
+
+/// Rule 601.2h: the number of the payment does not take the place of the
+/// spell that it paid for.
