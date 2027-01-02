@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.C18.gyrus-waker-of-corpses-mana";
+case = "Gyrus enters with one counter for each mana spent to cast it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Gyrus, Waker of Corpses"];
+covers = ["107.3", "122.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  mana A = { black: 1, red: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "2deae472-3cfe-4d7b-b9cf-a045f07a002e" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+}

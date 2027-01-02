@@ -94,13 +94,24 @@ pub(in crate::oracle_node) fn known(scope: &mut Scope, receipt: u32) -> Option<R
         .creations
         .get(&receipt)
         .and_then(|creation| {
-            scope.emitter.creation_receipt(creation).or_else(|| {
-                // Only nested conditional blocks dominate this read. A loop,
-                // group or a sibling branch cannot supply its receipt here.
-                (scope.branch_blocks == scope.emitter.depth() && scope.loop_player.is_none())
-                    .then(|| scope.emitter.enclosing_branch_creation_receipt(creation))
-                    .flatten()
-            })
+            scope
+                .emitter
+                .creation_receipt(creation)
+                .or_else(|| {
+                    // Only nested conditional blocks dominate this read. A loop,
+                    // group or a sibling branch cannot supply its receipt here.
+                    (scope.branch_blocks == scope.emitter.depth() && scope.loop_player.is_none())
+                        .then(|| scope.emitter.enclosing_branch_creation_receipt(creation))
+                        .flatten()
+                })
+                // A branch reads the creation of its own block.
+                .or_else(|| {
+                    scope
+                        .loop_player
+                        .is_none()
+                        .then(|| scope.emitter.local_creation_receipt(creation))
+                        .flatten()
+                })
         })
         .or_else(|| {
             super::super::performed::created(scope, receipt)
