@@ -747,6 +747,22 @@ pub(super) fn entries(scope: &mut Scope, result: u32) -> Option<Register> {
     added(scope, &instruction, tag)
 }
 
+/// The running total of `tag` as it is here: all that the resolution has done.
+pub(super) fn running_total(scope: &mut Scope, tag: u16) -> Register {
+    scope.emitter.capture(CaptureSpec {
+        tag,
+        kind: CaptureKind::ChosenValue,
+        value_type: ValueType::ObjectSet,
+    });
+    scope.emitter.require(Capability::StateQuery);
+    let out = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.push(Operation::LoadCapture {
+        out,
+        capture_tag: tag,
+    });
+    out
+}
+
 /// The new objects that the zone changes of the instruction of `result` put
 /// into zones other than a library (rules 400.7 and 608.2c), or those of its
 /// changes from one zone. A replaced or impossible move is not in the set.

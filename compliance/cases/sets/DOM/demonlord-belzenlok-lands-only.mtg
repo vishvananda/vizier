@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DOM.demonlord-belzenlok-lands-only";
+case = "A library with no nonland card gives no card and no damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Demonlord Belzenlok"];
+covers = ["609.3", "608.2c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "667ece0e-a474-4e11-8ac4-6c8fc354457c" as $demon { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land1; }
+}
+
+actions {
+  A cast $demon;
+}

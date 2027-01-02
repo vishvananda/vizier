@@ -13,13 +13,15 @@ use std::collections::BTreeSet;
 
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    ActionKind, CaptureKind, CaptureSpec, IntegerComparison, Operation, REPEAT_COUNT_CAPTURE,
-    Register, ValueType,
+    ActionKind, CaptureKind, CaptureSpec, IntegerComparison, Operation, PERFORMED_ARRIVALS_CAPTURE,
+    PERFORMED_HAND_CARDS_CAPTURE, REPEAT_COUNT_CAPTURE, Register, ValueType,
 };
 
 use super::bindings::{Extent, Resolution, Scope};
 use super::context::{Lowered, Lowering, NodeCapability};
-use super::{body, coin};
+use super::objects::Objects;
+use super::{body, coin, performed, recorded_moves};
+use crate::gather::Gather as _;
 
 /// Lower the process of `program` and note its moves. A later pass moves other
 /// cards under the same instruction, so no register holds them all.
@@ -29,9 +31,93 @@ pub(super) fn lower(
     program: &ir::Program,
 ) -> Lowered<()> {
     let before: BTreeSet<u32> = scope.batch_moves.keys().copied().collect();
+    let movers = scope.movers.clone();
+    let whole = restarts_here(scope, program);
     let lowered = process(lowering, scope, program);
     note_passes(scope, &before);
+    if whole {
+        scope.process_movers = scope.movers.difference(&movers).copied().collect();
+    }
     lowered
+}
+
+/// "For each nonland card exiled this way", read after a process that is the
+/// start of its resolution: the running totals of the resolution hold what
+/// every pass moved. The set is that of all the movers of the process, or the
+/// cards that the one move to a hand put there, when each other mover is a
+/// scan, which puts no card into a hand. `None` is another set or place.
+pub(super) fn moved(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+) -> Option<Lowered<Register>> {
+    let (source, predicate) = if let ir::ObjectSet::Matching { objects, filter } = objects {
+        (objects.as_ref(), Some(filter))
+    } else {
+        (objects, None)
+    };
+    if scope.restartable
+        || !scope.emitter.at_root()
+        || scope.process_movers.is_empty()
+        || !scope.unnumbered.is_empty()
+        || !scope.movers.is_subset(&scope.process_movers)
+    {
+        return None;
+    }
+    let tag = tag_of(scope, source)?;
+    let total = performed::running_total(scope, tag);
+    let Some(predicate) = predicate else {
+        return Some(Ok(total));
+    };
+    // "Exiled this way" with the zone in the filter: those that are there.
+    let rest;
+    let (total, predicate) = if let Some(way) = recorded_moves::this_way(predicate) {
+        if way.players.is_some() || way.rest.is_empty() {
+            return None;
+        }
+        rest = ir::ObjectFilter::AllOf(way.rest.iter().map(|part| (*part).clone()).gather());
+        (recorded_moves::within(scope, total, way.zone), &rest)
+    } else {
+        (total, predicate)
+    };
+    Some(
+        recorded_moves::matching(lowering, scope, total, predicate, false).map(|set| match set {
+            Objects::Set(set, _) => set,
+            Objects::One(object) => object,
+        }),
+    )
+}
+
+fn tag_of(scope: &Scope, source: &ir::ObjectSet) -> Option<u16> {
+    if let ir::ObjectSet::Union(parts) = source {
+        let mut named = BTreeSet::new();
+        for part in parts {
+            let ir::ObjectSet::Transition {
+                result,
+                phase: ir::ObjectPhase::After,
+            } = part
+            else {
+                return None;
+            };
+            named.insert(result.0);
+        }
+        return (named == scope.process_movers).then_some(PERFORMED_ARRIVALS_CAPTURE);
+    }
+    let ir::ObjectSet::TransitionWhere {
+        result,
+        phase: ir::ObjectPhase::After,
+        from: Some(ir::EventZone::Exile),
+        to: Some(ir::EventZone::Hand),
+    } = source
+    else {
+        return None;
+    };
+    let scans = scope
+        .process_movers
+        .iter()
+        .filter(|mover| **mover != result.0)
+        .all(|mover| scope.scan_matches.contains_key(mover));
+    (scope.process_movers.contains(&result.0) && scans).then_some(PERFORMED_HAND_CARDS_CAPTURE)
 }
 
 fn note_passes(scope: &mut Scope, before: &BTreeSet<u32>) {

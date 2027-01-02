@@ -83,13 +83,13 @@ fn region_of(zone: &ir::EventZone) -> Option<RegionKind> {
 /// The zone of "exiled this way": a filter of recorded arrivals that names
 /// where the move put them, with the players of that zone and the rest of
 /// the filter. A public zone only.
-struct ThisWay<'a> {
-    zone: RegionKind,
-    players: Option<&'a ir::PlayerSet>,
-    rest: Vec<&'a ir::ObjectFilter>,
+pub(super) struct ThisWay<'a> {
+    pub(super) zone: RegionKind,
+    pub(super) players: Option<&'a ir::PlayerSet>,
+    pub(super) rest: Vec<&'a ir::ObjectFilter>,
 }
 
-fn this_way(filter: &ir::ObjectFilter) -> Option<ThisWay<'_>> {
+pub(super) fn this_way(filter: &ir::ObjectFilter) -> Option<ThisWay<'_>> {
     let parts = if let ir::ObjectFilter::AllOf(parts) = filter {
         parts.iter().collect::<Vec<_>>()
     } else {
@@ -475,7 +475,7 @@ pub(super) fn lower(
     ))
 }
 
-fn matching(
+pub(super) fn matching(
     lowering: &mut Lowering,
     scope: &mut Scope,
     set: Register,
@@ -494,7 +494,7 @@ fn matching(
 }
 
 /// The members of a set that are in the zone.
-fn within(scope: &mut Scope, set: Register, zone: RegionKind) -> Register {
+pub(super) fn within(scope: &mut Scope, set: Register, zone: RegionKind) -> Register {
     let out = scope.emitter.register(ValueType::ObjectSet);
     scope.emitter.require(Capability::CandidateSelection);
     if zone == RegionKind::Graveyard {

@@ -1726,6 +1726,12 @@ fn past_set(
     {
         return Ok(set);
     }
+    if let Some(moved) = super::repeat_process::moved(lowering, scope, objects) {
+        return moved;
+    }
+    if let Some(tested) = super::scan::tested(lowering, scope, objects) {
+        return tested;
+    }
     if let Some(filter) = predicate
         && let Some(set) = super::move_results::counted(lowering, scope, source, filter)
     {
