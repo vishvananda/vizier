@@ -172,8 +172,7 @@ pub(super) fn pick(
     // A loop over players would ask and act one player at a time, but each
     // player chooses before anything happens (rules 101.4 and 608.2e).
     // Only the visits of `ordered_visits` end before the next one starts.
-    if !constraints.at_random
-        && !(scope.whole_visit && scope.visits(choice.player))
+    if !(constraints.at_random || scope.whole_visit && scope.visits(choice.player))
         && matches!(
             choice.player,
             ir::PlayerRef::Bound(_) | ir::PlayerRef::Acting

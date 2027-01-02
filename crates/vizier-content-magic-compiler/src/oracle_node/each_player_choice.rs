@@ -150,7 +150,7 @@ pub(super) fn lower_ordered(
         return None;
     };
     let VisitChoice {
-        own,
+        chooser,
         objects,
         minimum,
         maximum,
@@ -169,7 +169,7 @@ pub(super) fn lower_ordered(
         objects,
         may: minimum == 0,
         maximum: if kinds.is_empty() { maximum } else { 1 },
-        own,
+        chooser,
         start: Some(start),
         unchosen,
         kinds,
@@ -182,8 +182,7 @@ pub(super) fn lower_ordered(
 
 /// The choice of one visit of an ordered loop.
 struct VisitChoice<'a> {
-    /// The visited player chooses, not the controller.
-    own: bool,
+    chooser: Chooser,
     objects: Cow<'a, ir::ObjectSet>,
     minimum: u16,
     maximum: u16,
@@ -203,13 +202,16 @@ fn visit_choice(operation: &ir::Operation, binding: u32, may: bool) -> Option<Vi
         constraints,
     } = operation
     {
-        let own = visited(player);
-        if !(own || matches!(player, ir::PlayerRef::AbilityController)) {
+        let chooser = if visited(player) {
+            Chooser::VisitedPlayer
+        } else if matches!(player, ir::PlayerRef::AbilityController) {
+            Chooser::Controller
+        } else {
             return None;
-        }
+        };
         let (minimum, maximum) = bounds(count, may)?;
         return Some(VisitChoice {
-            own,
+            chooser,
             objects: Cow::Borrowed(objects),
             minimum,
             maximum,
@@ -239,7 +241,7 @@ fn visit_choice(operation: &ir::Operation, binding: u32, may: bool) -> Option<Vi
         return None;
     }
     Some(VisitChoice {
-        own: true,
+        chooser: Chooser::VisitedPlayer,
         objects: Cow::Owned(own_graveyard_cards(filter)?),
         minimum: 1,
         maximum: 1,
@@ -279,6 +281,13 @@ fn own_graveyard_cards(filter: &ir::ObjectFilter) -> Option<ir::ObjectSet> {
     })
 }
 
+/// Who chooses in a visit.
+#[derive(Clone, Copy)]
+enum Chooser {
+    VisitedPlayer,
+    Controller,
+}
+
 /// The body of a loop in which each visit chooses objects for one player.
 struct Pick<'a> {
     result: u32,
@@ -286,8 +295,7 @@ struct Pick<'a> {
     /// The chooser may choose nothing.
     may: bool,
     maximum: u16,
-    /// The visited player chooses, not the controller.
-    own: bool,
+    chooser: Chooser,
     /// Who the visits start with. Without it they are in turn order from the
     /// active player.
     start: Option<Start>,
@@ -367,7 +375,7 @@ fn controller_pick(binding: u32, body: &ir::Program) -> Option<Pick<'_>> {
         objects,
         may: minimum == 0,
         maximum: 1,
-        own: false,
+        chooser: Chooser::Controller,
         start: None,
         unchosen: false,
         kinds,
@@ -583,7 +591,10 @@ fn lower_picks(
         order,
         |scope, item| {
             scope.loop_player = Some((binding, item));
-            let chooser = if pick.own { item } else { scope.controller() };
+            let chooser = match pick.chooser {
+                Chooser::VisitedPlayer => item,
+                Chooser::Controller => scope.controller(),
+            };
             let chosen = pick_one(lowering, scope, pick, (chooser, set));
             scope.loop_player = None;
             if let (Some(chosen), Some(recipients)) = (chosen?, recipients) {
