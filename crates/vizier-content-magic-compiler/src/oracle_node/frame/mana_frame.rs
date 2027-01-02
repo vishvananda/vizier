@@ -34,6 +34,21 @@ pub(super) fn shared_restriction(
     Ok(Some(rule))
 }
 
+/// Whether the body has a reflexive trigger that no instruction creates. The
+/// engine observes the activation of its mana ability instead (rule 603.12).
+fn triggers_on_activation(body: &NodeBody) -> bool {
+    body.scheduled.as_ref().is_some_and(|part| {
+        part.role
+            == crate::oracle_node::group::PartRole::CreatedWatch(
+                vizier_content_magic::REFLEXIVE_LINK_ROLE,
+            )
+    }) && !body
+        .program
+        .parameters
+        .iter()
+        .any(|parameter| parameter.value_type == vizier_rules::ValueType::Ability)
+}
+
 /// What a mana ability may change or pay, and what only a mana ability may
 /// choose.
 pub(super) fn admit(
@@ -46,6 +61,12 @@ pub(super) fn admit(
 ) -> Lowered<()> {
     if mana_ability {
         bind_player_first(&mut body.program);
+    } else if triggers_on_activation(body) {
+        return Err(lowering.refuse(
+            TYPE,
+            ability,
+            NodeCapability::Engine("reflexive trigger of mana outside a mana ability"),
+        ));
     }
     if mana_ability
         && body
@@ -363,12 +384,13 @@ pub(super) fn mana_program_kind(
     // Its linked program executes later, under the delayed trigger's controller.
     // An ability that waits for the spell this mana pays for is no part of
     // the program.
-    let schedules = body.scheduled.as_ref().is_some_and(|part| {
-        part.role
-            != crate::oracle_node::group::PartRole::CreatedWatch(
-                vizier_content_magic::MANA_SPENT_LINK_ROLE,
-            )
-    });
+    let schedules = !triggers_on_activation(body)
+        && body.scheduled.as_ref().is_some_and(|part| {
+            part.role
+                != crate::oracle_node::group::PartRole::CreatedWatch(
+                    vizier_content_magic::MANA_SPENT_LINK_ROLE,
+                )
+        });
     let skips_untap = chooses
         && body
             .program

@@ -579,6 +579,8 @@ pub struct Scope {
     pub(super) damage_sacrifice: Option<u32>,
     /// How many mana productions the body lowered.
     pub mana_productions: u16,
+    /// The result of an instruction that always adds mana.
+    pub(super) mana_result: Option<u32>,
     /// A final instruction records the one mana unit paid for this activation.
     pub(super) notes_paid_mana_kind: bool,
     pub(super) linked_payment: Option<super::linked_payment::Stage>,

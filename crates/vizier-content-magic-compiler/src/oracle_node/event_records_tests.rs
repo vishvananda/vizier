@@ -1,6 +1,8 @@
 //! What the record of an event keeps for a later question, and the near
 //! misses that stay refused.
-use super::event_readers_tests::{admitted, refused};
+use super::event_readers_tests::{admitted, catalogued, refused};
+use crate::TriggerEventKind;
+use vizier_content_magic::REFLEXIVE_LINK_ROLE;
 
 /// Rules 608.2i and 700.9: an arrival keeps the keywords of the permanent, and
 /// a departure also whether it was modified.
@@ -26,5 +28,34 @@ fn a_move_keeps_the_keywords_and_whether_the_permanent_was_modified() {
             ),
             "characteristic that a move does not record",
         );
+    }
+}
+
+/// Rules 603.12 and 605.3b: no instruction of the mana ability creates the
+/// second ability, which is linked with it instead.
+#[test]
+fn the_activation_of_a_mana_ability_is_the_event_of_its_reflexive_trigger() {
+    for text in [
+        "{T}: Add {C}. When you do, mill two cards.",
+        "{T}, Exile a card from your graveyard: Add {R}. When you do, this artifact deals 1 \
+         damage to each opponent.",
+    ] {
+        let (_, catalog) = catalogued("Artifact", text);
+        let mana = catalog
+            .abilities
+            .iter()
+            .find(|ability| {
+                ability
+                    .activation
+                    .as_ref()
+                    .is_some_and(|activation| activation.is_mana_ability)
+            })
+            .expect("a mana ability");
+        let linked = catalog
+            .linked_ability_with_role(mana.id, REFLEXIVE_LINK_ROLE)
+            .and_then(|id| catalog.ability(id))
+            .expect("the second ability");
+        let trigger = linked.trigger.as_ref().expect("a trigger");
+        assert_eq!(trigger.event, TriggerEventKind::Reflexive);
     }
 }

@@ -416,6 +416,16 @@ fn prevention(scope: &Scope, named: Option<u32>) -> Option<u32> {
     }
 }
 
+/// The instruction whose receipt the trigger can read. "Roll a die. When you
+/// do": a roll always happens (rule 706.2), and it moves nothing that a
+/// receipt could name. The mana of an activation does neither.
+fn named_result(scope: &Scope, performed: Option<&ir::ResultId>) -> Option<u32> {
+    performed
+        .map(|result| result.0)
+        .filter(|named| !scope.die_rolls.results().any(|(id, _)| id == *named))
+        .filter(|named| !(of_activation(scope) && scope.mana_result == Some(*named)))
+}
+
 /// `given` shows an event that no instruction result names. Such a creator of
 /// a set can have several targets, because the event cannot happen unless each
 /// of them is legal.
@@ -441,12 +451,7 @@ fn created(
     // tested as the trigger is created. Each other condition is an intervening
     // "if": tested as the trigger is created and again as it resolves
     // (rule 603.4).
-    // "Roll a die. When you do": a roll always happens (rule 706.2), and it
-    // moves nothing that a receipt could name.
-    let named = performed
-        .as_ref()
-        .map(|result| result.0)
-        .filter(|named| !scope.die_rolls.results().any(|(id, _)| id == *named));
+    let named = named_result(scope, performed.as_ref());
     // What the text says of prevented damage is tested once, here.
     let prevented = prevention(scope, named);
     if let Some(result) = prevented {
@@ -475,14 +480,12 @@ fn created(
     let mut readable = readable(scope, test, given);
     readable.token = tokens.is_some();
     lowering.lifting = Some(readable);
-    let inherits = event_subject::inheritable(scope);
-    let inherits_player = scope.event_player != EventPlayer::Unavailable;
     let lowered = payment_reflexive::child(
         lowering,
         announcement,
         body,
-        inherits,
-        inherits_player,
+        event_subject::inheritable(scope),
+        scope.event_player != EventPlayer::Unavailable,
         scope.event_is_source,
     );
     let lifted = std::mem::replace(&mut lowering.lifting, outer);
@@ -621,6 +624,18 @@ fn created(
     // names no second payload.
     if group::share(&mut scope.scheduled, part) != Ok(false) {
         return Err(refuse(lowering, operation, "second created ability"));
+    }
+    if scope.mana_productions != 0 {
+        // No instruction creates it, so nothing of the ability can reach it.
+        let bare = plain && test.is_none() && given.is_none() && of_event.is_none();
+        if !bare || intervening.is_some() {
+            return Err(refuse(
+                lowering,
+                operation,
+                "reflexive trigger in a mana ability",
+            ));
+        }
+        return Ok(());
     }
     if let Some(tokens) = tokens {
         return token_receipt::each(scope, tokens, |scope, token| {
@@ -835,6 +850,18 @@ fn guarded(
     Ok(())
 }
 
+/// Whether an activated ability without a target added mana. If it is a mana
+/// ability, it resolves as it is activated (rule 605.3b), so the engine
+/// observes the activation for the reflexive trigger. The frame refuses every
+/// other ability.
+fn of_activation(scope: &Scope) -> bool {
+    scope.mana_productions == 1
+        && scope.resolution == Resolution::Activated
+        && scope.emitter.depth() == 0
+        && !scope.bindings.announces()
+        && !(scope.spell_mode || scope.triggered_mode)
+}
+
 /// The ability has one controller when it creates the trigger.
 fn check_creator(
     lowering: &mut Lowering,
@@ -850,7 +877,7 @@ fn check_creator(
     );
     let slot = if !resolves && !mode {
         "reflexive trigger of this resolution"
-    } else if scope.mana_productions != 0 {
+    } else if scope.mana_productions != 0 && !of_activation(scope) {
         "reflexive trigger in a mana ability"
     } else if scope.acting_player.is_some() {
         "reflexive trigger for each player"

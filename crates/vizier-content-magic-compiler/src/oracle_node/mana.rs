@@ -1061,6 +1061,34 @@ fn chosen_color(
     Ok(())
 }
 
+/// Whether the production adds at least one mana whatever the game state is.
+fn always_adds(production: &ir::ManaProduction) -> bool {
+    match production {
+        ir::ManaProduction::Amount { color: _, amount } => {
+            matches!(amount, ir::Expr::Constant(1..))
+        }
+        ir::ManaProduction::All(parts) => parts.iter().any(always_adds),
+        ir::ManaProduction::ChooseOne(parts) => !parts.is_empty() && parts.iter().all(always_adds),
+        ir::ManaProduction::Repeat {
+            amount,
+            production,
+            choice: _,
+        } => matches!(amount, ir::Expr::Constant(1..)) && always_adds(production),
+        ir::ManaProduction::Primitive { .. }
+        | ir::ManaProduction::SameTypeAsProduced
+        | ir::ManaProduction::CouldProduce { .. }
+        | ir::ManaProduction::CommanderIdentity
+        | ir::ManaProduction::ColorsAmong { .. }
+        | ir::ManaProduction::ManaCostOf(_)
+        | ir::ManaProduction::SymbolsOf(_)
+        | ir::ManaProduction::DifferentColors(_)
+        | ir::ManaProduction::OtherColor
+        | ir::ManaProduction::LostThisWay(_)
+        | ir::ManaProduction::LastNoted { .. }
+        | ir::ManaProduction::DraftNotedColor(_) => false,
+    }
+}
+
 /// Add the mana of one production to `player`'s pool. An amount of one
 /// fixed kind is one `AddResource` action.
 fn lower_production(
@@ -1071,6 +1099,9 @@ fn lower_production(
 ) -> Lowered<()> {
     use ir::{Expr::Constant, ManaColor::Chosen, ManaProduction::Amount};
     scope.mana_productions = scope.mana_productions.saturating_add(1);
+    if scope.emitter.depth() == 0 && always_adds(production) {
+        scope.mana_result = scope.result;
+    }
     if let ir::ManaProduction::ChooseOne(alternatives) = production
         && let [
             Amount {
