@@ -192,6 +192,7 @@ mod controller;
 mod defined_choices;
 #[path = "characteristics/mana_symbols.rs"]
 mod mana_symbols;
+pub use mana_symbols::own_mana_symbols;
 #[path = "characteristics/max_speed.rs"]
 mod max_speed;
 #[path = "characteristics/permanent_condition.rs"]

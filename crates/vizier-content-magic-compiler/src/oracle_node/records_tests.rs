@@ -252,3 +252,12 @@ fn a_look_at_hand_cards_exiled_face_down_belongs_to_the_exile() {
         "{T}: Exile the top card of your library face down. Then look at the exiled cards.";
     assert!(compiled("Artifact", unseen).is_none());
 }
+
+#[test]
+fn the_mana_symbols_of_the_sacrificed_creature_are_read_as_it_last_was() {
+    let one = "{2}, Sacrifice a creature: This enchantment deals damage to any target equal to the number of red mana symbols in the sacrificed creature's mana cost.";
+    compiled("Enchantment", one).expect("the cost keeps the one creature");
+    // Two sacrificed creatures have no one object to read.
+    let two = "{2}, Sacrifice two creatures: This enchantment deals damage to any target equal to the number of red mana symbols in the sacrificed creatures' mana costs.";
+    assert!(compiled("Enchantment", two).is_none());
+}

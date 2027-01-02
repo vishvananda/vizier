@@ -1595,6 +1595,28 @@ fn mana_symbols(
             NodeCapability::Engine("mana symbols of no color"),
         ));
     }
+    // "The sacrificed creature's mana cost": the cost keeps the permanent as
+    // it last was (rule 608.2h).
+    if matches!(
+        objects,
+        ir::ObjectSet::Earlier {
+            what: ir::EarlierObjects::Sacrificed,
+            by: None,
+        }
+    ) && mask.count_ones() == 1
+        && let Some(paid) = super::payment_input::sacrificed(scope)
+    {
+        let set = super::union_sets::one_member(scope, paid);
+        let color = scope.emitter.constant(mask);
+        let out = scope.emitter.register(ValueType::Int);
+        scope.emitter.require(Capability::StateQuery);
+        scope.emitter.push(Operation::Query {
+            out,
+            kind: QueryKind::ObjectSetManaSymbols,
+            inputs: vec![set, color],
+        });
+        return Ok(out);
+    }
     if matches!(objects, ir::ObjectSet::Observed(_)) && mask.count_ones() == 1 {
         let color = scope.emitter.constant(mask);
         return super::aggregate::set_mana_symbols(lowering, scope, objects, color);
