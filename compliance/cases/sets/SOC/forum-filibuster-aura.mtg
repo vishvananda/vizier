@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.SOC.forum-filibuster-aura";
+case = "An Aura card returns attached to the new Inkling";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Forum Filibuster"];
+covers = ["603.12", "303.4f"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B, A]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "6a9cc11b-a223-46f0-bf58-c1e08ad1253d" as $forum { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = {};
+  mana B = {};
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib3 { owner = B; } }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $forum choice 0 = [$aura];
+  A pass priority; B pass priority;
+}

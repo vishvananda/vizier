@@ -3,8 +3,8 @@
 //! being armed. Its controller and source are those of the creator
 //! (CR 603.7d and 603.7e); its targets are chosen when it is put on the stack.
 //!
-//! Work: one catalog link, a bounded number of captured values and one queue
-//! entry for each creation.
+//! Work: one catalog link, a bounded number of captured values, one queue
+//! entry and one pass over the waiting triggers for each creation.
 
 use vizier_content_magic::{AbilityDefId, DefinitionCatalog, REFLEXIVE_LINK_ROLE};
 use vizier_core::PlayerId;
@@ -12,7 +12,8 @@ use vizier_core::PlayerId;
 use super::evaluator::{ProgramCapture, ProgramCaptureValue, ProgramEffect};
 use super::{EngineFault, MagicEngine};
 use crate::state::{
-    EffectId, GameInt, MagicEventKind, ObjectReference, StackAbilityState, TargetRef, TypedValue,
+    EffectId, GameInt, MagicEventKind, ObjectReference, StackAbilityState, TargetRef, TriggerId,
+    TypedValue,
 };
 
 /// What a resolving ability creates: its reflexive trigger is queued, and
@@ -32,14 +33,13 @@ pub(super) fn push_created_effect(
     } = effect
         && let Some(child) = companion(engine.pack.catalog(), creator)
     {
-        mutations.extend(queue(
+        return queue(
             engine,
             child,
-            ability.source.clone(),
-            ability.controller,
+            (ability.source.clone(), ability.controller),
             captures,
-        )?);
-        return Ok(());
+            mutations,
+        );
     }
     // The replacement reads the current characteristics of its target.
     if let ProgramEffect::CreateDyingCreatureExileReplacement {
@@ -65,15 +65,15 @@ pub(super) fn companion(
     catalog.linked_ability_with_role(creator, REFLEXIVE_LINK_ROLE)
 }
 
-/// The event that queues `child`. A creation follows the other mutations of
-/// its plan, and a program creates at most one of these.
+/// Queue `child`. A creation follows the other mutations of its plan, and a
+/// program can create one for each object that its event names.
 pub(super) fn queue(
     engine: &MagicEngine,
     child: AbilityDefId,
-    source: ObjectReference,
-    controller: PlayerId,
+    (source, controller): (ObjectReference, PlayerId),
     captures: &[ProgramCapture],
-) -> Result<Vec<MagicEventKind>, EngineFault> {
+    mutations: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
     let ability = engine
         .pack
         .catalog()
@@ -88,7 +88,56 @@ pub(super) fn queue(
         caused_by: engine.state.next_event,
         captured: values(captures)?,
     };
-    super::triggers::enqueue_triggers(&engine.state, vec![observed])
+    for event in super::triggers::enqueue_triggers(&engine.state, vec![observed])? {
+        join(mutations, event)?;
+    }
+    Ok(())
+}
+
+/// Each event of `enqueue_triggers` starts from the queue before the plan.
+/// The plan states that queue once, so a later trigger joins the first.
+fn join(mutations: &mut Vec<MagicEventKind>, event: MagicEventKind) -> Result<(), EngineFault> {
+    let MagicEventKind::PendingTriggersChanged {
+        game,
+        flow,
+        before,
+        after,
+    } = &event
+    else {
+        return Err(EngineFault::EventApply);
+    };
+    let waiting = mutations.iter_mut().find_map(|mutation| {
+        if let MagicEventKind::PendingTriggersChanged {
+            game: of,
+            flow: within,
+            after,
+            ..
+        } = mutation
+            && *of == *game
+            && *within == *flow
+        {
+            Some(after)
+        } else {
+            None
+        }
+    });
+    let Some(waiting) = waiting else {
+        mutations.push(event);
+        return Ok(());
+    };
+    for trigger in after.iter().skip(before.len()) {
+        if waiting.len() >= super::MAXIMUM_LIVE_ARENA_ENTRIES {
+            return Err(EngineFault::Arena);
+        }
+        // The identities rise along the queue, except where an owner put a
+        // trigger before those that waited.
+        let last = waiting.iter().map(|other| other.id.0).max();
+        let next = last.map_or(Some(0), |id| id.checked_add(1));
+        let mut trigger = trigger.clone();
+        trigger.id = TriggerId(next.ok_or(EngineFault::Arena)?.max(trigger.id.0));
+        waiting.push_back(trigger);
+    }
+    Ok(())
 }
 
 /// The player and the object of the creator's event that the reflexive

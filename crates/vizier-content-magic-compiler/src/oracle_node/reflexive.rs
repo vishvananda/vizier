@@ -25,7 +25,7 @@ use super::context::{Lowered, Lowering, NodeCapability};
 use super::event_subject::{self, ObservedPermanent};
 use super::frame::{NodeAbility, NodeBody, NodeTriggered, payment_reflexive};
 use super::receipt_value::{self, Lifted, Lifting};
-use super::{flow, group, object_refs, objects, players, receipt};
+use super::{flow, group, object_refs, objects, players, receipt, token_receipt};
 
 /// The payment that `instruction` makes, when `next` is the reflexive trigger
 /// that names it.
@@ -460,9 +460,17 @@ fn created(
     let (test, intervening) = receipt_test(lowering, scope, operation, condition, named)?;
     let several = matches!(given, Some(Given::Set(_)));
     check_creator(lowering, scope, operation, several)?;
+    // The ability triggers for each token that was created as described.
+    let tokens = if let Some((result, receipt::Test::Performed(None))) = test {
+        token_receipt::described(lowering, scope, result).transpose()?
+    } else {
+        None
+    };
     // The reflexive ability can read numbers of what the instruction moved.
     let outer = lowering.lifting.take();
-    lowering.lifting = Some(readable(scope, test, given));
+    let mut readable = readable(scope, test, given);
+    readable.token = tokens.is_some();
+    lowering.lifting = Some(readable);
     let inherits = event_subject::inheritable(scope);
     let inherits_player = scope.event_player != EventPlayer::Unavailable;
     let lowered = payment_reflexive::child(
@@ -546,7 +554,11 @@ fn created(
     } else {
         None
     };
-    let performed = performance(lowering, scope, operation, (test, given), reads)?;
+    let performed = if tokens.is_some() {
+        None
+    } else {
+        performance(lowering, scope, operation, (test, given), reads)?
+    };
     let (happened, object) = performed.map_or((None, None), |performed| {
         (performed.happened, performed.object)
     });
@@ -554,25 +566,19 @@ fn created(
         let army = amassed.filter(|_| reads)?;
         scope.selections.get(&army).map(|&(army, _)| army)
     });
-    if reads && object.is_none() && !dealer {
+    if reads && object.is_none() && tokens.is_none() && !dealer {
         return Err(refuse(lowering, operation, "value of the first ability"));
     }
-    // The creator captures the object of its event or receipt that the child read.
-    let event = if dealer {
-        Some(
-            *scope
-                .dealer
-                .get_or_insert_with(|| scope.emitter.parameter(ValueType::Object)),
-        )
-    } else if reads_object {
-        let set =
-            object.ok_or_else(|| refuse(lowering, operation, "value of the first ability"))?;
-        Some(object_refs::sole(scope, set))
-    } else if child.observed_permanent == Some(ObservedPermanent::Inherited) {
-        let subject = object_refs::known(lowering, scope, &ir::ObjectRef::EventSubject)?;
-        Some(object_refs::object_of(scope, subject))
-    } else {
+    let event = if tokens.is_some() && reads_object {
         None
+    } else {
+        event_object(
+            lowering,
+            scope,
+            operation,
+            &child,
+            (object, dealer, reads_object),
+        )?
     };
     // And the player of its event, as a target that the trigger keeps.
     let player = if child.event_player.is_some() {
@@ -591,6 +597,13 @@ fn created(
         })),
         group::PartRole::CreatedWatch(vizier_content_magic::REFLEXIVE_LINK_ROLE),
     )));
+    if let Some(tokens) = tokens {
+        return token_receipt::each(scope, tokens, |scope, token| {
+            let event = if reads_object { Some(token) } else { event };
+            let captured = (Some(token), x, event, player);
+            guarded(lowering, scope, intervening, captured, &numbers)
+        });
+    }
     if let Some(happened) = happened {
         scope.emitter.open_block();
         guarded(
@@ -738,6 +751,32 @@ fn object_first(
         child.program.parameters.insert(0, param);
     }
     Ok(())
+}
+
+/// The object of its event or receipt that the creator captures, because the
+/// child read it.
+fn event_object(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    child: &NodeBody,
+    (object, dealer, reads_object): (Option<Register>, bool, bool),
+) -> Lowered<Option<Register>> {
+    if dealer {
+        return Ok(Some(*scope.dealer.get_or_insert_with(|| {
+            scope.emitter.parameter(ValueType::Object)
+        })));
+    }
+    if reads_object {
+        let set =
+            object.ok_or_else(|| refuse(lowering, operation, "value of the first ability"))?;
+        return Ok(Some(object_refs::sole(scope, set)));
+    }
+    if child.observed_permanent == Some(ObservedPermanent::Inherited) {
+        let subject = object_refs::known(lowering, scope, &ir::ObjectRef::EventSubject)?;
+        return Ok(Some(object_refs::object_of(scope, subject)));
+    }
+    Ok(None)
 }
 
 /// What the first ability acted on, its X, and the object and the player of

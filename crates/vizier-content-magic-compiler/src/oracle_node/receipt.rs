@@ -41,6 +41,15 @@ pub(super) struct Receipt {
     before_one: bool,
     /// The text moves what earlier choices or moves left of a set.
     remainder: bool,
+    /// The description of the one token that the instruction creates.
+    token: Option<Box<ir::ObjectFilter>>,
+}
+
+impl Receipt {
+    /// The description of the one token that the instruction created.
+    pub(super) fn token(&self) -> Option<&ir::ObjectFilter> {
+        self.token.as_deref()
+    }
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -365,6 +374,7 @@ pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation, ma
             single,
             before_one,
             remainder: matches!(operation, ir::Operation::Move { objects, .. } if is_remainder(objects)),
+            token: super::token_receipt::description(operation),
         },
     );
 }
