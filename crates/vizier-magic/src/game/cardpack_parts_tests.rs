@@ -930,3 +930,56 @@ fn a_card_that_cloaks_alone_can_put_a_card_face_down() {
             .supports_face_down(super::cloak::CLOAK_FACE_DOWN)
     );
 }
+
+/// A match pack can hold a card that offers to reveal the first draw and no
+/// card with miracle. The draw of the turn still asks its player.
+#[test]
+fn a_card_alone_asks_to_reveal_the_draw_of_the_turn() {
+    let rows = [
+        r#"{"oracle_id":"00000000-0000-4000-8000-00000000c002","name":"Lone Reveal","layout":"normal","mana_cost":"{U}","type_line":"Enchantment","oracle_text":"You may reveal the first card you draw each turn as you draw it. Whenever you reveal an instant or sorcery card this way, you gain 1 life."}"#,
+        r#"{"oracle_id":"00000000-0000-4000-8000-00000000c003","name":"Island","layout":"normal","type_line":"Basic Land — Island","oracle_text":""}"#,
+    ];
+    let pack = CardPack::from_json_lines(&rows.join("\n")).expect("two cards");
+    let card = |name: &str, owner, zone| PuzzleCard {
+        definition: pack.id_for_name(name).expect("card"),
+        owner,
+        zone,
+        tapped: false,
+        plus_one_counters: 0,
+        attached_to: None,
+    };
+    let mut cards = vec![card("Lone Reveal", P1, ZoneKind::Battlefield)];
+    for player in [P1, P2] {
+        cards.extend((0..4).map(|_| card("Island", player, ZoneKind::Library)));
+    }
+    let setup = PuzzleSetup {
+        life: [20, 20],
+        cards,
+    };
+    let mut game = MagicEngine::new_puzzle(MatchId(*b"content-parts-04"), [7; 32], pack, &setup)
+        .expect("puzzle");
+    let mut driver = Driver::new();
+    for _ in 0..64 {
+        let (player, command) = match game.active_flow().priority {
+            PriorityState::Window { holder, .. } => (holder, MagicCommand::PassPriority),
+            PriorityState::Unavailable => {
+                let active = game.active_player().expect("active player");
+                let command = MagicCommand::DeclareAttackers {
+                    attacker_defenders: Vec::new(),
+                    attackers: Vec::new(),
+                    defender: game.next_player(active),
+                    bands: Vec::new(),
+                };
+                (active, command)
+            }
+            PriorityState::TriggerPlacement { .. } => panic!("no trigger waits"),
+        };
+        let outcome = driver.submit(&mut game, player, command, String::new());
+        if !matches!(outcome, MagicOutcome::Committed(_)) {
+            assert_eq!(game.active_player(), Some(P1));
+            return;
+        }
+        driver.next_command += 1;
+    }
+    panic!("no draw of the first player asks to reveal");
+}
