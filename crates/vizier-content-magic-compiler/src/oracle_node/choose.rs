@@ -306,6 +306,11 @@ pub fn lower(
             None => scope.card_selections.remove(&result),
         };
         scope.selections.insert(result, (chosen, maximum));
+        if super::move_results::cards_only(choice.objects) {
+            scope.card_choices.insert(result);
+        } else {
+            scope.card_choices.remove(&result);
+        }
         scope.single_hand_choice = (matches!(choice.player, ir::PlayerRef::AbilityController)
             && matches!(choice.count, ir::Count::AsManyAsCan(ir::Expr::Constant(1)))
             && choice.constraints.is_empty()

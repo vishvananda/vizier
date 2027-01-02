@@ -1993,18 +1993,22 @@ pub(super) fn found_in_place(scope: &Scope, objects: &ir::ObjectSet) -> bool {
         .is_some_and(|binding| binding.result == result.0 && binding.in_place.is_some())
 }
 
+/// Whether a search of this program found the cards of `result`.
+pub(super) fn searched_selection(scope: &Scope, result: u32) -> bool {
+    super::card_sets::searched_result(scope) == Some(result)
+        || scope
+            .search_single
+            .as_ref()
+            .is_some_and(|binding| binding.result == result)
+}
+
 /// Whether these are the found cards of a search that are still in the
 /// library.
 pub(super) fn found_in_library(scope: &Scope, objects: &ir::ObjectSet) -> bool {
     let ir::ObjectSet::Selected(result) = objects else {
         return false;
     };
-    let searched = super::card_sets::searched_result(scope) == Some(result.0)
-        || scope
-            .search_single
-            .as_ref()
-            .is_some_and(|binding| binding.result == result.0);
-    searched && !found_cards_moved(scope, result.0)
+    searched_selection(scope, result.0) && !found_cards_moved(scope, result.0)
 }
 
 /// Whether the move of a search that waits in place already took these cards

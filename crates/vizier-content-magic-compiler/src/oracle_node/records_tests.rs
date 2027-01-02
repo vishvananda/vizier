@@ -220,3 +220,9 @@ fn a_repeated_process_at_the_start_counts_what_every_pass_moved() {
     // no running total holds its passes alone.
     assert!(compiled("Sorcery", &format!("Draw a card. {process}")).is_none());
 }
+
+#[test]
+fn an_opponent_chooses_among_cards_that_a_search_exiled() {
+    let text = "Search your library for up to three monocolored cards with different names and exile them. An opponent chooses one of those cards. Shuffle that card into your library. You may cast the other cards without paying their mana costs.";
+    compiled("Sorcery", text).expect("exiled cards are public");
+}
