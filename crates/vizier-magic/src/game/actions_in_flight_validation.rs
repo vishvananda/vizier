@@ -865,6 +865,7 @@ impl MagicEngine {
                                 || super::super::copy_spell::current_target_context(self, object)
                                 .is_some()
                                 || super::super::resolution_evaluation::stack_copy::pending(in_flight)
+                                || super::super::resolution_evaluation::retarget::pending(in_flight)
                                 || matches!(in_flight.stage, super::super::in_flight::InFlightStage::Targets { .. })
                                     && super::super::target_reassignment::current_target_context(self, object)
                                         .is_some()
@@ -1225,6 +1226,10 @@ impl MagicEngine {
                         .in_flight
                         .as_ref()
                         .is_some_and(super::super::resolution_evaluation::stack_copy::pending)
+                    || self
+                        .in_flight
+                        .as_ref()
+                        .is_some_and(super::super::resolution_evaluation::retarget::pending)
                     || super::super::copy_spell::current_target_context(self, object).is_some()
                     || super::super::target_reassignment::current_target_context(self, object)
                         .is_some()

@@ -458,9 +458,10 @@ pub(super) fn departed_answer(
     })
 }
 
-/// A wait for the new targets of a copy: the resolution ends with its own
-/// controller, and a chooser who leaves gets no copy while the rest of the
-/// sequence goes on (rules 800.4a and 800.4d). `None` is another departure.
+/// A wait for the targets of a copy or for new targets: the resolution ends
+/// with its own controller, and a chooser who leaves makes no choice while the
+/// rest of the sequence goes on (rules 800.4a and 800.4d). `None` is another
+/// departure.
 fn copy_departure(
     engine: &mut MagicEngine,
     meta: MagicCommandMeta,
@@ -468,13 +469,18 @@ fn copy_departure(
 ) -> Option<MagicOutcome> {
     let cursor = engine.in_flight.as_ref()?;
     let evaluation = cursor.evaluation.as_ref()?;
-    let Some(EvaluationRequest::StackCopy(request)) = evaluation.requests.front() else {
+    let front = evaluation.requests.front();
+    let chooser = if let Some(EvaluationRequest::StackCopy(request)) = front {
+        request.controller
+    } else if let Some(EvaluationRequest::Retarget(request)) = front {
+        request.chooser.unwrap_or(request.controller)
+    } else {
         return None;
     };
     let object = cursor.subject.object();
     let resolver_leaves = engine.rules_query().controller(object) == Some(meta.player);
     if cursor.address != engine.state.active_flow_address()
-        || !(resolver_leaves || request.controller == meta.player)
+        || !(resolver_leaves || chooser == meta.player)
     {
         return None;
     }

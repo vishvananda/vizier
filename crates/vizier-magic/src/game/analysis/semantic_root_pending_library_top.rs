@@ -174,6 +174,7 @@ fn selection_region(
             | crate::state::EvaluationRequest::PublicLibraryPiles(_)
             | crate::state::EvaluationRequest::CounterDistribution(_)
             | crate::state::EvaluationRequest::StackCopy(_)
+            | crate::state::EvaluationRequest::Retarget(_)
             | crate::state::EvaluationRequest::CounterChoice(_)
             | crate::state::EvaluationRequest::SimultaneousSacrifice(_)
             | crate::state::EvaluationRequest::PlayersObjectSelection(_)

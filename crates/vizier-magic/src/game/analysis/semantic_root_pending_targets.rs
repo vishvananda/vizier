@@ -149,14 +149,8 @@ pub(super) fn restore(
     }
     if targets.purpose == Purpose::Targets
         && let Some(object) = subject.object_opt()
-        && let Ok(evaluation) = crate::game::resolution_evaluation::stack_copy::rebuild(
-            engine,
-            object,
-            targets.decision_player,
-        )
     {
-        cursor.evaluation = Some(evaluation);
-        cursor.refresh_hash();
+        restore_sequenced_targets(engine, &mut cursor, object, targets.decision_player);
     }
     engine.in_flight = Some(cursor);
     engine
@@ -394,4 +388,42 @@ fn restore_cursor(
         purpose,
     )
     .map_err(|_| Error::InvalidObservation)
+}
+
+/// A sequence of effects can ask for targets twice: for a copy that it makes
+/// and for a change of targets (rule 608.2c). The copy comes first, so a copy
+/// of this resolution above the resolving object means that the change waits.
+/// The evaluation is the one that gives the question of the stage.
+fn restore_sequenced_targets(
+    engine: &mut MagicEngine,
+    cursor: &mut InFlightAction,
+    object: ObjectId,
+    chooser: PlayerId,
+) {
+    use crate::game::resolution_evaluation::{retarget, stack_copy};
+    let copied = engine
+        .objects_in(engine.location(crate::state::ZoneKind::Stack, None))
+        .iter()
+        .skip_while(|held| **held != object)
+        .nth(1)
+        .is_some();
+    let mut rebuilds = [stack_copy::rebuild, retarget::rebuild];
+    if copied {
+        rebuilds.reverse();
+    }
+    for rebuild in rebuilds {
+        let Ok(evaluation) = rebuild(engine, object, chooser) else {
+            continue;
+        };
+        cursor.evaluation = Some(evaluation);
+        cursor.refresh_hash();
+        engine.in_flight = Some(cursor.clone());
+        let holds = engine.validate_in_flight().is_ok();
+        engine.in_flight = None;
+        if holds {
+            return;
+        }
+    }
+    cursor.evaluation = None;
+    cursor.refresh_hash();
 }

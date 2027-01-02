@@ -15,6 +15,9 @@ mod counter_choice;
 #[path = "evaluation_mana_payment.rs"]
 mod mana_payment;
 
+#[path = "evaluation_retarget.rs"]
+mod retarget;
+
 #[path = "evaluation_stack_copy.rs"]
 mod stack_copy;
 
@@ -106,6 +109,9 @@ pub(super) fn encode(request: &EvaluationRequest) -> private::EvaluationRequest 
             }
             EvaluationRequest::StackCopy(request) => {
                 private::evaluation_request::Kind::StackCopy(stack_copy::encode(request))
+            }
+            EvaluationRequest::Retarget(request) => {
+                private::evaluation_request::Kind::Retarget(retarget::encode(request))
             }
             EvaluationRequest::Vote(request) => {
                 private::evaluation_request::Kind::Vote(crate::wire::voting::encode(request))
@@ -418,6 +424,9 @@ pub(super) fn decode(request: private::EvaluationRequest) -> Result<EvaluationRe
         }
         private::evaluation_request::Kind::StackCopy(request) => {
             EvaluationRequest::StackCopy(stack_copy::decode(request)?)
+        }
+        private::evaluation_request::Kind::Retarget(request) => {
+            EvaluationRequest::Retarget(Box::new(retarget::decode(request)?))
         }
         private::evaluation_request::Kind::Vote(request) => {
             EvaluationRequest::Vote(Box::new(crate::wire::voting::decode(request)?))

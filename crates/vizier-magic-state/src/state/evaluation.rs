@@ -505,6 +505,7 @@ pub enum EvaluationRequest {
     PublicLibraryPiles(super::PublicLibraryPileRequest),
     CounterDistribution(CounterDistributionInstruction),
     StackCopy(StackCopyInstruction),
+    Retarget(Box<RetargetInstruction>),
     CounterChoice(super::CounterChoiceInstruction),
     Bidding(Box<BiddingInstruction>),
     BoundedPlayerDraws(BoundedDrawBatch),
@@ -710,6 +711,30 @@ pub struct StackCopyInstruction {
     pub exceptions: Option<TokenDefId>,
     /// The exceptions apply only to a copy of a permanent spell.
     pub permanent_exceptions: bool,
+}
+
+/// A change of the targets of an object on the stack, while its chooser
+/// answers (rule 115.7).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RetargetInstruction {
+    /// The controller of the resolving object.
+    pub controller: PlayerId,
+    pub target: ObjectReference,
+    /// `None` if the controller chooses.
+    pub chooser: Option<PlayerId>,
+    pub rule: vizier_content_magic::RetargetRule,
+    /// The one target that the effect names (rule 115.7b).
+    pub named: Option<ObjectReference>,
+}
+
+impl RetargetInstruction {
+    #[must_use]
+    pub const fn deciding_player(&self) -> PlayerId {
+        match self.chooser {
+            Some(chooser) => chooser,
+            None => self.controller,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
