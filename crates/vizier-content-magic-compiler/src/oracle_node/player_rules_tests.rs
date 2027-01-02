@@ -562,3 +562,15 @@ fn protection_reads_the_creatures_of_opponents() {
     assert!(lowers("creatures your opponents control"));
     assert!(!lowers("modified creatures"));
 }
+
+/// "Blocked or was blocked this turn" names both sides of a block (rules
+/// 509.1g and 509.1h). "That was blocked this turn" alone is one reading of
+/// "that blocked", so it stays refused here.
+#[test]
+fn a_destruction_reads_both_sides_of_the_blocks_of_the_turn() {
+    let rows = super::tests::audit(
+        "Enchantment",
+        "At end of combat, destroy each creature that blocked or was blocked this turn.",
+    );
+    assert!(rows.iter().all(|row| row.refusals.is_empty()));
+}

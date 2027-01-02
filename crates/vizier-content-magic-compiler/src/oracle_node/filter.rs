@@ -1372,6 +1372,11 @@ fn lower(
                 "predicate over an empty list of alternatives",
             );
         }
+        ir::ObjectFilter::AnyOf(filters)
+            if let Some(either) = history::blocked_either_side(filters) =>
+        {
+            either
+        }
         ir::ObjectFilter::AnyOf(filters) => {
             let conjunctive = std::mem::replace(&mut inputs.conjunctive, false);
             let members = lowering.each("AnyOf", filters, |lowering, filter| {

@@ -217,3 +217,25 @@ pub(in crate::oracle_node) fn became_blocked(filter: &ir::ObjectFilter) -> Optio
     )
     .then(|| blocked(PairRole::Object))
 }
+
+/// "Creatures that blocked or were blocked this turn": the mark of a blocker
+/// beside the event of an attacker. The event alone can be a reading of "that
+/// blocked this turn", so only the two together name both sides.
+pub(super) fn blocked_either_side(filters: &[ir::ObjectFilter]) -> Option<ObjectPredicate> {
+    let [first, second] = filters else {
+        return None;
+    };
+    let mark = ir::ObjectFilter::State(ir::ObjectState::BlockedThisTurn);
+    let history = if crate::oracle_node::context::same_ir(first, &mark) {
+        second
+    } else if crate::oracle_node::context::same_ir(second, &mark) {
+        first
+    } else {
+        return None;
+    };
+    let attacker = became_blocked(history)?;
+    Some(ObjectPredicate::Any(vec![
+        blocked(PairRole::Actor),
+        attacker,
+    ]))
+}
