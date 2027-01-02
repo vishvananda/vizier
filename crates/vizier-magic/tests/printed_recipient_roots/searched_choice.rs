@@ -3,10 +3,12 @@
 //! names them, and only the chosen player holds authority to answer.
 use crate::common::{finish_payment, pass, submit, view_roundtrip_and_root, wire_pack};
 use crate::knight::{object_in, root, tap_mana};
-use vizier_core::{MatchId, ObjectId, PlayerId};
+use vizier_core::{Hash256, MatchId, ObjectId, PlayerId};
+use vizier_magic_wire::recipient::{CURSOR_SCHEMA, ObservationCursor, Position, StreamScope};
 use vizier_magic_wire::state::ZoneKind;
 use vizier_magic_wire::{
-    MagicCommand, MagicEngine, MagicOutcome, PuzzleCard, PuzzleSetup, SimulationError,
+    MagicCommand, MagicEngine, MagicOutcome, PuzzleCard, PuzzleSetup, SemanticLocation,
+    SemanticRegionHandle, SimulationError, ViewerProjection,
 };
 
 const A: PlayerId = PlayerId(1);
@@ -63,6 +65,36 @@ fn fixture() -> (MagicEngine, u64) {
     (game, id)
 }
 
+/// Whether the view of `viewer` holds the candidates of the open question.
+fn holds_question(game: &MagicEngine, viewer: PlayerId) -> bool {
+    let cursor = ObservationCursor::new(
+        StreamScope {
+            session: game.match_id().0,
+            recipient: viewer,
+            rules: game.card_pack().ruleset().hash(),
+            content: game.card_pack().canonical_hash(),
+            schema: CURSOR_SCHEMA,
+        },
+        Position {
+            sequence: 0,
+            digest: Hash256::ZERO,
+        },
+    )
+    .unwrap();
+    let mut projection = ViewerProjection::for_player_view(viewer, 7);
+    let view = game
+        .player_view(&mut projection, cursor, |player, kind| {
+            Some(SemanticLocation {
+                region: SemanticRegionHandle(u64::from(player.0) * 10 + kind as u64 + 1),
+                container: None,
+            })
+        })
+        .unwrap();
+    let graph = view.recipient().graph();
+    assert!(graph.pending);
+    graph.pending_object_group.is_some()
+}
+
 fn choose_cards(game: &mut MagicEngine, id: &mut u64, cards: &[ObjectId]) -> MagicOutcome {
     let pending = game.pending_object_group_decision().expect("card question");
     let player = pending.authority;
@@ -117,10 +149,14 @@ fn the_opponent_chooses_among_the_exiled_cards_in_independent_roots() {
         let graph = game.project(viewer);
         assert!(!graph.stack.is_empty());
     }
-    match root(&game, A) {
-        Ok(_) | Err(SimulationError::IncompleteKnowledge) => {}
-        Err(error) => panic!("caster root: {error:?}"),
-    }
+    // The question is published to its authority alone, so the graph of the
+    // caster holds a pending decision without its candidates, and no root
+    // can rebuild the wait from it.
+    assert!(!holds_question(&game, A) && holds_question(&game, B));
+    assert!(matches!(
+        root(&game, A),
+        Err(SimulationError::IncompleteKnowledge)
+    ));
     let mut copy = root(&game, B).expect("root of the chooser");
     let exiled = [BEAR, GIANT, SHOCK].map(|card| object_in(&copy, None, ZoneKind::Exile, card));
     let mut next = 1000;
