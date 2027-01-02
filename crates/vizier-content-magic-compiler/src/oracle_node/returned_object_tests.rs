@@ -64,3 +64,18 @@ fn the_token_of_a_copy_made_in_a_branch_leaves_at_a_later_step() {
     let audits = audit("Creature \u{2014} Hydra", copy);
     assert!(audits.iter().all(|audit| audit.lowered.is_some()), "{copy}");
 }
+
+#[test]
+fn an_offered_exile_is_named_by_a_later_instruction() {
+    // Rule 400.7j: the later words name the object that the exile made.
+    for text in [
+        "Whenever this creature attacks, you may exile a card from a graveyard. If a creature \
+         card was exiled this way, you may have this creature become a copy of that card until \
+         end of turn.",
+        "Whenever you sacrifice a Clue, you may have this creature become a copy of a creature \
+         card exiled with it until end of turn.",
+    ] {
+        let audits = audit("Creature \u{2014} Shapeshifter", text);
+        assert!(audits.iter().all(|audit| audit.lowered.is_some()), "{text}");
+    }
+}
